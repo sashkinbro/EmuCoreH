@@ -807,7 +807,7 @@ class SaveStateRepository(private val context: Context) {
                     gamePath = gamePath,
                     gameTitle = fallbackInfo.title,
                     coverArtPath = fallbackInfo.coverArtPath
-                        ?: coverArtRepository.findCachedCoverPath(serialKey),
+                        ?: coverArtRepository.findCachedCoverPathForSerial(serialKey),
                     isAutoSave = slot.isAutoSave
                 )
             }
@@ -882,7 +882,7 @@ class SaveStateRepository(private val context: Context) {
             context = context,
             serial = normalizedSerial,
             title = title
-        ) ?: coverArtRepository.findCachedCoverPath(normalizedSerial)
+        ) ?: coverArtRepository.findCachedCoverPathForSerial(normalizedSerial)
         return FallbackGameInfo(
             serial = normalizedSerial,
             title = title,
@@ -902,7 +902,7 @@ class SaveStateRepository(private val context: Context) {
             lastModified = file.lastModified(),
             gamePath = null,
             gameTitle = resolvedTitle,
-            coverArtPath = coverArtRepository.findCachedCoverPath(serial),
+            coverArtPath = coverArtRepository.findCachedCoverPathForSerial(serial),
             isAutoSave = slot == AUTO_SAVE_SLOT
         )
     }

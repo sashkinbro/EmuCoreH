@@ -245,6 +245,18 @@ class CoverArtRepository(context: Context) {
         settings = displayCoverSettings()
     )
 
+    /**
+     * Callers that only know a serial (e.g. save states without a game path): Sega consoles
+     * keep their covers under a platform-scoped key, so try the unscoped key, then each scope.
+     */
+    fun findCachedCoverPathForSerial(serial: String?): String? {
+        if (serial.isNullOrBlank()) return null
+        val settings = displayCoverSettings()
+        return (listOf<String?>(null) + SCOPED_COVER_PLATFORMS).firstNotNullOfOrNull { platform ->
+            findCachedCoverPath(serial, title = null, ignoreDisabled = false, platform = platform, settings = settings)
+        }
+    }
+
     /** Batch callers resolve [settings] once instead of reading DataStore per game. */
     fun findCachedCoverPath(
         serial: String?,
