@@ -71,8 +71,9 @@ class CoverArtRepository(context: Context) {
 
     private val context = context.applicationContext
 
-    private val coverCacheDirectory = File(this.context.cacheDir, "game-covers")
-    private val remoteImageCacheDirectory = File(this.context.cacheDir, "remote-image-cache")
+    private val coverCacheDirectory = CoverStorage.coverRoot(this.context)
+    private val remoteImageCacheDirectory = CoverStorage.remoteImageRoot(this.context)
+    private val legacyCacheRoots = CoverStorage.legacyRoots(this.context)
     private val discMetadata = ConcurrentHashMap<String, DiscScrapeResult>()
     private val missingImageUrls = ConcurrentHashMap.newKeySet<String>()
     private val prefetchedInfo = PreparedBoxartLookup()
@@ -110,14 +111,15 @@ class CoverArtRepository(context: Context) {
     }
 
     /** Clears only automatically downloaded covers. User-selected covers live in filesDir and are preserved. */
-    fun clearCache(): CoverCacheClearResult = clearDirectories(listOf(coverCacheDirectory))
+    fun clearCache(): CoverCacheClearResult = clearDirectories(listOf(coverCacheDirectory, legacyCacheRoots.first()))
 
     /** Clears all temporary cover/image downloads without touching library metadata or custom artwork. */
     fun clearAllTemporaryImageCaches(): CoverCacheClearResult =
-        clearDirectories(listOf(coverCacheDirectory, remoteImageCacheDirectory))
+        clearDirectories(listOf(coverCacheDirectory, remoteImageCacheDirectory) + legacyCacheRoots)
 
     fun isManagedCoverCachePath(path: String?): Boolean =
-        CoverCachePolicy.isPathInside(path, coverCacheDirectory)
+        CoverCachePolicy.isPathInside(path, coverCacheDirectory) ||
+            legacyCacheRoots.any { CoverCachePolicy.isPathInside(path, it) }
 
     /**
      * True for managed covers that only hold the offline GD-ROM label artwork:
