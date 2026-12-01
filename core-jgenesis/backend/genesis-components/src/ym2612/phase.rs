@@ -2,6 +2,7 @@
 
 use crate::ym2612::lfo;
 use bincode::{Decode, Encode};
+use jgenesis_common::hostcache::HostCache;
 use jgenesis_common::num::GetBit;
 
 // Shifted F-num values are 17 bits
@@ -23,6 +24,19 @@ const DETUNE_TABLE: &[[u8; 4]; 32] = &[
     [0,  8, 16, 22],  [0,  8, 16, 22],  [0,  8, 16, 22],  [0,  8, 16, 22],  // Block 7
 ];
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct CachedPhaseIncrement {
+    key: u32,
+    increment: u32,
+}
+
+impl Default for CachedPhaseIncrement {
+    fn default() -> Self {
+        // Impossible key forces recomputation after savestate decode.
+        Self { key: u32::MAX, increment: 0 }
+    }
+}
+
 #[derive(Debug, Clone, Encode, Decode)]
 pub(super) struct PhaseGenerator {
     // Register values
@@ -33,11 +47,20 @@ pub(super) struct PhaseGenerator {
     // Internal state
     counter: u32,
     current_output: u16,
+    cached_increment: HostCache<CachedPhaseIncrement>,
 }
 
 impl PhaseGenerator {
     pub(super) fn new() -> Self {
-        Self { f_number: 0, block: 0, multiple: 0, detune: 0, counter: 0, current_output: 0 }
+        Self {
+            f_number: 0,
+            block: 0,
+            multiple: 0,
+            detune: 0,
+            counter: 0,
+            current_output: 0,
+            cached_increment: HostCache::default(),
+        }
     }
 
     pub(super) fn reset(&mut self) {
@@ -48,7 +71,21 @@ impl PhaseGenerator {
 
     #[inline]
     pub(super) fn clock(&mut self, lfo_counter: u8, fm_sensitivity: u8) {
-        let phase_increment = self.compute_phase_increment(lfo_counter, fm_sensitivity);
+        let phase_increment = if fm_sensitivity == 0 {
+            let key = u32::from(self.f_number)
+                | (u32::from(self.block) << 16)
+                | (u32::from(self.multiple) << 20)
+                | (u32::from(self.detune) << 24);
+            if self.cached_increment.key == key {
+                self.cached_increment.increment
+            } else {
+                let inc = self.compute_phase_increment(lfo_counter, 0);
+                *self.cached_increment = CachedPhaseIncrement { key, increment: inc };
+                inc
+            }
+        } else {
+            self.compute_phase_increment(lfo_counter, fm_sensitivity)
+        };
         self.counter = (self.counter + phase_increment) & PHASE_COUNTER_MASK;
 
         // Phase generator output is the highest 10 bits of the 20-bit phase counter

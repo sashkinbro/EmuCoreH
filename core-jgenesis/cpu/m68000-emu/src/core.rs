@@ -12,6 +12,7 @@ use crate::debug::{BusDebugExt, M68000Debugger};
 pub use instructions::cycles_if_move_btst_cmp;
 
 #[derive(Debug, Clone, Copy)]
+#[cfg_attr(test, derive(PartialEq, Eq))]
 #[cfg_attr(feature = "bincode", derive(bincode::Encode, bincode::Decode))]
 struct ConditionCodes {
     carry: bool,
@@ -44,6 +45,7 @@ impl From<ConditionCodes> for u8 {
 }
 
 #[derive(Debug, Clone)]
+#[cfg_attr(test, derive(PartialEq, Eq))]
 #[cfg_attr(feature = "bincode", derive(bincode::Encode, bincode::Decode))]
 struct Registers {
     data: [u32; 8],
@@ -490,7 +492,7 @@ impl<'cpu, 'bus, B: BusInterface> InstructionExecutor<'cpu, 'bus, B> {
         }
 
         let operand = self.cpu.registers.prefetch;
-        self.cpu.registers.prefetch = self.bus.read_word(prefetch_addr);
+        self.cpu.registers.prefetch = self.bus.fast_fetch_word(prefetch_addr);
         self.cpu.registers.pc = prefetch_addr;
 
         Ok(operand)
@@ -815,8 +817,10 @@ impl<'cpu, 'bus, B: BusInterface> InstructionExecutor<'cpu, 'bus, B> {
         self.cpu.registers.trace_enabled = false;
         self.cpu.registers.supervisor_mode = true;
 
-        let dest = self.instruction.and_then(Instruction::dest_addressing_mode);
-        let source = self.instruction.and_then(Instruction::source_addressing_mode);
+        let instruction =
+            self.instruction.or_else(|| Some(Instruction::decode_from(self.opcode)));
+        let dest = instruction.and_then(Instruction::dest_addressing_mode);
+        let source = instruction.and_then(Instruction::source_addressing_mode);
 
         let pc = match (op_type, dest, source) {
             (BusOpType::Write, Some(AddressingMode::AddressIndirectPredecrement(..)), Some(_)) => {
@@ -849,7 +853,7 @@ impl<'cpu, 'bus, B: BusInterface> InstructionExecutor<'cpu, 'bus, B> {
         self.push_stack_u32(address)?;
 
         let rw_bit = (op_type == BusOpType::Read || op_type == BusOpType::Jump)
-            ^ matches!(self.instruction, Some(Instruction::MoveFromSr(..)));
+            ^ matches!(instruction, Some(Instruction::MoveFromSr(..)));
         let status_code = match op_type {
             BusOpType::Jump => {
                 if supervisor_mode {
@@ -1392,4 +1396,164 @@ impl M68000 {
 thread_local! {
     static PREVIEW_EXECUTORS: std::cell::RefCell<(u64, std::collections::HashMap<usize, crate::native::NativeExecutor>)> =
         std::cell::RefCell::new((u64::MAX, std::collections::HashMap::new()));
+}
+
+#[cfg(test)]
+mod fast_dispatch_tests {
+    use super::*;
+    use crate::debug::DummyM68000Debugger;
+
+    #[derive(Clone)]
+    struct TraceBus {
+        mem: Vec<u8>,
+        trace: Vec<(u8, u32, u16)>,
+    }
+
+    impl TraceBus {
+        fn new(sp_target: u32) -> Self {
+            let mut mem = vec![0xAA; 64 * 1024];
+            // Write return PC for RTS at SSP=0x2000
+            let sp = 0x2000usize;
+            mem[sp..sp + 4].copy_from_slice(&sp_target.to_be_bytes());
+            // Put displacement word at 0x1004 for DBcc (0xFFFC => even, 0xFFFD => odd)
+            mem[0x1002..0x1004].copy_from_slice(&0x1234_u16.to_be_bytes());
+            mem[0x1004..0x1006].copy_from_slice(&0xFFFC_u16.to_be_bytes());
+            mem[0x1006..0x1008].copy_from_slice(&0x5678_u16.to_be_bytes());
+            Self { mem, trace: Vec::new() }
+        }
+    }
+
+    impl BusInterface for TraceBus {
+        type DebugView<'a> = DummyM68000Debugger where Self: 'a;
+
+        fn read_byte(&mut self, address: u32) -> u8 {
+            let addr = (address as usize) & 0xFFFF;
+            let val = self.mem[addr];
+            self.trace.push((0, address, u16::from(val)));
+            val
+        }
+
+        fn read_word(&mut self, address: u32) -> u16 {
+            let addr = (address as usize) & 0xFFFE;
+            let val = u16::from_be_bytes([self.mem[addr], self.mem[addr + 1]]);
+            self.trace.push((1, address, val));
+            val
+        }
+
+        fn write_byte(&mut self, address: u32, value: u8) {
+            let addr = (address as usize) & 0xFFFF;
+            self.mem[addr] = value;
+            self.trace.push((2, address, u16::from(value)));
+        }
+
+        fn write_word(&mut self, address: u32, value: u16) {
+            let addr = (address as usize) & 0xFFFE;
+            let [msb, lsb] = value.to_be_bytes();
+            self.mem[addr] = msb;
+            self.mem[addr + 1] = lsb;
+            self.trace.push((3, address, value));
+        }
+
+        fn interrupt_level(&self) -> u8 {
+            0
+        }
+
+        fn acknowledge_interrupt(&mut self, _interrupt_level: u8) {}
+
+        fn halt(&self) -> bool {
+            false
+        }
+
+        fn reset(&self) -> bool {
+            false
+        }
+    }
+
+    fn run_pair(opcode: u16, ccr_bits: u8, dn_val: u32, sp_target: u32, db_disp: i16) {
+        let mut bus_ref = TraceBus::new(sp_target);
+        bus_ref.mem[0x1004..0x1006].copy_from_slice(&(db_disp as u16).to_be_bytes());
+        let mut bus_fast = bus_ref.clone();
+
+        let mut cpu_ref = M68000::builder().name("Main".into()).build();
+        cpu_ref.registers.pc = 0x1002;
+        cpu_ref.registers.prefetch = opcode;
+        cpu_ref.registers.ssp = 0x2000;
+        cpu_ref.registers.supervisor_mode = true;
+        cpu_ref.registers.ccr = ccr_bits.into();
+        for i in 0..8 {
+            cpu_ref.registers.data[i] = dn_val.wrapping_add(i as u32 * 0x1111_0001);
+        }
+        for i in 0..7 {
+            cpu_ref.registers.address[i] = 0x0000_3000_u32.wrapping_add(i as u32 * 0x100);
+        }
+        let mut cpu_fast = cpu_ref.clone();
+
+        let res_ref = {
+            let mut ex = InstructionExecutor::new(&mut cpu_ref, &mut bus_ref);
+            let (pc, op, inst) = ex.prepare_decoded().unwrap();
+            ex.execute_decoded(pc, op, inst)
+        };
+        let res_fast = InstructionExecutor::new(&mut cpu_fast, &mut bus_fast).do_execute();
+
+        assert_eq!(format!("{res_fast:?}"), format!("{res_ref:?}"), "opcode={opcode:04X} ccr={ccr_bits:02X}");
+        assert_eq!(cpu_fast.registers, cpu_ref.registers, "registers mismatch opcode={opcode:04X} ccr={ccr_bits:02X}");
+        assert_eq!(bus_fast.trace, bus_ref.trace, "bus trace mismatch opcode={opcode:04X} ccr={ccr_bits:02X}");
+    }
+
+    #[test]
+    fn fast_dispatch_matches_reference_decoder_and_executor() {
+        // 1. NOP and RTS (valid & odd PC)
+        for opcode in [0x4E71_u16, 0x4E75_u16] {
+            for sp_target in [0x0000_1200_u32, 0x0000_1201_u32] {
+                run_pair(opcode, 0x1F, 0x1234_5678, sp_target, 0);
+            }
+        }
+
+        // 2. All MOVEQ opcodes
+        for reg in 0..8_u16 {
+            for imm in [0_u16, 1, 0x7F, 0x80, 0xFF] {
+                run_pair(0x7000 | (reg << 9) | imm, 0x1F, 0, 0x1200, 0);
+                run_pair(0x7000 | (reg << 9) | imm, 0x00, 0, 0x1200, 0);
+            }
+        }
+
+        // 3. Bcc.s / BRA.s across all conditions, displacements (incl odd), and CCR combinations
+        for cond in 0..16_u16 {
+            for disp in [2_u16, 0xFE, 0x7F, 0x01, 0x00] {
+                let opcode = 0x6000 | (cond << 8) | disp;
+                for ccr in [0x00_u8, 0x01, 0x02, 0x04, 0x08, 0x0A, 0x1F] {
+                    run_pair(opcode, ccr, 0, 0x1200, 0);
+                }
+            }
+        }
+
+        // 4. DBcc across all conditions, registers, Dn values, CCRs, and even/odd displacements
+        for cond in 0..16_u16 {
+            for reg in 0..8_u16 {
+                let opcode = 0x50C8 | (cond << 8) | reg;
+                for ccr in [0x00_u8, 0x04, 0x0F] {
+                    for dn in [0_u32, 1, 0x0001_0000] {
+                        run_pair(opcode, ccr, dn, 0x1200, -4);
+                        run_pair(opcode, ccr, dn, 0x1200, -3);
+                    }
+                }
+            }
+        }
+
+        // 5. All ADDQ / SUBQ to Dn and An (including illegal ADDQ.B/SUBQ.B An)
+        for is_sub in [0_u16, 1] {
+            for q in 0..8_u16 {
+                for size in 0..3_u16 {
+                    for is_addr in [0_u16, 1] {
+                        for reg in 0..8_u16 {
+                            let opcode = 0x5000 | (q << 9) | (is_sub << 8) | (size << 6) | (is_addr << 3) | reg;
+                            for dn in [0_u32, 1, 0xFF, 0x7FFF_FFFF, 0xFFFF_FFFF] {
+                                run_pair(opcode, 0x10, dn, 0x1200, 0);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

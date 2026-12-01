@@ -917,6 +917,26 @@ impl m68000_emu::BusInterface for GenesisBus {
         self.m68k_read::<true>(address)
     }
 
+    #[inline(always)]
+    fn fast_fetch_word(&mut self, address: u32) -> u16 {
+        let addr = address & 0xFFFFFF;
+        if addr < 0x400000 {
+            if let Some(cartridge) = &self.cartridge
+                && cartridge.has_no_cheat_overrides()
+                && let Some(rom) = cartridge.native_flat_rom()
+                && let Some(&word) = rom.get((addr >> 1) as usize)
+            {
+                self.open_bus = word;
+                return word;
+            }
+        } else if addr >= 0xE00000 {
+            let word = self.memory.read_main_ram::<true>(addr);
+            self.open_bus = word;
+            return word;
+        }
+        self.m68k_read::<true>(address)
+    }
+
     #[inline]
     fn write_byte(&mut self, address: u32, value: u8) {
         self.pending_writes.byte.push((address, value));

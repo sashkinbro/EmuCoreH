@@ -12,6 +12,11 @@ pub trait BusInterface {
 
     fn read_word(&mut self, address: u32) -> u16;
 
+    #[inline(always)]
+    fn fast_fetch_word(&mut self, address: u32) -> u16 {
+        self.read_word(address)
+    }
+
     fn write_byte(&mut self, address: u32, value: u8);
 
     fn write_word(&mut self, address: u32, value: u16);

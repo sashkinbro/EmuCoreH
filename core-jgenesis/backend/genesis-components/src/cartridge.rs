@@ -519,6 +519,10 @@ impl Cartridge {
 
     #[must_use]
     #[inline(always)]
+    pub fn has_no_cheat_overrides(&self) -> bool {
+        self.cheat_overrides.is_empty()
+    }
+
     pub fn native_flat_rom(&self) -> Option<&[u16]> {
         if !self.cheat_overrides.is_empty() {
             return None;

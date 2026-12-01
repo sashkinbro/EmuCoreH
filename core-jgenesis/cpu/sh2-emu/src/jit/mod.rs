@@ -475,7 +475,6 @@ impl Sh2 {
         if verify::verify_enabled() {
             return self.execute_verified(ticks, bus);
         }
-        self.jit_prepare_slice(bus);
         if ticks == 0 {
             return;
         }
@@ -493,20 +492,30 @@ impl Sh2 {
         }
 
         if Bus::IDLE_LOOPS {
+            let opcode_table = Bus::opcode_table();
+            let mut jit_prepared = false;
             while ticks != 0 {
                 let mut allow_start_watch = false;
                 if self.registers.pc == self.idle_watch.0.head
                     && !self.registers.next_op_in_delay_slot
                 {
                     if !self.idle_cannot_skip(bus, ticks) {
-                        match self.idle_arrival_slow(bus, Bus::opcode_table(), ticks) {
+                        match self.idle_arrival_slow(bus, opcode_table, ticks) {
                             Some(remaining) if remaining != 0 => ticks = remaining,
                             _ => return,
                         }
                     }
                     allow_start_watch = true;
                 }
-                if !*self.idle_recording {
+                let pc = self.registers.pc;
+                let region = pc >> 29;
+                let jit_eligible = ((region == 0 && self.cache.enabled()) || region == 6)
+                    && !self.registers.next_op_in_delay_slot;
+                if !*self.idle_recording && jit_eligible {
+                    if !jit_prepared {
+                        self.jit_prepare_slice(bus);
+                        jit_prepared = true;
+                    }
                     let (executed, stopped) = self.jit_run(bus, ticks, allow_start_watch);
                     if executed != 0 {
                         ticks -= executed;
@@ -515,14 +524,38 @@ impl Sh2 {
                         }
                         continue;
                     }
+                    self.execute_single_instruction_cold(bus, &mut Jit, opcode_table);
+                    ticks -= 1;
+                    if bus.should_stop_execution() {
+                        return;
+                    }
+                    continue;
                 }
-                self.execute_single_instruction_cold(bus, &mut Jit, Bus::opcode_table());
-                ticks -= 1;
-                if bus.should_stop_execution() {
-                    return;
+
+                loop {
+                    self.execute_single_instruction(bus, &mut Jit, opcode_table);
+                    ticks -= 1;
+                    if ticks == 0 || bus.should_stop_execution() {
+                        return;
+                    }
+                    if *self.idle_recording {
+                        break;
+                    }
+                    let next_pc = self.registers.pc;
+                    let next_region = next_pc >> 29;
+                    let now_jit_eligible = ((next_region == 0 && self.cache.enabled())
+                        || next_region == 6)
+                        && !self.registers.next_op_in_delay_slot;
+                    if now_jit_eligible
+                        || (next_pc == self.idle_watch.0.head
+                            && !self.registers.next_op_in_delay_slot)
+                    {
+                        break;
+                    }
                 }
             }
         } else {
+            self.jit_prepare_slice(bus);
             self.execute_with_body(ticks, bus, &mut Jit);
         }
     }
@@ -530,6 +563,7 @@ impl Sh2 {
     #[cold]
     #[inline(never)]
     fn execute_jit_slow<Bus: BusInterface>(&mut self, ticks: u64, bus: &mut Bus) {
+        self.jit_prepare_slice(bus);
         self.execute_with_body(ticks, bus, &mut Jit);
     }
 

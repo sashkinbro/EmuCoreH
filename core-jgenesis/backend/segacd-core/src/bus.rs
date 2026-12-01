@@ -908,18 +908,32 @@ impl BusInterface for SegaCdBus {
     where
         Self: 'a;
 
+    #[inline]
     fn read_byte(&mut self, address: u32) -> u8 {
         self.sub_read::<false>(address) as u8
     }
 
+    #[inline]
     fn read_word(&mut self, address: u32) -> u16 {
         self.sub_read::<true>(address)
     }
 
+    #[inline(always)]
+    fn fast_fetch_word(&mut self, address: u32) -> u16 {
+        let addr = address & 0xFFFFF;
+        if addr < 0x80000 {
+            self.prg_ram[(addr >> 1) as usize]
+        } else {
+            self.sub_read::<true>(address)
+        }
+    }
+
+    #[inline]
     fn write_byte(&mut self, address: u32, value: u8) {
         self.sub_write::<false>(address, value.into());
     }
 
+    #[inline]
     fn write_word(&mut self, address: u32, value: u16) {
         self.sub_write::<true>(address, value);
     }

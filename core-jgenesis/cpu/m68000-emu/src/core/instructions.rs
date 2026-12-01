@@ -76,6 +76,29 @@ pub enum BranchCondition {
 }
 
 impl BranchCondition {
+    #[inline]
+    fn from_nibble(nibble: u8) -> Self {
+        match nibble & 0xF {
+            0x0 => Self::True,
+            0x1 => Self::False,
+            0x2 => Self::Higher,
+            0x3 => Self::LowerOrSame,
+            0x4 => Self::CarryClear,
+            0x5 => Self::CarrySet,
+            0x6 => Self::NotEqual,
+            0x7 => Self::Equal,
+            0x8 => Self::OverflowClear,
+            0x9 => Self::OverflowSet,
+            0xA => Self::Plus,
+            0xB => Self::Minus,
+            0xC => Self::GreaterOrEqual,
+            0xD => Self::LessThan,
+            0xE => Self::GreaterThan,
+            _ => Self::LessOrEqual,
+        }
+    }
+
+    #[inline]
     fn check(self, ccr: ConditionCodes) -> bool {
         match self {
             Self::True => true,
@@ -323,6 +346,7 @@ impl Instruction {
 }
 
 impl<B: BusInterface> InstructionExecutor<'_, '_, B> {
+    #[cfg(test)]
     pub(super) fn prepare_decoded(&mut self) -> ExecuteResult<(u32, u16, Instruction)> {
         use Instruction::*;
         let initial_pc = self.cpu.registers.pc;
@@ -346,9 +370,79 @@ impl<B: BusInterface> InstructionExecutor<'_, '_, B> {
 
         Ok((initial_pc, opcode, instruction))
     }
+
+    #[inline]
     pub(super) fn do_execute(&mut self) -> ExecuteResult<u32> {
-        let (pc, opcode, instruction) = self.prepare_decoded()?;
-        self.execute_decoded(pc, opcode, instruction)
+        let initial_pc = self.cpu.registers.pc;
+        self.bus.check_execute(initial_pc, self.cpu);
+
+        let opcode = self.fetch_operand()?;
+        self.opcode = opcode;
+
+        #[cfg(feature = "native-arm64")]
+        let allow_fast = self.native.is_none();
+        #[cfg(not(feature = "native-arm64"))]
+        let allow_fast = true;
+
+        if allow_fast && !log::log_enabled!(log::Level::Trace) {
+            if let Some(result) = self.try_execute_fast(opcode) {
+                self.cpu.registers.last_instruction_was_muldiv = false;
+                return result;
+            }
+        }
+
+        let instruction = table::decode(opcode);
+        self.instruction = Some(instruction);
+        log::trace!(
+            "[{}] Decoded opcode {opcode:04X} (PC={initial_pc:06X}): {instruction}",
+            self.cpu.name
+        );
+
+        self.cpu.registers.last_instruction_was_muldiv = matches!(
+            instruction,
+            Instruction::MultiplyUnsigned(..)
+                | Instruction::MultiplySigned(..)
+                | Instruction::DivideUnsigned(..)
+                | Instruction::DivideSigned(..)
+        );
+
+        self.execute_decoded(initial_pc, opcode, instruction)
+    }
+
+    #[inline(always)]
+    fn try_execute_fast(&mut self, opcode: u16) -> Option<ExecuteResult<u32>> {
+        if opcode & 0xF100 == 0x7000 {
+            let register = DataRegister(((opcode >> 9) & 7) as u8);
+            return Some(Ok(self.moveq(opcode as u8 as i8, register)));
+        }
+
+        if (opcode & 0xF000) == 0x6000 {
+            let disp = opcode as u8 as i8;
+            let cond_bits = ((opcode >> 8) & 0xF) as u8;
+            if disp != 0 && cond_bits != 1 {
+                let pc = self.cpu.registers.pc;
+                if BranchCondition::from_nibble(cond_bits).check(self.cpu.registers.ccr) {
+                    return Some(self.jump_to_address(pc.wrapping_add(disp as i32 as u32)).map(|()| 10));
+                }
+                return Some(Ok(8));
+            }
+            return None;
+        }
+
+        if (opcode & 0xF0F8) == 0x50C8 {
+            let cond = BranchCondition::from_nibble(((opcode >> 8) & 0xF) as u8);
+            return Some(self.dbcc(cond, DataRegister((opcode & 7) as u8)));
+        }
+
+        if (opcode & 0xF030) == 0x5000 {
+            return self.quick_reg(opcode).map(Ok);
+        }
+
+        match opcode {
+            0x4E71 => Some(Ok(controlflow::nop())),
+            0x4E75 => Some(self.ret(false)),
+            _ => None,
+        }
     }
     pub(super) fn execute_decoded(
         &mut self,
@@ -359,6 +453,8 @@ impl<B: BusInterface> InstructionExecutor<'_, '_, B> {
         use Instruction::*;
         #[cfg(not(feature = "jit-runtime"))]
         let _ = initial_pc;
+        #[cfg(not(feature = "native-arm64"))]
+        let _ = opcode;
         #[cfg(feature = "native-arm64")]
         if let Some(native) = self.native.take() {
             let result = self.try_native_memory(native, opcode);

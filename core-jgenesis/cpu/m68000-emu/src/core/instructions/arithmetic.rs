@@ -170,6 +170,86 @@ pub(super) fn cmp_cycles_long_word(source: AddressingMode, dest: AddressingMode)
 }
 
 impl<B: BusInterface> InstructionExecutor<'_, '_, B> {
+    #[inline]
+    pub(super) fn quick_reg(&mut self, opcode: u16) -> Option<u32> {
+        let size_bits = (opcode >> 6) & 3;
+        if size_bits == 3 {
+            return None;
+        }
+        let is_sub = (opcode & 0x0100) != 0;
+        let q_raw = (opcode >> 9) & 7;
+        let q: u32 = if q_raw == 0 { 8 } else { u32::from(q_raw) };
+        let reg = (opcode & 7) as u8;
+
+        if (opcode & 0x0008) != 0 {
+            if size_bits == 0 {
+                // ADDQ.B / SUBQ.B do not support address direct destinations
+                return None;
+            }
+            let addr_reg = AddressRegister(reg);
+            let operand_l = addr_reg.read_from(&self.cpu.registers);
+            let result = if is_sub { operand_l.wrapping_sub(q) } else { operand_l.wrapping_add(q) };
+            addr_reg.write_long_word_to(&mut self.cpu.registers, result);
+            return Some(8);
+        }
+
+        let data_reg = DataRegister(reg);
+        let cycles = match size_bits {
+            0 => {
+                let operand_l = data_reg.read_from(&self.cpu.registers) as u8;
+                let (value, carry, overflow) = if is_sub {
+                    sub_bytes(operand_l, q as u8, false)
+                } else {
+                    add_bytes(operand_l, q as u8, false)
+                };
+                self.cpu.registers.ccr = ConditionCodes {
+                    carry,
+                    overflow,
+                    zero: value == 0,
+                    negative: value.sign_bit(),
+                    extend: carry,
+                };
+                data_reg.write_byte_to(&mut self.cpu.registers, value);
+                4
+            }
+            1 => {
+                let operand_l = data_reg.read_from(&self.cpu.registers) as u16;
+                let (value, carry, overflow) = if is_sub {
+                    sub_words(operand_l, q as u16, false)
+                } else {
+                    add_words(operand_l, q as u16, false)
+                };
+                self.cpu.registers.ccr = ConditionCodes {
+                    carry,
+                    overflow,
+                    zero: value == 0,
+                    negative: value.sign_bit(),
+                    extend: carry,
+                };
+                data_reg.write_word_to(&mut self.cpu.registers, value);
+                4
+            }
+            _ => {
+                let operand_l = data_reg.read_from(&self.cpu.registers);
+                let (value, carry, overflow) = if is_sub {
+                    sub_long_words(operand_l, q, false)
+                } else {
+                    add_long_words(operand_l, q, false)
+                };
+                self.cpu.registers.ccr = ConditionCodes {
+                    carry,
+                    overflow,
+                    zero: value == 0,
+                    negative: value.sign_bit(),
+                    extend: carry,
+                };
+                data_reg.write_long_word_to(&mut self.cpu.registers, value);
+                8
+            }
+        };
+        Some(cycles)
+    }
+
     fn read_byte_for_extend(
         &mut self,
         source: AddressingMode,
