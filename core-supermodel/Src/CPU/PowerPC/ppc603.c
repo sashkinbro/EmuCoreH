@@ -289,7 +289,7 @@ int ppc_execute(int cycles)
 		PPCDebug->CPUActive();
 #endif // SUPERMODEL_DEBUGGER
 
-	while( ppc.icount > 0 && !ppc.fatalError)
+	while( ppc.icount > 0 && __builtin_expect(!ppc.fatalError, 1))
 	{
 		ppc.pc = ppc.npc;
 		
@@ -398,14 +398,70 @@ int ppc_execute(int cycles)
 			case 50:	ppc_lfd(opcode); break;
 			case 52:	ppc_stfs(opcode); break;
 			case 54:	ppc_stfd(opcode); break;
-			case 59:	optable59[(opcode >> 1) & 0x3ff](opcode); break;
-			case 63:	optable63[(opcode >> 1) & 0x3ff](opcode); break;
+			case 59:
+			{
+				const UINT32 subop = (opcode >> 1) & 0x3ff;
+				switch (subop & 0x1F)
+				{
+					case 25:	ppc_fmulsx(opcode); break;
+					case 28:	ppc_fmsubsx(opcode); break;
+					case 29:	ppc_fmaddsx(opcode); break;
+					case 30:	ppc_fnmsubsx(opcode); break;
+					case 31:	ppc_fnmaddsx(opcode); break;
+					default:
+						switch (subop)
+						{
+							case 18:	ppc_fdivsx(opcode); break;
+							case 20:	ppc_fsubsx(opcode); break;
+							case 21:	ppc_faddsx(opcode); break;
+							case 22:	ppc_fsqrtsx(opcode); break;
+							case 24:	ppc_fresx(opcode); break;
+							default:	optable59[subop](opcode); break;
+						}
+						break;
+				}
+				break;
+			}
+			case 63:
+			{
+				const UINT32 subop = (opcode >> 1) & 0x3ff;
+				switch (subop & 0x1F)
+				{
+					case 23:	ppc_fselx(opcode); break;
+					case 25:	ppc_fmulx(opcode); break;
+					case 28:	ppc_fmsubx(opcode); break;
+					case 29:	ppc_fmaddx(opcode); break;
+					case 30:	ppc_fnmsubx(opcode); break;
+					case 31:	ppc_fnmaddx(opcode); break;
+					default:
+						switch (subop)
+						{
+							case 0:		ppc_fcmpu(opcode); break;
+							case 12:	ppc_frspx(opcode); break;
+							case 14:	ppc_fctiwx(opcode); break;
+							case 15:	ppc_fctiwzx(opcode); break;
+							case 18:	ppc_fdivx(opcode); break;
+							case 20:	ppc_fsubx(opcode); break;
+							case 21:	ppc_faddx(opcode); break;
+							case 22:	ppc_fsqrtx(opcode); break;
+							case 26:	ppc_frsqrtex(opcode); break;
+							case 32:	ppc_fcmpo(opcode); break;
+							case 40:	ppc_fnegx(opcode); break;
+							case 72:	ppc_fmrx(opcode); break;
+							case 136:	ppc_fnabsx(opcode); break;
+							case 264:	ppc_fabsx(opcode); break;
+							default:	optable63[subop](opcode); break;
+						}
+						break;
+				}
+				break;
+			}
 			default:	optable[opcode >> 26](opcode); break;
 		}
 
 		ppc.icount--;
 		
-		if (ppc.icount == ppc.dec_trigger_cycle)
+		if (__builtin_expect(ppc.icount == ppc.dec_trigger_cycle, 0))
 		{
 			ppc.interrupt_pending |= 0x2;
 			ppc603_check_interrupts();

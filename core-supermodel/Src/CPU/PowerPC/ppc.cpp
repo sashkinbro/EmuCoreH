@@ -287,9 +287,9 @@ typedef struct {
 static PPC_REGS ppc;
 static UINT32 ppc_rotate_mask[32][32];
 
-static void ppc_change_pc(UINT32 newpc)
+static inline void ppc_change_pc(UINT32 newpc)
 {
-	if (ppc.cur_fetch.start <= newpc && newpc <= ppc.cur_fetch.end)
+	if (__builtin_expect(ppc.cur_fetch.start <= newpc && newpc <= ppc.cur_fetch.end, 1))
 	{
 		ppc.op = &ppc.cur_fetch.ptr[(newpc-ppc.cur_fetch.start)/4];
 //		ppc.op = (UINT32 *)((void *)ppc.cur_fetch.ptr + (UINT32)(newpc - ppc.cur_fetch.start));
@@ -343,6 +343,12 @@ static inline UINT32 READ32(UINT32 address)
 
 static inline UINT64 READ64(UINT32 address)
 {
+	if (__builtin_expect((address & 3u) == 0 && address <= 0x007FFFF8u && ppc_fast_ram != nullptr, 1))
+	{
+		UINT32 hi = *(UINT32 *)&ppc_fast_ram[address];
+		UINT32 lo = *(UINT32 *)&ppc_fast_ram[address + 4];
+		return ((UINT64)hi << 32) | lo;
+	}
 	return Bus->Read64(address);
 }
 
@@ -378,6 +384,12 @@ static inline void WRITE32(UINT32 address, UINT32 data)
 
 static inline void WRITE64(UINT32 address, UINT64 data)
 {
+	if (__builtin_expect((address & 3u) == 0 && address <= 0x007FFFF8u && ppc_fast_ram != nullptr, 1))
+	{
+		*(UINT32 *)&ppc_fast_ram[address] = (UINT32)(data >> 32);
+		*(UINT32 *)&ppc_fast_ram[address + 4] = (UINT32)data;
+		return;
+	}
 	Bus->Write64(address,data);
 }
 

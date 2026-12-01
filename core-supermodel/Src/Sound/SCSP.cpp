@@ -331,7 +331,18 @@ struct _SCSP
 #endif
 
 	int ARTABLE[64], DRTABLE[64];
+	UINT32 ActiveMask;
 } SCSPs[MAX_SCSP],*SCSP=SCSPs;
+
+static inline void SCSP_UpdateActiveBit(_SLOT *slot, bool active)
+{
+	_SCSP *chip = (slot >= SCSPs[0].Slots && slot < SCSPs[0].Slots + 32) ? &SCSPs[0] : &SCSPs[1];
+	const UINT32 bit = 1u << (UINT32)(slot - chip->Slots);
+	if (active)
+		chip->ActiveMask |= bit;
+	else
+		chip->ActiveMask &= ~bit;
+}
 
 static signed short *RBUFDST;	//this points to where the sample will be stored in the RingBuf
 
@@ -568,6 +579,7 @@ void SCSP_StartSlot(_SLOT *slot)
 	UINT32 start_offset;
 
 	slot->active = 1;
+	SCSP_UpdateActiveBit(slot, true);
 	slot->Back = 0;
 	slot->nxt_addr = 1 << SHIFT;
 	slot->cur_addr = 0;
@@ -600,7 +612,10 @@ void SCSP_StopSlot(_SLOT *slot,int keyoff)
 //		return;
 	}
 	else
+	{
 		slot->active=0;
+		SCSP_UpdateActiveBit(slot, false);
+	}
 	slot->data[0]&=~0x800;
 	//DebugLog("KEYOFF2 %d",slot->slot);
 }
@@ -1085,7 +1100,10 @@ void SCSP_w8(unsigned int addr,unsigned char val)
 			else if (addr < 0x7C0)
 				((unsigned char *)SCSP->DSP.MADRS)[(addr - 0x780) ^ 1] = val;
 			else if (addr >= 0x800 && addr < 0xC00)
+			{
 				((unsigned char *)SCSP->DSP.MPRO)[(addr - 0x800) ^ 1] = val;
+				SCSP->DSP.DecodedValid = false;
+			}
 			else
 				int a = 1;
 			if (addr == 0xBF0)
@@ -1105,7 +1123,10 @@ void SCSP_w8(unsigned int addr,unsigned char val)
 			else if (addr < 0x800)
 				((unsigned char *)SCSP->DSP.MADRS)[(addr - 0x7c0) ^ 1] = val;
 			else if (addr < 0xC00)
+			{
 				((unsigned char *)SCSP->DSP.MPRO)[(addr - 0x800) ^ 1] = val;
+				SCSP->DSP.DecodedValid = false;
+			}
 			else
 				int a = 1;
 			if (addr == 0xBF0)
@@ -1152,7 +1173,10 @@ void SCSP_w16(unsigned int addr,unsigned short val)
 			else if (addr < 0x800)
 				*(unsigned short *) &(SCSP->DSP.MADRS[(addr - 0x780) / 2]) = val;
 			else if (addr < 0xC00)
+			{
 				*(unsigned short *) &(SCSP->DSP.MPRO[(addr - 0x800) / 2]) = val;
+				SCSP->DSP.DecodedValid = false;
+			}
 			else
 				int a = 1;
 			if (addr == 0xBF0)
@@ -1172,6 +1196,7 @@ void SCSP_w16(unsigned int addr,unsigned short val)
 			else if (addr < 0xC00)
 			{
 				*((UINT16 *)(SCSP->DSP.MPRO + (addr - 0x800) / 2)) = val;
+				SCSP->DSP.DecodedValid = false;
 			}
 			else
 				int a = 1;
@@ -1220,7 +1245,10 @@ void SCSP_w32(unsigned int addr,unsigned int val)
 			else if (addr < 0x800) // MADRS is mirrored twice
 				*(unsigned int *) &(SCSP->DSP.MADRS[(addr-0x7c0)/2]) = val;
 			else if(addr<0xC00)
+			{
 				*(unsigned int *) &(SCSP->DSP.MPRO[(addr-0x800)/2])=val;
+				SCSP->DSP.DecodedValid = false;
+			}
 			else
 				int a=1;
 			if(addr==0xBF0)
@@ -1572,6 +1600,8 @@ void SCSP_DoMasterSamples(int nsamples)
 	balance /= 100.0f;
 	float masterBalance = 1.0f + balance;
 	float slaveBalance = 1.0f - balance;
+	const bool unitBalance = (masterBalance == 1.0f && slaveBalance == 1.0f);
+	const int efShift = legacySound ? 0xe : 0xd;
 	signed short* buffl, * buffr;
 	signed short* bufrl, * bufrr;
 
@@ -1590,6 +1620,60 @@ void SCSP_DoMasterSamples(int nsamples)
 		signed int smpfl = 0, smpfr = 0;
 		signed int smprl = 0, smprr = 0;
 
+#if !FM_DELAY
+		{
+			const UINT32 base0 = SCSPs[0].BUFPTR;
+			UINT32 m0 = SCSPs[0].ActiveMask;
+			while (m0)
+			{
+				const int activeSlot = __builtin_ctz(m0);
+				m0 &= m0 - 1;
+				SCSPs[0].BUFPTR = (base0 + activeSlot) & 63;
+				RBUFDST = SCSPs[0].RINGBUF + SCSPs[0].BUFPTR;
+				_SLOT *slot = SCSPs[0].Slots + activeSlot;
+				const signed int rawSample = SCSP_UpdateSlot(slot);
+				const signed int sample = unitBalance ? rawSample : (int)(masterBalance * (float)rawSample);
+				UINT16 Enc = ((TL(slot)) << 0x0) | ((IMXL(slot)) << 0xd);
+				SCSPDSP_SetSample(&SCSPs[0].DSP, (sample * LPANTABLE[Enc]) >> (SHIFT - 2), ISEL(slot), IMXL(slot));
+				Enc = ((TL(slot)) << 0x0) | ((DIPAN(slot)) << 0x8) | ((DISDL(slot)) << 0xd);
+#ifdef RB_VOLUME
+				smpfl += (sample * volume[TL(slot) + pan_left[DIPAN(slot)]]) >> 17;
+				smpfr += (sample * volume[TL(slot) + pan_right[DIPAN(slot)]]) >> 17;
+#else
+				smpfl += (sample * LPANTABLE[Enc]) >> SHIFT;
+				smpfr += (sample * RPANTABLE[Enc]) >> SHIFT;
+#endif
+			}
+			SCSPs[0].BUFPTR = (base0 + 32) & 63;
+
+			if (HasSlaveSCSP)
+			{
+				const UINT32 base1 = SCSPs[1].BUFPTR;
+				UINT32 m1 = SCSPs[1].ActiveMask;
+				while (m1)
+				{
+					const int activeSlot = __builtin_ctz(m1);
+					m1 &= m1 - 1;
+					SCSPs[1].BUFPTR = (base1 + activeSlot) & 63;
+					RBUFDST = SCSPs[1].RINGBUF + SCSPs[1].BUFPTR;
+					_SLOT *slot = SCSPs[1].Slots + activeSlot;
+					const signed int rawSample = SCSP_UpdateSlot(slot);
+					const signed int sample = unitBalance ? rawSample : (int)(slaveBalance * (float)rawSample);
+					UINT16 Enc = ((TL(slot)) << 0x0) | ((IMXL(slot)) << 0xd);
+					SCSPDSP_SetSample(&SCSPs[1].DSP, (sample * LPANTABLE[Enc]) >> (SHIFT - 2), ISEL(slot), IMXL(slot));
+					Enc = ((TL(slot)) << 0x0) | ((DIPAN(slot)) << 0x8) | ((DISDL(slot)) << 0xd);
+#ifdef RB_VOLUME
+					smprl += (sample * volume[TL(slot) + pan_left[DIPAN(slot)]]) >> 17;
+					smprr += (sample * volume[TL(slot) + pan_right[DIPAN(slot)]]) >> 17;
+#else
+					smprl += (sample * LPANTABLE[Enc]) >> SHIFT;
+					smprr += (sample * RPANTABLE[Enc]) >> SHIFT;
+#endif
+				}
+				SCSPs[1].BUFPTR = (base1 + 32) & 63;
+			}
+		}
+#else
 		for (sl = 0; sl < 32; ++sl)
 		{
 #if FM_DELAY
@@ -1667,51 +1751,33 @@ void SCSP_DoMasterSamples(int nsamples)
 			}
 
 	}
+#endif
 
 		SCSPDSP_Step(&SCSPs[0].DSP);
 		if (HasSlaveSCSP)
 			SCSPDSP_Step(&SCSPs[1].DSP);
 
-		//		smpl=0;
-		//		smpr=0;
 		for (i = 0; i < 16; ++i)
 		{
 			_SLOT *slot = SCSPs[0].Slots + i;
-			if (legacySound == true) {
-				if (EFSDL(slot))
-				{
-					// For legacy option, 14 is the most reasonable value I can set at the moment for the EFSDL slot. - Paul
-					UINT16 Enc = ((EFPAN(slot)) << 0x8) | ((EFSDL(slot)) << 0xe);
-					smpfl += (int)(masterBalance*(float)(((SCSPs[0].DSP.EFREG[i] * LPANTABLE[Enc]) >> SHIFT)));
-					smpfr += (int)(masterBalance*(float)(((SCSPs[0].DSP.EFREG[i] * RPANTABLE[Enc]) >> SHIFT)));
-				}
-				if (HasSlaveSCSP)
-				{
-					_SLOT *slot = SCSPs[1].Slots + i;
-					if (EFSDL(slot))
-					{
-						UINT16 Enc = ((EFPAN(slot)) << 0x8) | ((EFSDL(slot)) << 0xe);
-						smprl += (int)(slaveBalance*(float)(((SCSPs[1].DSP.EFREG[i] * LPANTABLE[Enc]) >> SHIFT)));
-						smprr += (int)(slaveBalance*(float)(((SCSPs[1].DSP.EFREG[i] * RPANTABLE[Enc]) >> SHIFT)));
-					}
-				}
+			if (EFSDL(slot))
+			{
+				UINT16 Enc = ((EFPAN(slot)) << 0x8) | ((EFSDL(slot)) << efShift);
+				const INT32 l = (SCSPs[0].DSP.EFREG[i] * LPANTABLE[Enc]) >> SHIFT;
+				const INT32 r = (SCSPs[0].DSP.EFREG[i] * RPANTABLE[Enc]) >> SHIFT;
+				smpfl += unitBalance ? l : (int)(masterBalance * (float)l);
+				smpfr += unitBalance ? r : (int)(masterBalance * (float)r);
 			}
-			else {
+			if (HasSlaveSCSP)
+			{
+				_SLOT *slot = SCSPs[1].Slots + i;
 				if (EFSDL(slot))
 				{
-					UINT16 Enc = ((EFPAN(slot)) << 0x8) | ((EFSDL(slot)) << 0xd);
-					smpfl += (int)(masterBalance*(float)(((SCSPs[0].DSP.EFREG[i] * LPANTABLE[Enc]) >> SHIFT)));
-					smpfr += (int)(masterBalance*(float)(((SCSPs[0].DSP.EFREG[i] * RPANTABLE[Enc]) >> SHIFT)));
-				}
-				if (HasSlaveSCSP)
-				{
-					_SLOT *slot = SCSPs[1].Slots + i;
-					if (EFSDL(slot))
-					{
-						UINT16 Enc = ((EFPAN(slot)) << 0x8) | ((EFSDL(slot)) << 0xd);
-						smprl += (int)(slaveBalance*(float)(((SCSPs[1].DSP.EFREG[i] * LPANTABLE[Enc]) >> SHIFT)));
-						smprr += (int)(slaveBalance*(float)(((SCSPs[1].DSP.EFREG[i] * RPANTABLE[Enc]) >> SHIFT)));
-					}
+					UINT16 Enc = ((EFPAN(slot)) << 0x8) | ((EFSDL(slot)) << efShift);
+					const INT32 l = (SCSPs[1].DSP.EFREG[i] * LPANTABLE[Enc]) >> SHIFT;
+					const INT32 r = (SCSPs[1].DSP.EFREG[i] * RPANTABLE[Enc]) >> SHIFT;
+					smprl += unitBalance ? l : (int)(slaveBalance * (float)l);
+					smprr += unitBalance ? r : (int)(slaveBalance * (float)r);
 				}
 			}
 		}
@@ -2109,6 +2175,7 @@ void SCSP_LoadState(CBlockFile *StateFile)
 #endif
 		
 		// Load each slot
+		SCSPs[i].ActiveMask = 0;
 		for (int j = 0; j < 32; j++)
 		{
 			UINT64	baseOffset;
@@ -2116,6 +2183,8 @@ void SCSP_LoadState(CBlockFile *StateFile)
 			
 			StateFile->Read(SCSPs[i].Slots[j].datab, sizeof(SCSPs[i].Slots[j].datab));
 			StateFile->Read(&(SCSPs[i].Slots[j].active), sizeof(SCSPs[i].Slots[j].active));
+			if (SCSPs[i].Slots[j].active)
+				SCSPs[i].ActiveMask |= (1u << j);
 			StateFile->Read(&baseOffset, sizeof(baseOffset));
 			SCSPs[i].Slots[j].base = &(SCSPs[i].SCSPRAM[baseOffset&0xFFFFF]);	// clamp to 1 MB
 			StateFile->Read(&(SCSPs[i].Slots[j].cur_addr), sizeof(SCSPs[i].Slots[j].cur_addr));
@@ -2164,6 +2233,7 @@ void SCSP_LoadState(CBlockFile *StateFile)
 		StateFile->Read(SCSPs[i].DSP.EFREG, sizeof(SCSPs[i].DSP.EFREG));
 		StateFile->Read(&(SCSPs[i].DSP.Stopped), sizeof(SCSPs[i].DSP.Stopped));
 		StateFile->Read(&(SCSPs[i].DSP.LastStep), sizeof(SCSPs[i].DSP.LastStep));
+		SCSPs[i].DSP.DecodedValid = false;
 	}
 	s_lastCycleRemainder = 0;
 	if (OKAY == StateFile->FindBlock("SCSP Timing"))

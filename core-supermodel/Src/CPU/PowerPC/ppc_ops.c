@@ -854,7 +854,18 @@ static void ppc_mfmsr(UINT32 op)
 
 static void ppc_mfspr(UINT32 op)
 {
-	REG(RT) = ppc_get_spr(SPR);
+	const int spr = SPR;
+	if (__builtin_expect(spr == SPR_LR, 1))
+	{
+		REG(RT) = LR;
+		return;
+	}
+	if (__builtin_expect(spr == SPR_CTR, 1))
+	{
+		REG(RT) = CTR;
+		return;
+	}
+	REG(RT) = ppc_get_spr(spr);
 }
 
 static void ppc_mtcrf(UINT32 op)
@@ -879,7 +890,19 @@ static void ppc_mtmsr(UINT32 op)
 
 static void ppc_mtspr(UINT32 op)
 {
-	ppc_set_spr(SPR, REG(RS));
+	const int spr = SPR;
+	const UINT32 val = REG(RS);
+	if (__builtin_expect(spr == SPR_LR, 1))
+	{
+		LR = val;
+		return;
+	}
+	if (__builtin_expect(spr == SPR_CTR, 1))
+	{
+		CTR = val;
+		return;
+	}
+	ppc_set_spr(spr, val);
 }
 
 static void ppc_mulhwx(UINT32 op)

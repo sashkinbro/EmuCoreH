@@ -200,7 +200,47 @@ void SCSPDSP_Init(_SCSPDSP *DSP)
 	memset(DSP, 0, sizeof(_SCSPDSP));
 	DSP->RBL = (8 * 1024); // Initial RBL is 0
 	DSP->Stopped = 1;
+	DSP->DecodedValid = false;
 }
+
+void SCSPDSP_Decode(_SCSPDSP *DSP)
+{
+	for (int step = 0; step < DSP->LastStep; ++step)
+	{
+		const UINT16 *IPtr = DSP->MPRO + step * 4;
+		_SCSPDSPDecodedStep &ds = DSP->Decoded[step];
+		ds.tra = (IPtr[0] >> 8) & 0x7F;
+		ds.twa = (IPtr[0] >> 0) & 0x7F;
+		ds.ysel = (IPtr[1] >> 13) & 0x03;
+		ds.ira = (IPtr[1] >> 6) & 0x3F;
+		ds.iwa = (IPtr[1] >> 0) & 0x1F;
+		ds.ewa = (IPtr[2] >> 8) & 0x0F;
+		ds.shift = (IPtr[2] >> 4) & 0x03;
+		ds.coef = (IPtr[3] >> 9) & 0x3F;
+		ds.masa = (IPtr[3] >> 2) & 0x1F;
+
+		UINT16 flags = 0;
+		if ((IPtr[0] >> 7) & 1) flags |= SCSPDSP_F_TWT;
+		if ((IPtr[1] >> 15) & 1) flags |= SCSPDSP_F_XSEL;
+		if ((IPtr[1] >> 5) & 1) flags |= SCSPDSP_F_IWT;
+		if ((IPtr[2] >> 15) & 1) flags |= SCSPDSP_F_TABLE;
+		if ((IPtr[2] >> 14) & 1) flags |= SCSPDSP_F_MWT;
+		if ((IPtr[2] >> 13) & 1) flags |= SCSPDSP_F_MRD;
+		if ((IPtr[2] >> 12) & 1) flags |= SCSPDSP_F_EWT;
+		if ((IPtr[2] >> 7) & 1) flags |= SCSPDSP_F_ADRL;
+		if ((IPtr[2] >> 6) & 1) flags |= SCSPDSP_F_FRCL;
+		if ((IPtr[2] >> 3) & 1) flags |= SCSPDSP_F_YRL;
+		if ((IPtr[2] >> 2) & 1) flags |= SCSPDSP_F_NEGB;
+		if ((IPtr[2] >> 1) & 1) flags |= SCSPDSP_F_ZERO;
+		if ((IPtr[2] >> 0) & 1) flags |= SCSPDSP_F_BSEL;
+		if ((IPtr[3] >> 15) & 1) flags |= SCSPDSP_F_NOFL;
+		if ((IPtr[3] >> 1) & 1) flags |= SCSPDSP_F_ADREB;
+		if ((IPtr[3] >> 0) & 1) flags |= SCSPDSP_F_NXADR;
+		ds.flags = flags;
+	}
+	DSP->DecodedValid = true;
+}
+
 //#ifndef DYNDSP
 void SCSPDSP_Step(_SCSPDSP *DSP)
 {
@@ -220,59 +260,23 @@ void SCSPDSP_Step(_SCSPDSP *DSP)
 	if (DSP->Stopped)
 		return;
 
+	if (__builtin_expect(!DSP->DecodedValid, 0))
+		SCSPDSP_Decode(DSP);
+
 	memset(DSP->EFREG, 0, 2 * 16);
 	for (step = 0; step </*128*/DSP->LastStep; ++step)
 	{
-		UINT16 *IPtr = DSP->MPRO + step * 4;
-
-		//		if(IPtr[0]==0 && IPtr[1]==0 && IPtr[2]==0 && IPtr[3]==0)
-		//			break;
-
-		UINT32 TRA = (IPtr[0] >> 8) & 0x7F;
-		UINT32 TWT = (IPtr[0] >> 7) & 0x01;
-		UINT32 TWA = (IPtr[0] >> 0) & 0x7F;
-
-		UINT32 XSEL = (IPtr[1] >> 15) & 0x01;
-		UINT32 YSEL = (IPtr[1] >> 13) & 0x03;
-		UINT32 IRA = (IPtr[1] >> 6) & 0x3F;
-		UINT32 IWT = (IPtr[1] >> 5) & 0x01;
-		UINT32 IWA = (IPtr[1] >> 0) & 0x1F;
-
-		UINT32 TABLE = (IPtr[2] >> 15) & 0x01;
-		UINT32 MWT = (IPtr[2] >> 14) & 0x01;
-		UINT32 MRD = (IPtr[2] >> 13) & 0x01;
-		UINT32 EWT = (IPtr[2] >> 12) & 0x01;
-		UINT32 EWA = (IPtr[2] >> 8) & 0x0F;
-		UINT32 ADRL = (IPtr[2] >> 7) & 0x01;
-		UINT32 FRCL = (IPtr[2] >> 6) & 0x01;
-		UINT32 SHIFT = (IPtr[2] >> 4) & 0x03;
-		UINT32 YRL = (IPtr[2] >> 3) & 0x01;
-		UINT32 NEGB = (IPtr[2] >> 2) & 0x01;
-		UINT32 ZERO = (IPtr[2] >> 1) & 0x01;
-		UINT32 BSEL = (IPtr[2] >> 0) & 0x01;
-
-		UINT32 NOFL = (IPtr[3] >> 15) & 0x01;	//????
-		UINT32 COEF = (IPtr[3] >> 9) & 0x3f;
-
-		UINT32 MASA = (IPtr[3] >> 2) & 0x1f;	//???
-		UINT32 ADREB = (IPtr[3] >> 1) & 0x01;
-		UINT32 NXADR = (IPtr[3] >> 0) & 0x01;
+		const _SCSPDSPDecodedStep &ds = DSP->Decoded[step];
+		const UINT32 flags = ds.flags;
+		const UINT32 IRA = ds.ira;
+		const UINT32 SHIFT = ds.shift;
 
 		INT64 v;
 
-		//operations are done at 24 bit precision
-#if 0
-		if (MASA)
-			int a = 1;
-		if (NOFL)
-			int a = 1;
-#endif
 		//INPUTS RW
-// colmns97 hits this
-//		assert(IRA<0x32);
 		if (IRA >= 0x32)
 			return;
-		if (XSEL || YRL || (ADRL && SHIFT != 3))
+		if ((flags & (SCSPDSP_F_XSEL | SCSPDSP_F_YRL)) || ((flags & SCSPDSP_F_ADRL) && SHIFT != 3))
 		{
 			if (IRA <= 0x1f)
 				INPUTS = DSP->MEMS[IRA];
@@ -285,8 +289,9 @@ void SCSPDSP_Step(_SCSPDSP *DSP)
 			INPUTS >>= 8;
 		}
 
-		if (IWT)
+		if (flags & SCSPDSP_F_IWT)
 		{
+			const UINT32 IWA = ds.iwa;
 			DSP->MEMS[IWA] = MEMVAL;  //MEMVAL was selected in previous MRD
 			if (IRA == IWA)
 				INPUTS = MEMVAL;
@@ -294,47 +299,50 @@ void SCSPDSP_Step(_SCSPDSP *DSP)
 
 		//Operand sel
 		//B
-		if (!ZERO)
+		if (!(flags & SCSPDSP_F_ZERO))
 		{
-			if (BSEL)
+			if (flags & SCSPDSP_F_BSEL)
 				B = ACC;
 			else
 			{
-				B = DSP->TEMP[(TRA + DSP->DEC) & 0x7F];
+				B = DSP->TEMP[(ds.tra + DSP->DEC) & 0x7F];
 				B <<= 8;
 				B >>= 8;
-				//if(B&0x00800000)
-				//	B|=0xFF000000;  //Sign extend
 			}
-			if (NEGB)
+			if (flags & SCSPDSP_F_NEGB)
 				B = 0 - B;
 		}
 		else
 			B = 0;
 
 		//X
-		if (XSEL)
+		if (flags & SCSPDSP_F_XSEL)
 			X = INPUTS;
 		else
 		{
-			X = DSP->TEMP[(TRA + DSP->DEC) & 0x7F];
+			X = DSP->TEMP[(ds.tra + DSP->DEC) & 0x7F];
 			X <<= 8;
 			X >>= 8;
-			//if(X&0x00800000)
-			//	X|=0xFF000000;
 		}
 
 		//Y
-		if (YSEL == 0)
+		switch (ds.ysel)
+		{
+		case 0:
 			Y = FRC_REG;
-		else if (YSEL == 1)
-			Y = DSP->COEF[COEF] >> 3;   //COEF is 16 bits
-		else if (YSEL == 2)
+			break;
+		case 1:
+			Y = DSP->COEF[ds.coef] >> 3;   //COEF is 16 bits
+			break;
+		case 2:
 			Y = (Y_REG >> 11) & 0x1FFF;
-		else if (YSEL == 3)
+			break;
+		default:
 			Y = (Y_REG >> 4) & 0x0FFF;
+			break;
+		}
 
-		if (YRL)
+		if (flags & SCSPDSP_F_YRL)
 			Y_REG = INPUTS;
 
 		//Shifter
@@ -359,33 +367,25 @@ void SCSPDSP_Step(_SCSPDSP *DSP)
 			SHIFTED = ACC * 2;
 			SHIFTED <<= 8;
 			SHIFTED >>= 8;
-			//SHIFTED&=0x00FFFFFF;
-			//if(SHIFTED&0x00800000)
-			//	SHIFTED|=0xFF000000;
 		}
-		else if (SHIFT == 3)
+		else
 		{
 			SHIFTED = ACC;
 			SHIFTED <<= 8;
 			SHIFTED >>= 8;
-			//SHIFTED&=0x00FFFFFF;
-			//if(SHIFTED&0x00800000)
-			//	SHIFTED|=0xFF000000;
 		}
 
 		//ACCUM
 		Y <<= 19;
 		Y >>= 19;
-		//if(Y&0x1000)
-		//	Y|=0xFFFFF000;
 
 		v = (((INT64)X*(INT64)Y) >> 12);
 		ACC = (int)v + B;
 
-		if (TWT)
-			DSP->TEMP[(TWA + DSP->DEC) & 0x7F] = SHIFTED;
+		if (flags & SCSPDSP_F_TWT)
+			DSP->TEMP[(ds.twa + DSP->DEC) & 0x7F] = SHIFTED;
 
-		if (FRCL)
+		if (flags & SCSPDSP_F_FRCL)
 		{
 			if (SHIFT == 3)
 				FRC_REG = SHIFTED & 0x0FFF;
@@ -393,38 +393,38 @@ void SCSPDSP_Step(_SCSPDSP *DSP)
 				FRC_REG = (SHIFTED >> 11) & 0x1FFF;
 		}
 
-		if ((step & 1) && (MRD || MWT))
+		if ((step & 1) && (flags & (SCSPDSP_F_MRD | SCSPDSP_F_MWT)))
 		{
-			ADDR = DSP->MADRS[MASA];
-			if (!TABLE)
+			ADDR = DSP->MADRS[ds.masa];
+			if (!(flags & SCSPDSP_F_TABLE))
 				ADDR += DSP->DEC;
-			if (ADREB)
+			if (flags & SCSPDSP_F_ADREB)
 				ADDR += ADRS_REG & 0x0FFF;
-			if (NXADR)
+			if (flags & SCSPDSP_F_NXADR)
 				ADDR++;
-			if (!TABLE)
+			if (!(flags & SCSPDSP_F_TABLE))
 				ADDR &= DSP->RBL - 1;
 			else
 				ADDR &= 0xFFFF;
 			ADDR += DSP->RBP << 12;
 			if (ADDR > 0x7ffff) ADDR = 0;
-			if (MRD) //memory only allowed on odd? DoA inserts NOPs on even
+			if (flags & SCSPDSP_F_MRD) //memory only allowed on odd? DoA inserts NOPs on even
 			{
-				if (NOFL)
+				if (flags & SCSPDSP_F_NOFL)
 					MEMVAL = DSP->SCSPRAM[ADDR] << 8;
 				else
 					MEMVAL = UNPACK(DSP->SCSPRAM[ADDR]);
 			}
-			if (MWT)
+			if (flags & SCSPDSP_F_MWT)
 			{
-				if (NOFL)
+				if (flags & SCSPDSP_F_NOFL)
 					DSP->SCSPRAM[ADDR] = SHIFTED >> 8;
 				else
 					DSP->SCSPRAM[ADDR] = PACK(SHIFTED);
 			}
 		}
 
-		if (ADRL)
+		if (flags & SCSPDSP_F_ADRL)
 		{
 			if (SHIFT == 3)
 				ADRS_REG = (SHIFTED >> 12) & 0xFFF;
@@ -432,8 +432,8 @@ void SCSPDSP_Step(_SCSPDSP *DSP)
 				ADRS_REG = (INPUTS >> 16);
 		}
 
-		if (EWT)
-			DSP->EFREG[EWA] += SHIFTED >> 8;
+		if (flags & SCSPDSP_F_EWT)
+			DSP->EFREG[ds.ewa] += SHIFTED >> 8;
 
 	}
 	--DSP->DEC;
@@ -460,6 +460,7 @@ void SCSPDSP_Start(_SCSPDSP *DSP)
 			break;
 	}
 	DSP->LastStep = i + 1;
+	SCSPDSP_Decode(DSP);
 
 #ifdef DYNDSP
 	SCSPDSP_Recompile(DSP);

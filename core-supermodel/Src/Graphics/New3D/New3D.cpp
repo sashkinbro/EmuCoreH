@@ -55,6 +55,7 @@ CNew3D::CNew3D(const Util::Config::Node &config, const std::string& gameName, Sc
 	m_new3dAccurate = config["New3DAccurate"].ValueAsDefault<bool>(false);
 	m_numPolyVerts	= 3;
 	m_primType		= GL_TRIANGLES;
+	m_cullingStack.reserve(64);
 
 #ifndef __ANDROID__
 	if (config["QuadRendering"].ValueAs<bool>()) {
@@ -722,30 +723,37 @@ bool CNew3D::DrawModel(UINT32 modelAddr)
 	// get the last model in the array
 	m = &m_nodes.back().models.back();
 
-	if (IsVROMModel(modelAddr) && !IsDynamicModel((UINT32*)modelAddress)) {
+	if (IsVROMModel(modelAddr)) {
 
-		// try to find meshes in the rom cache
-
-		m->meshes = m_romMap[modelAddr];	// will create an entry with a null pointer if empty
-
-		if (m->meshes) {
-			cached = true;
+		// Consult VROM cache before scanning polygon headers for palettes.
+		// nullptr marks a known dynamic VROM model so IsDynamicModel is skipped on future frames.
+		auto it = m_romMap.find(modelAddr);
+		if (it != m_romMap.end()) {
+			if (it->second) {
+				m->meshes = it->second;
+				cached = true;
+				m->dynamic = false;
+			}
+			else {
+				m->meshes = std::make_shared<std::vector<Mesh>>();
+			}
+		}
+		else if (!IsDynamicModel((UINT32*)modelAddress)) {
+			m->meshes = std::make_shared<std::vector<Mesh>>();
+			m_romMap.emplace(modelAddr, m->meshes);
+			m->dynamic = false;
 		}
 		else {
+			m_romMap.emplace(modelAddr, nullptr);
 			m->meshes = std::make_shared<std::vector<Mesh>>();
-			m_romMap[modelAddr] = m->meshes;		// store meshes in our rom map here
 		}
-
-		m->dynamic = false;
 	}
 	else {
 		m->meshes = std::make_shared<std::vector<Mesh>>();
 	}
 
 	// copy current model matrix
-	for (int i = 0; i < 16; i++) {
-		m->modelMat[i] = m_modelMat.currentMatrix[i];
-	}
+	memcpy(m->modelMat, m_modelMat.currentMatrix, sizeof(m->modelMat));
 
 	// update texture offsets
 	m->textureOffsetX = m_nodeAttribs.currentTexOffsetX;
@@ -788,16 +796,19 @@ void CNew3D::DescendCullingNode(UINT32 addr)
 	struct CullingStackGuard
 	{
 		CNew3D &owner;
-		UINT32 addr;
 		bool active;
 		CullingStackGuard(CNew3D &owner, UINT32 addr)
-			: owner(owner), addr(addr), active(owner.m_cullingStack.insert(addr).second)
+			: owner(owner),
+			  active(std::find(owner.m_cullingStack.begin(), owner.m_cullingStack.end(), addr) == owner.m_cullingStack.end())
 		{
+			if (active) {
+				owner.m_cullingStack.push_back(addr);
+			}
 		}
 		~CullingStackGuard()
 		{
 			if (active) {
-				owner.m_cullingStack.erase(addr);
+				owner.m_cullingStack.pop_back();
 			}
 		}
 	} guard(*this, nodeAddr);

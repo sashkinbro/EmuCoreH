@@ -34,6 +34,39 @@
 //#define DYNDSP
 #define DYNOPT	1		//set to 1 to enable optimization of recompiler
 
+enum
+{
+	SCSPDSP_F_TWT   = 1u << 0,
+	SCSPDSP_F_XSEL  = 1u << 1,
+	SCSPDSP_F_IWT   = 1u << 2,
+	SCSPDSP_F_TABLE = 1u << 3,
+	SCSPDSP_F_MWT   = 1u << 4,
+	SCSPDSP_F_MRD   = 1u << 5,
+	SCSPDSP_F_EWT   = 1u << 6,
+	SCSPDSP_F_ADRL  = 1u << 7,
+	SCSPDSP_F_FRCL  = 1u << 8,
+	SCSPDSP_F_YRL   = 1u << 9,
+	SCSPDSP_F_NEGB  = 1u << 10,
+	SCSPDSP_F_ZERO  = 1u << 11,
+	SCSPDSP_F_BSEL  = 1u << 12,
+	SCSPDSP_F_NOFL  = 1u << 13,
+	SCSPDSP_F_ADREB = 1u << 14,
+	SCSPDSP_F_NXADR = 1u << 15
+};
+
+struct _SCSPDSPDecodedStep
+{
+	UINT16 flags;
+	UINT8 tra;
+	UINT8 twa;
+	UINT8 ysel;
+	UINT8 ira;
+	UINT8 iwa;
+	UINT8 ewa;
+	UINT8 shift;
+	UINT8 coef;
+	UINT8 masa;
+};
 
 //the DSP Context
 struct _SCSPDSP
@@ -77,9 +110,14 @@ struct _SCSPDSP
 
 	void (*DoSteps)();
 #endif
+
+	// Host-only pre-decoded MPRO microcode (not serialized in save states)
+	_SCSPDSPDecodedStep Decoded[128];
+	bool DecodedValid;
 };
 
 void SCSPDSP_Init(_SCSPDSP *DSP);
+void SCSPDSP_Decode(_SCSPDSP *DSP);
 void SCSPDSP_SetSample(_SCSPDSP *DSP,INT32 sample,int SEL,int MXL);
 void SCSPDSP_Step(_SCSPDSP *DSP);
 void SCSPDSP_Start(_SCSPDSP *DSP);
