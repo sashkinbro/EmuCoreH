@@ -114,8 +114,8 @@ androidComponents.onVariants { variant ->
         ndkDirectory.set(androidComponents.sdkComponents.ndkDirectory)
         ndkVersion.set(ndkRevision)
         hostTag.set(hostTagValue)
-        // QA only: e.g. -Pjgenesis.features=jit-preview builds the experimental native backend.
-        cargoFeatures.set(providers.gradleProperty("jgenesis.features").orElse(""))
+        // Ship the AArch64 SH-2 JIT backend by default; override via -Pjgenesis.features=...
+        cargoFeatures.set(providers.gradleProperty("jgenesis.features").orElse("sh2-jit-arm64"))
         pgoMode.set(providers.gradleProperty("jgenesis.pgo").orElse("use"))
         pgoProfile.from(layout.projectDirectory.file("pgo/jgenesis.profdata"))
         rustToolchain.set(providers.gradleProperty("jgenesis.rustToolchain").orElse(if (windowsHost) "1.98.1-x86_64-pc-windows-gnu" else "1.98.1"))
