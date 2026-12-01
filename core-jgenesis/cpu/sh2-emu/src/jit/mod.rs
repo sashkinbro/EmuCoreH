@@ -80,7 +80,7 @@ pub fn set_jit_native(enabled: bool) {
 
 /// Threaded runs of a block before it is compiled
 #[cfg(any(test, feature = "jit-arm64"))]
-const COMPILE_AFTER_R0: u16 = if cfg!(test) { 1 } else { 8 };
+const COMPILE_AFTER_R0: u16 = if cfg!(test) { 1 } else { 12 };
 #[cfg(any(test, feature = "jit-arm64"))]
 const COMPILE_AFTER_R6: u16 = if cfg!(test) { 1 } else { 16 };
 
@@ -281,6 +281,15 @@ impl JitCache {
     #[inline(always)]
     fn sync_pool(&mut self) {
         let meta = arena::pool::pool_meta();
+        if self.pool_id != meta.id || self.pool_gen != meta.epoch || (self.enter_stub == 0 && meta.enter != 0) {
+            self.sync_pool_slow(meta);
+        }
+    }
+
+    #[cfg(any(test, feature = "jit-arm64"))]
+    #[cold]
+    #[inline(never)]
+    fn sync_pool_slow(&mut self, meta: arena::pool::PoolMeta) {
         if self.pool_id != meta.id || self.pool_gen != meta.epoch {
             for block in &mut self.table {
                 block.entry = 0;
@@ -460,7 +469,7 @@ impl Sh2 {
         let _ = bus;
     }
 
-    #[inline]
+    #[inline(never)]
     pub(crate) fn execute_jit<Bus: BusInterface>(&mut self, ticks: u64, bus: &mut Bus) {
         #[cfg(feature = "jit-verify")]
         if verify::verify_enabled() {
@@ -821,15 +830,17 @@ impl Sh2 {
         let mut found = None;
         let mut linked = false;
         if let Some((from, from_version, link)) = prev {
-            let l = self.jit.table[from].links[usize::from(link)];
-            if l.pc == pc {
-                let target = &self.jit.table[usize::from(l.slot)];
-                if target.version == l.version && target.n != 0 && target.start == pc {
-                    found = Some(usize::from(l.slot));
-                    linked = true;
+            let src = &self.jit.table[from];
+            if src.version == from_version {
+                let l = src.links[usize::from(link)];
+                if l.pc == pc {
+                    let target = &self.jit.table[usize::from(l.slot)];
+                    if target.version == l.version && target.n != 0 && target.start == pc {
+                        found = Some(usize::from(l.slot));
+                        linked = true;
+                    }
                 }
             }
-            let _ = from_version;
         }
 
         let code_gen = self.cache.code_gen();

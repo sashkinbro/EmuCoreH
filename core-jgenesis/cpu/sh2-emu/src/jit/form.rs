@@ -71,36 +71,40 @@ const EMPTY_LINE: LineRef = LineRef {
     _pad: 0,
 };
 
+#[repr(C)]
 #[derive(Clone, Debug)]
 pub(crate) struct Block {
+    // First 64-byte cache line: hot fields touched by native chaining & dispatch
+    /// Compiled code entry (0 = none)
+    #[cfg_attr(not(any(test, feature = "jit-arm64")), allow(dead_code))]
+    pub(crate) entry: usize,
+    /// Native chaining records of links 0 and 1 (read by compiled code)
+    #[cfg(any(test, feature = "jit-arm64"))]
+    pub(crate) chain: [usize; 2],
     pub(crate) start: u32,
-    pub(crate) n: u8,
-    pub(crate) nlines: u8,
-    /// Bumped every time the table slot is overwritten (stale links compare unequal)
-    pub(crate) version: u32,
-    pub(crate) conf: u32,
     /// Cache code counter at the last successful validation
     pub(crate) seen: Seen,
+    pub(crate) conf: u32,
+    /// Bumped every time the table slot is overwritten (stale links compare unequal)
+    pub(crate) version: u32,
+    #[cfg_attr(not(any(test, feature = "jit-arm64")), allow(dead_code))]
+    pub(crate) slot: u16,
+    #[cfg_attr(not(any(test, feature = "jit-arm64")), allow(dead_code))]
+    pub(crate) runs: u16,
+    pub(crate) n: u8,
+    pub(crate) nlines: u8,
+    #[cfg_attr(not(any(test, feature = "jit-arm64")), allow(dead_code))]
+    pub(crate) last_materialize: bool,
+    #[cfg_attr(not(any(test, feature = "jit-arm64")), allow(dead_code))]
+    pub(crate) no_native: bool,
+    // Cold / secondary fields
     pub(crate) lines: [LineRef; MAX_LINES],
     /// Successor links: 0 = fall-through / static target, 1 = taken branch / dynamic target
     pub(crate) links: [Link; 2],
     /// Exactly `n` micro-ops (boxed so the table of block headers stays small)
     pub(crate) ops: Box<[Uop]>,
-    /// Compiled code entry (0 = none), runs before compiling, compilation refused
-    #[cfg_attr(not(any(test, feature = "jit-arm64")), allow(dead_code))]
-    pub(crate) entry: usize,
-    #[cfg_attr(not(any(test, feature = "jit-arm64")), allow(dead_code))]
-    pub(crate) runs: u16,
-    #[cfg_attr(not(any(test, feature = "jit-arm64")), allow(dead_code))]
-    pub(crate) no_native: bool,
-    #[cfg_attr(not(any(test, feature = "jit-arm64")), allow(dead_code))]
-    pub(crate) slot: u16,
-    #[cfg_attr(not(any(test, feature = "jit-arm64")), allow(dead_code))]
-    pub(crate) last_materialize: bool,
-    /// Native chaining records of links 0 and 1 (read by compiled code)
-    #[cfg(any(test, feature = "jit-arm64"))]
-    pub(crate) chain: [usize; 2],
 }
+const _: () = assert!(std::mem::offset_of!(Block, lines) <= 64);
 
 impl Block {
     pub(crate) fn empty() -> Self {
@@ -532,6 +536,28 @@ pub(crate) fn delayed_cond_branch<Bus: BusInterface, const IF_T: bool>(cpu: &mut
     true
 }
 
+/// Whether the instruction immediately after call-out `prev` needs a `fetch_memo` check because
+/// `prev` could have replaced, purged, or updated LRU bits for the cache entry holding `line_addr`.
+#[inline]
+fn callout_may_invalidate_memo(prev: &Uop, line_addr: u32) -> bool {
+    if prev.flags & F_MEM == 0 {
+        return false;
+    }
+    if prev.flags & F_SLOT == 0 && (prev.opcode >> 12 == 0x9 || prev.opcode >> 12 == 0xD) {
+        let next_pc = prev.addr.wrapping_add(4);
+        let disp = if prev.opcode >> 12 == 0xD {
+            (next_pc & !3).wrapping_add(u32::from(prev.opcode & 0xFF) << 2)
+        } else {
+            next_pc.wrapping_add(u32::from(prev.opcode & 0xFF) << 1)
+        };
+        let dreg = disp >> 29;
+        if dreg == 1 || dreg == 6 || (dreg == 0 && ((disp >> 4) & 63) != ((line_addr >> 4) & 63)) {
+            return false;
+        }
+    }
+    true
+}
+
 impl Sh2 {
     /// Records the block starting at `pc` from cache-resident code only, without side effects.
     ///
@@ -589,7 +615,12 @@ impl Sh2 {
             if slot {
                 flags |= F_SLOT;
             }
-            if region == 0 && (n == 0 || new_line || ops[n - 1].kind == K_CALLOUT) {
+            if region == 0
+                && (n == 0
+                    || new_line
+                    || (ops[n - 1].kind == K_CALLOUT
+                        && callout_may_invalidate_memo(&ops[n - 1], line_addr)))
+            {
                 flags |= F_FETCH;
             }
 

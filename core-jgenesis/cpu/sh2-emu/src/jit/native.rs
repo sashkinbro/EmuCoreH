@@ -35,6 +35,10 @@ pub(crate) struct Stubs {
     #[allow(dead_code)]
     pub(crate) enter: usize,
     pub(crate) exit: usize,
+    pub(crate) exit_normal: usize,
+    pub(crate) exit_slot: usize,
+    pub(crate) exit_delayed: usize,
+    pub(crate) exit_taken: usize,
     pub(crate) fetch_hit: usize,
     pub(crate) read: [usize; 3],
     pub(crate) read_r0_enabled: [usize; 3],
@@ -197,9 +201,11 @@ const CTX_LRU_MASKS: u32 = offset_of!(Ctx, lru_masks) as u32;
 #[allow(dead_code)]
 const CTX_WATCH: u32 = offset_of!(Ctx, watch) as u32;
 const DATA_CTX_OFF: u32 = offset_of!(Sh2, data_ctx) as u32;
+const REGS_OFF: u32 = offset_of!(Sh2, registers) as u32;
 const _: () = assert!(CTX_LRU_MASKS < 4096);
 const _: () = assert!(CTX_WATCH < 4096);
 const _: () = assert!(DATA_CTX_OFF + 8 < 4096);
+const _: () = assert!(REGS_OFF < 4096);
 const _: () = {
     let layout = crate::cache::CpuCache::native_layout();
     let cache = offset_of!(Sh2, cache);
@@ -632,6 +638,41 @@ pub(crate) fn build_stubs(chunk_base: usize) -> (Vec<u32>, Stubs) {
     let mut a = Asm::new();
     let enter = chunk_base + a.pos() * 4;
     emit_stub_enter(&mut a);
+
+    let exit_store_ctx = a.new_label();
+
+    let exit_slot = chunk_base + a.pos() * 4;
+    a.ldr(W, T0, REGS, reg_off(offset_of!(Sh2Registers, next_pc)));
+    a.str(W, T0, REGS, reg_off(offset_of!(Sh2Registers, pc)));
+    a.add_imm(W, T0, T0, 2);
+    a.str(W, T0, REGS, reg_off(offset_of!(Sh2Registers, next_pc)));
+    a.strb(ZR, REGS, reg_off(offset_of!(Sh2Registers, next_op_in_delay_slot)));
+    a.b(exit_store_ctx);
+
+    let exit_delayed = chunk_base + a.pos() * 4;
+    a.add_imm(W, T0, R(1), 2);
+    a.str(W, T0, REGS, reg_off(offset_of!(Sh2Registers, pc)));
+    a.b(exit_store_ctx);
+
+    let exit_taken = chunk_base + a.pos() * 4;
+    a.str(W, R(3), REGS, reg_off(offset_of!(Sh2Registers, pc)));
+    a.add_imm(W, T0, R(3), 2);
+    a.str(W, T0, REGS, reg_off(offset_of!(Sh2Registers, next_pc)));
+    a.b(exit_store_ctx);
+
+    let exit_normal = chunk_base + a.pos() * 4;
+    a.add_imm(W, T0, R(1), 2);
+    a.str(W, T0, REGS, reg_off(offset_of!(Sh2Registers, pc)));
+    a.add_imm(W, T0, R(1), 4);
+    a.str(W, T0, REGS, reg_off(offset_of!(Sh2Registers, next_pc)));
+    a.strb(ZR, REGS, reg_off(offset_of!(Sh2Registers, next_op_in_delay_slot)));
+
+    a.bind(exit_store_ctx);
+    a.movz(W, T0, 1, 0);
+    a.strb(T0, CPU, DATA_CTX_OFF);
+    a.str(W, R(1), CPU, DATA_CTX_OFF + 8);
+    a.strh(R(2), CPU, DATA_CTX_OFF + 12);
+
     let exit = chunk_base + a.pos() * 4;
     emit_stub_exit(&mut a);
     let fetch_hit = chunk_base + a.pos() * 4;
@@ -678,6 +719,10 @@ pub(crate) fn build_stubs(chunk_base: usize) -> (Vec<u32>, Stubs) {
         Stubs {
             enter,
             exit,
+            exit_normal,
+            exit_slot,
+            exit_delayed,
+            exit_taken,
             fetch_hit,
             read,
             read_r0_enabled,
@@ -700,7 +745,8 @@ fn emit_stub_enter(a: &mut Asm) {
     a.stp(R(23), R(24), SP, 48);
     a.stp(R(25), R(26), SP, 64);
     a.mov(X, CTX, R(0));
-    a.ldp(REGS, CPU, CTX, CTX_REGS as i32);
+    a.ldr(X, CPU, CTX, CTX_CPU);
+    a.add_imm(X, REGS, CPU, REGS_OFF);
     a.mov(X, COUNTER, R(2));
     a.mov(X, LIMIT, R(3));
     a.mov(X, BLOCK, R(4));
@@ -1306,10 +1352,6 @@ fn emit_native(
             } else {
                 a.cbnz(W, T0, not_taken);
             }
-            a.mov_imm32(T0, op.imm);
-            a.str(W, T0, REGS, reg_off(offset_of!(Sh2Registers, pc)));
-            a.add_imm(W, T0, T0, 2);
-            a.str(W, T0, REGS, reg_off(offset_of!(Sh2Registers, next_pc)));
             if op.flags & F_NOTE != 0 {
                 emit_f_note(a, op.imm, i);
             }
@@ -1587,6 +1629,53 @@ fn emit_native_rc(
     Some(())
 }
 
+fn emit_exit_stub(a: &mut Asm, block: &Block, stubs: &Stubs, label: super::a64::Label, value: u64) {
+    a.bind(label);
+    debug_assert!(value >> 48 == 0);
+    let status = (value >> 32) & 0xFF;
+    let op_idx = (value as u32 as usize).saturating_sub(1);
+    a.movz(X, R(0), value as u16, 0);
+    if (value >> 32) != 0 {
+        a.movk(X, R(0), (value >> 32) as u16, 32);
+    }
+    match status {
+        S_STOP | S_INVAL => {
+            let op = &block.ops[op_idx];
+            a.mov_imm32(R(1), op.addr);
+            a.movz(W, R(2), op.opcode, 0);
+            let target = if op.kind == K_DELAYED {
+                stubs.exit_delayed
+            } else if op.flags & F_SLOT != 0 {
+                stubs.exit_slot
+            } else {
+                stubs.exit_normal
+            };
+            a.b_abs_deferred(target);
+        }
+        S_TAKEN => {
+            let op = &block.ops[op_idx];
+            a.mov_imm32(R(1), op.addr);
+            a.movz(W, R(2), op.opcode, 0);
+            a.mov_imm32(R(3), op.imm);
+            a.b_abs_deferred(stubs.exit_taken);
+        }
+        S_END if block.last_materialize => {
+            let op = &block.ops[usize::from(block.n) - 1];
+            a.mov_imm32(R(1), op.addr);
+            a.movz(W, R(2), op.opcode, 0);
+            let target = if op.kind == K_DELAYED {
+                stubs.exit_delayed
+            } else if op.flags & F_SLOT != 0 {
+                stubs.exit_slot
+            } else {
+                stubs.exit_normal
+            };
+            a.b_abs_deferred(target);
+        }
+        _ => a.b_abs_deferred(stubs.exit),
+    }
+}
+
 /// Machine code for `block` split into hot/cold regions, or `None` if it contains an
 /// instruction the compiler does not translate (the block then stays in the threaded executor).
 pub(crate) fn compile(block: &Block, stubs: &Stubs) -> Option<Asm> {
@@ -1596,10 +1685,16 @@ pub(crate) fn compile(block: &Block, stubs: &Stubs) -> Option<Asm> {
     let block_top = a.new_label();
     a.bind(block_top);
     // (label, return value: link << 40 | status << 32 | executed)
-    let mut exits: Vec<(super::a64::Label, u64)> = Vec::new();
+    let mut hot_exits: Vec<(super::a64::Label, u64)> = Vec::new();
+    let mut cold_exits: Vec<(super::a64::Label, u64)> = Vec::new();
     let mut exit = |a: &mut Asm, executed: usize, status: u64, link: u8| {
         let label = a.new_label();
-        exits.push((label, (u64::from(link) << 40) | (status << 32) | executed as u64));
+        hot_exits.push((label, (u64::from(link) << 40) | (status << 32) | executed as u64));
+        label
+    };
+    let mut cold_exit = |a: &mut Asm, executed: usize, status: u64, link: u8| {
+        let label = a.new_label();
+        cold_exits.push((label, (u64::from(link) << 40) | (status << 32) | executed as u64));
         label
     };
     let mut cold: Vec<ColdTask> = Vec::new();
@@ -1675,7 +1770,7 @@ pub(crate) fn compile(block: &Block, stubs: &Stubs) -> Option<Asm> {
                 a.b_cond(Cond::Hs, stop_lbl);
                 if may_inval {
                     let inval_lbl = a.new_label();
-                    let inval_out = exit(&mut a, i + 1, S_INVAL, LINK_NONE);
+                    let inval_out = cold_exit(&mut a, i + 1, S_INVAL, LINK_NONE);
                     a.cbnz(W, T1, inval_lbl);
                     cold.push(ColdTask::InvalExit { snap: s_out.clone(), label: inval_lbl, out: inval_out });
                 }
@@ -1717,7 +1812,7 @@ pub(crate) fn compile(block: &Block, stubs: &Stubs) -> Option<Asm> {
                 a.b_cond(Cond::Hs, stop_lbl);
                 if may_inval {
                     let inval_lbl = a.new_label();
-                    let inval_out = exit(&mut a, i + 1, S_INVAL, LINK_NONE);
+                    let inval_out = cold_exit(&mut a, i + 1, S_INVAL, LINK_NONE);
                     a.cbnz(W, T1, inval_lbl);
                     cold.push(ColdTask::InvalExit { snap: s_out.clone(), label: inval_lbl, out: inval_out });
                 }
@@ -1864,43 +1959,19 @@ pub(crate) fn compile(block: &Block, stubs: &Stubs) -> Option<Asm> {
         emit_static_chain_or_self(&mut a, &mut exit, 0, last.addr.wrapping_add(2), false);
     }
 
-    // Hot `TakenBranch` targets (both self-loop and inter-block) stay in HOT for L1i locality.
-    let mut self_loop_fails: Vec<(super::a64::Label, super::a64::Label, u32)> = Vec::new();
+    // Keep `StopExit`, all `TakenBranch` (self-loop and non-self), and mainline exits in HOT so
+    // short SH-2 slices exit locally on the hot code page without 900KB cross-section iTLB jumps.
     let mut taken_fnotes: Vec<(super::a64::Label, super::a64::Label, usize)> = Vec::new();
     for task in &cold {
-        if let ColdTask::TakenBranch { snap, is_bt, label, out, target, i, has_note, add_cycles } =
-            task
-        {
-            a.bind(*label);
-            snap.emit_flush_dirty_known_t(&mut a, *is_bt);
-            if *target == block.start {
-                if *has_note {
-                    let skip = a.new_label();
-                    let note_lbl = a.new_label();
-                    emit_f_note_check(&mut a, *target, skip, note_lbl);
-                    a.bind(skip);
-                    taken_fnotes.push((note_lbl, skip, *i));
-                }
-                let fail = a.new_label();
-                a.add_imm(X, COUNTER, COUNTER, *add_cycles);
-                a.cmp(X, COUNTER, LIMIT);
-                a.b_cond(Cond::Hs, fail);
-                a.cmp_imm(X, TICKS, n as u32);
-                a.b_cond(Cond::Lo, fail);
-                a.ldr(W, R(14), CTX, CTX_WATCH);
-                a.mov_imm32(R(15), *target);
-                a.sub(W, R(14), R(14), R(15));
-                a.cmp_imm(W, R(14), (2 * n) as u32);
-                a.b_cond(Cond::Lo, fail);
-                a.sub_imm(X, TICKS, TICKS, n as u32);
-                a.add_imm(X, TOTAL, TOTAL, (*i + 1) as u32);
-                a.b(block_top);
-                self_loop_fails.push((fail, *out, *target));
-            } else {
-                a.mov_imm32(T0, *target);
-                a.str(W, T0, REGS, reg_off(offset_of!(Sh2Registers, pc)));
-                a.add_imm(W, T0, T0, 2);
-                a.str(W, T0, REGS, reg_off(offset_of!(Sh2Registers, next_pc)));
+        match task {
+            ColdTask::StopExit { snap, label, out } => {
+                a.bind(*label);
+                snap.emit_flush_dirty(&mut a);
+                a.b(*out);
+            }
+            ColdTask::TakenBranch { snap, is_bt, label, out, target, i, has_note, add_cycles } => {
+                a.bind(*label);
+                snap.emit_flush_dirty_known_t(&mut a, *is_bt);
                 if *has_note {
                     let skip = a.new_label();
                     let note_lbl = a.new_label();
@@ -1911,28 +1982,37 @@ pub(crate) fn compile(block: &Block, stubs: &Stubs) -> Option<Asm> {
                 a.add_imm(X, COUNTER, COUNTER, *add_cycles);
                 a.cmp(X, COUNTER, LIMIT);
                 a.b_cond(Cond::Hs, *out);
-                let chain_off = (offset_of!(Block, chain) + 8) as u32;
-                a.ldr(X, R(12), BLOCK, chain_off);
-                a.mov_imm32(R(15), *target);
-                a.movz(W, R(11), (*i + 1) as u16, 0);
-                a.bl_abs_deferred(stubs.chain_static_keep);
-                a.cbz(X, R(16), *out);
-                a.br(R(16));
+                if *target == block.start {
+                    a.cmp_imm(X, TICKS, n as u32);
+                    a.b_cond(Cond::Lo, *out);
+                    a.ldr(W, R(14), CTX, CTX_WATCH);
+                    a.mov_imm32(R(15), *target);
+                    a.sub(W, R(14), R(14), R(15));
+                    a.cmp_imm(W, R(14), (2 * n) as u32);
+                    a.b_cond(Cond::Lo, *out);
+                    a.sub_imm(X, TICKS, TICKS, n as u32);
+                    a.add_imm(X, TOTAL, TOTAL, (*i + 1) as u32);
+                    a.b(block_top);
+                } else {
+                    let chain_off = (offset_of!(Block, chain) + 8) as u32;
+                    a.ldr(X, R(12), BLOCK, chain_off);
+                    a.mov_imm32(R(15), *target);
+                    a.movz(W, R(11), (*i + 1) as u16, 0);
+                    a.bl_abs_deferred(stubs.chain_static_keep);
+                    a.cbz(X, R(16), *out);
+                    a.br(R(16));
+                }
             }
+            _ => {}
         }
     }
 
-    // Cold section: rare fallbacks, checked segments, fetch-miss stubs, and exit stubs.
-    a.set_cold(true);
-
-    for (fail, out, target) in self_loop_fails {
-        a.bind(fail);
-        a.mov_imm32(T0, target);
-        a.str(W, T0, REGS, reg_off(offset_of!(Sh2Registers, pc)));
-        a.add_imm(W, T0, T0, 2);
-        a.str(W, T0, REGS, reg_off(offset_of!(Sh2Registers, next_pc)));
-        a.b(out);
+    for (label, value) in hot_exits {
+        emit_exit_stub(&mut a, block, stubs, label, value);
     }
+
+    // Cold section: rare cache-invalidation exits, checked segments, fetch-miss stubs, and FNote trampolines.
+    a.set_cold(true);
 
     for (note_lbl, skip, i) in taken_fnotes {
         a.bind(note_lbl);
@@ -1942,12 +2022,11 @@ pub(crate) fn compile(block: &Block, stubs: &Stubs) -> Option<Asm> {
 
     for task in cold {
         match task {
-            ColdTask::StopExit { snap, label, out } | ColdTask::InvalExit { snap, label, out } => {
+            ColdTask::InvalExit { snap, label, out } => {
                 a.bind(label);
                 snap.emit_flush_dirty(&mut a);
                 a.b(out);
             }
-            ColdTask::TakenBranch { .. } => {}
             ColdTask::FetchHit { label, ret_lbl, line_idx } => {
                 a.bind(label);
                 a.movz(W, R(11), line_idx as u16, 0);
@@ -1966,64 +2045,22 @@ pub(crate) fn compile(block: &Block, stubs: &Stubs) -> Option<Asm> {
                 s_in.emit_flush_dirty(&mut a);
                 for j in i..end {
                     let cost = u32::from(block.ops[j].cost);
-                    emit_native(&mut a, block, j, region0, cost, stubs, &mut exit)
+                    emit_native(&mut a, block, j, region0, cost, stubs, &mut cold_exit)
                         .expect("fast segment already validated native ops");
                     a.add_imm(X, COUNTER, COUNTER, cost);
                     a.cmp(X, COUNTER, LIMIT);
-                    let out = exit(&mut a, j + 1, S_STOP, LINK_NONE);
+                    let out = cold_exit(&mut a, j + 1, S_STOP, LINK_NONE);
                     a.b_cond(Cond::Hs, out);
                 }
                 s_out.emit_reload_all(&mut a);
                 a.b(next);
             }
+            ColdTask::StopExit { .. } | ColdTask::TakenBranch { .. } => {}
         }
     }
 
-fn emit_store_data_ctx(a: &mut Asm, addr: u32, opcode: u16) {
-    a.movz(W, T0, 1, 0);
-    a.strb(T0, CPU, DATA_CTX_OFF);
-    a.mov_imm32(T0, addr);
-    a.str(W, T0, CPU, DATA_CTX_OFF + 8);
-    a.movz(W, T0, opcode, 0);
-    a.strh(T0, CPU, DATA_CTX_OFF + 12);
-}
-
-fn emit_materialize_op(a: &mut Asm, op: &Uop) {
-    if op.kind == K_DELAYED {
-        a.mov_imm32(T0, op.addr.wrapping_add(2));
-        a.str(W, T0, REGS, reg_off(offset_of!(Sh2Registers, pc)));
-    } else if op.flags & F_SLOT != 0 {
-        a.ldr(W, T0, REGS, reg_off(offset_of!(Sh2Registers, next_pc)));
-        a.str(W, T0, REGS, reg_off(offset_of!(Sh2Registers, pc)));
-        a.add_imm(W, T0, T0, 2);
-        a.str(W, T0, REGS, reg_off(offset_of!(Sh2Registers, next_pc)));
-        a.strb(ZR, REGS, reg_off(offset_of!(Sh2Registers, next_op_in_delay_slot)));
-    } else {
-        a.mov_imm32(T0, op.addr.wrapping_add(2));
-        a.str(W, T0, REGS, reg_off(offset_of!(Sh2Registers, pc)));
-        a.mov_imm32(T0, op.addr.wrapping_add(4));
-        a.str(W, T0, REGS, reg_off(offset_of!(Sh2Registers, next_pc)));
-        a.strb(ZR, REGS, reg_off(offset_of!(Sh2Registers, next_op_in_delay_slot)));
-    }
-    emit_store_data_ctx(a, op.addr, op.opcode);
-}
-
-    for (label, value) in exits {
-        a.bind(label);
-        let status = (value >> 32) & 0xFF;
-        let op_idx = (value as u32 as usize) - 1;
-        match status {
-            S_STOP | S_INVAL => emit_materialize_op(&mut a, &block.ops[op_idx]),
-            S_TAKEN => {
-                let op = &block.ops[op_idx];
-                emit_store_data_ctx(&mut a, op.addr, op.opcode);
-            }
-            S_END if block.last_materialize => emit_materialize_op(&mut a, &block.ops[n - 1]),
-            _ => {}
-        }
-        a.movz(X, R(0), value as u16, 0);
-        a.movk(X, R(0), (value >> 32) as u16, 32);
-        a.b_abs_deferred(stubs.exit);
+    for (label, value) in cold_exits {
+        emit_exit_stub(&mut a, block, stubs, label, value);
     }
     Some(a)
 }
@@ -2177,7 +2214,6 @@ pub(crate) unsafe fn run_with_ctx<Bus: BusInterface>(
     call: unsafe fn(usize, *mut Ctx, usize, u64, u64, *const Block, u64) -> JitRet,
 ) -> (Exit, *const Block) {
     unsafe {
-        (*ctx).regs = &raw mut (*cpu).registers;
         (*ctx).cpu = cpu;
         (*ctx).bus = bus.cast();
         let counter = (*bus).idle_cycle_counter();

@@ -345,14 +345,17 @@ pub(crate) use imp::Store;
 /// share ONE `Store`, ONE stub table, and ONE content-addressed compiled-code cache.
 #[cfg(any(test, feature = "jit-arm64"))]
 pub(crate) mod pool {
+    use super::super::Uop;
     use super::imp::Store;
     use super::{Asm, Stubs};
-    use super::super::Uop;
-    use std::cell::{Cell, RefCell};
     use std::collections::HashMap;
-    use std::sync::atomic::{AtomicU64, Ordering};
+    #[cfg(not(test))]
+    use std::sync::{
+        atomic::{AtomicU64, AtomicUsize, Ordering},
+        Mutex, OnceLock,
+    };
 
-    const MAX_CACHE_ENTRIES: usize = 8192;
+    const MAX_CACHE_ENTRIES: usize = 16384;
 
     #[derive(Clone, Copy, Debug, Default)]
     pub(crate) struct PoolMeta {
@@ -367,66 +370,145 @@ pub(crate) mod pool {
         code_cache: HashMap<(u32, u64), (Box<[u16]>, usize)>,
     }
 
-    static NEXT_POOL_ID: AtomicU64 = AtomicU64::new(1);
-
-    thread_local! {
-        static POOL_ID: Cell<u64> = Cell::new(NEXT_POOL_ID.fetch_add(1, Ordering::Relaxed));
-        static POOL_GEN: Cell<u64> = const { Cell::new(1) };
-        static POOL_ENTER: Cell<usize> = const { Cell::new(0) };
-        static POOL: RefCell<SharedPool> = RefCell::new(SharedPool::default());
-    }
-
     #[inline(always)]
-    pub(crate) fn pool_meta() -> PoolMeta {
-        PoolMeta {
-            id: POOL_ID.get(),
-            epoch: POOL_GEN.get(),
-            enter: POOL_ENTER.get(),
-        }
-    }
-
-    #[inline(always)]
-    fn cache_hit(cache: &HashMap<(u32, u64), (Box<[u16]>, usize)>, pc: u32, hash: u64, ops: &[Uop]) -> Option<usize> {
+    fn cache_hit(
+        cache: &HashMap<(u32, u64), (Box<[u16]>, usize)>,
+        pc: u32,
+        hash: u64,
+        ops: &[Uop],
+    ) -> Option<usize> {
         let (saved_ops, entry) = cache.get(&(pc, hash))?;
         (saved_ops.len() == ops.len()
             && saved_ops.iter().zip(ops.iter()).all(|(&w, op)| w == op.opcode))
         .then_some(*entry)
     }
 
-    pub(crate) fn pool_lookup(pc: u32, hash: u64, ops: &[Uop]) -> Option<(usize, PoolMeta)> {
-        let meta = pool_meta();
-        let entry = POOL.with_borrow(|p| cache_hit(&p.code_cache, pc, hash, ops))?;
-        Some((entry, meta))
+    #[cfg(test)]
+    mod imp {
+        use super::*;
+        use std::cell::{Cell, RefCell};
+        use std::sync::atomic::{AtomicU64, Ordering};
+
+        static NEXT_POOL_ID: AtomicU64 = AtomicU64::new(1);
+
+        thread_local! {
+            static POOL_ID: Cell<u64> = Cell::new(NEXT_POOL_ID.fetch_add(1, Ordering::Relaxed));
+            static POOL_GEN: Cell<u64> = const { Cell::new(1) };
+            static POOL_ENTER: Cell<usize> = const { Cell::new(0) };
+            static POOL: RefCell<SharedPool> = RefCell::new(SharedPool::default());
+        }
+
+        #[inline(always)]
+        pub(crate) fn pool_meta() -> PoolMeta {
+            PoolMeta {
+                id: POOL_ID.get(),
+                epoch: POOL_GEN.get(),
+                enter: POOL_ENTER.get(),
+            }
+        }
+
+        pub(crate) fn pool_lookup(pc: u32, hash: u64, ops: &[Uop]) -> Option<(usize, PoolMeta)> {
+            let meta = pool_meta();
+            let entry = POOL.with_borrow(|p| cache_hit(&p.code_cache, pc, hash, ops))?;
+            Some((entry, meta))
+        }
+
+        pub(crate) fn pool_compile_or_get(
+            pc: u32,
+            hash: u64,
+            ops: &[Uop],
+            mut build: impl FnMut(&Stubs) -> Option<Asm>,
+        ) -> (Option<usize>, PoolMeta, bool) {
+            POOL.with_borrow_mut(|p| {
+                if let Some(entry) = cache_hit(&p.code_cache, pc, hash, ops) {
+                    if POOL_ENTER.get() == 0 {
+                        POOL_ENTER.set(p.store.enter());
+                    }
+                    return (Some(entry), pool_meta(), false);
+                }
+
+                let published = p.store.publish_asm(&mut build);
+                let entry = match published {
+                    Some(e) => e,
+                    None => {
+                        p.store.reset();
+                        p.code_cache.clear();
+                        POOL_GEN.set(POOL_GEN.get().wrapping_add(1));
+                        POOL_ENTER.set(0);
+                        p.store.publish_asm(&mut build).flatten()
+                    }
+                };
+                if let Some(e) = entry {
+                    POOL_ENTER.set(p.store.enter());
+                    if p.code_cache.len() < MAX_CACHE_ENTRIES {
+                        let opcodes: Box<[u16]> = ops.iter().map(|o| o.opcode).collect();
+                        p.code_cache.insert((pc, hash), (opcodes, e));
+                    }
+                    (Some(e), pool_meta(), true)
+                } else {
+                    (None, pool_meta(), false)
+                }
+            })
+        }
     }
 
-    pub(crate) fn pool_compile_or_get(
-        pc: u32,
-        hash: u64,
-        ops: &[Uop],
-        mut build: impl FnMut(&Stubs) -> Option<Asm>,
-    ) -> (Option<usize>, PoolMeta, bool) {
-        POOL.with_borrow_mut(|p| {
+    #[cfg(not(test))]
+    mod imp {
+        use super::*;
+
+        static POOL_GEN: AtomicU64 = AtomicU64::new(1);
+        static POOL_ENTER: AtomicUsize = AtomicUsize::new(0);
+        static POOL: OnceLock<Mutex<SharedPool>> = OnceLock::new();
+
+        #[inline(always)]
+        pub(crate) fn pool_meta() -> PoolMeta {
+            PoolMeta {
+                id: 1,
+                epoch: POOL_GEN.load(Ordering::Relaxed),
+                enter: POOL_ENTER.load(Ordering::Relaxed),
+            }
+        }
+
+        pub(crate) fn pool_lookup(pc: u32, hash: u64, ops: &[Uop]) -> Option<(usize, PoolMeta)> {
+            let pool = POOL.get()?;
+            let guard = pool.lock().unwrap_or_else(|e| e.into_inner());
+            let entry = cache_hit(&guard.code_cache, pc, hash, ops)?;
+            let meta = PoolMeta {
+                id: 1,
+                epoch: POOL_GEN.load(Ordering::Acquire),
+                enter: POOL_ENTER.load(Ordering::Acquire),
+            };
+            Some((entry, meta))
+        }
+
+        pub(crate) fn pool_compile_or_get(
+            pc: u32,
+            hash: u64,
+            ops: &[Uop],
+            mut build: impl FnMut(&Stubs) -> Option<Asm>,
+        ) -> (Option<usize>, PoolMeta, bool) {
+            let pool = POOL.get_or_init(|| Mutex::new(SharedPool::default()));
+            let mut p = pool.lock().unwrap_or_else(|e| e.into_inner());
             if let Some(entry) = cache_hit(&p.code_cache, pc, hash, ops) {
-                if POOL_ENTER.get() == 0 {
-                    POOL_ENTER.set(p.store.enter());
+                if POOL_ENTER.load(Ordering::Relaxed) == 0 {
+                    POOL_ENTER.store(p.store.enter(), Ordering::Release);
                 }
                 return (Some(entry), pool_meta(), false);
             }
 
             let published = p.store.publish_asm(&mut build);
-            let (entry, reset_happened) = match published {
-                Some(e) => (e, false),
+            let entry = match published {
+                Some(e) => e,
                 None => {
                     p.store.reset();
                     p.code_cache.clear();
-                    POOL_GEN.set(POOL_GEN.get().wrapping_add(1));
-                    POOL_ENTER.set(0);
-                    (p.store.publish_asm(&mut build).flatten(), true)
+                    POOL_GEN.fetch_add(1, Ordering::AcqRel);
+                    POOL_ENTER.store(0, Ordering::Release);
+                    p.store.publish_asm(&mut build).flatten()
                 }
             };
-            let _ = reset_happened;
             if let Some(e) = entry {
-                POOL_ENTER.set(p.store.enter());
+                POOL_ENTER.store(p.store.enter(), Ordering::Release);
                 if p.code_cache.len() < MAX_CACHE_ENTRIES {
                     let opcodes: Box<[u16]> = ops.iter().map(|o| o.opcode).collect();
                     p.code_cache.insert((pc, hash), (opcodes, e));
@@ -435,6 +517,8 @@ pub(crate) mod pool {
             } else {
                 (None, pool_meta(), false)
             }
-        })
+        }
     }
+
+    pub(crate) use imp::{pool_compile_or_get, pool_lookup, pool_meta};
 }

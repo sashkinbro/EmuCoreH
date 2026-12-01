@@ -295,7 +295,11 @@ impl Sh2 {
         // Before checking for interrupts, make sure the CPU is not in a delay slot
         if self.registers.next_op_in_delay_slot {
             let opcode_table = *cached_opcode_table.get_or_insert_with(|| Bus::opcode_table());
-            self.execute_single_instruction(bus, body, opcode_table);
+            if B::USE_BLOCKS {
+                self.execute_single_instruction_cold(bus, body, opcode_table);
+            } else {
+                self.execute_single_instruction(bus, body, opcode_table);
+            }
             ticks -= 1;
         }
 
@@ -360,7 +364,11 @@ impl Sh2 {
                 }
             }
             let opcode_table = *cached_opcode_table.get_or_insert_with(|| Bus::opcode_table());
-            self.execute_single_instruction(bus, body, opcode_table);
+            if B::USE_BLOCKS {
+                self.execute_single_instruction_cold(bus, body, opcode_table);
+            } else {
+                self.execute_single_instruction(bus, body, opcode_table);
+            }
             ticks -= 1;
             // Interrupts are sampled at the start of every execute() slice and
             // the slice length is 50 instructions, so polling only the cycle
@@ -371,6 +379,17 @@ impl Sh2 {
                 return;
             }
         }
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn execute_single_instruction_cold<Bus: BusInterface>(
+        &mut self,
+        bus: &mut Bus,
+        body: &mut impl ExecutionBody<Bus>,
+        opcode_table: &OpcodeTable<Bus>,
+    ) {
+        self.execute_single_instruction(bus, body, opcode_table);
     }
 
     #[inline(always)]
