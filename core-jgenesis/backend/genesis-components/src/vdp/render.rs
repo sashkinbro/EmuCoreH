@@ -439,17 +439,28 @@ impl Vdp {
                         },
                     );
 
-                    for pixel_offset in 0..8 {
-                        let fb_col = cell_fb_col + pixel_offset;
-                        if !(fb_start_col..fb_end_col).contains(&fb_col) {
-                            continue;
+                    if cell_fb_col >= fb_start_col && cell_fb_col + 8 <= fb_end_col {
+                        let out = &mut pixel_buffer[cell_fb_col as usize..cell_fb_col as usize + 8];
+                        for (pixel_offset, slot) in out.iter_mut().enumerate() {
+                            *slot = TilePixel {
+                                color: colors[pixel_offset],
+                                palette: nametable_word.palette,
+                                priority: nametable_word.priority,
+                            };
                         }
+                    } else {
+                        for pixel_offset in 0..8 {
+                            let fb_col = cell_fb_col + pixel_offset;
+                            if !(fb_start_col..fb_end_col).contains(&fb_col) {
+                                continue;
+                            }
 
-                        pixel_buffer[fb_col as usize] = TilePixel {
-                            color: colors[pixel_offset as usize],
-                            palette: nametable_word.palette,
-                            priority: nametable_word.priority,
-                        };
+                            pixel_buffer[fb_col as usize] = TilePixel {
+                                color: colors[pixel_offset as usize],
+                                palette: nametable_word.palette,
+                                priority: nametable_word.priority,
+                            };
+                        }
                     }
                 }
             }
@@ -611,33 +622,84 @@ impl Vdp {
                     return;
                 }
                 let active_display_pixels = active_display_pixels as i16;
-                for (frame_buffer_col, out) in (fb_start_col..fb_end_col).zip(row) {
-                    let pixel = frame_buffer_col as i16 - fb_pixel_offset;
-                    let cram_idx = if (0..active_display_pixels).contains(&pixel) {
-                        let sprite = if sprites_enabled {
-                            sprite_pixels.get(pixel as usize).copied().unwrap_or_default()
-                        } else {
-                            TilePixel::default()
-                        };
-                        let scroll_a = plane_a_pixels[frame_buffer_col as usize];
-                        let scroll_b = plane_b_pixels[frame_buffer_col as usize];
-                        let key = usize::from(sprite.color != 0)
-                            | usize::from(scroll_a.color != 0) << 1
-                            | usize::from(scroll_b.color != 0) << 2
-                            | usize::from(sprite.priority) << 3
-                            | usize::from(scroll_a.priority) << 4
-                            | usize::from(scroll_b.priority) << 5;
-                        let candidates = [
-                            (sprite.palette << 4) | sprite.color,
-                            (scroll_a.palette << 4) | scroll_a.color,
-                            (scroll_b.palette << 4) | scroll_b.color,
-                            bg_cram_idx,
-                        ];
-                        candidates[LAYER_SELECT[key] as usize]
+                if fb_end_col <= fb_start_col {
+                    return;
+                }
+
+                let palette: &[Color; 64] = (&palette[..64]).try_into().unwrap();
+                let bg_color = palette[(bg_cram_idx & 63) as usize];
+
+                let total_cols = ((fb_end_col - fb_start_col) as usize).min(row.len());
+                let row = &mut row[..total_cols];
+                let start_col = fb_start_col as i16;
+                let left_len = (fb_pixel_offset - start_col).clamp(0, total_cols as i16) as usize;
+                let active_rel_end = (fb_pixel_offset + active_display_pixels - start_col)
+                    .clamp(left_len as i16, total_cols as i16)
+                    as usize;
+
+                row[..left_len].fill(bg_color);
+                row[active_rel_end..].fill(bg_color);
+
+                let active_len = active_rel_end - left_len;
+                if active_len != 0 {
+                    let plane_start = fb_start_col as usize + left_len;
+                    let plane_a = &plane_a_pixels[plane_start..plane_start + active_len];
+                    let plane_b = &plane_b_pixels[plane_start..plane_start + active_len];
+                    let active_row = &mut row[left_len..active_rel_end];
+
+                    let pixel_start = ((start_col - fb_pixel_offset) + left_len as i16) as usize;
+                    let sprite_available = if sprites_enabled {
+                        sprite_pixels.len().saturating_sub(pixel_start).min(active_len)
                     } else {
-                        bg_cram_idx
+                        0
                     };
-                    *out = palette[(cram_idx & 63) as usize];
+
+                    if sprite_available != 0 {
+                        let sprites = &sprite_pixels[pixel_start..pixel_start + sprite_available];
+                        for (((out, &scroll_a), &scroll_b), &sprite) in active_row[..sprite_available]
+                            .iter_mut()
+                            .zip(plane_a[..sprite_available].iter())
+                            .zip(plane_b[..sprite_available].iter())
+                            .zip(sprites.iter())
+                        {
+                            let key = usize::from(sprite.color != 0)
+                                | (usize::from(scroll_a.color != 0) << 1)
+                                | (usize::from(scroll_b.color != 0) << 2)
+                                | (usize::from(sprite.priority) << 3)
+                                | (usize::from(scroll_a.priority) << 4)
+                                | (usize::from(scroll_b.priority) << 5);
+                            let candidates = [
+                                (sprite.palette << 4) | sprite.color,
+                                (scroll_a.palette << 4) | scroll_a.color,
+                                (scroll_b.palette << 4) | scroll_b.color,
+                                bg_cram_idx,
+                            ];
+                            let cram_idx = candidates[LAYER_SELECT[key] as usize];
+                            *out = palette[(cram_idx & 63) as usize];
+                        }
+                    }
+
+                    if sprite_available < active_len {
+                        let rest_row = &mut active_row[sprite_available..];
+                        let rest_a = &plane_a[sprite_available..];
+                        let rest_b = &plane_b[sprite_available..];
+                        for ((out, &scroll_a), &scroll_b) in
+                            rest_row.iter_mut().zip(rest_a.iter()).zip(rest_b.iter())
+                        {
+                            let key = (usize::from(scroll_a.color != 0) << 1)
+                                | (usize::from(scroll_b.color != 0) << 2)
+                                | (usize::from(scroll_a.priority) << 4)
+                                | (usize::from(scroll_b.priority) << 5);
+                            let candidates = [
+                                0,
+                                (scroll_a.palette << 4) | scroll_a.color,
+                                (scroll_b.palette << 4) | scroll_b.color,
+                                bg_cram_idx,
+                            ];
+                            let cram_idx = candidates[LAYER_SELECT[key] as usize];
+                            *out = palette[(cram_idx & 63) as usize];
+                        }
+                    }
                 }
                 return;
             }

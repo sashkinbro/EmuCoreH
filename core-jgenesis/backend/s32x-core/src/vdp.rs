@@ -17,7 +17,6 @@ use jgenesis_common::frontend::{
 };
 use jgenesis_common::num::{GetBit, U16Ext};
 use std::cmp;
-use std::collections::VecDeque;
 use std::ops::Range;
 
 const MCLK_CYCLES_PER_SCANLINE: u64 = genesis_components::vdp::MCLK_CYCLES_PER_SCANLINE;
@@ -82,6 +81,126 @@ enum WhichFrameBuffer {
     ExpandedH40,
 }
 
+#[derive(Debug, Clone, Copy, Default)]
+struct FbWriteTimingFifo {
+    entries: [u8; 4],
+    head: u8,
+    len: u8,
+}
+
+impl PartialEq for FbWriteTimingFifo {
+    fn eq(&self, other: &Self) -> bool {
+        if self.len != other.len {
+            return false;
+        }
+        for i in 0..self.len {
+            let a = self.entries[((self.head + i) & 3) as usize];
+            let b = other.entries[((other.head + i) & 3) as usize];
+            if a != b {
+                return false;
+            }
+        }
+        true
+    }
+}
+
+impl Eq for FbWriteTimingFifo {}
+
+impl FbWriteTimingFifo {
+    #[inline]
+    const fn new() -> Self {
+        Self { entries: [0; 4], head: 0, len: 0 }
+    }
+
+    #[inline]
+    const fn len(self) -> u8 {
+        self.len
+    }
+
+    #[inline]
+    fn reset_with_five(&mut self) {
+        self.entries[0] = 5;
+        self.head = 0;
+        self.len = 1;
+    }
+
+    #[inline]
+    fn push_back(&mut self, value: u8) {
+        debug_assert!(self.len < 4);
+        let tail = ((self.head + self.len) & 3) as usize;
+        self.entries[tail] = value;
+        self.len += 1;
+    }
+
+    #[inline]
+    fn pop_front(&mut self) -> Option<u8> {
+        if self.len == 0 {
+            return None;
+        }
+        let head = (self.head & 3) as usize;
+        let value = self.entries[head];
+        self.head = ((head + 1) & 3) as u8;
+        self.len -= 1;
+        Some(value)
+    }
+
+    #[inline]
+    fn advance(&mut self, mut remaining: u8) {
+        while remaining != 0 && self.len != 0 {
+            let head = (self.head & 3) as usize;
+            let front = &mut self.entries[head];
+            if *front <= remaining {
+                remaining -= *front;
+                self.head = ((head + 1) & 3) as u8;
+                self.len -= 1;
+            } else {
+                *front -= remaining;
+                break;
+            }
+        }
+    }
+}
+
+impl Encode for FbWriteTimingFifo {
+    fn encode<E: bincode::enc::Encoder>(
+        &self,
+        encoder: &mut E,
+    ) -> Result<(), bincode::error::EncodeError> {
+        usize::from(self.len).encode(encoder)?;
+        for i in 0..self.len {
+            let idx = ((self.head + i) & 3) as usize;
+            u64::from(self.entries[idx]).encode(encoder)?;
+        }
+        Ok(())
+    }
+}
+
+impl<C> Decode<C> for FbWriteTimingFifo {
+    fn decode<D: bincode::de::Decoder<Context = C>>(
+        decoder: &mut D,
+    ) -> Result<Self, bincode::error::DecodeError> {
+        let len = usize::decode(decoder)?;
+        if len > 4 {
+            return Err(bincode::error::DecodeError::OtherString(format!(
+                "FbWriteTimingFifo length {len} exceeds max capacity 4"
+            )));
+        }
+        let mut fifo = Self::new();
+        for _ in 0..len {
+            let entry = u64::decode(decoder)?;
+            let value = u8::try_from(entry).map_err(|_| {
+                bincode::error::DecodeError::OtherString(format!(
+                    "FbWriteTimingFifo entry {entry} out of u8 range"
+                ))
+            })?;
+            fifo.push_back(value);
+        }
+        Ok(fifo)
+    }
+}
+
+bincode::impl_borrow_decode!(FbWriteTimingFifo);
+
 #[derive(Debug, Clone, Encode, Decode)]
 struct State {
     next_render_buffer: WhichFrameBuffer,
@@ -95,7 +214,7 @@ struct State {
     vblank_flag: bool,
     display_frame_buffer: SelectedFrameBuffer,
     auto_fill_mclk_remaining: u64,
-    fb_write_timing_fifo: VecDeque<u64>,
+    fb_write_timing_fifo: FbWriteTimingFifo,
     last_fb_write_cycles: u64,
     cycles_till_next_render: u64,
 }
@@ -114,7 +233,7 @@ impl State {
             vblank_flag: false,
             display_frame_buffer: SelectedFrameBuffer::default(),
             auto_fill_mclk_remaining: 0,
-            fb_write_timing_fifo: VecDeque::with_capacity(4),
+            fb_write_timing_fifo: FbWriteTimingFifo::new(),
             last_fb_write_cycles: 0,
             cycles_till_next_render: u64::MAX,
         }
@@ -645,31 +764,20 @@ impl Vdp {
         let cycle_diff = cycles - self.state.last_fb_write_cycles;
         if cycle_diff >= 20 {
             // At most 4 entries each <= 5 are in the FIFO; all drain completely
-            self.state.fb_write_timing_fifo.clear();
-            self.state.fb_write_timing_fifo.push_back(5);
+            self.state.fb_write_timing_fifo.reset_with_five();
             self.state.last_fb_write_cycles = cycles;
             return 1;
         }
         // Equivalent to decrementing the front entry once per elapsed cycle (entries are pushed
         // as 5 and popped on reaching 0, so they are never 0 here), done one entry at a time
-        let mut remaining = cycle_diff;
-        while remaining != 0 {
-            let Some(front) = self.state.fb_write_timing_fifo.front_mut() else { break };
-
-            let elapsed = cmp::min(*front, remaining);
-            *front -= elapsed;
-            remaining -= elapsed;
-            if *front == 0 {
-                self.state.fb_write_timing_fifo.pop_front();
-            }
-        }
+        self.state.fb_write_timing_fifo.advance(cycle_diff as u8);
 
         // VDP can only accept 1 write every 4 cycles
         let initial_write_time = if cycle_diff < 3 { 3 - (cycle_diff - 1) } else { 1 };
 
         // If the 4-entry FIFO is full, must wait for an empty slot
         let fifo_wait_time = if self.state.fb_write_timing_fifo.len() == 4 {
-            1 + self.state.fb_write_timing_fifo.pop_front().unwrap()
+            1 + u64::from(self.state.fb_write_timing_fifo.pop_front().unwrap())
         } else {
             0
         };
@@ -1092,5 +1200,99 @@ fn determine_expanded_buffer_width<const H32: bool>(
         gen_pixel_width * frame_size.width + H32_H_OFFSET
     } else {
         gen_pixel_width * frame_size.width
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::VecDeque;
+
+    fn reference_write_latency(
+        fifo: &mut VecDeque<u64>,
+        last_cycles: &mut u64,
+        cycles: u64,
+    ) -> u64 {
+        if cycles <= *last_cycles {
+            return 1;
+        }
+
+        let cycle_diff = cycles - *last_cycles;
+        if cycle_diff >= 20 {
+            fifo.clear();
+            fifo.push_back(5);
+            *last_cycles = cycles;
+            return 1;
+        }
+
+        let mut remaining = cycle_diff;
+        while remaining != 0 {
+            let Some(front) = fifo.front_mut() else { break };
+            let elapsed = cmp::min(*front, remaining);
+            *front -= elapsed;
+            remaining -= elapsed;
+            if *front == 0 {
+                fifo.pop_front();
+            }
+        }
+
+        let initial_write_time = if cycle_diff < 3 { 3 - (cycle_diff - 1) } else { 1 };
+        let fifo_wait_time = if fifo.len() == 4 { 1 + fifo.pop_front().unwrap() } else { 0 };
+        let wait_cycles = cmp::max(initial_write_time, fifo_wait_time);
+
+        fifo.push_back(5);
+        *last_cycles = cycles + wait_cycles - 1;
+        wait_cycles
+    }
+
+    #[test]
+    fn fb_write_timing_fifo_matches_reference_and_bincode() {
+        let mut state = State::new();
+        let mut ref_fifo = VecDeque::with_capacity(4);
+        let mut ref_last = 0u64;
+
+        let mut cycles = 0u64;
+        for step in 0..500u64 {
+            let delta = (step * 7 + (step % 5)) % 25;
+            cycles += delta;
+
+            let ref_wait = reference_write_latency(&mut ref_fifo, &mut ref_last, cycles);
+
+            let new_wait = if cycles <= state.last_fb_write_cycles {
+                1
+            } else {
+                let cycle_diff = cycles - state.last_fb_write_cycles;
+                if cycle_diff >= 20 {
+                    state.fb_write_timing_fifo.reset_with_five();
+                    state.last_fb_write_cycles = cycles;
+                    1
+                } else {
+                    state.fb_write_timing_fifo.advance(cycle_diff as u8);
+                    let initial_write_time =
+                        if cycle_diff < 3 { 3 - (cycle_diff - 1) } else { 1 };
+                    let fifo_wait_time = if state.fb_write_timing_fifo.len() == 4 {
+                        1 + u64::from(state.fb_write_timing_fifo.pop_front().unwrap())
+                    } else {
+                        0
+                    };
+                    let wait_cycles = cmp::max(initial_write_time, fifo_wait_time);
+                    state.fb_write_timing_fifo.push_back(5);
+                    state.last_fb_write_cycles = cycles + wait_cycles - 1;
+                    wait_cycles
+                }
+            };
+
+            assert_eq!(new_wait, ref_wait);
+            assert_eq!(state.last_fb_write_cycles, ref_last);
+
+            let enc_new = bincode::encode_to_vec(&state.fb_write_timing_fifo, bincode::config::standard())
+                .unwrap();
+            let enc_ref = bincode::encode_to_vec(&ref_fifo, bincode::config::standard()).unwrap();
+            assert_eq!(enc_new, enc_ref);
+
+            let (decoded, _): (FbWriteTimingFifo, usize) =
+                bincode::decode_from_slice(&enc_ref, bincode::config::standard()).unwrap();
+            assert_eq!(decoded, state.fb_write_timing_fifo);
+        }
     }
 }

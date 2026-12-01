@@ -267,41 +267,51 @@ fn sum_wing<const REVERSE: bool, const CHANNELS: usize>(
     input: [&[f64]; CHANNELS],
     n: usize,
 ) -> [f64; CHANNELS] {
-    #[cfg(target_arch = "x86_64")]
+    #[cfg(target_arch = "aarch64")]
     {
-        use std::sync::LazyLock;
-
-        static AVX512_SUPPORTED: LazyLock<bool> = LazyLock::new(|| {
-            crate::AVX512_ENABLED
-                && is_x86_feature_detected!("avx512f")
-                && is_x86_feature_detected!("avx512vl")
-                && is_x86_feature_detected!("avx512dq")
-        });
-
-        static AVX2_SUPPORTED: LazyLock<bool> = LazyLock::new(|| {
-            crate::AVX2_ENABLED
-                && is_x86_feature_detected!("avx2")
-                && is_x86_feature_detected!("fma")
-        });
-
-        if *AVX512_SUPPORTED {
-            // SAFETY: This CPU supports AVX512 (F + VL + DQ)
-            unsafe {
-                return sum_wing_avx512::<REVERSE, _>(fir, interpolation_idx, step, input, n);
-            }
-        }
-
-        if *AVX2_SUPPORTED {
-            // SAFETY: This CPU supports AVX2 and FMA
-            unsafe {
-                return sum_wing_avx2::<REVERSE, _>(fir, interpolation_idx, step, input, n);
-            }
-        }
+        // SAFETY: NEON (ASIMD) is mandatory on AArch64.
+        unsafe { sum_wing_neon::<REVERSE, CHANNELS>(fir, interpolation_idx, step, input, n) }
     }
 
-    sum_wing_no_avx::<REVERSE, _>(fir, interpolation_idx, step, input, n)
+    #[cfg(not(target_arch = "aarch64"))]
+    {
+        #[cfg(target_arch = "x86_64")]
+        {
+            use std::sync::LazyLock;
+
+            static AVX512_SUPPORTED: LazyLock<bool> = LazyLock::new(|| {
+                crate::AVX512_ENABLED
+                    && is_x86_feature_detected!("avx512f")
+                    && is_x86_feature_detected!("avx512vl")
+                    && is_x86_feature_detected!("avx512dq")
+            });
+
+            static AVX2_SUPPORTED: LazyLock<bool> = LazyLock::new(|| {
+                crate::AVX2_ENABLED
+                    && is_x86_feature_detected!("avx2")
+                    && is_x86_feature_detected!("fma")
+            });
+
+            if *AVX512_SUPPORTED {
+                // SAFETY: This CPU supports AVX512 (F + VL + DQ)
+                unsafe {
+                    return sum_wing_avx512::<REVERSE, _>(fir, interpolation_idx, step, input, n);
+                }
+            }
+
+            if *AVX2_SUPPORTED {
+                // SAFETY: This CPU supports AVX2 and FMA
+                unsafe {
+                    return sum_wing_avx2::<REVERSE, _>(fir, interpolation_idx, step, input, n);
+                }
+            }
+        }
+
+        sum_wing_no_avx::<REVERSE, _>(fir, interpolation_idx, step, input, n)
+    }
 }
 
+#[cfg_attr(target_arch = "aarch64", allow(dead_code))]
 fn sum_wing_no_avx<const REVERSE: bool, const CHANNELS: usize>(
     fir: &[f32],
     mut interpolation_idx: u64,
@@ -336,6 +346,131 @@ fn sum_wing_no_avx<const REVERSE: bool, const CHANNELS: usize>(
         }
 
         interpolation_idx += step;
+    }
+
+    sum
+}
+
+#[cfg(target_arch = "aarch64")]
+// SAFETY: AArch64 baseline requires NEON; caller ensures standard slice invariants and valid `n`.
+unsafe fn sum_wing_neon<const REVERSE: bool, const CHANNELS: usize>(
+    fir: &[f32],
+    mut interpolation_idx: u64,
+    step: u64,
+    input: [&[f64]; CHANNELS],
+    n: usize,
+) -> [f64; CHANNELS] {
+    use std::arch::aarch64::{
+        vaddq_u64, vaddvq_f64, vandq_u64, vcvt_f64_f32, vcvtq_f64_u64, vdupq_n_u64, vextq_f64,
+        vfmaq_f64, vld1_f32, vld1q_f64, vmulq_n_f64, vsubq_f64, vzip1_f32, vzip2_f32,
+    };
+
+    let Some(fir_last) = fir.len().checked_sub(1) else {
+        return [0.0; CHANNELS];
+    };
+    let fir_limit = (fir_last as u64) << LINEAR_INTERPOLATION_BITS;
+    if interpolation_idx >= fir_limit {
+        return [0.0; CHANNELS];
+    }
+
+    assert!(step > 0, "sinc interpolation step must be non-zero");
+    let taps = (fir_limit - interpolation_idx).div_ceil(step) as usize;
+    assert!(
+        taps > 0
+            && (interpolation_idx as u128 + ((taps - 1) as u128) * (step as u128))
+                < fir_limit as u128
+    );
+
+    if REVERSE {
+        assert!(n >= taps - 1, "reverse sinc wing underflows input buffer");
+        for ch in 0..CHANNELS {
+            assert!(n < input[ch].len());
+        }
+    } else {
+        for ch in 0..CHANNELS {
+            assert!(n + taps < input[ch].len());
+        }
+    }
+
+    let frac_mask = (1u64 << LINEAR_INTERPOLATION_BITS) - 1;
+    let inv_scale = 1.0 / f64::from(1u32 << LINEAR_INTERPOLATION_BITS);
+    let fir_ptr = fir.as_ptr();
+
+    let mut acc = [unsafe { std::arch::aarch64::vdupq_n_f64(0.0) }; CHANNELS];
+    let pair_step = step.wrapping_mul(2);
+    // SAFETY: Caller / assertions guarantee `idx_vec` stays within `[interpolation_idx, fir_limit)`.
+    let mask_vec = unsafe { vdupq_n_u64(frac_mask) };
+    let step2_vec = unsafe { vdupq_n_u64(pair_step) };
+    let mut idx_vec = {
+        let lanes = [interpolation_idx, interpolation_idx.wrapping_add(step)];
+        // SAFETY: aligned stack array of 2 u64s.
+        unsafe { std::arch::aarch64::vld1q_u64(lanes.as_ptr()) }
+    };
+
+    let pair_taps = taps & !1;
+    let mut i = 0;
+    while i < pair_taps {
+        let fir_idx0 = (interpolation_idx >> LINEAR_INTERPOLATION_BITS) as usize;
+        let fir_idx1 = ((interpolation_idx + step) >> LINEAR_INTERPOLATION_BITS) as usize;
+
+        // SAFETY: Both `fir_idx0` and `fir_idx1` are `< fir.len() - 1`, so `fir_idx + 1 < fir.len()`.
+        let (coeff, next, linear_factor) = unsafe {
+            let c0 = vld1_f32(fir_ptr.add(fir_idx0));
+            let c1 = vld1_f32(fir_ptr.add(fir_idx1));
+            let coeff = vcvt_f64_f32(vzip1_f32(c0, c1));
+            let next = vcvt_f64_f32(vzip2_f32(c0, c1));
+            let frac = vcvtq_f64_u64(vandq_u64(idx_vec, mask_vec));
+            let linear_factor = vmulq_n_f64(frac, inv_scale);
+            (coeff, next, linear_factor)
+        };
+
+        // SAFETY: NEON pure register ops.
+        let mut mult = unsafe { vfmaq_f64(coeff, linear_factor, vsubq_f64(next, coeff)) };
+        if REVERSE {
+            // Reversed load gets `[sample(i + 1), sample(i)]`, so swap multipliers once for all channels.
+            // SAFETY: NEON pure register op.
+            mult = unsafe { vextq_f64(mult, mult, 1) };
+        }
+
+        for ch in 0..CHANNELS {
+            // SAFETY: Upfront bounds assertions prove both `[n + i + 1 ..= n + i + 2]` and
+            // `[n - i - 1 ..= n - i]` are in bounds of `input[ch]`.
+            unsafe {
+                let ptr = if REVERSE {
+                    input[ch].as_ptr().add(n - i - 1)
+                } else {
+                    input[ch].as_ptr().add(n + i + 1)
+                };
+                let samples = vld1q_f64(ptr);
+                acc[ch] = vfmaq_f64(acc[ch], mult, samples);
+            }
+        }
+
+        interpolation_idx += pair_step;
+        // SAFETY: NEON pure register op.
+        idx_vec = unsafe { vaddq_u64(idx_vec, step2_vec) };
+        i += 2;
+    }
+
+    let mut sum = [0.0; CHANNELS];
+    for ch in 0..CHANNELS {
+        // SAFETY: NEON horizontal sum of accumulator lanes.
+        sum[ch] = unsafe { vaddvq_f64(acc[ch]) };
+    }
+
+    if i < taps {
+        let fir_idx = (interpolation_idx >> LINEAR_INTERPOLATION_BITS) as usize;
+        let linear_factor = (interpolation_idx & frac_mask) as f64 * inv_scale;
+        // SAFETY: `i == taps - 1` so `fir_idx < fir.len() - 1` and `input_idx` is in bounds.
+        unsafe {
+            let coefficient = f64::from(*fir_ptr.add(fir_idx));
+            let next_coeff = f64::from(*fir_ptr.add(fir_idx + 1));
+            let multiplier = linear_factor.mul_add(next_coeff - coefficient, coefficient);
+            let input_idx = if REVERSE { n - i } else { n + i + 1 };
+            for ch in 0..CHANNELS {
+                sum[ch] = multiplier.mul_add(*input[ch].get_unchecked(input_idx), sum[ch]);
+            }
+        }
     }
 
     sum
@@ -765,6 +900,28 @@ mod tests {
                     unsafe { sum_wing_avx512::<true, _>(fir, interpolation_idx, step, samples, n) }
                 } else {
                     unsafe { sum_wing_avx512::<false, _>(fir, interpolation_idx, step, samples, n) }
+                }
+            };
+
+            sum_wing_test::<Performance>(source_rate, sum_wing_fn);
+            sum_wing_test::<Quality>(source_rate, sum_wing_fn);
+        }
+    }
+
+    #[cfg(target_arch = "aarch64")]
+    #[test]
+    fn test_sum_wing_neon() {
+        for &source_rate in TEST_SOURCE_RATES {
+            let sum_wing_fn = |reverse,
+                               fir: &[f32],
+                               interpolation_idx,
+                               step,
+                               samples: [&[f64]; 1],
+                               n| {
+                if reverse {
+                    unsafe { sum_wing_neon::<true, _>(fir, interpolation_idx, step, samples, n) }
+                } else {
+                    unsafe { sum_wing_neon::<false, _>(fir, interpolation_idx, step, samples, n) }
                 }
             };
 
