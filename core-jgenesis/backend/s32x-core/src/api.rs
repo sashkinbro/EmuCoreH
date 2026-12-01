@@ -169,13 +169,18 @@ impl Sega32X {
             return;
         }
 
+        let (sdram_ptr, rom_ptr, rom_len) = Sh2Bus::native_ptrs(&mut self.bus);
+
         // Slave SH-2
-        let mut slave_bus = Sh2Bus::create(
+        let mut slave_bus = Sh2Bus::create_with_ptrs(
             &mut self.bus,
             WhichCpu::Slave,
             self.slave_cycles,
             self.global_cycles,
             Some((&mut self.sh2_master, &mut self.master_cycles)),
+            sdram_ptr,
+            rom_ptr,
+            rom_len,
         );
 
         self.slave_cycles = if DEBUG {
@@ -192,12 +197,15 @@ impl Sega32X {
         };
 
         // Master SH-2
-        let mut master_bus = Sh2Bus::create(
+        let mut master_bus = Sh2Bus::create_with_ptrs(
             &mut self.bus,
             WhichCpu::Master,
             self.master_cycles,
             self.global_cycles,
             Some((&mut self.sh2_slave, &mut self.slave_cycles)),
+            sdram_ptr,
+            rom_ptr,
+            rom_len,
         );
         self.master_cycles = if DEBUG {
             let mut debug_bus = DebugSh2Bus::create(master_bus, debugger);

@@ -80,9 +80,9 @@ pub fn set_jit_native(enabled: bool) {
 
 /// Threaded runs of a block before it is compiled
 #[cfg(any(test, feature = "jit-arm64"))]
-const COMPILE_AFTER_R0: u16 = if cfg!(test) { 1 } else { 128 };
+const COMPILE_AFTER_R0: u16 = if cfg!(test) { 1 } else { 16 };
 #[cfg(any(test, feature = "jit-arm64"))]
-const COMPILE_AFTER_R6: u16 = if cfg!(test) { 1 } else { 64 };
+const COMPILE_AFTER_R6: u16 = if cfg!(test) { 1 } else { 8 };
 
 #[cfg(feature = "jit-verify")]
 pub use verify::{set_jit_verify, set_jit_verify_deep_every};
@@ -470,12 +470,66 @@ impl Sh2 {
     }
 
     #[inline(never)]
-    pub(crate) fn execute_jit<Bus: BusInterface>(&mut self, ticks: u64, bus: &mut Bus) {
+    pub(crate) fn execute_jit<Bus: BusInterface>(&mut self, mut ticks: u64, bus: &mut Bus) {
         #[cfg(feature = "jit-verify")]
         if verify::verify_enabled() {
             return self.execute_verified(ticks, bus);
         }
         self.jit_prepare_slice(bus);
+        if ticks == 0 {
+            return;
+        }
+        let irq_mask = self.registers.sr.interrupt_mask;
+        if bus.reset()
+            || self.reset_pending
+            || self.registers.next_op_in_delay_slot
+            || (self.dmac.operation.dma_master_enabled
+                && !self.dmac.operation.address_error
+                && self.dmac.any_channel_pending())
+            || bus.interrupt_level() > irq_mask
+            || self.sh7604.internal_interrupt.priority > irq_mask
+        {
+            return self.execute_jit_slow(ticks, bus);
+        }
+
+        if Bus::IDLE_LOOPS {
+            while ticks != 0 {
+                let mut allow_start_watch = false;
+                if self.registers.pc == self.idle_watch.0.head
+                    && !self.registers.next_op_in_delay_slot
+                {
+                    if !self.idle_cannot_skip(bus, ticks) {
+                        match self.idle_arrival_slow(bus, Bus::opcode_table(), ticks) {
+                            Some(remaining) if remaining != 0 => ticks = remaining,
+                            _ => return,
+                        }
+                    }
+                    allow_start_watch = true;
+                }
+                if !*self.idle_recording {
+                    let (executed, stopped) = self.jit_run(bus, ticks, allow_start_watch);
+                    if executed != 0 {
+                        ticks -= executed;
+                        if stopped {
+                            return;
+                        }
+                        continue;
+                    }
+                }
+                self.execute_single_instruction_cold(bus, &mut Jit, Bus::opcode_table());
+                ticks -= 1;
+                if bus.should_stop_execution() {
+                    return;
+                }
+            }
+        } else {
+            self.execute_with_body(ticks, bus, &mut Jit);
+        }
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn execute_jit_slow<Bus: BusInterface>(&mut self, ticks: u64, bus: &mut Bus) {
         self.execute_with_body(ticks, bus, &mut Jit);
     }
 

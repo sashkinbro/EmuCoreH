@@ -239,14 +239,12 @@ impl Sh2Bus {
         cycle_limit: u64,
         other_sh2: Option<(&'other mut Sh2, &'other mut u64)>,
     ) -> Sh2BusGuard<'bus, 'cartridge, 'other> {
-        // SAFETY: Sh2Bus contains raw pointers that are created from mutable references here. The
-        // returned bus is only accessible through a guard so that the caller cannot reborrow or
-        // move the underlying values until after dropping the guard.
-        let other_sh2 = other_sh2.map(|(other_cpu, other_cycles)| OtherCpu {
-            cpu: other_cpu.into(),
-            cycle_counter: other_cycles.into(),
-        });
+        let (sdram_ptr, rom_ptr, rom_len) = Self::native_ptrs(s32x_bus);
+        Self::create_with_ptrs(s32x_bus, which, cycle_counter, cycle_limit, other_sh2, sdram_ptr, rom_ptr, rom_len)
+    }
 
+    #[inline]
+    pub fn native_ptrs(s32x_bus: &mut Sega32XBus) -> (*mut u16, *const u16, u32) {
         let sdram_ptr = s32x_bus.sdram.as_mut_ptr();
         let (rom_ptr, rom_len) = if s32x_bus.registers.dma.rom_to_vram {
             (std::ptr::null(), 0)
@@ -255,6 +253,27 @@ impl Sh2Bus {
         } else {
             (std::ptr::null(), 0)
         };
+        (sdram_ptr, rom_ptr, rom_len)
+    }
+
+    #[inline]
+    pub fn create_with_ptrs<'bus, 'cartridge, 'other>(
+        s32x_bus: &'bus mut Sega32XBus,
+        which: WhichCpu,
+        cycle_counter: u64,
+        cycle_limit: u64,
+        other_sh2: Option<(&'other mut Sh2, &'other mut u64)>,
+        sdram_ptr: *mut u16,
+        rom_ptr: *const u16,
+        rom_len: u32,
+    ) -> Sh2BusGuard<'bus, 'cartridge, 'other> {
+        // SAFETY: Sh2Bus contains raw pointers that are created from mutable references here. The
+        // returned bus is only accessible through a guard so that the caller cannot reborrow or
+        // move the underlying values until after dropping the guard.
+        let other_sh2 = other_sh2.map(|(other_cpu, other_cycles)| OtherCpu {
+            cpu: other_cpu.into(),
+            cycle_counter: other_cycles.into(),
+        });
 
         Sh2BusGuard {
             bus: Sh2Bus {
@@ -606,44 +625,59 @@ impl Sh2Bus {
     }
 
     // $04000000-$05FFFFFF: Frame buffer
+    #[inline]
     fn write_04<const SIZE: u8>(&mut self, address: u32, value: u32, ctx: AccessContext) {
         if self.s32x_bus().registers.vdp_access != Access::Sh2 {
-            log::warn!(
-                "SH-2 {:?} frame buffer {} write with FM=0: {address:08X} {value:08X}, ctx: {ctx}",
-                self.which,
-                OpSize::display::<SIZE>()
-            );
+            self.warn_fb_fm0_write::<SIZE>(address, value, ctx);
             return;
         }
 
-        let cycle_counter = self.cycle_counter;
-        self.cycle_counter += self.s32x_bus().vdp.frame_buffer_write_latency(cycle_counter);
+        let mut cycle_counter = self.cycle_counter;
+        let s32x_bus = self.s32x_bus();
+        let wait1 = s32x_bus.vdp.frame_buffer_write_latency(cycle_counter);
+        cycle_counter += wait1;
         if SIZE == OpSize::LONGWORD {
-            let cycle_counter = self.cycle_counter;
-            self.cycle_counter += self.s32x_bus().vdp.frame_buffer_write_latency(cycle_counter);
+            let wait2 = s32x_bus.vdp.frame_buffer_write_latency(cycle_counter);
+            cycle_counter += wait2;
         }
 
-        if SIZE == OpSize::BYTE {
-            // Treat normal mapping and overwrite image identically because 0 bytes are never
-            // written in either case
-            self.s32x_bus().vdp.write_frame_buffer_byte(address, value as u8);
-            return;
-        }
-
-        sh2_write_register::<SIZE>(
-            self.s32x_bus(),
-            address,
-            value,
-            |_, _| panic!("read_word should never be called for frame buffer writes"),
-            |bus, address, word| {
+        match SIZE {
+            OpSize::BYTE => {
+                // Treat normal mapping and overwrite image identically because 0 bytes are never
+                // written in either case
+                s32x_bus.vdp.write_frame_buffer_byte(address, value as u8);
+            }
+            OpSize::WORD => {
                 if address & 0x20000 == 0 {
-                    // Normal frame buffer mapping
-                    bus.vdp.write_frame_buffer_word(address, word);
+                    s32x_bus.vdp.write_frame_buffer_word(address, value as u16);
                 } else {
-                    // Overwrite image
-                    bus.vdp.frame_buffer_overwrite_word(address, word);
+                    s32x_bus.vdp.frame_buffer_overwrite_word(address, value as u16);
                 }
-            },
+            }
+            OpSize::LONGWORD => {
+                let hi = (value >> 16) as u16;
+                let lo = value as u16;
+                if address & 0x20000 == 0 {
+                    s32x_bus.vdp.write_frame_buffer_word(address, hi);
+                    s32x_bus.vdp.write_frame_buffer_word(address | 2, lo);
+                } else {
+                    s32x_bus.vdp.frame_buffer_overwrite_word(address, hi);
+                    s32x_bus.vdp.frame_buffer_overwrite_word(address | 2, lo);
+                }
+            }
+            _ => invalid_size!(SIZE),
+        }
+
+        self.cycle_counter = cycle_counter;
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn warn_fb_fm0_write<const SIZE: u8>(&self, address: u32, value: u32, ctx: AccessContext) {
+        log::warn!(
+            "SH-2 {:?} frame buffer {} write with FM=0: {address:08X} {value:08X}, ctx: {ctx}",
+            self.which,
+            OpSize::display::<SIZE>()
         );
     }
 

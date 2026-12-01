@@ -31,8 +31,11 @@ for a in "${args[@]}"; do quoted+=" '${a//\'/\'\\\'\'}'"; done
 "$ADB" -s "$serial" shell "am instrument -w -r$quoted com.sbro.emucoreh.test/androidx.test.runner.AndroidJUnitRunner" \
   > "$out/$label.log" 2>&1 || true
 grep -E "ORACLE|INSTRUMENTATION_STATUS: stack|Error|FAILURES|OK \(" "$out/$label.log" | grep -v "^INSTRUMENTATION_STATUS: stream=$" | sed 's/^INSTRUMENTATION_STATUS: stream=//' | head -40
-"$ADB" -s "$serial" pull "/sdcard/Android/data/com.sbro.emucoreh/files/oracle/$label.json" "$out/$label.json" >/dev/null 2>&1 \
-  || echo "NO JSON for $label"
+for _try in 1 2 3; do
+  "$ADB" -s "$serial" pull "/sdcard/Android/data/com.sbro.emucoreh/files/oracle/$label.json" "$out/$label.json" >/dev/null 2>&1 && break
+  sleep 1
+done
+[ -f "$out/$label.json" ] || echo "NO JSON for $label"
 if [ "${KEEP:-0}" = 1 ]; then
   mkdir -p "$out/states"
   for f in $("$ADB" -s "$serial" shell "ls /sdcard/Android/data/com.sbro.emucoreh/files/oracle/ | grep '^$label-r0-f.*\.state\$'" | tr -d '\r'); do

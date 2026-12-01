@@ -2141,6 +2141,29 @@ extern "C" fn read_slow<Bus: BusInterface>(ctx: *mut Ctx, arg: u64) -> u64 {
         bus.increment_cycle_counter(ctx.counter - now);
         let op = block.ops.get_unchecked(uop_idx);
         cpu.data_ctx = AccessContext::Data { pc: op.addr, opcode: op.opcode };
+        if (addr >> 29) == 1 {
+            // Uncached external bus (32X COMM/VDP/PWM/FB): cache and code lines are untouched.
+            let ext = addr & crate::EXTERNAL_ADDRESS_MASK;
+            let val: u32 = match size_idx {
+                0 => {
+                    crate::debug::BusDebugExt::check_read_byte(bus, addr, cpu);
+                    crate::debug::BusDebugExt::apply_read_byte(bus, ext, cpu.data_ctx, cpu) as i8
+                        as i32 as u32
+                }
+                1 => {
+                    crate::debug::BusDebugExt::check_read_word(bus, addr, cpu);
+                    crate::debug::BusDebugExt::apply_read_word(bus, ext, cpu.data_ctx, cpu) as i16
+                        as i32 as u32
+                }
+                _ => {
+                    crate::debug::BusDebugExt::check_read_longword(bus, addr, cpu);
+                    crate::debug::BusDebugExt::apply_read_longword(bus, ext, cpu.data_ctx, cpu)
+                }
+            };
+            bus.increment_cycle_counter(1);
+            ctx.counter = bus.idle_cycle_counter();
+            return u64::from(val);
+        }
         let old_code_gen = cpu.cache.code_gen();
         let val: u32 = if (addr >> 29) == 0 && cpu.cache.enabled() {
             match size_idx {
@@ -2180,6 +2203,27 @@ extern "C" fn write_slow<Bus: BusInterface>(ctx: *mut Ctx, arg: u64) -> u64 {
         bus.increment_cycle_counter(ctx.counter - now);
         let op = block.ops.get_unchecked(uop_idx);
         cpu.data_ctx = AccessContext::Data { pc: op.addr, opcode: op.opcode };
+        if (addr >> 29) == 1 {
+            // Uncached external bus (32X FB/VDP/COMM): cache and code lines are untouched.
+            let ext = addr & crate::EXTERNAL_ADDRESS_MASK;
+            match size_idx {
+                0 => {
+                    crate::debug::BusDebugExt::check_write_byte(bus, addr, val as u8, cpu);
+                    crate::debug::BusDebugExt::apply_write_byte(bus, ext, val as u8, cpu.data_ctx, cpu);
+                }
+                1 => {
+                    crate::debug::BusDebugExt::check_write_word(bus, addr, val as u16, cpu);
+                    crate::debug::BusDebugExt::apply_write_word(bus, ext, val as u16, cpu.data_ctx, cpu);
+                }
+                _ => {
+                    crate::debug::BusDebugExt::check_write_longword(bus, addr, val, cpu);
+                    crate::debug::BusDebugExt::apply_write_longword(bus, ext, val, cpu.data_ctx, cpu);
+                }
+            }
+            bus.increment_cycle_counter(1);
+            ctx.counter = bus.idle_cycle_counter();
+            return 0;
+        }
         let old_code_gen = cpu.cache.code_gen();
         match size_idx {
             0 => cpu.write_byte(addr, val as u8, bus),

@@ -156,16 +156,34 @@ impl Block {
     #[inline(never)]
     pub(crate) fn refresh(&mut self, cache: &crate::cache::CpuCache) -> bool {
         let region = self.start >> 29;
-        let n = usize::from(self.n);
-        for (index, line) in self.lines[..usize::from(self.nlines)].iter_mut().enumerate() {
+        let nlines = usize::from(self.nlines);
+        let conf_same = region == 0 && self.conf == cache.conf_gen();
+        let mut dirty_mask = 0u8;
+        let mut new_locs = [(0u8, 0u8); MAX_LINES];
+
+        for (index, line) in self.lines[..nlines].iter().enumerate() {
+            if conf_same && cache.line_gen(line.way, line.entry) == line.gen_value {
+                continue;
+            }
             let (way, entry) = if region == 0 {
                 let Some((entry, way)) = cache.lookup(line.addr) else { return false };
                 (way, entry)
             } else {
                 (line.way, line.entry)
             };
-            for op in self.ops[..n].iter().filter(|op| usize::from(op.line) == index) {
+            new_locs[index] = (way, entry);
+            dirty_mask |= 1 << index;
+        }
+
+        if dirty_mask != 0 {
+            let n = usize::from(self.n);
+            for op in &self.ops[..n] {
+                let index = usize::from(op.line);
+                if (dirty_mask & (1 << index)) == 0 {
+                    continue;
+                }
                 let word = if region == 0 {
+                    let (way, entry) = new_locs[index];
                     cache.line_word(way, entry, op.addr)
                 } else {
                     cache.peek_data_array(op.addr)
@@ -174,8 +192,14 @@ impl Block {
                     return false;
                 }
             }
-            line.set_location(way, entry, cache.line_gen(way, entry));
+            for (index, line) in self.lines[..nlines].iter_mut().enumerate() {
+                if (dirty_mask & (1 << index)) != 0 {
+                    let (way, entry) = new_locs[index];
+                    line.set_location(way, entry, cache.line_gen(way, entry));
+                }
+            }
         }
+
         self.conf = cache.conf_gen();
         self.seen.set(cache.code_gen());
         true

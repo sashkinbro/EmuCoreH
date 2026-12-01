@@ -349,7 +349,6 @@ impl Sh2 {
             || (limit - 1 - start) < u64::from(w.min_cycles)
     }
 
-    #[cold]
     #[inline(never)]
     pub(crate) fn idle_arrival_slow<Bus: BusInterface>(
         &mut self,
@@ -376,6 +375,8 @@ impl Sh2 {
         Some(self.idle_skip(bus, ticks))
     }
 
+    #[cold]
+    #[inline(never)]
     fn idle_observe<Bus: BusInterface>(
         &mut self,
         bus: &mut Bus,
@@ -572,6 +573,7 @@ impl Sh2 {
         None
     }
 
+    #[inline(always)]
     fn idle_skip<Bus: BusInterface>(&mut self, bus: &mut Bus, mut ticks: u64) -> u64 {
         let idle = &*self.idle;
         let skip_gpr = match idle.counter {
@@ -598,16 +600,20 @@ impl Sh2 {
         }
 
         if !registers_match(&self.registers, &idle.registers, skip_gpr) {
-            idle.mismatches.set(idle.mismatches.get() + 1);
-            if idle.mismatches.get() >= MAX_ARRIVAL_MISMATCHES {
+            let m = idle.mismatches.get() + 1;
+            if m >= MAX_ARRIVAL_MISMATCHES {
                 idle.mismatches.set(0);
                 self.idle.phase = Phase::Armed;
                 self.idle.attempts = 0;
                 self.sync_idle_watch();
+            } else {
+                idle.mismatches.set(m);
             }
             return ticks;
         }
-        idle.mismatches.set(0);
+        if idle.mismatches.get() != 0 {
+            idle.mismatches.set(0);
+        }
 
         let mut max_iterations = match idle.counter {
             Counter::None => u64::MAX,
