@@ -1011,46 +1011,73 @@ INLINE void SS_SCSP::RunDSP(void)
   while(last >= 0 && !DSP.MPROG[last])
    last--;
   DSP.ExecSteps = std::min<int>(128, last + 3);
+  for(unsigned step = 0; step < DSP.ExecSteps; step++)
+  {
+   const uint64 instr = DSP.MPROG[step];
+   auto& ds = DSP.Decoded[step];
+   ds.tra = (instr >> 56) & 0x7F;
+   ds.twa = (instr >> 48) & 0x7F;
+   ds.ysel = (instr >> 45) & 0x03;
+   ds.ira = (instr >> 38) & 0x3F;
+   ds.iwa = (instr >> 32) & 0x1F;
+   ds.ewa = (instr >> 24) & 0x0F;
+   ds.cra = (instr >> 9) & 0x3F;
+   ds.masa = (instr >> 2) & 0x1F;
+
+   uint32 f = 0;
+   if((instr >> 0) & 1) f |= DSPS::DSP_F_NXADDR;
+   if((instr >> 1) & 1) f |= DSPS::DSP_F_ADRGB;
+   if((instr >> 8) & 1) f |= DSPS::DSP_F_NOFL;
+   if((instr >> 16) & 1) f |= DSPS::DSP_F_BSEL;
+   if((instr >> 17) & 1) f |= DSPS::DSP_F_ZERO;
+   if((instr >> 18) & 1) f |= DSPS::DSP_F_NEGB;
+   if((instr >> 19) & 1) f |= DSPS::DSP_F_YRL;
+   if((instr >> 20) & 1) f |= DSPS::DSP_F_SHFT0;
+   if((instr >> 21) & 1) f |= DSPS::DSP_F_SHFT1;
+   if((instr >> 22) & 1) f |= DSPS::DSP_F_FRCL;
+   if((instr >> 23) & 1) f |= DSPS::DSP_F_ADRL;
+   if((instr >> 28) & 1) f |= DSPS::DSP_F_EWT;
+   if((instr >> 29) & 1) f |= DSPS::DSP_F_MRT;
+   if((instr >> 30) & 1) f |= DSPS::DSP_F_MWT;
+   if((instr >> 31) & 1) f |= DSPS::DSP_F_TABLE;
+   if((instr >> 37) & 1) f |= DSPS::DSP_F_IWT;
+   if((instr >> 47) & 1) f |= DSPS::DSP_F_XSEL;
+   if((instr >> 55) & 1) f |= DSPS::DSP_F_TWT;
+   ds.flags = f;
+  }
   DSP.MPROG_Dirty = false;
  }
  const unsigned exec_steps = DSP.ExecSteps;
  for(unsigned step = 0; step < exec_steps; step++)
  {
-  const uint64 instr = DSP.MPROG[step];
-
-/*
-  assert(!(instr & (1ULL << 7)));
-  assert(!(instr & (1ULL << 15)));
-  assert(!(instr & (1ULL << 44)));
-  assert(!(instr & (1ULL << 63)));
-*/
-
-  const bool NXADDR = (instr >> 0) & 1;
-  const bool ADRGB = (instr >> 1) & 1;
-  const unsigned MASA = (instr >> 2) & 0x1F;
-  const bool NOFL = (instr >> 8) & 1;
-  const unsigned CRA = (instr >> 9) & 0x3F;
-  const bool BSEL = (instr >> 16) & 1;
-  const bool ZERO = (instr >> 17) & 1;
-  const bool NEGB = (instr >> 18) & 1;
-  const bool YRL = (instr >> 19) & 1;
-  const bool SHFT0 = (instr >> 20) & 1;
-  const bool SHFT1 = (instr >> 21) & 1;
-  const bool FRCL = (instr >> 22) & 1;  
-  const bool ADRL = (instr >> 23) & 1;
-  const unsigned EWA = (instr >> 24) & 0x0F;
-  const bool EWT = (instr >> 28) & 1;
-  const bool MRT = (instr >> 29) & 1;
-  const bool MWT = (instr >> 30) & 1;
-  const bool TABLE = (instr >> 31) & 1;
-  const unsigned IWA = (instr >> 32) & 0x1F;
-  const bool IWT = (instr >> 37) & 1;
-  const unsigned IRA = (instr >> 38) & 0x3F;
-  const unsigned YSEL = (instr >> 45) & 0x03;
-  const bool XSEL = (instr >> 47) & 1;
-  const unsigned TEMPWriteAddr = ((instr >> 48) + DSP.MDEC_CT) & 0x7F;
-  const bool TWT = (instr >> 55) & 1;
-  const unsigned TEMPReadAddr = ((instr >> 56) + DSP.MDEC_CT) & 0x7F;
+  const auto& ds = DSP.Decoded[step];
+  const uint32 flags = ds.flags;
+  const bool NXADDR = flags & DSPS::DSP_F_NXADDR;
+  const bool ADRGB = flags & DSPS::DSP_F_ADRGB;
+  const unsigned MASA = ds.masa;
+  const bool NOFL = flags & DSPS::DSP_F_NOFL;
+  const unsigned CRA = ds.cra;
+  const bool BSEL = flags & DSPS::DSP_F_BSEL;
+  const bool ZERO = flags & DSPS::DSP_F_ZERO;
+  const bool NEGB = flags & DSPS::DSP_F_NEGB;
+  const bool YRL = flags & DSPS::DSP_F_YRL;
+  const bool SHFT0 = flags & DSPS::DSP_F_SHFT0;
+  const bool SHFT1 = flags & DSPS::DSP_F_SHFT1;
+  const bool FRCL = flags & DSPS::DSP_F_FRCL;
+  const bool ADRL = flags & DSPS::DSP_F_ADRL;
+  const unsigned EWA = ds.ewa;
+  const bool EWT = flags & DSPS::DSP_F_EWT;
+  const bool MRT = flags & DSPS::DSP_F_MRT;
+  const bool MWT = flags & DSPS::DSP_F_MWT;
+  const bool TABLE = flags & DSPS::DSP_F_TABLE;
+  const unsigned IWA = ds.iwa;
+  const bool IWT = flags & DSPS::DSP_F_IWT;
+  const unsigned IRA = ds.ira;
+  const unsigned YSEL = ds.ysel;
+  const bool XSEL = flags & DSPS::DSP_F_XSEL;
+  const unsigned TEMPWriteAddr = (ds.twa + DSP.MDEC_CT) & 0x7F;
+  const bool TWT = flags & DSPS::DSP_F_TWT;
+  const unsigned TEMPReadAddr = (ds.tra + DSP.MDEC_CT) & 0x7F;
 
   //
   //
@@ -1313,21 +1340,20 @@ INLINE void SS_SCSP::RunSample(int16* outlr)
 
   if(s->WFAllowAccess)
   {
-   uint32 modalizer;
+   uint32 modalizer = 0;
    uint32 tmppw = s->PhaseWhacker;
    uint16 tmpa = s->CurrentAddr;
    int16 s0, s1;
 
    //
    //
-   modalizer  = (int16)SoundStack[(GlobalCounter + s->ModInputX) & 0x3F];
-   modalizer += (int16)SoundStack[(GlobalCounter + s->ModInputY) & 0x3F];
-   modalizer >>= 0x10 - s->ModLevel;
-
-   if(s->ModLevel <= 0x04)
-    modalizer = 0;
-
-   modalizer = sign_x_to_s32(11, modalizer);
+   if(MDFN_UNLIKELY(s->ModLevel > 0x04))
+   {
+    modalizer  = (int16)SoundStack[(GlobalCounter + s->ModInputX) & 0x3F];
+    modalizer += (int16)SoundStack[(GlobalCounter + s->ModInputY) & 0x3F];
+    modalizer >>= 0x10 - s->ModLevel;
+    modalizer = sign_x_to_s32(11, modalizer);
+   }
    //
    //
 

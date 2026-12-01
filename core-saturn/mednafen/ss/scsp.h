@@ -305,6 +305,42 @@ class SS_SCSP
 
   bool MPROG_Dirty;
   uint8 ExecSteps;	// Not saved; derived from MPROG when MPROG_Dirty (see RunDSP())
+
+  enum : uint32
+  {
+   DSP_F_NXADDR = 1u << 0,
+   DSP_F_ADRGB  = 1u << 1,
+   DSP_F_NOFL   = 1u << 2,
+   DSP_F_BSEL   = 1u << 3,
+   DSP_F_ZERO   = 1u << 4,
+   DSP_F_NEGB   = 1u << 5,
+   DSP_F_YRL    = 1u << 6,
+   DSP_F_SHFT0  = 1u << 7,
+   DSP_F_SHFT1  = 1u << 8,
+   DSP_F_FRCL   = 1u << 9,
+   DSP_F_ADRL   = 1u << 10,
+   DSP_F_EWT    = 1u << 11,
+   DSP_F_MRT    = 1u << 12,
+   DSP_F_MWT    = 1u << 13,
+   DSP_F_TABLE  = 1u << 14,
+   DSP_F_IWT    = 1u << 15,
+   DSP_F_XSEL   = 1u << 16,
+   DSP_F_TWT    = 1u << 17
+  };
+
+  struct DecodedStep
+  {
+   uint32 flags;
+   uint8 tra;
+   uint8 twa;
+   uint8 ysel;
+   uint8 ira;
+   uint8 iwa;
+   uint8 ewa;
+   uint8 cra;
+   uint8 masa;
+  };
+  DecodedStep Decoded[0x80];	// Host-only decoded microcode (not saved)
  } DSP;
  //
  //

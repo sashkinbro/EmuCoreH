@@ -38,6 +38,8 @@
 #include "vdp1_common.h"
 
 #include "../FileStream.h"
+#include <algorithm>
+#include <cstring>
 
 enum : int { VDP1_UpdateTimingGran = 263 };
 enum : int { VDP1_IdleTimingGran = 1019 };
@@ -663,8 +665,7 @@ bool GetLine(const int line, uint16* buf, unsigned w, uint32 rot_x, uint32 rot_y
   if(TVMR & TVMR_8BPP)
    ret = true;
 
-  for(unsigned i = 0; MDFN_LIKELY(i < w); i++)
-   buf[i] = fbyptr[i];
+  memcpy(buf, fbyptr, w * sizeof(uint16));
  }
 
  //
@@ -679,14 +680,25 @@ bool GetLine(const int line, uint16* buf, unsigned w, uint32 rot_x, uint32 rot_y
   if(EraseParams.rot8)
    fbyptr += (EraseYCounter & 0x100);
 
-  do
+  const uint32 count = (EraseParams.x_bound > x) ? ((EraseParams.x_bound - x + 1) & ~1u) : 2u;
+  if((x & EraseParams.fb_x_mask) == x && (x + count) <= (EraseParams.fb_x_mask + 1))
   {
-   for(unsigned sub = 0; sub < 2; sub++)
+   if(EraseParams.fill_data == 0)
+    memset(fbyptr + x, 0, count * sizeof(uint16));
+   else
+    std::fill_n(fbyptr + x, count, EraseParams.fill_data);
+  }
+  else
+  {
+   do
    {
-    fbyptr[x & EraseParams.fb_x_mask] = EraseParams.fill_data;
-    x++;
-   }
-  } while(x < EraseParams.x_bound);
+    for(unsigned sub = 0; sub < 2; sub++)
+    {
+     fbyptr[x & EraseParams.fb_x_mask] = EraseParams.fill_data;
+     x++;
+    }
+   } while(x < EraseParams.x_bound);
+  }
 
   EraseYCounter++;
  }

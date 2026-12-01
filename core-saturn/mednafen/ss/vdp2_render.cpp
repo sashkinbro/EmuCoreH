@@ -2349,6 +2349,13 @@ static void T_MixIt(uint32* target, const unsigned vdp2_line, const unsigned w, 
   back_pix |= BackCCRatio << PIX_CCRATIO_SHIFT;
  }
 
+ const uint64* __restrict__ nbg3 = LB.nbg[3] + 8;
+ const uint64* __restrict__ nbg2 = LB.nbg[2] + 8;
+ const uint64* __restrict__ nbg1 = LB.nbg[1] + 8;
+ const uint64* __restrict__ nbg0 = LB.nbg[0] + 8;
+ const uint64* __restrict__ rbg0 = LB.rbg0;
+ const uint64* __restrict__ spr = LB.spr;
+
  for(uint32 i = 0; MDFN_LIKELY(i < w); i++)
  {
   uint64 pix = back_pix;
@@ -2360,12 +2367,12 @@ static void T_MixIt(uint32* target, const unsigned vdp2_line, const unsigned w, 
   //
   uint64 tmp_pix[8] =
   {
-   (TA_rbg1en ? 0 : (LB.nbg[3] + 8)[i]),
-   (TA_rbg1en ? 0 : (LB.nbg[2] + 8)[i]),
-   (TA_rbg1en ? 0 : (LB.nbg[1] + 8)[i]),
-   (LB.nbg[0] + 8)[i],
-   LB.rbg0[i],
-   LB.spr[i],
+   (TA_rbg1en ? 0 : nbg3[i]),
+   (TA_rbg1en ? 0 : nbg2[i]),
+   (TA_rbg1en ? 0 : nbg1[i]),
+   nbg0[i],
+   rbg0[i],
+   spr[i],
    0/*null pixel*/,
    back_pix
   };
@@ -2385,7 +2392,7 @@ static void T_MixIt(uint32* target, const unsigned vdp2_line, const unsigned w, 
   pt |= 0x40;	// Restore the null!
   pix = tmp_pix[st & 0x7];
 
-  if(pix & (1U << PIX_DOSHAD_SHIFT))
+  if(MDFN_UNLIKELY(pix & (1U << PIX_DOSHAD_SHIFT)))
   {
    st = 63 ^ MDFN_lzcount64_0UD(pt);
    pt ^= 1ULL << st;
@@ -2532,7 +2539,7 @@ static void T_MixIt(uint32* target, const unsigned vdp2_line, const unsigned w, 
   //
   // Sprite shadow
   //
-  if((uint8)pix >= PIX_SHADHALVTEST8_VAL)
+  if(MDFN_UNLIKELY((uint8)pix >= PIX_SHADHALVTEST8_VAL))
    pix = (uint32)pix | ((pix >> 1) & 0x7F7F7F00000000ULL);
 
   target[i] = pix >> PIX_RGB_SHIFT;
