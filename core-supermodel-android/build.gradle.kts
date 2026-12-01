@@ -13,6 +13,18 @@ android {
             cmake { arguments += listOf("-DANDROID_STL=c++_static", "-DMODEL3_ENABLE_EXPERIMENTAL_VULKAN=ON", "-DEMUCORE_PGO_MODE=${providers.gradleProperty("emucore.pgo").getOrElse("use")}") }
         }
     }
+    buildTypes {
+        release {
+            externalNativeBuild {
+                cmake {
+                    arguments += listOf(
+                        "-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O3 -g -DNDEBUG",
+                        "-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O3 -g -DNDEBUG"
+                    )
+                }
+            }
+        }
+    }
     externalNativeBuild {
         cmake {
             path = file("../core-supermodel/CMakeLists.txt")

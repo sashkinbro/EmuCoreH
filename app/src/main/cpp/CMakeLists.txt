@@ -56,6 +56,10 @@ add_library(rcheevos_frontend STATIC
 target_include_directories(rcheevos_frontend PUBLIC "${RCHEEVOS_DIR}/include" "${RCHEEVOS_DIR}/src")
 target_include_directories(rcheevos_frontend PRIVATE "${LIBRETRO_COMMON_DIR}")
 target_compile_definitions(rcheevos_frontend PUBLIC RC_CLIENT_SUPPORTS_HASH)
+target_compile_options(rcheevos_frontend PRIVATE
+    $<$<NOT:$<CONFIG:Debug>>:-O3>
+    $<$<NOT:$<CONFIG:Debug>>:-flto=thin>
+)
 
 # The Discord Social SDK is optional and runs in the isolated :discord process.
 if(DISCORD_SDK_DIR)
@@ -67,7 +71,19 @@ if(DISCORD_SDK_DIR)
         add_library(emucoreh_discord SHARED discord_bridge.cpp)
         target_include_directories(emucoreh_discord PRIVATE "${DISCORD_SDK_INCLUDE}")
         target_link_libraries(emucoreh_discord PRIVATE discord_partner_sdk log)
-        set_target_properties(emucoreh_discord PROPERTIES OUTPUT_NAME "emucoreh_discord")
+        target_compile_options(emucoreh_discord PRIVATE
+            $<$<NOT:$<CONFIG:Debug>>:-O3>
+            $<$<NOT:$<CONFIG:Debug>>:-flto=thin>
+        )
+        target_link_options(emucoreh_discord PRIVATE
+            $<$<NOT:$<CONFIG:Debug>>:-flto=thin>
+            $<$<NOT:$<CONFIG:Debug>>:-Wl,--icf=safe>
+        )
+        set_target_properties(emucoreh_discord PROPERTIES
+            CXX_VISIBILITY_PRESET hidden
+            VISIBILITY_INLINES_HIDDEN ON
+            OUTPUT_NAME "emucoreh_discord"
+        )
     endif()
 endif()
 

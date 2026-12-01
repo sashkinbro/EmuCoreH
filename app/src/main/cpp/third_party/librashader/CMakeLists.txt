@@ -122,7 +122,9 @@ add_custom_command(
         "CXX_${_lrs_target_under}=${_lrs_cxx}"
         "AR_${_lrs_target_under}=${_lrs_tc}/bin/llvm-ar"
         "RANLIB_${_lrs_target_under}=${_lrs_tc}/bin/llvm-ranlib"
-        "RUSTFLAGS=-C link-arg=-Wl,-soname,liblibrashader_capi.so"
+        "CARGO_PROFILE_RELEASE_LTO=thin"
+        "CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1"
+        "RUSTFLAGS=-C target-cpu=generic -C link-arg=-Wl,-z,max-page-size=16384 -C link-arg=-Wl,-z,common-page-size=16384 -C link-arg=-Wl,-soname,liblibrashader_capi.so"
         ${CARGO_EXECUTABLE} build --release
             --manifest-path "${librashader_src_SOURCE_DIR}/librashader-capi/Cargo.toml"
             --target ${_lrs_rust_target}

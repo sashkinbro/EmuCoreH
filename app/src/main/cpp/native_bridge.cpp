@@ -678,7 +678,7 @@ void RetroLogCallback(enum retro_log_level level, const char* fmt, ...) {
     }
 
 #ifdef NDEBUG
-    if (level == RETRO_LOG_INFO) return;
+    if (level == RETRO_LOG_DEBUG || level == RETRO_LOG_INFO) return;
 #else
     // Flycast runs its LogManager at debug verbosity and traces every MMIO
     // access and dynarec bookkeeping entry. Forwarding that to logcat floods
