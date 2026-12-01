@@ -300,8 +300,44 @@ impl GenesisBus {
         mclk_cycles: u64,
         m68k_wait: bool,
         audio_output: &mut impl GenesisAudioOutput,
-        mut debugger: Option<GenesisDebuggerWithCpus<'_, '_>>,
+        debugger: Option<GenesisDebuggerWithCpus<'_, '_>>,
     ) -> SegaCdLoadResult<VdpTickEffect> {
+        let (effect, _) = self.tick_components_inner::<DEBUG, true, true>(
+            m68k_cycles,
+            mclk_cycles,
+            m68k_wait,
+            audio_output,
+            debugger,
+        )?;
+        Ok(effect)
+    }
+
+    #[inline]
+    pub fn tick_components_fast<const HAS_32X: bool, const HAS_SCD: bool>(
+        &mut self,
+        m68k_cycles: u32,
+        mclk_cycles: u64,
+        m68k_wait: bool,
+        audio_output: &mut impl GenesisAudioOutput,
+    ) -> SegaCdLoadResult<(VdpTickEffect, bool)> {
+        self.tick_components_inner::<false, HAS_32X, HAS_SCD>(
+            m68k_cycles,
+            mclk_cycles,
+            m68k_wait,
+            audio_output,
+            None,
+        )
+    }
+
+    #[inline]
+    fn tick_components_inner<const DEBUG: bool, const HAS_32X: bool, const HAS_SCD: bool>(
+        &mut self,
+        m68k_cycles: u32,
+        mclk_cycles: u64,
+        m68k_wait: bool,
+        audio_output: &mut impl GenesisAudioOutput,
+        mut debugger: Option<GenesisDebuggerWithCpus<'_, '_>>,
+    ) -> SegaCdLoadResult<(VdpTickEffect, bool)> {
         if let Some(cartridge) = &mut self.cartridge {
             cartridge.tick(m68k_cycles);
         }
@@ -325,7 +361,8 @@ impl GenesisBus {
             self.cycles.psg_cycle();
         }
 
-        if self.pending_32x_mclk.0 != 0
+        if HAS_32X
+            && self.pending_32x_mclk.0 != 0
             && (self.vdp.should_halt_cpu()
                 || self.sega_32x.as_ref().is_some_and(Sega32X::rom_to_vram_dma))
         {
@@ -335,15 +372,17 @@ impl GenesisBus {
         let vdp_tick_effect = self.vdp.tick(
             mclk_cycles,
             &mut VdpView {
-                sega_cd: self.sega_cd.as_mut(),
-                sega_32x: self.sega_32x.as_mut(),
+                sega_cd: if HAS_SCD { self.sega_cd.as_mut() } else { None },
+                sega_32x: if HAS_32X { self.sega_32x.as_mut() } else { None },
                 cartridge: self.cartridge.as_mut(),
                 memory: &mut self.memory,
                 open_bus: &mut self.open_bus,
             },
         );
 
-        if self.cycles.ym2612_sync_needed() || vdp_tick_effect == VdpTickEffect::FrameComplete {
+        let ym2612_synced =
+            self.cycles.ym2612_sync_needed() || vdp_tick_effect == VdpTickEffect::FrameComplete;
+        if ym2612_synced {
             self.sync_ym2612();
 
             for sample in self.ym2612.drain_output_samples() {
@@ -351,10 +390,10 @@ impl GenesisBus {
             }
         }
 
-        if let Some(sega_cd) = &mut self.sega_cd {
+        if HAS_SCD && let Some(sega_cd) = &mut self.sega_cd {
             if DEBUG && let Some(debugger) = &mut debugger {
                 let mut sega_cd_debugger = debugger.for_sega_cd(
-                    self.sega_32x.as_mut(),
+                    if HAS_32X { self.sega_32x.as_mut() } else { None },
                     genesis_components!(self),
                     self.cartridge.as_mut(),
                 );
@@ -364,11 +403,11 @@ impl GenesisBus {
             }
         }
 
-        if !self.pwm_buffer.events.is_empty() {
+        if HAS_32X && !self.pwm_buffer.events.is_empty() {
             self.pwm_buffer.drain_into(audio_output);
         }
 
-        if let Some(sega_32x) = &mut self.sega_32x {
+        if HAS_32X && let Some(sega_32x) = &mut self.sega_32x {
             self.pending_32x_mclk.0 += mclk_cycles;
             let should_flush = DEBUG
                 || vdp_tick_effect == VdpTickEffect::FrameComplete
@@ -380,8 +419,10 @@ impl GenesisBus {
                 let genesis_vdp_info = genesis_vdp_info(&self.vdp);
 
                 if DEBUG && let Some(debugger) = &mut debugger {
-                    let mut s32x_debugger =
-                        debugger.for_32x(self.sega_cd.as_mut(), genesis_components!(self));
+                    let mut s32x_debugger = debugger.for_32x(
+                        if HAS_SCD { self.sega_cd.as_mut() } else { None },
+                        genesis_components!(self),
+                    );
                     sega_32x.tick::<true>(
                         pending,
                         genesis_vdp_info,
@@ -411,7 +452,7 @@ impl GenesisBus {
             self.apply_pending_writes();
         }
 
-        Ok(vdp_tick_effect)
+        Ok((vdp_tick_effect, ym2612_synced))
     }
 
     pub(crate) fn cartridge(&self) -> Option<&Cartridge> {

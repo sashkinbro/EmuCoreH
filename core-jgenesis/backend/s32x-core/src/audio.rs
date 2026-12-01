@@ -105,6 +105,15 @@ impl PwmResamplerImpl {
         }
     }
 
+    #[inline]
+    fn output_buffer_len(&self) -> usize {
+        match self {
+            Self::CubicHermite(resampler) => resampler.output_buffer_len(),
+            Self::WindowedSinc(resampler) => resampler.output_buffer_len(),
+        }
+    }
+
+    #[inline]
     fn output_buffer_pop_front(&mut self) -> Option<[f64; 2]> {
         match self {
             Self::CubicHermite(resampler) => resampler.output_buffer_pop_front(),
@@ -154,22 +163,25 @@ impl PwmResampler {
         }
     }
 
+    #[inline]
     pub fn collect_sample(&mut self, sample_l: f64, sample_r: f64) {
         let (sample_l, sample_r) = self.filter.filter((sample_l, sample_r));
 
         self.resampler.collect_sample([sample_l, sample_r]);
-        while let Some(output) = self.resampler.output_buffer_pop_front() {
-            self.output.push_back(output);
-        }
     }
 
+    #[inline]
     #[must_use]
     pub fn output_buffer_len(&self) -> usize {
-        self.output.len()
+        self.output.len() + self.resampler.output_buffer_len()
     }
 
+    #[inline]
     pub fn output_buffer_pop_front(&mut self) -> Option<[f64; 2]> {
-        self.output.pop_front()
+        if !self.output.is_empty() {
+            return self.output.pop_front();
+        }
+        self.resampler.output_buffer_pop_front()
     }
 
     #[inline]
@@ -194,6 +206,9 @@ impl PwmResampler {
         self.filter.reload_config(config);
 
         if config.sega_32x.pwm_resampling != self.resampler.resampling() {
+            while let Some(output) = self.resampler.output_buffer_pop_front() {
+                self.output.push_back(output);
+            }
             self.resampler = PwmResamplerImpl::new(
                 config.sega_32x.pwm_resampling,
                 self.filter.pwm_frequency,

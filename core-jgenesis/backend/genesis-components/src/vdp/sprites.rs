@@ -2,6 +2,7 @@ use crate::vdp::registers::{HorizontalDisplaySize, InterlacingMode};
 use crate::vdp::render::{PatternGeneratorRowArgs, RasterLine, read_pattern_generator_row};
 use crate::vdp::{CachedSpriteData, SpriteData, TilePixel, Vdp};
 use bincode::{Decode, Encode};
+use jgenesis_common::hostcache::HostCache;
 
 // Sprites with X = $080 display at the left edge of the screen
 pub const SPRITE_H_DISPLAY_START: u16 = 0x080;
@@ -75,12 +76,26 @@ impl SpriteState {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SpriteLineCache {
+    pub pixels_dirty: bool,
+    pub has_opaque_pixels: bool,
+}
+
+impl Default for SpriteLineCache {
+    fn default() -> Self {
+        // Conservative defaults after savestate decode so the next line clears and checks sprites.
+        Self { pixels_dirty: true, has_opaque_pixels: true }
+    }
+}
+
 #[derive(Debug, Clone, Encode, Decode)]
 pub struct SpriteBuffers {
     pub scanned_ids: Vec<u8>,
     pub sprites: Vec<SpriteData>,
     pub last_tile_addresses: Box<[u16; 40]>,
     pub pixels: Box<[TilePixel; 320]>,
+    pub cache: HostCache<SpriteLineCache>,
 }
 
 impl SpriteBuffers {
@@ -90,6 +105,7 @@ impl SpriteBuffers {
             sprites: Vec::with_capacity(20),
             last_tile_addresses: vec![0; 40].into_boxed_slice().try_into().unwrap(),
             pixels: vec![TilePixel::default(); 320].into_boxed_slice().try_into().unwrap(),
+            cache: HostCache(SpriteLineCache { pixels_dirty: false, has_opaque_pixels: false }),
         }
     }
 }
@@ -241,7 +257,19 @@ impl Vdp {
             &mut self.sprite_buffers
         };
 
-        buffers.pixels.fill(TilePixel::default());
+        if buffers.cache.pixels_dirty {
+            buffers.pixels.fill(TilePixel::default());
+        }
+
+        if buffers.sprites.is_empty() {
+            buffers.cache =
+                HostCache(SpriteLineCache { pixels_dirty: false, has_opaque_pixels: false });
+            self.sprite_state.dot_overflow_on_prev_line = false;
+            return;
+        }
+
+        let mut wrote_any = false;
+        let mut wrote_opaque = false;
 
         let h_size = self.latched_registers.horizontal_display_size;
         let sprite_display_area =
@@ -368,6 +396,8 @@ impl Vdp {
                         // BG pixels using the palettes of transparent sprite pixels
                         buffers.pixels[pixel as usize] =
                             TilePixel { color, palette: sprite.palette, priority: sprite.priority };
+                        wrote_any = true;
+                        wrote_opaque |= color != 0;
                     } else {
                         // Sprite collision; two non-transparent sprite pixels in the same position
                         self.sprite_state.collision |= color != 0;
@@ -376,6 +406,8 @@ impl Vdp {
             }
         }
 
+        buffers.cache =
+            HostCache(SpriteLineCache { pixels_dirty: wrote_any, has_opaque_pixels: wrote_opaque });
         self.sprite_state.dot_overflow_on_prev_line = dot_overflow;
     }
 }

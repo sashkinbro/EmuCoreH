@@ -187,10 +187,15 @@ impl Vdp {
             self.fill_frame_buffer_row(frame_buffer_row, starting_pixel, bg_color);
 
             // Clear sprite pixel buffer in case display is enabled during active display
-            if interlaced_odd_line {
-                self.interlaced_sprite_buffers.pixels.fill(TilePixel::default());
+            let sprite_buffers = if interlaced_odd_line {
+                &mut self.interlaced_sprite_buffers
             } else {
-                self.sprite_buffers.pixels.fill(TilePixel::default());
+                &mut self.sprite_buffers
+            };
+            if sprite_buffers.cache.pixels_dirty {
+                sprite_buffers.pixels.fill(TilePixel::default());
+                *sprite_buffers.cache =
+                    crate::vdp::sprites::SpriteLineCache { pixels_dirty: false, has_opaque_pixels: false };
             }
 
             return;
@@ -648,11 +653,12 @@ impl Vdp {
                     let active_row = &mut row[left_len..active_rel_end];
 
                     let pixel_start = ((start_col - fb_pixel_offset) + left_len as i16) as usize;
-                    let sprite_available = if sprites_enabled {
-                        sprite_pixels.len().saturating_sub(pixel_start).min(active_len)
-                    } else {
-                        0
-                    };
+                    let sprite_available =
+                        if sprites_enabled && sprite_buffers.cache.has_opaque_pixels {
+                            sprite_pixels.len().saturating_sub(pixel_start).min(active_len)
+                        } else {
+                            0
+                        };
 
                     if sprite_available != 0 {
                         let sprites = &sprite_pixels[pixel_start..pixel_start + sprite_available];

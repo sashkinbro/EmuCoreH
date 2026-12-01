@@ -314,6 +314,47 @@ impl Core {
             Inputs::Genesis(inputs) => Some(FrameInputPoller::new(inputs)),
             Inputs::SmsGg(_) => None,
         };
+
+        if let (Emulator::Genesis(emulator), Inputs::Genesis(_), Some(poller)) =
+            (&mut self.emulator, &inputs, &mut genesis_poller)
+        {
+            #[cfg(feature = "jit-runtime")]
+            if jgenesis_common::jit::enabled() {
+                let mut iterations = 0u32;
+                loop {
+                    iterations = iterations.saturating_add(1);
+                    if iterations > MAX_FRAME_ITERATIONS {
+                        return Err("emulator did not finish a frame in time".to_string());
+                    }
+                    let effect = emulator
+                        .tick_native_batch(
+                            &mut self.frame,
+                            &mut self.audio,
+                            poller,
+                            &mut self.save_writer,
+                        )
+                        .map_err(|error| error.to_string())?;
+                    if effect == TickEffect::FrameRendered {
+                        return Ok(());
+                    }
+                }
+            }
+
+            let effect = emulator
+                .run_frame_fast(
+                    &mut self.frame,
+                    &mut self.audio,
+                    poller,
+                    &mut self.save_writer,
+                    MAX_FRAME_ITERATIONS,
+                )
+                .map_err(|error| error.to_string())?;
+            if effect == TickEffect::FrameRendered {
+                return Ok(());
+            }
+            return Err("emulator did not finish a frame in time".to_string());
+        }
+
         let mut iterations = 0u32;
         loop {
             iterations = iterations.saturating_add(1);
@@ -321,25 +362,8 @@ impl Core {
                 return Err("emulator did not finish a frame in time".to_string());
             }
 
-            let effect = match (&mut self.emulator, &inputs, &mut genesis_poller) {
-                (Emulator::Genesis(emulator), Inputs::Genesis(_), Some(poller)) => {
-                    #[cfg(feature = "jit-runtime")]
-                    let result = emulator.tick_native_batch(
-                        &mut self.frame,
-                        &mut self.audio,
-                        poller,
-                        &mut self.save_writer,
-                    );
-                    #[cfg(not(feature = "jit-runtime"))]
-                    let result = emulator.tick(
-                        &mut self.frame,
-                        &mut self.audio,
-                        poller,
-                        &mut self.save_writer,
-                    );
-                    result.map_err(|error| error.to_string())
-                }
-                (Emulator::SmsGg(emulator), Inputs::SmsGg(inputs), _) => {
+            let effect = match (&mut self.emulator, &inputs) {
+                (Emulator::SmsGg(emulator), Inputs::SmsGg(inputs)) => {
                     let mut poller = ConstantInputPoller(inputs);
                     emulator
                         .tick(&mut self.frame, &mut self.audio, &mut poller, &mut self.save_writer)

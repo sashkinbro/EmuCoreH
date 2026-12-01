@@ -544,9 +544,49 @@ impl Vdp {
             self.state.display_frame_buffer
         );
 
+        let left_shift = self.screen_left_shift(line_addr);
+        let out_line = &mut self.rendered_frame[line][..FRAME_WIDTH as usize];
+
+        if self.config.show_high_priority && self.config.show_low_priority {
+            let vdp_priority = u16::from(self.latched.priority) << 15;
+            let cram_xored: [u16; 256];
+            let cram: &[u16; 256] = if vdp_priority == 0 {
+                &self.cram
+            } else {
+                cram_xored = std::array::from_fn(|i| self.cram[i] ^ vdp_priority);
+                &cram_xored
+            };
+
+            if left_shift {
+                for pixel in 0..FRAME_WIDTH as u16 {
+                    let frame_buffer_addr = line_addr.wrapping_add((pixel + 1) >> 1);
+                    let color = (frame_buffer[frame_buffer_addr as usize] >> (8 * (pixel & 1))) & 0xFF;
+
+                    out_line[pixel as usize] = cram[color as usize];
+                }
+            } else if let Some(words) =
+                frame_buffer.get(line_addr as usize..line_addr as usize + FRAME_WIDTH as usize / 2)
+            {
+                for (out_pair, &word) in out_line.chunks_exact_mut(2).zip(words) {
+                    let [msb, lsb] = word.to_be_bytes();
+                    out_pair[0] = cram[msb as usize];
+                    out_pair[1] = cram[lsb as usize];
+                }
+            } else {
+                for pixel in (0..FRAME_WIDTH as u16).step_by(2) {
+                    let frame_buffer_addr = line_addr.wrapping_add(pixel >> 1);
+                    let [msb, lsb] = frame_buffer[frame_buffer_addr as usize].to_be_bytes();
+
+                    out_line[pixel as usize] = cram[msb as usize];
+                    out_line[(pixel + 1) as usize] = cram[lsb as usize];
+                }
+            }
+            return;
+        }
+
         let mask_fn = self.priority_mask_fn();
 
-        if self.screen_left_shift(line_addr) {
+        if left_shift {
             for pixel in 0..FRAME_WIDTH as u16 {
                 let frame_buffer_addr = line_addr.wrapping_add((pixel + 1) >> 1);
                 let color = (frame_buffer[frame_buffer_addr as usize] >> (8 * (pixel & 1))) & 0xFF;
@@ -574,11 +614,33 @@ impl Vdp {
             self.state.display_frame_buffer
         );
 
-        let mask_fn = self.priority_mask_fn();
-
         if self.screen_left_shift(line_addr) {
             line_addr = line_addr.wrapping_add(1);
         }
+
+        let out_line = &mut self.rendered_frame[line][..FRAME_WIDTH as usize];
+        if self.config.show_high_priority && self.config.show_low_priority {
+            let vdp_priority = u16::from(self.latched.priority) << 15;
+            if let Some(src) =
+                frame_buffer.get(line_addr as usize..line_addr as usize + FRAME_WIDTH as usize)
+            {
+                if vdp_priority == 0 {
+                    out_line.copy_from_slice(src);
+                } else {
+                    for (dst, &pixel) in out_line.iter_mut().zip(src) {
+                        *dst = pixel ^ vdp_priority;
+                    }
+                }
+            } else {
+                for slot in out_line.iter_mut() {
+                    *slot = frame_buffer[line_addr as usize] ^ vdp_priority;
+                    line_addr = line_addr.wrapping_add(1);
+                }
+            }
+            return;
+        }
+
+        let mask_fn = self.priority_mask_fn();
 
         for pixel in 0..FRAME_WIDTH as u16 {
             let color = frame_buffer[line_addr as usize];
@@ -983,6 +1045,9 @@ impl Vdp {
 
         let color_tables = ColorTables::from_tint(self.config.color_tint);
 
+        #[cfg(target_arch = "aarch64")]
+        let neon_luts = (!EXPAND_H).then(|| unsafe { NeonCompositeLuts::load(color_tables) });
+
         for line in 0..active_lines_per_frame {
             let effective_line = (line << interlaced_frame) + interlaced_odd;
             let fb_row_addr = ((effective_line + top_offset) * frame_width + left_offset) as usize;
@@ -999,14 +1064,17 @@ impl Vdp {
                     }
                 }
             } else {
-                for pixel in 0..FRAME_WIDTH {
-                    let s32x_pixel = self.rendered_frame[line as usize][pixel as usize];
-                    let fb_addr = fb_row_addr + pixel as usize;
-
-                    if should_use_32x_pixel(s32x_only, s32x_pixel, frame_buffer[fb_addr]) {
-                        frame_buffer[fb_addr] = u16_to_rgb(s32x_pixel, color_tables);
+                let s32x_row = &self.rendered_frame[line as usize][..FRAME_WIDTH as usize];
+                let fb_row = &mut frame_buffer[fb_row_addr..fb_row_addr + FRAME_WIDTH as usize];
+                #[cfg(target_arch = "aarch64")]
+                if let Some(luts) = &neon_luts {
+                    // SAFETY: NEON is mandatory on AArch64 and both row slices are FRAME_WIDTH long.
+                    unsafe {
+                        composite_line_neon(s32x_row, fb_row, luts, s32x_only);
                     }
+                    continue;
                 }
+                composite_line_scalar(s32x_row, fb_row, color_tables, s32x_only);
             }
         }
 
@@ -1186,6 +1254,119 @@ fn u16_to_rgb(s32x_pixel: u16, color_tables: ColorTables) -> Color {
     )
 }
 
+#[inline]
+fn composite_line_scalar(
+    s32x_row: &[u16],
+    fb_row: &mut [Color],
+    color_tables: ColorTables,
+    s32x_only: bool,
+) {
+    assert_eq!(s32x_row.len(), FRAME_WIDTH as usize);
+    assert_eq!(fb_row.len(), FRAME_WIDTH as usize);
+
+    for (&s32x_pixel, dst) in s32x_row.iter().zip(fb_row.iter_mut()) {
+        if s32x_only || s32x_pixel.bit(15) || dst.a == 0 {
+            *dst = u16_to_rgb(s32x_pixel, color_tables);
+        }
+    }
+}
+
+#[cfg(target_arch = "aarch64")]
+struct NeonCompositeLuts {
+    red: std::arch::aarch64::uint8x16x2_t,
+    green: std::arch::aarch64::uint8x16x2_t,
+    blue: std::arch::aarch64::uint8x16x2_t,
+}
+
+#[cfg(target_arch = "aarch64")]
+impl NeonCompositeLuts {
+    #[inline]
+    unsafe fn load_table(table: &[u8; 32]) -> std::arch::aarch64::uint8x16x2_t {
+        use std::arch::aarch64::{uint8x16x2_t, vld1q_u8};
+        unsafe { uint8x16x2_t(vld1q_u8(table.as_ptr()), vld1q_u8(table.as_ptr().add(16))) }
+    }
+
+    #[inline]
+    unsafe fn load(color_tables: ColorTables) -> Self {
+        unsafe {
+            Self {
+                red: Self::load_table(color_tables.red),
+                green: Self::load_table(color_tables.green),
+                blue: Self::load_table(color_tables.blue),
+            }
+        }
+    }
+}
+
+#[cfg(target_arch = "aarch64")]
+// SAFETY: AArch64 baseline requires NEON; caller ensures slices are exactly FRAME_WIDTH long.
+unsafe fn composite_line_neon(
+    s32x_row: &[u16],
+    fb_row: &mut [Color],
+    luts: &NeonCompositeLuts,
+    s32x_only: bool,
+) {
+    use std::arch::aarch64::{
+        uint8x16x4_t, vandq_u16, vbslq_u8, vceqq_u8, vcombine_u8, vdupq_n_u8, vdupq_n_u16, vld1q_u16,
+        vld4q_u8, vmovn_u16, vorrq_u8, vqtbl2q_u8, vreinterpretq_s16_u16, vreinterpretq_u16_s16,
+        vshrq_n_s16, vshrq_n_u16, vst4q_u8,
+    };
+
+    const { assert!(FRAME_WIDTH as usize % 16 == 0) };
+    assert_eq!(s32x_row.len(), FRAME_WIDTH as usize);
+    assert_eq!(fb_row.len(), FRAME_WIDTH as usize);
+
+    unsafe {
+        let mask_5bit = vdupq_n_u16(0x1F);
+        let alpha_255 = vdupq_n_u8(255);
+        let zero_u8 = vdupq_n_u8(0);
+        let s32x_ptr = s32x_row.as_ptr();
+        let fb_ptr = fb_row.as_mut_ptr().cast::<u8>();
+
+        for pixel in (0..FRAME_WIDTH as usize).step_by(16) {
+            let px0 = vld1q_u16(s32x_ptr.add(pixel));
+            let px1 = vld1q_u16(s32x_ptr.add(pixel + 8));
+
+            let r_idx = vcombine_u8(
+                vmovn_u16(vandq_u16(px0, mask_5bit)),
+                vmovn_u16(vandq_u16(px1, mask_5bit)),
+            );
+            let g_idx = vcombine_u8(
+                vmovn_u16(vandq_u16(vshrq_n_u16::<5>(px0), mask_5bit)),
+                vmovn_u16(vandq_u16(vshrq_n_u16::<5>(px1), mask_5bit)),
+            );
+            let b_idx = vcombine_u8(
+                vmovn_u16(vandq_u16(vshrq_n_u16::<10>(px0), mask_5bit)),
+                vmovn_u16(vandq_u16(vshrq_n_u16::<10>(px1), mask_5bit)),
+            );
+
+            let r8 = vqtbl2q_u8(luts.red, r_idx);
+            let g8 = vqtbl2q_u8(luts.green, g_idx);
+            let b8 = vqtbl2q_u8(luts.blue, b_idx);
+
+            let dst = fb_ptr.add(pixel * 4);
+            if s32x_only {
+                vst4q_u8(dst, uint8x16x4_t(r8, g8, b8, alpha_255));
+            } else {
+                let gen_rgba = vld4q_u8(dst);
+                let p0 = vreinterpretq_u16_s16(vshrq_n_s16::<15>(vreinterpretq_s16_u16(px0)));
+                let p1 = vreinterpretq_u16_s16(vshrq_n_s16::<15>(vreinterpretq_s16_u16(px1)));
+                let prio_mask = vcombine_u8(vmovn_u16(p0), vmovn_u16(p1));
+                let gen_trans = vceqq_u8(gen_rgba.3, zero_u8);
+                let use_32x = vorrq_u8(prio_mask, gen_trans);
+
+                let out = uint8x16x4_t(
+                    vbslq_u8(use_32x, r8, gen_rgba.0),
+                    vbslq_u8(use_32x, g8, gen_rgba.1),
+                    vbslq_u8(use_32x, b8, gen_rgba.2),
+                    vbslq_u8(use_32x, alpha_255, gen_rgba.3),
+                );
+                vst4q_u8(dst, out);
+            }
+        }
+    }
+}
+
 const fn genesis_expanded_pixel_width<const H32: bool>() -> u32 {
     if H32 { 5 } else { 4 }
 }
@@ -1293,6 +1474,53 @@ mod tests {
             let (decoded, _): (FbWriteTimingFifo, usize) =
                 bincode::decode_from_slice(&enc_ref, bincode::config::standard()).unwrap();
             assert_eq!(decoded, state.fb_write_timing_fifo);
+        }
+    }
+
+    #[test]
+    fn composite_line_matches_u16_to_rgb_across_all_tints() {
+        let s32x_row: [u16; FRAME_WIDTH as usize] = std::array::from_fn(|i| {
+            let low = ((i * 73) & 0x7FFF) as u16;
+            if i % 3 == 0 { low | 0x8000 } else { low }
+        });
+        let initial_fb: Vec<Color> = (0..FRAME_WIDTH as usize)
+            .map(|i| {
+                let a = if i % 5 == 0 { 0 } else { 255 };
+                Color::rgba((i * 3) as u8, (i * 5) as u8, (i * 11) as u8, a)
+            })
+            .collect();
+
+        for tint in [
+            S32XColorTint::None,
+            S32XColorTint::SlightYellow,
+            S32XColorTint::Yellow,
+            S32XColorTint::SlightPurple,
+            S32XColorTint::Purple,
+        ] {
+            let tables = ColorTables::from_tint(tint);
+            for s32x_only in [false, true] {
+                let mut ref_row = initial_fb.clone();
+                for (&s32x_pixel, dst) in s32x_row.iter().zip(ref_row.iter_mut()) {
+                    if s32x_only || s32x_pixel.bit(15) || dst.a == 0 {
+                        *dst = u16_to_rgb(s32x_pixel, tables);
+                    }
+                }
+
+                let mut scalar_row = initial_fb.clone();
+                composite_line_scalar(&s32x_row, &mut scalar_row, tables, s32x_only);
+                assert_eq!(scalar_row, ref_row);
+
+                #[cfg(target_arch = "aarch64")]
+                {
+                    let mut neon_row = initial_fb.clone();
+                    // SAFETY: NEON is mandatory on AArch64.
+                    unsafe {
+                        let luts = NeonCompositeLuts::load(tables);
+                        composite_line_neon(&s32x_row, &mut neon_row, &luts, s32x_only);
+                    }
+                    assert_eq!(neon_row, ref_row);
+                }
+            }
         }
     }
 }

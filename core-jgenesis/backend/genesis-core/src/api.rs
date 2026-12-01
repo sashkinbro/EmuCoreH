@@ -352,6 +352,140 @@ impl GenesisEmulator {
         })
     }
 
+    /// Execute a full frame in a single tight monomorphized loop for non-debugger execution.
+    ///
+    /// # Errors
+    ///
+    /// Propagates any rendering, audio, save-write, or Sega CD disc errors.
+    pub fn run_frame_fast<R, A, I, S>(
+        &mut self,
+        renderer: &mut R,
+        audio_output: &mut A,
+        input_poller: &mut I,
+        save_writer: &mut S,
+        max_iterations: u32,
+    ) -> GenesisResult<R::Err, A::Err, S::Err>
+    where
+        R: Renderer,
+        A: AudioOutput,
+        I: InputPoller<GenesisInputs>,
+        S: SaveWriter,
+    {
+        match (self.bus.sega_32x.is_some(), self.bus.sega_cd.is_some()) {
+            (false, false) => self.run_frame_fast_inner::<false, false, _, _, _, _>(
+                renderer,
+                audio_output,
+                input_poller,
+                save_writer,
+                max_iterations,
+            ),
+            (true, false) => self.run_frame_fast_inner::<true, false, _, _, _, _>(
+                renderer,
+                audio_output,
+                input_poller,
+                save_writer,
+                max_iterations,
+            ),
+            (false, true) => self.run_frame_fast_inner::<false, true, _, _, _, _>(
+                renderer,
+                audio_output,
+                input_poller,
+                save_writer,
+                max_iterations,
+            ),
+            (true, true) => self.run_frame_fast_inner::<true, true, _, _, _, _>(
+                renderer,
+                audio_output,
+                input_poller,
+                save_writer,
+                max_iterations,
+            ),
+        }
+    }
+
+    fn run_frame_fast_inner<const HAS_32X: bool, const HAS_SCD: bool, R, A, I, S>(
+        &mut self,
+        renderer: &mut R,
+        audio_output: &mut A,
+        input_poller: &mut I,
+        save_writer: &mut S,
+        max_iterations: u32,
+    ) -> GenesisResult<R::Err, A::Err, S::Err>
+    where
+        R: Renderer,
+        A: AudioOutput,
+        I: InputPoller<GenesisInputs>,
+        S: SaveWriter,
+    {
+        for _ in 0..max_iterations {
+            if let Some(inputs) = input_poller.poll_if_changed() {
+                self.bus.input.set_inputs(*inputs);
+            }
+            self.bus.m68k_opcode = self.m68k.next_opcode();
+
+            let m68k_pc = self.m68k.pc();
+            let m68k_wait = self.bus.cycles.m68k_wait_cpu_cycles != 0;
+            let m68k_cycles = if m68k_wait {
+                self.bus.cycles.take_m68k_wait_cpu_cycles()
+            } else {
+                self.m68k.execute_instruction(&mut self.bus)
+            };
+
+            let elapsed_mclk_cycles = self.bus.cycles.record_68k_instruction(
+                m68k_pc,
+                m68k_cycles,
+                m68k_wait,
+                self.bus.vdp.should_halt_cpu(),
+            );
+
+            while self.bus.cycles.should_tick_z80() {
+                let pending = self.bus.cycles.pending_z80_cycles();
+                let skipped = if self.bus.cycles.z80_halt {
+                    pending
+                } else {
+                    self.z80.skip_wait_ticks(pending)
+                };
+                if skipped != 0 {
+                    self.bus.cycles.z80_cycles(skipped);
+                    continue;
+                }
+
+                if !self.bus.cycles.z80_halt {
+                    self.z80.tick(&mut self.bus);
+                }
+                self.bus.cycles.z80_cycle();
+            }
+
+            let (vdp_tick_effect, ym2612_synced) = self.bus.tick_components_fast::<HAS_32X, HAS_SCD>(
+                m68k_cycles,
+                elapsed_mclk_cycles,
+                m68k_wait,
+                &mut self.audio_resampler,
+            )?;
+
+            if ym2612_synced {
+                self.audio_resampler.output_samples(audio_output).map_err(GenesisError::Audio)?;
+            }
+
+            if vdp_tick_effect == VdpTickEffect::FrameComplete {
+                if HAS_32X
+                    && let Some(sega_32x) = &mut self.bus.sega_32x
+                    && sega_32x.adapter_enabled()
+                {
+                    sega_32x.composite_frame(&mut self.bus.vdp);
+                }
+
+                self.render_frame(renderer).map_err(GenesisError::Render)?;
+
+                self.persist_save_files(save_writer).map_err(GenesisError::Save)?;
+
+                return Ok(TickEffect::FrameRendered);
+            }
+        }
+
+        Ok(TickEffect::None)
+    }
+
     /// QA-only learned native block driver. Every completed CPU instruction
     /// advances the existing Z80/VDP/CD/32X/audio schedule before the next body.
     #[cfg(feature = "jit-runtime")]
@@ -403,9 +537,11 @@ impl GenesisEmulator {
                         }
                         bus.cycles.z80_cycle();
                     }
-                    let effect =
-                        bus.tick_components::<false>(cycles, elapsed, false, resampler, None)?;
-                    resampler.output_samples(audio_output).map_err(GenesisError::Audio)?;
+                    let (effect, ym2612_synced) =
+                        bus.tick_components_fast::<true, true>(cycles, elapsed, false, resampler)?;
+                    if ym2612_synced {
+                        resampler.output_samples(audio_output).map_err(GenesisError::Audio)?;
+                    }
                     Ok(effect)
                 })();
                 match step {
