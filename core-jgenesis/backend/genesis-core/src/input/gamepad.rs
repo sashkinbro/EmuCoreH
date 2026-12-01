@@ -114,4 +114,9 @@ impl SixButtonState {
             self.update_pins(pins);
         }
     }
+
+    #[inline]
+    pub(super) fn has_active_timer(&self) -> bool {
+        self.flip_reset_counter != 0
+    }
 }

@@ -428,7 +428,7 @@ impl GenesisEmulator {
             let m68k_cycles = if m68k_wait {
                 self.bus.cycles.take_m68k_wait_cpu_cycles()
             } else {
-                self.m68k.execute_instruction(&mut self.bus)
+                self.m68k.execute_instruction_fast(&mut self.bus)
             };
 
             let elapsed_mclk_cycles = self.bus.cycles.record_68k_instruction(
@@ -456,18 +456,17 @@ impl GenesisEmulator {
                 self.bus.cycles.z80_cycle();
             }
 
-            let (vdp_tick_effect, ym2612_synced) = self.bus.tick_components_fast::<HAS_32X, HAS_SCD>(
-                m68k_cycles,
-                elapsed_mclk_cycles,
-                m68k_wait,
-                &mut self.audio_resampler,
-            )?;
-
-            if ym2612_synced {
-                self.audio_resampler.output_samples(audio_output).map_err(GenesisError::Audio)?;
-            }
+            let (vdp_tick_effect, _ym2612_synced) =
+                self.bus.tick_components_fast::<HAS_32X, HAS_SCD>(
+                    m68k_cycles,
+                    elapsed_mclk_cycles,
+                    m68k_wait,
+                    &mut self.audio_resampler,
+                )?;
 
             if vdp_tick_effect == VdpTickEffect::FrameComplete {
+                self.audio_resampler.output_samples(audio_output).map_err(GenesisError::Audio)?;
+
                 if HAS_32X
                     && let Some(sega_32x) = &mut self.bus.sega_32x
                     && sega_32x.adapter_enabled()
@@ -483,6 +482,7 @@ impl GenesisEmulator {
             }
         }
 
+        self.audio_resampler.output_samples(audio_output).map_err(GenesisError::Audio)?;
         Ok(TickEffect::None)
     }
 

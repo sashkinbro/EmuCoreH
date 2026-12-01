@@ -205,7 +205,7 @@ impl SegaCd {
                 let mut debug_bus = DebugSegaCdBus::new(&mut self.bus, debugger);
                 self.sub_cpu.execute_instruction(&mut debug_bus).into()
             } else {
-                self.sub_cpu.execute_instruction(&mut self.bus).into()
+                self.sub_cpu.execute_instruction_fast(&mut self.bus).into()
             };
 
             if self.bus.word_ram().sub_performed_blocked_access() {

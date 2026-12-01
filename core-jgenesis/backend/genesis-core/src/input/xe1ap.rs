@@ -197,4 +197,9 @@ impl Xe1apState {
             }
         }
     }
+
+    #[inline]
+    pub(super) fn has_active_timer(&self) -> bool {
+        self.transfer_state != Xe1apTransferState::Idle
+    }
 }

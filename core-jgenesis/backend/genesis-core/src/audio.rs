@@ -243,16 +243,31 @@ impl GenesisAudioResampler {
             return Ok(());
         }
 
-        let sample_count = [
+        match (self.sega_cd_present, self.s32x_present) {
+            (false, false) => self.output_samples_inner::<false, false, _>(audio_output),
+            (false, true) => self.output_samples_inner::<false, true, _>(audio_output),
+            (true, false) => self.output_samples_inner::<true, false, _>(audio_output),
+            (true, true) => self.output_samples_inner::<true, true, _>(audio_output),
+        }
+    }
+
+    #[inline]
+    fn output_samples_inner<const HAS_SCD: bool, const HAS_32X: bool, A: AudioOutput>(
+        &mut self,
+        audio_output: &mut A,
+    ) -> Result<(), A::Err> {
+        let mut sample_count = usize::min(
             self.ym2612_resampler.output_buffer_len(),
             self.psg_resampler.output_buffer_len(),
-            if self.sega_cd_present { self.pcm_resampler.output_buffer_len() } else { usize::MAX },
-            if self.sega_cd_present { self.cd_resampler.output_buffer_len() } else { usize::MAX },
-            if self.s32x_present { self.pwm_resampler.output_buffer_len() } else { usize::MAX },
-        ]
-        .into_iter()
-        .min()
-        .unwrap();
+        );
+        if HAS_SCD {
+            sample_count = sample_count
+                .min(self.pcm_resampler.output_buffer_len())
+                .min(self.cd_resampler.output_buffer_len());
+        }
+        if HAS_32X {
+            sample_count = sample_count.min(self.pwm_resampler.output_buffer_len());
+        }
 
         for _ in 0..sample_count {
             let [ym2612_l, ym2612_r] = self
@@ -266,37 +281,35 @@ impl GenesisAudioResampler {
                 .unwrap()
                 .map(|sample| sample * self.volumes.psg);
 
-            let [pcm_l, pcm_r] = if self.sega_cd_present {
-                self.pcm_resampler
+            let mut sample_l = ym2612_l + psg;
+            let mut sample_r = ym2612_r + psg;
+
+            if HAS_SCD {
+                let [pcm_l, pcm_r] = self
+                    .pcm_resampler
                     .output_buffer_pop_front()
                     .unwrap()
-                    .map(|sample| sample * self.volumes.pcm)
-            } else {
-                [0.0; 2]
-            };
-
-            let [cd_l, cd_r] = if self.sega_cd_present {
-                self.cd_resampler
+                    .map(|sample| sample * self.volumes.pcm);
+                let [cd_l, cd_r] = self
+                    .cd_resampler
                     .output_buffer_pop_front()
                     .unwrap()
-                    .map(|sample| sample * self.volumes.cd)
-            } else {
-                [0.0; 2]
-            };
+                    .map(|sample| sample * self.volumes.cd);
+                sample_l += pcm_l + cd_l;
+                sample_r += pcm_r + cd_r;
+            }
 
-            let [pwm_l, pwm_r] = if self.s32x_present {
-                self.pwm_resampler
+            if HAS_32X {
+                let [pwm_l, pwm_r] = self
+                    .pwm_resampler
                     .output_buffer_pop_front()
                     .unwrap()
-                    .map(|sample| sample * self.volumes.pwm)
-            } else {
-                [0.0; 2]
-            };
+                    .map(|sample| sample * self.volumes.pwm);
+                sample_l += pwm_l;
+                sample_r += pwm_r;
+            }
 
-            let sample_l = (ym2612_l + psg + pcm_l + cd_l + pwm_l).clamp(-1.0, 1.0);
-            let sample_r = (ym2612_r + psg + pcm_r + cd_r + pwm_r).clamp(-1.0, 1.0);
-
-            audio_output.push_sample(sample_l, sample_r)?;
+            audio_output.push_sample(sample_l.clamp(-1.0, 1.0), sample_r.clamp(-1.0, 1.0))?;
         }
 
         Ok(())

@@ -184,4 +184,9 @@ impl MegaMouseState {
     pub fn set_sensitivity(&mut self, sensitivity: f64) {
         self.sensitivity = sensitivity;
     }
+
+    #[inline]
+    pub(super) fn has_active_timer(&self) -> bool {
+        self.counter_increment_wait_cycles != 0 || self.tl_change_wait_cycles != 0
+    }
 }

@@ -80,9 +80,9 @@ pub fn set_jit_native(enabled: bool) {
 
 /// Threaded runs of a block before it is compiled
 #[cfg(any(test, feature = "jit-arm64"))]
-const COMPILE_AFTER_R0: u16 = if cfg!(test) { 1 } else { 16 };
+const COMPILE_AFTER_R0: u16 = if cfg!(test) { 1 } else { 48 };
 #[cfg(any(test, feature = "jit-arm64"))]
-const COMPILE_AFTER_R6: u16 = if cfg!(test) { 1 } else { 8 };
+const COMPILE_AFTER_R6: u16 = if cfg!(test) { 1 } else { 16 };
 
 #[cfg(feature = "jit-verify")]
 pub use verify::{set_jit_verify, set_jit_verify_deep_every};

@@ -9,6 +9,7 @@ use crate::input::mouse::MegaMouseState;
 use crate::input::xe1ap::Xe1apState;
 use bincode::{Decode, Encode};
 use genesis_config::{GenesisController, GenesisEmulatorConfig, GenesisInputs};
+use jgenesis_common::hostcache::HostCache;
 use jgenesis_common::num::GetBit;
 
 #[derive(Debug, Clone, Copy, Encode, Decode)]
@@ -191,6 +192,16 @@ impl ControllerState {
             Self::ThreeButton(_) | Self::None => {}
         }
     }
+
+    #[inline]
+    fn has_active_timer(&self) -> bool {
+        match self {
+            Self::SixButton(state) => state.has_active_timer(),
+            Self::MegaMouse(state) => state.has_active_timer(),
+            Self::Xe1ap(state) => state.has_active_timer(),
+            Self::ThreeButton(_) | Self::None => false,
+        }
+    }
 }
 
 trait GenesisControllerExt {
@@ -223,6 +234,16 @@ impl GenesisControllerExt for GenesisController {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct ActiveTimers(bool);
+
+impl Default for ActiveTimers {
+    fn default() -> Self {
+        // Conservative default after savestate decode so loaded states keep ticking timers.
+        Self(true)
+    }
+}
+
 #[derive(Debug, Clone, Encode, Decode)]
 pub struct InputState {
     inputs: GenesisInputs,
@@ -242,6 +263,7 @@ pub struct InputState {
     p1_tx_data: u8,
     p2_tx_data: u8,
     ext_tx_data: u8,
+    timers_active: HostCache<ActiveTimers>,
 }
 
 impl InputState {
@@ -270,6 +292,7 @@ impl InputState {
             p1_tx_data: 0xFF,
             p2_tx_data: 0xFF,
             ext_tx_data: 0xFF,
+            timers_active: HostCache(ActiveTimers(true)),
         };
 
         input_state.update_state_and_pins();
@@ -282,6 +305,7 @@ impl InputState {
         }
 
         self.inputs = inputs;
+        self.timers_active.0 .0 = true;
         self.update_state_and_pins();
     }
 
@@ -333,6 +357,7 @@ impl InputState {
             mega_mouse_sensitivity,
             auto_3_button_mode
         );
+        self.timers_active.0 .0 = true;
     }
 
     #[must_use]
@@ -356,12 +381,14 @@ impl InputState {
         log::debug!("P1 DATA write: {value:02X}");
         self.p1_last_data_write = value;
         self.p1_pins.output(value, &mut self.p1_state);
+        self.timers_active.0 .0 = true;
     }
 
     pub fn write_p2_data(&mut self, value: u8) {
         log::debug!("P2 DATA write: {value:02X}");
         self.p2_last_data_write = value;
         self.p2_pins.output(value, &mut self.p2_state);
+        self.timers_active.0 .0 = true;
     }
 
     pub fn write_ext_data(&mut self, value: u8) {
@@ -387,11 +414,13 @@ impl InputState {
     pub fn write_p1_ctrl(&mut self, value: u8) {
         log::debug!("P1 CTRL write: {value:02X}");
         self.p1_pins.write_ctrl(value, self.p1_last_data_write, &mut self.p1_state);
+        self.timers_active.0 .0 = true;
     }
 
     pub fn write_p2_ctrl(&mut self, value: u8) {
         log::debug!("P2 CTRL write: {value:02X}");
         self.p2_pins.write_ctrl(value, self.p2_last_data_write, &mut self.p2_state);
+        self.timers_active.0 .0 = true;
     }
 
     pub fn write_ext_ctrl(&mut self, value: u8) {
@@ -425,12 +454,25 @@ impl InputState {
         self.ext_tx_data = value;
     }
 
-    #[inline]
+    #[inline(always)]
     pub fn tick(&mut self, m68k_cycles: u32) {
+        if !self.timers_active.0 .0 {
+            return;
+        }
+        self.tick_active(m68k_cycles);
+    }
+
+    #[inline]
+    fn tick_active(&mut self, m68k_cycles: u32) {
         self.p1_state.tick(m68k_cycles, &mut self.p1_pins);
         self.p1_pins.tick(m68k_cycles, &mut self.p1_state);
 
         self.p2_state.tick(m68k_cycles, &mut self.p2_pins);
         self.p2_pins.tick(m68k_cycles, &mut self.p2_state);
+
+        self.timers_active.0 .0 = self.p1_state.has_active_timer()
+            || self.p1_pins.cycles_until_th_high != 0
+            || self.p2_state.has_active_timer()
+            || self.p2_pins.cycles_until_th_high != 0;
     }
 }

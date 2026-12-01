@@ -747,11 +747,11 @@ impl BusInterface for Sh2Bus {
             invalid_size!(SIZE);
         }
         match (address >> 25) & 3 {
-            0 => self.write_00::<SIZE>(address, value, ctx),
-            // SH-2s cannot write to the cartridge
-            1 => {}
             2 => self.write_04::<SIZE>(address, value, ctx),
-            _ => self.write_06::<SIZE>(address, value, ctx),
+            0 => self.write_00::<SIZE>(address, value, ctx),
+            3 => self.write_06::<SIZE>(address, value, ctx),
+            // SH-2s cannot write to the cartridge
+            _ => {}
         }
     }
 

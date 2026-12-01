@@ -1240,20 +1240,25 @@ impl M68000 {
         }
         #[cfg(feature = "jit-runtime")]
         {
+            if !jgenesis_common::jit::enabled() {
+                return self.execute_instruction_interpreter(bus);
+            }
             let cpu = if self.name == "Sub" {
                 jgenesis_common::jit::Cpu::SubM68k
             } else {
                 jgenesis_common::jit::Cpu::MainM68k
             };
             jgenesis_common::jit::with_cpu(cpu, || {
-                if !jgenesis_common::jit::enabled() {
-                    return self.execute_instruction_interpreter(bus);
-                }
                 self.with_preview_executor(|cpu, native| {
                     cpu.execute_instruction_with_native(bus, native)
                 })
             })
         }
+    }
+
+    #[inline(always)]
+    pub fn execute_instruction_fast<B: BusInterface>(&mut self, bus: &mut B) -> u32 {
+        self.execute_instruction_interpreter(bus)
     }
 
     #[cfg(feature = "jit-runtime")]

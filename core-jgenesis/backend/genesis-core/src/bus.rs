@@ -534,15 +534,19 @@ impl GenesisBus {
         self.pending_writes = pending_writes;
     }
 
+    #[inline]
     fn m68k_read<const WORD: bool>(&mut self, address: u32) -> u16 {
         let address = address & 0xFFFFFF;
         log::trace!("Main bus {} read, address={address:06X}", if WORD { "word" } else { "byte" });
 
         let value = match address {
+            0xE00000..=0xFFFFFF => self.memory.read_main_ram::<WORD>(address),
             0x000000..=0x3FFFFF => {
                 // If cartridge is present, maps to cartridge
                 // Otherwise maps to Sega CD BIOS ROM / PRG RAM / Word RAM
-                if let Some(sega_32x) = &mut self.sega_32x
+                if let Some(cartridge) = &mut self.cartridge {
+                    cartridge.read::<WORD>(address, self.open_bus)
+                } else if let Some(sega_32x) = &mut self.sega_32x
                     && sega_32x.cartridge_mut().is_some()
                 {
                     if sega_32x.adapter_enabled() {
@@ -552,8 +556,6 @@ impl GenesisBus {
                     } else {
                         self.read_open_bus::<WORD>(address)
                     }
-                } else if let Some(cartridge) = &mut self.cartridge {
-                    cartridge.read::<WORD>(address, self.open_bus)
                 } else if let Some(sega_cd) = &mut self.sega_cd {
                     sega_cd.main_read_memory::<WORD>(address)
                 } else {
@@ -638,7 +640,6 @@ impl GenesisBus {
                 }
             }
             0xC00000..=0xC0001F => self.read_vdp::<WORD>(address),
-            0xE00000..=0xFFFFFF => self.memory.read_main_ram::<WORD>(address),
             _ => self.read_open_bus::<WORD>(address),
         };
 

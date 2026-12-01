@@ -24,6 +24,7 @@ impl Rom {
         Self(bytes_to_words(bytes))
     }
 
+    #[inline]
     #[must_use]
     pub fn read_byte(&self, address: u32) -> Option<u8> {
         let word_addr = (address >> 1) as usize;
@@ -38,6 +39,7 @@ impl Rom {
         }
     }
 
+    #[inline]
     #[must_use]
     pub fn read_word(&self, address: u32) -> Option<u16> {
         let word_addr = (address >> 1) as usize;
@@ -78,6 +80,7 @@ impl BasicMapper {
         Self { ram_mapped: initial_ram_mapped }
     }
 
+    #[inline]
     #[must_use]
     pub fn read_byte(self, address: u32, rom: &Rom, external: &ExternalMemory) -> Option<u8> {
         if self.ram_mapped
@@ -89,6 +92,7 @@ impl BasicMapper {
         }
     }
 
+    #[inline]
     #[must_use]
     pub fn read_word(self, address: u32, rom: &Rom, external: &ExternalMemory) -> Option<u16> {
         if self.ram_mapped
@@ -226,6 +230,7 @@ enum Mapper {
 }
 
 impl Mapper {
+    #[inline]
     fn read_byte(&mut self, address: u32, rom: &Rom, external: &ExternalMemory) -> Option<u8> {
         match self {
             Self::Basic(mapper) => mapper.read_byte(address, rom, external),
@@ -239,6 +244,7 @@ impl Mapper {
         }
     }
 
+    #[inline]
     fn read_word(&mut self, address: u32, rom: &Rom, external: &ExternalMemory) -> Option<u16> {
         match self {
             Self::Basic(mapper) => mapper.read_word(address, rom, external),

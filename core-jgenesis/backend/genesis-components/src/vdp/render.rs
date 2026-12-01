@@ -446,12 +446,20 @@ impl Vdp {
 
                     if cell_fb_col >= fb_start_col && cell_fb_col + 8 <= fb_end_col {
                         let out = &mut pixel_buffer[cell_fb_col as usize..cell_fb_col as usize + 8];
-                        for (pixel_offset, slot) in out.iter_mut().enumerate() {
-                            *slot = TilePixel {
-                                color: colors[pixel_offset],
+                        if u64::from_ne_bytes(colors) == 0 {
+                            out.fill(TilePixel {
+                                color: 0,
                                 palette: nametable_word.palette,
                                 priority: nametable_word.priority,
-                            };
+                            });
+                        } else {
+                            for (pixel_offset, slot) in out.iter_mut().enumerate() {
+                                *slot = TilePixel {
+                                    color: colors[pixel_offset],
+                                    palette: nametable_word.palette,
+                                    priority: nametable_word.priority,
+                                };
+                            }
                         }
                     } else {
                         for pixel_offset in 0..8 {
@@ -668,19 +676,8 @@ impl Vdp {
                             .zip(plane_b[..sprite_available].iter())
                             .zip(sprites.iter())
                         {
-                            let key = usize::from(sprite.color != 0)
-                                | (usize::from(scroll_a.color != 0) << 1)
-                                | (usize::from(scroll_b.color != 0) << 2)
-                                | (usize::from(sprite.priority) << 3)
-                                | (usize::from(scroll_a.priority) << 4)
-                                | (usize::from(scroll_b.priority) << 5);
-                            let candidates = [
-                                (sprite.palette << 4) | sprite.color,
-                                (scroll_a.palette << 4) | scroll_a.color,
-                                (scroll_b.palette << 4) | scroll_b.color,
-                                bg_cram_idx,
-                            ];
-                            let cram_idx = candidates[LAYER_SELECT[key] as usize];
+                            let cram_idx =
+                                select_cram_idx_3layer(sprite, scroll_a, scroll_b, bg_cram_idx);
                             *out = palette[(cram_idx & 63) as usize];
                         }
                     }
@@ -692,17 +689,7 @@ impl Vdp {
                         for ((out, &scroll_a), &scroll_b) in
                             rest_row.iter_mut().zip(rest_a.iter()).zip(rest_b.iter())
                         {
-                            let key = (usize::from(scroll_a.color != 0) << 1)
-                                | (usize::from(scroll_b.color != 0) << 2)
-                                | (usize::from(scroll_a.priority) << 4)
-                                | (usize::from(scroll_b.priority) << 5);
-                            let candidates = [
-                                0,
-                                (scroll_a.palette << 4) | scroll_a.color,
-                                (scroll_b.palette << 4) | scroll_b.color,
-                                bg_cram_idx,
-                            ];
-                            let cram_idx = candidates[LAYER_SELECT[key] as usize];
+                            let cram_idx = select_cram_idx_2layer(scroll_a, scroll_b, bg_cram_idx);
                             *out = palette[(cram_idx & 63) as usize];
                         }
                     }
@@ -1084,6 +1071,44 @@ mod normal_palette_tests {
             }
         }
     }
+
+    #[test]
+    fn layer_select_fast_helpers_match_table_exhaustively() {
+        let bg_cram_idx = 0x3D;
+        for key in 0..64usize {
+            let s_op = (key & 1) != 0;
+            let a_op = (key & 2) != 0;
+            let b_op = (key & 4) != 0;
+            let s_pri = (key & 8) != 0;
+            let a_pri = (key & 16) != 0;
+            let b_pri = (key & 32) != 0;
+
+            let sprite = TilePixel { color: if s_op { 3 } else { 0 }, palette: 1, priority: s_pri };
+            let scroll_a = TilePixel { color: if a_op { 5 } else { 0 }, palette: 2, priority: a_pri };
+            let scroll_b = TilePixel { color: if b_op { 7 } else { 0 }, palette: 3, priority: b_pri };
+
+            let candidates = [
+                (sprite.palette << 4) | sprite.color,
+                (scroll_a.palette << 4) | scroll_a.color,
+                (scroll_b.palette << 4) | scroll_b.color,
+                bg_cram_idx,
+            ];
+            let expected_3 = candidates[LAYER_SELECT[key] as usize];
+            assert_eq!(
+                select_cram_idx_3layer(sprite, scroll_a, scroll_b, bg_cram_idx),
+                expected_3,
+                "3-layer mismatch key={key}"
+            );
+
+            if !s_op {
+                assert_eq!(
+                    select_cram_idx_2layer(scroll_a, scroll_b, bg_cram_idx),
+                    expected_3,
+                    "2-layer mismatch key={key}"
+                );
+            }
+        }
+    }
 }
 
 fn read_v_scroll(
@@ -1196,22 +1221,78 @@ pub fn read_pattern_generator_row(
     let cell_addr = (4 * cell_height).wrapping_mul(pattern_generator);
     let row_addr = (cell_addr + 4 * cell_row) as usize;
     // One bounds check for the whole 4-byte row instead of one per pixel
-    let row_bytes: &[u8; 4] = vram[row_addr..row_addr + 4].try_into().unwrap();
-    let mut colors: [u8; 8] = array::from_fn(|i| {
-        let byte = row_bytes[i / 2];
-        (byte >> (((i & 1) ^ 1) << 2)) & 0x0F
-    });
-
+    let &[b0, b1, b2, b3]: &[u8; 4] = vram[row_addr..row_addr + 4].try_into().unwrap();
     if horizontal_flip {
-        colors.reverse();
+        [
+            b3 & 0x0F,
+            b3 >> 4,
+            b2 & 0x0F,
+            b2 >> 4,
+            b1 & 0x0F,
+            b1 >> 4,
+            b0 & 0x0F,
+            b0 >> 4,
+        ]
+    } else {
+        [
+            b0 >> 4,
+            b0 & 0x0F,
+            b1 >> 4,
+            b1 & 0x0F,
+            b2 >> 4,
+            b2 & 0x0F,
+            b3 >> 4,
+            b3 & 0x0F,
+        ]
     }
+}
 
-    colors
+#[inline(always)]
+fn select_cram_idx_3layer(
+    sprite: TilePixel,
+    scroll_a: TilePixel,
+    scroll_b: TilePixel,
+    bg_cram_idx: u8,
+) -> u8 {
+    let mut best_rank = 0u8;
+    let mut cram_idx = bg_cram_idx;
+    if scroll_b.color != 0 {
+        best_rank = 1 + u8::from(scroll_b.priority);
+        cram_idx = (scroll_b.palette << 4) | scroll_b.color;
+    }
+    if scroll_a.color != 0 {
+        let r = 1 + u8::from(scroll_a.priority);
+        if r >= best_rank {
+            best_rank = r;
+            cram_idx = (scroll_a.palette << 4) | scroll_a.color;
+        }
+    }
+    if sprite.color != 0 {
+        let r = 1 + u8::from(sprite.priority);
+        if r >= best_rank {
+            cram_idx = (sprite.palette << 4) | sprite.color;
+        }
+    }
+    cram_idx
+}
+
+#[inline(always)]
+fn select_cram_idx_2layer(scroll_a: TilePixel, scroll_b: TilePixel, bg_cram_idx: u8) -> u8 {
+    let a_opaque = scroll_a.color != 0;
+    let b_opaque = scroll_b.color != 0;
+    if a_opaque && (scroll_a.priority || !b_opaque || !scroll_b.priority) {
+        (scroll_a.palette << 4) | scroll_a.color
+    } else if b_opaque {
+        (scroll_b.palette << 4) | scroll_b.color
+    } else {
+        bg_cram_idx
+    }
 }
 
 /// Index (0 = sprite, 1 = plane A, 2 = plane B, 3 = backdrop) of the visible layer, keyed by
 /// opaque bits (0-2) and priority bits (3-5) in sprite/A/B order. Matches
 /// `determine_pixel_color::<false>` when no debug plane is forced.
+#[cfg(test)]
 const LAYER_SELECT: [u8; 64] = {
     let mut table = [3; 64];
     let mut key = 0;
