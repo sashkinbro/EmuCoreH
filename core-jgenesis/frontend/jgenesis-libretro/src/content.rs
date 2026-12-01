@@ -1,3 +1,5 @@
+use cdrom::cdtime::CdTime;
+use cdrom::reader::CdRom;
 use genesis_config::GenesisRegion;
 use std::ffi::OsStr;
 use std::fs::{self, File};
@@ -196,45 +198,155 @@ pub fn read_cartridge(path: &Path) -> Result<(Vec<u8>, String), String> {
     Ok((bytes, extension))
 }
 
-fn sega_cd_bios_region(bytes: &[u8]) -> Option<GenesisRegion> {
+fn contains_word(haystack: &str, needle: &str) -> bool {
+    let bytes = haystack.as_bytes();
+    haystack.match_indices(needle).any(|(start, _)| {
+        let before_ok = start == 0 || !bytes[start - 1].is_ascii_alphanumeric();
+        let end = start + needle.len();
+        let after_ok = end == bytes.len() || !bytes[end].is_ascii_alphanumeric();
+        before_ok && after_ok
+    })
+}
+
+fn contains_boot_rom(title: &str) -> bool {
+    let bytes = title.as_bytes();
+    title.match_indices("BOOT").any(|(start, _)| {
+        let mut idx = start + 4;
+        while idx < bytes.len() && bytes[idx].is_ascii_whitespace() {
+            idx += 1;
+        }
+        bytes[idx..].starts_with(b"ROM")
+    })
+}
+
+fn contains_cd_hardware_marker(title: &str) -> bool {
+    const MARKERS: &[&str] = &[
+        "MEGA-CD",
+        "MEGA CD",
+        "MEGACD",
+        "SEGA-CD",
+        "SEGA CD",
+        "SEGACD",
+        "MULTI-MEGA",
+        "MULTI MEGA",
+        "MULTIMEGA",
+        "WONDER-MEGA",
+        "WONDER MEGA",
+        "WONDERMEGA",
+        "X'EYE",
+        "XEYE",
+        "LASERACTIVE",
+        "MEGA-LD",
+        "CDX",
+    ];
+    MARKERS.iter().any(|marker| title.contains(marker))
+        || ["CD", "CD1", "CD2"].iter().any(|word| contains_word(title, word))
+}
+
+fn parse_sega_cd_region_bytes(region_bytes: &[u8]) -> Vec<GenesisRegion> {
+    let mut regions = Vec::new();
+    let push_unique = |regions: &mut Vec<GenesisRegion>, region: GenesisRegion| {
+        if !regions.contains(&region) {
+            regions.push(region);
+        }
+    };
+
+    for &byte in region_bytes {
+        match byte {
+            b'U' => push_unique(&mut regions, GenesisRegion::Americas),
+            b'E' => push_unique(&mut regions, GenesisRegion::Europe),
+            b'J' => push_unique(&mut regions, GenesisRegion::Japan),
+            _ => {}
+        }
+    }
+    if !regions.is_empty() {
+        return regions;
+    }
+
+    if let Some((&first, tail)) = region_bytes.split_first()
+        && tail.iter().all(|&b| b == 0 || b == b' ')
+        && let Some(mask) = (first as char).to_digit(16)
+        && mask != 0
+    {
+        if mask & 0x04 != 0 {
+            push_unique(&mut regions, GenesisRegion::Americas);
+        }
+        if mask & 0x01 != 0 {
+            push_unique(&mut regions, GenesisRegion::Japan);
+        }
+        if mask & 0x08 != 0 {
+            push_unique(&mut regions, GenesisRegion::Europe);
+        }
+    }
+    regions
+}
+
+fn sega_cd_bios_regions(bytes: &[u8]) -> Vec<GenesisRegion> {
     if bytes.len() != 128 * 1024 || &bytes[0x100..0x104] != b"SEGA" {
-        return None;
+        return Vec::new();
     }
-    let title = std::str::from_utf8(&bytes[0x120..0x180]).ok()?;
-    let words: Vec<_> = title.split_ascii_whitespace().collect();
-    if !words.windows(3).any(|part| {
-        matches!(part[0], "CD" | "CD1" | "CD2") && part[1] == "BOOT" && part[2] == "ROM"
-    }) {
-        return None;
+    // Map each byte to printable uppercase ASCII (replacing non-ASCII/Shift-JIS bytes with space)
+    // so domestic BIOS titles do not fail UTF-8 decoding.
+    let title: String = bytes[0x120..0x180]
+        .iter()
+        .map(|&b| if (0x20..=0x7E).contains(&b) { b.to_ascii_uppercase() as char } else { ' ' })
+        .collect();
+    if !contains_boot_rom(&title) || !contains_cd_hardware_marker(&title) {
+        return Vec::new();
     }
-    let regions: std::collections::HashSet<_> = bytes[0x1f0..0x200]
-        .iter().copied().filter(|byte| matches!(byte, b'U' | b'E' | b'J')).collect();
-    if regions.len() != 1 { return None; }
-    match regions.into_iter().next()? {
-        b'U' => Some(GenesisRegion::Americas),
-        b'E' => Some(GenesisRegion::Europe),
-        b'J' => Some(GenesisRegion::Japan),
-        _ => None,
+    parse_sega_cd_region_bytes(&bytes[0x1f0..0x200])
+}
+
+pub fn disc_supported_regions(disc: &mut CdRom) -> Vec<GenesisRegion> {
+    let mut sector = vec![0; cdrom::BYTES_PER_SECTOR as usize];
+    if disc.read_sector(1, CdTime::SECTOR_0_START, &mut sector).is_err() {
+        return Vec::new();
     }
+    let mut regions = parse_sega_cd_region_bytes(&sector[0x200..0x210]);
+    if regions.is_empty() && &sector[0x110..0x120] == b"SEGA GENESIS    " {
+        regions.push(GenesisRegion::Americas);
+    }
+    regions
 }
 
 pub fn read_bios_file(path: &Path, region: GenesisRegion) -> Result<Vec<u8>, String> {
     let mut bytes = fs::read(path)
         .map_err(|error| format!("Unable to read BIOS {}: {error}", path.display()))?;
-    if sega_cd_bios_region(&bytes) == Some(region) { return Ok(bytes); }
+    if sega_cd_bios_regions(&bytes).contains(&region) {
+        return Ok(bytes);
+    }
     if bytes.len() == 128 * 1024 {
-        for word in bytes.chunks_exact_mut(2) { word.swap(0, 1); }
-        if sega_cd_bios_region(&bytes) == Some(region) { return Ok(bytes); }
+        for word in bytes.chunks_exact_mut(2) {
+            word.swap(0, 1);
+        }
+        if sega_cd_bios_regions(&bytes).contains(&region) {
+            return Ok(bytes);
+        }
     }
     Err(format!("Sega CD BIOS {} has invalid content or the wrong region", path.display()))
 }
 
 pub fn sega_cd_bios_path(system_dir: &Path, region: GenesisRegion) -> Option<PathBuf> {
-    // Revalidate old installations too: a plausible filename and 128 KiB size
-    // must never route a Dreamcast flash ROM or another region into Sega CD.
-    let mut candidates: Vec<_> = fs::read_dir(system_dir).ok()?.flatten()
+    let canonical_name = match region {
+        GenesisRegion::Americas => "bios_CD_U.bin",
+        GenesisRegion::Europe => "bios_CD_E.bin",
+        GenesisRegion::Japan => "bios_CD_J.bin",
+    };
+    let canonical_path = system_dir.join(canonical_name);
+    if canonical_path.is_file() && read_bios_file(&canonical_path, region).is_ok() {
+        return Some(canonical_path);
+    }
+
+    // Revalidate all 128 KiB files in system_dir: handles user-named dumps and multi-region BIOSes.
+    let mut candidates: Vec<_> = fs::read_dir(system_dir)
+        .ok()?
+        .flatten()
         .map(|entry| entry.path())
-        .filter(|path| path.is_file() && path.metadata().ok().map(|meta| meta.len()) == Some(128 * 1024))
+        .filter(|path| {
+            path != &canonical_path
+                && path.is_file()
+                && path.metadata().ok().map(|meta| meta.len()) == Some(128 * 1024)
+        })
         .collect();
     candidates.sort();
     candidates.into_iter().find(|path| read_bios_file(path, region).is_ok())
@@ -459,6 +571,33 @@ mod tests {
         assert!(sega_cd_bios_path(&directory, GenesisRegion::Americas).is_none());
         fs::write(directory.join("bios_CD_U.bin"), vec![0; 1024]).unwrap();
         assert!(sega_cd_bios_path(&directory, GenesisRegion::Americas).is_none());
+
+        // Real hardware variants: MEGA-CD, Shift-JIS domestic title, word-swapped, and JUE region-free.
+        let mut mega_cd = vec![0; 128 * 1024];
+        mega_cd[0x100..0x110].copy_from_slice(b"SEGA MEGA DRIVE ");
+        mega_cd[0x120..0x130].copy_from_slice(b"MEGA-CD BOOT ROM");
+        mega_cd[0x150..0x152].copy_from_slice(&[0x83, 0x5A]);
+        mega_cd[0x1f0] = b'E';
+        fs::write(directory.join("eu_model1.bin"), &mega_cd).unwrap();
+        assert!(sega_cd_bios_path(&directory, GenesisRegion::Europe).is_some());
+
+        let mut swapped = mega_cd.clone();
+        for pair in swapped.chunks_exact_mut(2) {
+            pair.swap(0, 1);
+        }
+        fs::remove_file(directory.join("eu_model1.bin")).unwrap();
+        fs::write(directory.join("eu_swapped.bin"), &swapped).unwrap();
+        assert!(sega_cd_bios_path(&directory, GenesisRegion::Europe).is_some());
+
+        let mut region_free = vec![0; 128 * 1024];
+        region_free[0x100..0x110].copy_from_slice(b"SEGA MEGA DRIVE ");
+        region_free[0x120..0x12c].copy_from_slice(b"CDX BOOT ROM");
+        region_free[0x1f0..0x1f3].copy_from_slice(b"JUE");
+        fs::write(directory.join("free_bios.bin"), &region_free).unwrap();
+        assert!(sega_cd_bios_path(&directory, GenesisRegion::Americas).is_some());
+        assert!(sega_cd_bios_path(&directory, GenesisRegion::Japan).is_some());
+        assert!(sega_cd_bios_path(&directory, GenesisRegion::Europe).is_some());
+
         fs::remove_dir_all(directory).unwrap();
     }
 }

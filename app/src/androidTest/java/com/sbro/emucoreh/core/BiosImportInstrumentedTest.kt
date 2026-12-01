@@ -206,16 +206,20 @@ class BiosImportInstrumentedTest {
         val root = File(context.cacheDir, "bios-content-routing-${System.nanoTime()}").apply { mkdirs() }
         try {
             val source = File(root, "renamed").apply { mkdirs() }
-            val dc = owners.findFile("Sega Dreamcast BIOS v1.01d (1998)(Sega)(Eu).bin")!!
-            val naomi = owners.findFile("naomi.zip")!!
-            val naomi2 = owners.findFile("naomi2.zip")!!
-            val aw = owners.findFile("awbios.zip")!!
-            org.junit.Assume.assumeTrue("Owner console and arcade BIOS", listOf(dc, naomi, naomi2, aw).all { it.isFile })
+            val dc = owners.findFile("Sega Dreamcast BIOS v1.01d (1998)(Sega)(Eu).bin")
+            val naomi = owners.findFile("naomi.zip")
+            val naomi2 = owners.findFile("naomi2.zip")
+            val aw = owners.findFile("awbios.zip")
+            org.junit.Assume.assumeTrue("Owner console and arcade BIOS", listOf(dc, naomi, naomi2, aw).all { it?.isFile == true })
+            val dcFile = requireNotNull(dc)
+            val naomiFile = requireNotNull(naomi)
+            val naomi2File = requireNotNull(naomi2)
+            val awFile = requireNotNull(aw)
             fun bytes(file: DocumentFile) = context.contentResolver.openInputStream(file.uri)!!.use { it.readBytes() }
-            File(source, "naomi.zip").writeBytes(bytes(dc))
-            File(source, "dc_boot.bin").writeBytes(bytes(naomi))
-            File(source, "32X_G_BIOS.bin").writeBytes(bytes(naomi2))
-            File(source, "saturn_bios.bin").writeBytes(bytes(aw))
+            File(source, "naomi.zip").writeBytes(bytes(dcFile))
+            File(source, "dc_boot.bin").writeBytes(bytes(naomiFile))
+            File(source, "32X_G_BIOS.bin").writeBytes(bytes(naomi2File))
+            File(source, "saturn_bios.bin").writeBytes(bytes(awFile))
             val flycast = File(root, "system")
             val result = BiosImport.installFromDocument(context, DocumentFile.fromFile(source),
                 flycast.path, File(root, "sega").path)
@@ -223,7 +227,7 @@ class BiosImportInstrumentedTest {
             assertTrue(result.arcade >= 3)
             assertEquals(0, result.sega32x)
             assertEquals(0, result.saturn)
-            assertArrayEquals(bytes(dc), File(flycast, "dc/dc_boot.bin").readBytes())
+            assertArrayEquals(bytes(dcFile), File(flycast, "dc/dc_boot.bin").readBytes())
             for (set in listOf("naomi", "naomi2", "awbios")) {
                 val detected = File(flycast, "dc/$set.zip").inputStream().use(FirmwareContent::readSelection)
                 assertTrue("$set has its own recognized firmware", detected.any { it.archive == set })
@@ -234,7 +238,7 @@ class BiosImportInstrumentedTest {
                 val entry = org.apache.commons.compress.archivers.sevenz.SevenZArchiveEntry()
                 entry.name = "naomi2.zip"
                 output.putArchiveEntry(entry)
-                output.write(bytes(dc))
+                output.write(bytes(dcFile))
                 output.closeArchiveEntry()
             }
             val sevenResult = BiosImport.installSelection(context, Uri.fromFile(sevenZip),
@@ -244,7 +248,7 @@ class BiosImportInstrumentedTest {
             // A corrupt replacement with a correct label must leave the known firmware intact.
             File(source, "naomi.zip").writeBytes(ByteArray(DreamcastBios.BOOT_ROM_SIZE.toInt()))
             BiosImport.installFromDocument(context, DocumentFile.fromFile(source), flycast.path, File(root, "sega").path)
-            assertArrayEquals(bytes(dc), File(flycast, "dc/dc_boot.bin").readBytes())
+            assertArrayEquals(bytes(dcFile), File(flycast, "dc/dc_boot.bin").readBytes())
         } finally { root.deleteRecursively() }
     }
 

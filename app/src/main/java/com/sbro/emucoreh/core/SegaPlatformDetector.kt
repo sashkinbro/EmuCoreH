@@ -127,7 +127,9 @@ object SegaPlatformDetector {
         if (ext in setOf("gdi", "cdi", "7z", "dat", "lst")) return EmulationPlatform.DREAMCAST
         if (listOf(0, 16).any { bytes.matches(it, "SEGA SEGAKATANA") }) return EmulationPlatform.DREAMCAST
         if (listOf(0, 16).any { bytes.matches(it, "SEGA SEGASATURN") }) return EmulationPlatform.SATURN
-        if (listOf(0, 16).any { bytes.matches(it, "SEGADISCSYSTEM") }) return EmulationPlatform.SEGA_CD
+        if (listOf(0, 16, 24).any { offset ->
+            listOf("SEGADISCSYSTEM", "SEGABOOTDISC", "SEGADISC").any { bytes.matches(offset, it) }
+        }) return EmulationPlatform.SEGA_CD
         // Never interpret arbitrary compressed/disc bytes as a cartridge ROM.
         if (ext in setOf("iso", "chd", "cue", "m3u", "zip")) return EmulationPlatform.DREAMCAST
         // Explicit hardware extensions must agree with the core's cartridge loader.

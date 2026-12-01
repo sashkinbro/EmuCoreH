@@ -26,8 +26,9 @@ internal object FirmwareContent {
             return listOf(Rom(Family.SEGA_32X, it.fileName, bytes))
         }
         SegaCdBios.normalizeDetected(bytes)?.let { normalized ->
-            val region = requireNotNull(SegaCdBios.detectRegion(normalized))
-            return listOf(Rom(Family.SEGA_CD, region.fileName, normalized))
+            return SegaCdBios.detectRegions(normalized).map { region ->
+                Rom(Family.SEGA_CD, region.fileName, normalized)
+            }
         }
         if (isDreamcastBoot(bytes)) return listOf(Rom(Family.DREAMCAST, "dc_boot.bin", bytes))
         if (isDreamcastFlash(bytes)) return listOf(Rom(Family.DREAMCAST, DreamcastBios.FLASH_FILE_NAME, bytes))

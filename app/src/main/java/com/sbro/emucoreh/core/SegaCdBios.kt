@@ -35,25 +35,64 @@ object SegaCdBios {
         return Region.entries.firstOrNull { fileName in it.matchedNames }
     }
 
-    /** Identify a console boot ROM by its header, never by a translated dump filename. */
-    internal fun detectRegion(bytes: ByteArray): Region? {
-        if (bytes.size != SIZE) return null
-        val system = bytes.copyOfRange(0x100, 0x110).toString(Charsets.US_ASCII)
-        if (!system.startsWith("SEGA")) return null
-        val title = bytes.copyOfRange(0x120, 0x180).toString(Charsets.US_ASCII)
-        if (!Regex("CD[12]?\\s+BOOT\\s+ROM").containsMatchIn(title)) return null
-        val regions = bytes.copyOfRange(0x1f0, 0x200).toString(Charsets.US_ASCII)
-            .filter { it in "UEJ" }.toSet()
-        return when (regions.singleOrNull()) {
-            'U' -> Region.US
-            'E' -> Region.EU
-            'J' -> Region.JP
-            else -> null
+    private val bootRomPattern = Regex("BOOT\\s*ROM")
+    private val hardwareMarkerPattern = Regex(
+        "(?:MEGA[- ]?CD|SEGA[- ]?CD|\\bCD[12X]?\\b|MULTI[- ]?MEGA|WONDER[- ]?MEGA|X'?EYE|LASERACTIVE|MEGA[- ]?LD)"
+    )
+
+    /** Identify supported regions from a console boot ROM header, never by filename. */
+    internal fun detectRegions(bytes: ByteArray): Set<Region> {
+        if (bytes.size != SIZE) return emptySet()
+        if (bytes[0x100] != 'S'.code.toByte() ||
+            bytes[0x101] != 'E'.code.toByte() ||
+            bytes[0x102] != 'G'.code.toByte() ||
+            bytes[0x103] != 'A'.code.toByte()
+        ) {
+            return emptySet()
         }
+        val titleBuilder = StringBuilder(0x60)
+        for (i in 0x120 until 0x180) {
+            val ch = bytes[i].toInt() and 0xFF
+            titleBuilder.append(
+                if (ch in 0x20..0x7E) ch.toChar().uppercaseChar() else ' '
+            )
+        }
+        val title = titleBuilder.toString()
+        if (!bootRomPattern.containsMatchIn(title) || !hardwareMarkerPattern.containsMatchIn(title)) {
+            return emptySet()
+        }
+        val detected = linkedSetOf<Region>()
+        for (i in 0x1f0 until 0x200) {
+            when (bytes[i].toInt() and 0xFF) {
+                'U'.code -> detected += Region.US
+                'E'.code -> detected += Region.EU
+                'J'.code -> detected += Region.JP
+            }
+        }
+        if (detected.isNotEmpty()) return detected
+
+        // New-style single hex region digit at $1F0 when the rest of $1F1..$1FF is blank.
+        val tailBlank = (0x1f1 until 0x200).all {
+            val b = bytes[it].toInt() and 0xFF
+            b == 0 || b == ' '.code
+        }
+        if (tailBlank) {
+            val hexChar = (bytes[0x1f0].toInt() and 0xFF).toChar()
+            val mask = hexChar.digitToIntOrNull(16) ?: 0
+            if (mask != 0) {
+                if ((mask and 0x01) != 0) detected += Region.JP
+                if ((mask and 0x04) != 0) detected += Region.US
+                if ((mask and 0x08) != 0) detected += Region.EU
+            }
+        }
+        return detected
     }
 
+    /** Single-region convenience accessor; multi-region dumps return null. */
+    internal fun detectRegion(bytes: ByteArray): Region? = detectRegions(bytes).singleOrNull()
+
     internal fun normalizeDetected(bytes: ByteArray): ByteArray? {
-        if (detectRegion(bytes) != null) return bytes
+        if (detectRegions(bytes).isNotEmpty()) return bytes
         if (bytes.size != SIZE) return null
         val swapped = bytes.copyOf()
         for (i in swapped.indices step 2) {
@@ -61,22 +100,30 @@ object SegaCdBios {
             swapped[i] = swapped[i + 1]
             swapped[i + 1] = first
         }
-        return swapped.takeIf { detectRegion(it) != null }
+        return swapped.takeIf { detectRegions(it).isNotEmpty() }
     }
 
     internal fun installDetectedTo(context: Context, uri: Uri, size: Long, directory: File): Region? = runCatching {
         if (size >= 0 && size != SIZE.toLong()) return null
         val raw = context.contentResolver.openInputStream(uri)?.use(::readValidated) ?: return null
         val bytes = normalizeDetected(raw) ?: return null
-        val region = detectRegion(bytes) ?: return null
-        writeFirmware(bytes, region, directory)
-        region
+        val regions = detectRegions(bytes)
+        for (region in regions) {
+            writeFirmware(bytes, region, directory)
+        }
+        regions.firstOrNull()
     }.getOrNull()
 
     fun isInstalled(context: Context, region: Region): Boolean =
         directory(context).listFiles().orEmpty().any {
-            it.name.lowercase() in region.matchedNames && it.isFile && it.length() == SIZE.toLong() &&
-                runCatching { detectRegion(it.readBytes()) == region }.getOrDefault(false)
+            it.isFile && it.length() == SIZE.toLong() &&
+                (it.name.lowercase() in region.matchedNames ||
+                    it.extension.lowercase() in setOf("bin", "rom")) &&
+                runCatching {
+                    normalizeDetected(it.readBytes())?.let { normalized ->
+                        region in detectRegions(normalized)
+                    } ?: false
+                }.getOrDefault(false)
         }
 
     fun install(context: Context, uri: Uri, region: Region): Boolean =
@@ -86,7 +133,7 @@ object SegaCdBios {
         val bytes = context.contentResolver.openInputStream(uri)?.use { input ->
             readValidated(input)
         }?.let(::normalizeDetected) ?: return false
-        if (detectRegion(bytes) != region) return false
+        if (region !in detectRegions(bytes)) return false
         writeFirmware(bytes, region, directory)
         true
     }.getOrDefault(false)

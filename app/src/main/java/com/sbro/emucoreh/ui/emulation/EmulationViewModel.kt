@@ -1148,19 +1148,22 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
                 if (currentTouchPlatform == EmulationPlatform.DREAMCAST ||
                     currentTouchPlatform == EmulationPlatform.SEGA_CD ||
                     currentTouchPlatform == EmulationPlatform.SEGA_32X || currentTouchPlatform.isSaturn) {
-                    com.sbro.emucoreh.core.BiosImport.restoreSelections(
-                        getApplication(), preferences.biosPaths.first(),
-                        force = if (currentTouchPlatform == EmulationPlatform.DREAMCAST)
-                            !DreamcastBios.hasUsableBootRom(EmulatorStorage.flycastSystemDir(getApplication()).absolutePath)
-                        else if (currentTouchPlatform.isSaturn) !com.sbro.emucoreh.core.SaturnBios.isInstalled(getApplication())
-                        else if (currentTouchPlatform == EmulationPlatform.SEGA_32X)
-                            com.sbro.emucoreh.core.Sega32XBios.Part.entries.any {
-                                !com.sbro.emucoreh.core.Sega32XBios.isInstalled(getApplication(), it)
+                    val savedBiosPaths = preferences.biosPaths.first()
+                    if (savedBiosPaths.isNotEmpty()) {
+                        com.sbro.emucoreh.core.BiosImport.restoreSelections(
+                            getApplication(), savedBiosPaths,
+                            force = if (currentTouchPlatform == EmulationPlatform.DREAMCAST)
+                                !DreamcastBios.hasUsableBootRom(EmulatorStorage.flycastSystemDir(getApplication()).absolutePath)
+                            else if (currentTouchPlatform.isSaturn) !com.sbro.emucoreh.core.SaturnBios.isInstalled(getApplication())
+                            else if (currentTouchPlatform == EmulationPlatform.SEGA_32X)
+                                com.sbro.emucoreh.core.Sega32XBios.Part.entries.any {
+                                    !com.sbro.emucoreh.core.Sega32XBios.isInstalled(getApplication(), it)
+                                }
+                            else com.sbro.emucoreh.core.SegaCdBios.Region.entries.none {
+                                com.sbro.emucoreh.core.SegaCdBios.isInstalled(getApplication(), it)
                             }
-                        else com.sbro.emucoreh.core.SegaCdBios.Region.entries.none {
-                            com.sbro.emucoreh.core.SegaCdBios.isInstalled(getApplication(), it)
-                        }
-                    )
+                        )
+                    }
                 }
                 val renderer = if (currentTouchPlatform.isModel3) RendererDefaults.MODEL3_DEFAULT else rendererOverride ?: config.renderer
                 com.sbro.emucoreh.core.CoreRuntime.selectedGpuDriverPath = config.gpuDriverPath
@@ -1505,7 +1508,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
 
             com.sbro.emucoreh.core.CoreRuntime.launchCoreOptions = pendingPerGameCoreOptions
             _uiState.value = _uiState.value.copy(launchFailed = false)
-            val started = try {
+            suspend fun attemptStart(): Boolean = try {
                 EmulatorBridge.startEmulation(
                     pathToLaunch,
                     saveStateIdentityPath = currentGamePath,
@@ -1514,6 +1517,30 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
             } catch (error: Exception) {
                 com.sbro.emucoreh.core.CrashLogger.logError(TAG, "EmulatorBridge.startEmulation failed", error)
                 false
+            }
+            var started = attemptStart()
+            if (!started &&
+                (currentTouchPlatform == EmulationPlatform.SEGA_CD ||
+                    com.sbro.emucoreh.core.CoreRuntime.platform == com.sbro.emucoreh.core.EmulationPlatform.SEGA_CD) &&
+                !isShuttingDown &&
+                !cancelPendingStart &&
+                com.sbro.emucoreh.core.CoreRuntime.bridge.nativeLastBootError()
+                    ?.contains("BIOS", ignoreCase = true) == true
+            ) {
+                val savedBiosPaths = preferences.biosPaths.first()
+                if (savedBiosPaths.isNotEmpty()) {
+                    com.sbro.emucoreh.core.BiosImport.restoreSelections(
+                        getApplication(),
+                        savedBiosPaths,
+                        force = true
+                    )
+                }
+                if (com.sbro.emucoreh.core.SegaCdBios.Region.entries.any {
+                        com.sbro.emucoreh.core.SegaCdBios.isInstalled(getApplication(), it)
+                    }
+                ) {
+                    started = attemptStart()
+                }
             }
             if (com.sbro.emucoreh.BuildConfig.DEBUG) Log.i(TAG, "EmulatorBridge.startEmulation returned $started path=$pathToLaunch")
             if (started) {

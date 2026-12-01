@@ -672,11 +672,31 @@ fn load_sega_cd(
     let mut disc = CdRom::open(path, format)
         .map_err(|error| format!("Unable to open Sega CD image {}: {error}", path.display()))?;
 
-    let config = options::genesis();
-    let region = config.forced_region.unwrap_or_else(|| {
+    let mut config = options::genesis();
+    let primary_region = config.forced_region.unwrap_or_else(|| {
         segacd_core::parse_disc_region(&mut disc).unwrap_or(GenesisRegion::Americas)
     });
-    let bios_path = sega_cd_bios_path(&system_dir, region).ok_or_else(|| {
+    let (region, bios_path) = if config.forced_region.is_some() {
+        (primary_region, sega_cd_bios_path(&system_dir, primary_region))
+    } else if let Some(path) = sega_cd_bios_path(&system_dir, primary_region) {
+        (primary_region, Some(path))
+    } else {
+        let mut fallback = None;
+        for candidate in content::disc_supported_regions(&mut disc) {
+            if candidate != primary_region
+                && let Some(path) = sega_cd_bios_path(&system_dir, candidate)
+            {
+                config.forced_region = Some(candidate);
+                fallback = Some((candidate, path));
+                break;
+            }
+        }
+        match fallback {
+            Some((region, path)) => (region, Some(path)),
+            None => (primary_region, None),
+        }
+    };
+    let bios_path = bios_path.ok_or_else(|| {
         format!(
             "Sega CD BIOS not found (128 KiB, {}). Put bios_CD_U.bin / bios_CD_E.bin / bios_CD_J.bin in {}",
             region.short_name(),

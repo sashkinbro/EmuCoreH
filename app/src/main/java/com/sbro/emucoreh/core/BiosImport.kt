@@ -19,8 +19,8 @@ data class BiosInstallResult(
 
 /** Imports every BIOS family from one user-selected folder. */
 object BiosImport {
-    private const val MAX_FILES = 256
-    private const val MAX_DIRECTORIES = 64
+    private const val MAX_FILES = 1024
+    private const val MAX_DIRECTORIES = 128
 
     fun hasAnyBios(context: Context): Boolean =
         SaturnBios.isInstalled(context) || DreamcastBios.hasAnyBios(flycastSystemDir(context)) ||
@@ -39,13 +39,20 @@ object BiosImport {
     @Synchronized
     fun restoreSelections(context: Context, paths: List<String>, force: Boolean = false) {
         importHistory(context).restore(paths, force) { path ->
-            val uri = Uri.parse(path)
-            val canRead = runCatching {
-                if (DocumentsContract.isTreeUri(uri)) DocumentFile.fromTreeUri(context, uri)?.canRead() == true
-                else context.contentResolver.openFileDescriptor(uri, "r")?.use { true } == true
-            }.getOrDefault(false)
-            if (canRead) installSelection(context, uri)
-            canRead
+            if (!path.startsWith("content://")) {
+                val file = if (path.startsWith("file://")) File(Uri.parse(path).path.orEmpty()) else File(path)
+                val canRead = file.exists() && file.canRead()
+                if (canRead) installSelection(context, Uri.fromFile(file))
+                canRead
+            } else {
+                val uri = Uri.parse(path)
+                val canRead = runCatching {
+                    if (DocumentsContract.isTreeUri(uri)) DocumentFile.fromTreeUri(context, uri)?.canRead() == true
+                    else context.contentResolver.openFileDescriptor(uri, "r")?.use { true } == true
+                }.getOrDefault(false)
+                if (canRead) installSelection(context, uri)
+                canRead
+            }
         }
     }
 
@@ -76,6 +83,18 @@ object BiosImport {
         flycastSystemDir: String,
         segaSystemDir: String
     ): BiosInstallResult {
+        if (uri.scheme == null || uri.scheme.equals("file", ignoreCase = true)) {
+            val file = File(uri.path.orEmpty())
+            if (file.isDirectory) {
+                return installFromDocument(context, DocumentFile.fromFile(file), flycastSystemDir, segaSystemDir)
+            }
+            if (file.isFile) {
+                val counts = Counts()
+                installFile(context, Uri.fromFile(file), file.length(), flycastSystemDir, segaSystemDir, counts)
+                return counts.result()
+            }
+            return BiosInstallResult()
+        }
         if (DocumentsContract.isTreeUri(uri)) {
             val root = runCatching { DocumentFile.fromTreeUri(context, uri) }.getOrNull()
                 ?: return BiosInstallResult()
