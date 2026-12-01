@@ -1250,9 +1250,13 @@ void PresentSoftwareFrame(const void* data, unsigned width, unsigned height, siz
     if (g_core_id.load() == 1 && width <= 4096 && height <= 4096) {
         std::lock_guard<std::mutex> lock(g_frontend.software_frame_mutex);
         g_frontend.software_frame.resize(static_cast<size_t>(width) * height);
-        for (unsigned y = 0; y < height; ++y) {
-            std::memcpy(&g_frontend.software_frame[static_cast<size_t>(y) * width],
-                        source + static_cast<size_t>(y) * pitch, row_bytes);
+        if (pitch == row_bytes) {
+            std::memcpy(g_frontend.software_frame.data(), source, row_bytes * height);
+        } else {
+            for (unsigned y = 0; y < height; ++y) {
+                std::memcpy(&g_frontend.software_frame[static_cast<size_t>(y) * width],
+                            source + static_cast<size_t>(y) * pitch, row_bytes);
+            }
         }
         g_frontend.software_frame_width = width;
         g_frontend.software_frame_height = height;
@@ -1544,7 +1548,10 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_nativeSelectCore(JNIEnv*, jobject, 
     // destroySession still calls retro_unload_game/retro_deinit before this boundary.
     g_core = {};
     g_core_id.store(core_id);
+    ClearSoftwareFrameSnapshot();
     for (auto& triggers : g_frontend.model3_triggers) triggers.store(0);
+    for (auto& analog_mode : g_frontend.pad_analog_mode) analog_mode.store(false);
+    g_frontend.aspect_ratio.store(0.0);
     {
         std::lock_guard<std::mutex> state_lock(g_frontend.mutex);
         g_frontend.options.clear();

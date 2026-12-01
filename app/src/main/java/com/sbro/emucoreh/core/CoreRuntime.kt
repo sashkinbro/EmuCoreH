@@ -90,6 +90,7 @@ internal object CoreRuntime {
     @Volatile private var detailedPerformanceMetrics = false
     @Volatile private var performanceMetricsSnapshot: String? = null
     @Volatile private var activeFrameRate = 59.94
+    @Volatile private var manualTargetFps = 0
 
     private val desiredPadButtons = AtomicIntegerArray(IntArray(2) { 0xFFFF })
     private val pendingPadPressEdges = AtomicIntegerArray(2)
@@ -744,6 +745,8 @@ internal object CoreRuntime {
                 }
             }
             worker = null
+            // Drain any state task enqueued between runLoop's finally block and clearing `worker`.
+            drainFrameTasks()
             audioOutput?.let { output -> runCatching { output.release() } }
             audioOutput = null
             sessionLock.withLock {
@@ -1023,6 +1026,9 @@ internal object CoreRuntime {
             return true
         }
         settings["$section:$key"] = value
+        if (section == "EmuCoreH/Runtime" && key == "TargetFps") {
+            manualTargetFps = value.toIntOrNull() ?: 0
+        }
         forwardCoreSetting(section, key, value)
         return true
     }
@@ -1182,7 +1188,7 @@ internal object CoreRuntime {
                     val timeMode = timeControlMode
                     val coreFrameRate = bridge.getFrameRate(session).takeIf { it > 1.0 } ?: 59.94
                     // A manual target rate overrides the console's reported one.
-                    val manualTargetFps = settings["EmuCoreH/Runtime:TargetFps"]?.toIntOrNull() ?: 0
+                    val manualTargetFps = this.manualTargetFps
                     val frameRate = if (manualTargetFps in 20..120) {
                         manualTargetFps.toDouble()
                     } else {
@@ -1246,8 +1252,10 @@ internal object CoreRuntime {
                                 bridge.setControllerDevice(session, port, device)
                                 appliedInputDevices[port] = device
                             }
-                            val gun = lightGunInputs[port].nextFrame()
-                            bridge.setLightGunState(session, port, gun.aim.x, gun.aim.y, gun.buttons, gun.aim.offscreen)
+                            if (platform.coreId == 0) {
+                                val gun = lightGunInputs[port].nextFrame()
+                                bridge.setLightGunState(session, port, gun.aim.x, gun.aim.y, gun.buttons, gun.aim.offscreen)
+                            }
                             // Preserve a tap that began and ended between two
                             // guest frames, including cores that poll input
                             // less often than the frontend presents frames.
@@ -1281,9 +1289,13 @@ internal object CoreRuntime {
                         frameStartNanos = System.nanoTime()
                         framePacer.frameStarted(frameStartNanos)
                         val coreStartNanos = if (collectMetrics || com.sbro.emucoreh.BuildConfig.DEBUG || frameHint != null) System.nanoTime() else 0L
-                        bridge.setLightGunCursorEnabled(lightGunCursorEnabled)
+                        if (platform.coreId == 0) {
+                            bridge.setLightGunCursorEnabled(lightGunCursorEnabled)
+                        }
                         bridge.runFrame(session)
-                        arcadeInputMode = bridge.getArcadeInputMode(session)
+                        if (platform.coreId == 0) {
+                            arcadeInputMode = bridge.getArcadeInputMode(session)
+                        }
                         val elapsed = if (collectMetrics || com.sbro.emucoreh.BuildConfig.DEBUG || frameHint != null) System.nanoTime() - coreStartNanos else 0L
                         bridge.getDisplayRect(session)
                             ?.takeIf { it.size == 4 && it[2] > 0 && it[3] > 0 }
@@ -1354,7 +1366,7 @@ internal object CoreRuntime {
                     publishPerformanceMetrics(fps, metricsFrames, metricsFrameTotalNanos,
                         timingClock.sample(audioStats, sampleNanos), audioStats, cpuLoad)
                     if (com.sbro.emucoreh.BuildConfig.DEBUG) {
-                        if (com.sbro.emucoreh.BuildConfig.DEBUG) Log.d(TAG, "pacing fps=%.1f core=%.1fms queue=%d high=%d silence=%d maxInterval=%.1fms maxCore=%.1fms".format(
+                        Log.d(TAG, "pacing fps=%.1f core=%.1fms queue=%d high=%d silence=%d maxInterval=%.1fms maxCore=%.1fms".format(
                             Locale.US, fps, metricsFrameTotalNanos / metricsFrames / 1_000_000.0,
                             output.bufferedFrames(), output.pacingHighWaterFrames(), output.stats()?.getOrNull(7) ?: 0L,
                             metricsMaxIntervalNanos / 1_000_000.0, metricsMaxCoreNanos / 1_000_000.0))
