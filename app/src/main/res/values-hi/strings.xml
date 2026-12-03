@@ -2332,6 +2332,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="sega_bios_installed">BIOS स्थापित है</string>
     <string name="sega_bios_invalid">ठीक 128 KiB की BIOS फ़ाइल चुनें।</string>
     <string name="sega_bios_missing">Sega CD BIOS अनुपलब्ध है। सेटिंग्स, लाइब्रेरी खोलें और अपना BIOS फ़ोल्डर आयात करें।</string>
+    <string name="sega_bios_wrong_region">इस गेम के लिए Sega CD BIOS क्षेत्र सही नहीं है। अपने BIOS फ़ोल्डर में %1$s BIOS (%2$s) जोड़ें।</string>
     <string name="sega_32x_bios_file">%1$s · %2$d बाइट · CRC32 %3$s</string>
     <string name="sega_32x_bios_missing">32X BIOS फ़ाइलें अनुपलब्ध या अमान्य हैं। सेटिंग्स, लाइब्रेरी खोलें और अपना BIOS फ़ोल्डर आयात करें।</string>
     <string name="sega_32x_bios_invalid">यह फ़ाइल चयनित 32X BIOS से मेल नहीं खाती। फ़ाइल का आकार और चेकसम जाँचें।</string>

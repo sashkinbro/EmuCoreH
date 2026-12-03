@@ -381,18 +381,32 @@ internal object CoreRuntime {
                 break
             }
             lastFailure = failure
+            val bootDetail = if (failure == SessionFailure.CONTENT) {
+                bridge.nativeLastBootError()?.takeIf(String::isNotBlank)
+            } else {
+                null
+            }
             // Name the backend and the step that failed: the summary below is
             // all a tester's log used to show, which cannot be diagnosed.
             CrashLogger.logError(
                 TAG,
-                "Unable to boot $platform on ${RendererDefaults.coreRendererName(candidate)}: ${failure.detail}"
+                "Unable to boot $platform on ${RendererDefaults.coreRendererName(candidate)}: " +
+                    "${failure.detail}${bootDetail?.let { " ($it)" }.orEmpty()}"
             )
+            // Software cores cannot fix a rejected ROM/BIOS/disc by switching GPU presenters,
+            // and retrying another presenter would overwrite nativeLastBootError().
+            if (failure == SessionFailure.CONTENT && platform.isSega) {
+                break
+            }
             if (candidate != candidates.last()) {
                 if (com.sbro.emucoreh.BuildConfig.DEBUG) Log.w(TAG, "${RendererDefaults.coreRendererName(candidate)} renderer unavailable; " +
                     "falling back to ${RendererDefaults.coreRendererName(candidates.last())}")
             }
         }
         if (!created) {
+            if (platform.isSaturn) SaturnContentPreparer.releasePreparedContent(app)
+            else if (platform.isSega) JGenesisContentPreparer.releasePreparedContent(app)
+            if (platform.isModel3) Model3ContentPreparer.releasePreparedContent(app)
             CrashLogger.logError(TAG, "Unable to start $platform: all renderer candidates failed (last: ${lastFailure.detail})")
             return false
         }
@@ -508,9 +522,6 @@ internal object CoreRuntime {
         } else applyStartOptions(coreRenderer)
         val handle = bridge.createSession()
         if (handle == 0L) {
-            if (platform.isSaturn) context?.let(SaturnContentPreparer::releasePreparedContent)
-            else if (platform.isSega) context?.let(JGenesisContentPreparer::releasePreparedContent)
-            if (platform.isModel3) context?.let(Model3ContentPreparer::releasePreparedContent)
             return@withLock SessionFailure.SESSION
         }
         // Attach the surface before loading content: SET_HW_RENDER fires inside
@@ -529,9 +540,6 @@ internal object CoreRuntime {
             }
         } else if (loadDisc(handle, gamePath) != 0) {
             bridge.destroySession(handle)
-            if (platform.isSaturn) context?.let(SaturnContentPreparer::releasePreparedContent)
-            else if (platform.isSega) context?.let(JGenesisContentPreparer::releasePreparedContent)
-            if (platform.isModel3) context?.let(Model3ContentPreparer::releasePreparedContent)
             return@withLock SessionFailure.CONTENT
         }
         session = handle

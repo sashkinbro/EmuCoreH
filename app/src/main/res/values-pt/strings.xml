@@ -2334,6 +2334,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="sega_bios_installed">BIOS instalado</string>
     <string name="sega_bios_invalid">Selecione um ficheiro BIOS de exatamente 128 KiB.</string>
     <string name="sega_bios_missing">Falta o BIOS Sega CD. Abra Definições, Biblioteca e importe a sua pasta BIOS.</string>
+    <string name="sega_bios_wrong_region">Região incorreta do BIOS Sega CD para este jogo. Adicione o BIOS %1$s (%2$s) à sua pasta BIOS.</string>
     <string name="sega_32x_bios_file">%1$s · %2$d bytes · CRC32 %3$s</string>
     <string name="sega_32x_bios_missing">Faltam ficheiros BIOS de 32X ou são inválidos. Abra Definições, Biblioteca e importe a sua pasta BIOS.</string>
     <string name="sega_32x_bios_invalid">Este ficheiro não corresponde ao BIOS de 32X selecionado. Verifique o tamanho e a soma de verificação.</string>

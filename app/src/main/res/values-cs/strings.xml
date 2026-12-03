@@ -2354,6 +2354,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="sega_bios_installed">BIOS nainstalován</string>
     <string name="sega_bios_invalid">Vyberte soubor BIOS o velikosti přesně 128 KiB.</string>
     <string name="sega_bios_missing">Chybí BIOS Sega CD. Otevřete Nastavení, Knihovnu a importujte složku BIOS.</string>
+    <string name="sega_bios_wrong_region">Pro tuto hru je nesprávný region BIOS Sega CD. Přidejte BIOS oblasti %1$s (%2$s) do složky BIOS.</string>
     <string name="sega_32x_bios_file">%1$s · %2$d bajtů · CRC32 %3$s</string>
     <string name="sega_32x_bios_missing">Soubory BIOS 32X chybí nebo jsou neplatné. Otevřete Nastavení, Knihovnu a importujte složku BIOS.</string>
     <string name="sega_32x_bios_invalid">Tento soubor neodpovídá vybranému BIOSu 32X. Zkontrolujte velikost a kontrolní součet.</string>

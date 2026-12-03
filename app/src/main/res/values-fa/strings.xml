@@ -2347,6 +2347,7 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="sega_bios_installed">BIOS نصب شد</string>
     <string name="sega_bios_invalid">فایل BIOS با اندازهٔ دقیقاً 128 KiB انتخاب کنید.</string>
     <string name="sega_bios_missing">BIOS Sega CD موجود نیست. تنظیمات، کتابخانه را باز کنید و پوشه BIOS خود را وارد کنید.</string>
+    <string name="sega_bios_wrong_region">منطقه BIOS Sega CD برای این بازی مناسب نیست. فایل BIOS منطقه %1$s (%2$s) را به پوشه BIOS اضافه کنید.</string>
     <string name="sega_32x_bios_file">%1$s · %2$d بایت · CRC32 %3$s</string>
     <string name="sega_32x_bios_missing">فایل‌های BIOS 32X موجود نیستند یا نامعتبرند. تنظیمات، کتابخانه را باز کنید و پوشه BIOS خود را وارد کنید.</string>
     <string name="sega_32x_bios_invalid">این فایل با BIOS 32X انتخاب‌شده مطابقت ندارد. اندازه و چک‌سام فایل را بررسی کنید.</string>

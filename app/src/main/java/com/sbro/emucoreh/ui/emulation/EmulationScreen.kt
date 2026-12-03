@@ -1337,6 +1337,12 @@ fun EmulationScreen(
                 "sega_aleste_collection_unsupported" -> stringResource(R.string.sega_aleste_collection_unsupported)
                 "saturn_bios_missing" -> stringResource(R.string.saturn_bios_missing)
                 "sega_bios_missing" -> stringResource(R.string.sega_bios_missing)
+                "sega_bios_missing:US" -> "${stringResource(R.string.sega_bios_missing)} (US: bios_CD_U.bin)"
+                "sega_bios_missing:EU" -> "${stringResource(R.string.sega_bios_missing)} (EU: bios_CD_E.bin)"
+                "sega_bios_missing:JP" -> "${stringResource(R.string.sega_bios_missing)} (JP: bios_CD_J.bin)"
+                "sega_bios_wrong_region:US" -> stringResource(R.string.sega_bios_wrong_region, "US", "bios_CD_U.bin")
+                "sega_bios_wrong_region:EU" -> stringResource(R.string.sega_bios_wrong_region, "EU", "bios_CD_E.bin")
+                "sega_bios_wrong_region:JP" -> stringResource(R.string.sega_bios_wrong_region, "JP", "bios_CD_J.bin")
                 "sega_32x_bios_missing" -> stringResource(R.string.sega_32x_bios_missing)
                 "bios_missing" -> stringResource(R.string.emulation_bios_missing)
                 "launch_failed" -> stringResource(R.string.emulation_launch_failed)

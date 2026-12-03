@@ -2332,6 +2332,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="sega_bios_installed">BIOS yüklendi</string>
     <string name="sega_bios_invalid">Tam olarak 128 KiB boyutunda bir BIOS dosyası seçin.</string>
     <string name="sega_bios_missing">Sega CD BIOS eksik. Ayarlar, Kitaplık bölümünü açın ve BIOS klasörünüzü içe aktarın.</string>
+    <string name="sega_bios_wrong_region">Bu oyun için Sega CD BIOS bölgesi uyumsuz. BIOS klasörünüze %1$s BIOS (%2$s) dosyasını ekleyin.</string>
     <string name="sega_32x_bios_file">%1$s · %2$d bayt · CRC32 %3$s</string>
     <string name="sega_32x_bios_missing">32X BIOS dosyaları eksik veya geçersiz. Ayarlar, Kitaplık bölümünü açın ve BIOS klasörünüzü içe aktarın.</string>
     <string name="sega_32x_bios_invalid">Bu dosya seçilen 32X BIOS ile eşleşmiyor. Dosya boyutunu ve sağlama toplamını kontrol edin.</string>

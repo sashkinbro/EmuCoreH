@@ -2333,6 +2333,7 @@ Sega 32X：32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin</string>
     <string name="sega_bios_installed">已安装 BIOS</string>
     <string name="sega_bios_invalid">请选择大小恰好为 128 KiB 的 BIOS 文件。</string>
     <string name="sega_bios_missing">缺少 Sega CD BIOS。请打开设置的资料库并导入 BIOS 文件夹。</string>
+    <string name="sega_bios_wrong_region">当前 Sega CD BIOS 区域不适用于此游戏。请将 %1$s 区域 BIOS（%2$s）添加到您的 BIOS 文件夹中。</string>
     <string name="sega_32x_bios_file">%1$s · %2$d 字节 · CRC32 %3$s</string>
     <string name="sega_32x_bios_missing">缺少 32X BIOS 文件或文件无效。请打开设置的资料库并导入 BIOS 文件夹。</string>
     <string name="sega_32x_bios_invalid">此文件与所选的 32X BIOS 不匹配。请检查文件大小和校验和。</string>

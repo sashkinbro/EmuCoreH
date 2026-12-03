@@ -107,6 +107,24 @@ import kotlin.time.Duration.Companion.milliseconds
 
 private const val BIOS_SESSION_TITLE = "Dreamcast BIOS"
 
+internal fun segaCdMissingBiosToastKey(
+    lastBootError: String?,
+    hasOtherRegionBios: Boolean = false
+): String {
+    val detail = lastBootError.orEmpty()
+    val region = when {
+        "(128 KiB, US)" in detail -> "US"
+        "(128 KiB, EU)" in detail -> "EU"
+        "(128 KiB, JP)" in detail -> "JP"
+        else -> null
+    }
+    return when {
+        hasOtherRegionBios && region != null -> "sega_bios_wrong_region:$region"
+        region != null -> "sega_bios_missing:$region"
+        else -> "sega_bios_missing"
+    }
+}
+
 private val PER_GAME_AUDIO_KEYS = setOf(
     "audioVolume",
     "audioMuted",
@@ -1508,9 +1526,9 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
 
             com.sbro.emucoreh.core.CoreRuntime.launchCoreOptions = pendingPerGameCoreOptions
             _uiState.value = _uiState.value.copy(launchFailed = false)
-            suspend fun attemptStart(): Boolean = try {
+            suspend fun attemptStart(launchTarget: String = pathToLaunch): Boolean = try {
                 EmulatorBridge.startEmulation(
-                    pathToLaunch,
+                    launchTarget,
                     saveStateIdentityPath = currentGamePath,
                     allowBiosBoot = bootToBios
                 )
@@ -1527,6 +1545,9 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
                 com.sbro.emucoreh.core.CoreRuntime.bridge.nativeLastBootError()
                     ?.contains("BIOS", ignoreCase = true) == true
             ) {
+                val regionsBefore = com.sbro.emucoreh.core.SegaCdBios.Region.entries.filterTo(HashSet()) {
+                    com.sbro.emucoreh.core.SegaCdBios.isInstalled(getApplication(), it)
+                }
                 val savedBiosPaths = preferences.biosPaths.first()
                 if (savedBiosPaths.isNotEmpty()) {
                     com.sbro.emucoreh.core.BiosImport.restoreSelections(
@@ -1535,11 +1556,21 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
                         force = true
                     )
                 }
-                if (com.sbro.emucoreh.core.SegaCdBios.Region.entries.any {
-                        com.sbro.emucoreh.core.SegaCdBios.isInstalled(getApplication(), it)
+                val regionsAfter = com.sbro.emucoreh.core.SegaCdBios.Region.entries.filterTo(HashSet()) {
+                    com.sbro.emucoreh.core.SegaCdBios.isInstalled(getApplication(), it)
+                }
+                if ((regionsAfter - regionsBefore).isNotEmpty()) {
+                    val retryTarget = when {
+                        bootToBios -> pathToLaunch
+                        File(pathToLaunch).isFile -> pathToLaunch
+                        !path.isNullOrBlank() -> runCatching {
+                            com.sbro.emucoreh.core.JGenesisContentPreparer.prepare(getApplication(), path)
+                        }.getOrNull()
+                        else -> null
                     }
-                ) {
-                    started = attemptStart()
+                    if (!retryTarget.isNullOrBlank()) {
+                        started = attemptStart(retryTarget)
+                    }
                 }
             }
             if (com.sbro.emucoreh.BuildConfig.DEBUG) Log.i(TAG, "EmulatorBridge.startEmulation returned $started path=$pathToLaunch")
@@ -1595,19 +1626,19 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
                     !DreamcastBios.hasArcadeBios(
                         EmulatorStorage.flycastSystemDir(getApplication()).absolutePath
                     )
+                val lastBootError = com.sbro.emucoreh.core.CoreRuntime.bridge.nativeLastBootError()
+                val hasAnySegaCdBios = com.sbro.emucoreh.core.SegaCdBios.Region.entries.any {
+                    com.sbro.emucoreh.core.SegaCdBios.isInstalled(getApplication(), it)
+                }
                 val failureToast = when {
                         currentTouchPlatform.isSaturn && !com.sbro.emucoreh.core.SaturnBios.isInstalled(getApplication()) -> "saturn_bios_missing"
-                        com.sbro.emucoreh.core.CoreRuntime.bridge.nativeLastBootError()
-                            ?.startsWith("SEGA_32X_BIOS_REQUIRED:") == true -> "sega_32x_bios_missing"
-                        com.sbro.emucoreh.core.CoreRuntime.bridge.nativeLastBootError()
-                            ?.startsWith("UNSUPPORTED_DS_COLLECTION_ROM:") == true -> "sega_ds_collection_unsupported"
-                        com.sbro.emucoreh.core.CoreRuntime.bridge.nativeLastBootError()
-                            ?.startsWith("UNSUPPORTED_ALESTE_COLLECTION_ROM:") == true -> "sega_aleste_collection_unsupported"
-                        com.sbro.emucoreh.core.CoreRuntime.platform == com.sbro.emucoreh.core.EmulationPlatform.SEGA_CD &&
-                            (com.sbro.emucoreh.core.SegaCdBios.Region.entries.none {
-                                com.sbro.emucoreh.core.SegaCdBios.isInstalled(getApplication(), it)
-                            } || com.sbro.emucoreh.core.CoreRuntime.bridge.nativeLastBootError()
-                                ?.contains("BIOS", ignoreCase = true) == true) -> "sega_bios_missing"
+                        lastBootError?.startsWith("SEGA_32X_BIOS_REQUIRED:") == true -> "sega_32x_bios_missing"
+                        lastBootError?.startsWith("UNSUPPORTED_DS_COLLECTION_ROM:") == true -> "sega_ds_collection_unsupported"
+                        lastBootError?.startsWith("UNSUPPORTED_ALESTE_COLLECTION_ROM:") == true -> "sega_aleste_collection_unsupported"
+                        (currentTouchPlatform == EmulationPlatform.SEGA_CD ||
+                            com.sbro.emucoreh.core.CoreRuntime.platform == com.sbro.emucoreh.core.EmulationPlatform.SEGA_CD) &&
+                            (!hasAnySegaCdBios || lastBootError?.contains("BIOS", ignoreCase = true) == true) ->
+                            segaCdMissingBiosToastKey(lastBootError, hasOtherRegionBios = hasAnySegaCdBios)
                         currentTouchPlatform == EmulationPlatform.DREAMCAST && !isArcadeContentPath(pathToLaunch) &&
                             !DreamcastBios.hasUsableBootRom(EmulatorStorage.flycastSystemDir(getApplication()).absolutePath) -> "bios_missing"
                         arcadeWithoutBios -> "bios_missing"
@@ -1615,7 +1646,10 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
                 }
                 AppAnalytics.logEmulationStartFailed(
                     AnalyticsDimensions.launchType(bootToBios),
-                    if (failureToast.endsWith("bios_missing")) "bios_missing" else "native_start"
+                    if (failureToast.endsWith("bios_missing") ||
+                        failureToast.startsWith("sega_bios_missing") ||
+                        failureToast.startsWith("sega_bios_wrong_region")
+                    ) "bios_missing" else "native_start"
                 )
                 _uiState.value = _uiState.value.copy(
                     isRunning = false,
@@ -1623,7 +1657,9 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
                     statusMessage = null,
                     toastMessage = failureToast
                 )
-                delay(if (_uiState.value.toastMessage in setOf("sega_ds_collection_unsupported", "sega_aleste_collection_unsupported", "sega_32x_bios_missing"))
+                delay(if (_uiState.value.toastMessage in setOf("sega_ds_collection_unsupported", "sega_aleste_collection_unsupported", "sega_32x_bios_missing") ||
+                    _uiState.value.toastMessage?.startsWith("sega_bios_missing") == true ||
+                    _uiState.value.toastMessage?.startsWith("sega_bios_wrong_region") == true)
                     8000.milliseconds else 2500.milliseconds)
                 _uiState.value = _uiState.value.copy(toastMessage = null)
             }

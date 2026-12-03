@@ -2336,6 +2336,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="sega_bios_installed">BIOS установлен</string>
     <string name="sega_bios_invalid">Выберите файл BIOS размером ровно 128 КиБ.</string>
     <string name="sega_bios_missing">BIOS Sega CD отсутствует. Откройте настройки, библиотеку и импортируйте папку BIOS.</string>
+    <string name="sega_bios_wrong_region">Неподходящий регион BIOS Sega CD для этой игры. Добавьте BIOS региона %1$s (%2$s) в папку BIOS.</string>
     <string name="sega_32x_bios_file">%1$s · %2$d байт · CRC32 %3$s</string>
     <string name="sega_32x_bios_missing">Файлы BIOS 32X отсутствуют или недействительны. Откройте настройки, библиотеку и импортируйте папку BIOS.</string>
     <string name="sega_32x_bios_invalid">Этот файл не соответствует выбранному BIOS 32X. Проверьте размер файла и контрольную сумму.</string>
