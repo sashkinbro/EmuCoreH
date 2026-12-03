@@ -11,6 +11,13 @@
 set(EMUCORE_PGO_MODE "use" CACHE STRING "PGO mode for emulator cores: use, generate or off")
 set(EMUCORE_PGO_DIR "${CMAKE_CURRENT_LIST_DIR}")
 
+function(_emucore_attach_pgo_depends target profile)
+  get_target_property(_pgo_sources ${target} SOURCES)
+  if(_pgo_sources)
+    set_property(SOURCE ${_pgo_sources} APPEND PROPERTY OBJECT_DEPENDS "${profile}")
+  endif()
+endfunction()
+
 function(emucore_enable_pgo target name profile)
   if(EMUCORE_PGO_MODE STREQUAL "generate")
     target_compile_options(${target} PRIVATE -fprofile-generate)
@@ -24,9 +31,8 @@ function(emucore_enable_pgo target name profile)
       -Wno-profile-instr-out-of-date -Wno-profile-instr-unprofiled -Wno-profile-instr-missing
       -Wno-backend-plugin)
     set_property(TARGET ${target} APPEND PROPERTY LINK_DEPENDS "${profile}")
-    # Recompile every source when the profile changes.
-    get_target_property(_pgo_sources ${target} SOURCES)
-    set_property(SOURCE ${_pgo_sources} APPEND PROPERTY OBJECT_DEPENDS "${profile}")
+    # Recompile every source (including sources appended later) when the profile changes.
+    cmake_language(EVAL CODE "cmake_language(DEFER CALL _emucore_attach_pgo_depends [[${target}]] [[${profile}]])")
     message(STATUS "${target}: using PGO profile ${profile}")
   endif()
 endfunction()
