@@ -1038,9 +1038,15 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
         return success
     }
 
+    private var companionPerformanceRequested = false
+
+    internal fun setCompanionPerformanceRequested(requested: Boolean) {
+        companionPerformanceRequested = requested
+    }
+
     private fun pollNativePerformanceMetrics() {
         val state = _uiState.value
-        if (!state.isRunning || isShuttingDown || state.isPaused || !state.showFps) return
+        if (!state.isRunning || isShuttingDown || state.isPaused || (!state.showFps && !companionPerformanceRequested)) return
         val raw = NativeApp.getPerformanceMetricsSnapshot().orEmpty()
         if (raw.isBlank()) return
 

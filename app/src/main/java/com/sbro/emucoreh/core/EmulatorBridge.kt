@@ -1087,7 +1087,7 @@ object EmulatorBridge {
         }
     }
 
-    fun onSurfaceDestroyed(generation: Long, destroyedSurface: Surface? = null) {
+    fun onSurfaceDestroyed(generation: Long, destroyedSurface: Surface? = null, pauseSession: Boolean = true) {
         if (!isNativeLoaded) return
         synchronized(surfaceEpoch) {
             if (!surfaceEpoch.destroyed(generation, destroyedSurface)) {
@@ -1100,8 +1100,8 @@ object EmulatorBridge {
             if (com.sbro.emucoreh.BuildConfig.DEBUG) Log.i(TAG, "onSurfaceDestroyed: generation=$generation eventVersion=${surfaceEpoch.eventVersion}")
             if (com.sbro.emucoreh.BuildConfig.DEBUG) NativeApp.setCrashContextString("emu_surface_state", "destroyed")
             NativeApp.logCrashBreadcrumb("surfaceDestroyed")
-            runCatching { NativeApp.pause() }
-            if (com.sbro.emucoreh.BuildConfig.DEBUG) Log.i(TAG, "onSurfaceDestroyed: pause done, calling native destroy")
+            // Reparenting the same SurfaceView keeps the user's pause state.
+            if (pauseSession) runCatching { NativeApp.pause() }
             // Android invalidates the BufferQueue as soon as this callback returns.
             // Detach the renderer synchronously while this callback still owns it.
             try {

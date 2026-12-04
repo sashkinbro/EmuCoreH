@@ -1,5 +1,9 @@
 package com.sbro.emucoreh.ui.settings
 
+import com.sbro.emucoreh.ui.emulation.SecondaryDisplaySettingsRows
+import com.sbro.emucoreh.ui.emulation.rememberSecondaryDisplay
+import androidx.compose.material.icons.rounded.OndemandVideo
+import android.view.Display
 import com.sbro.emucoreh.ui.common.SyncedSlider
 import com.sbro.emucoreh.ui.theme.style.HeaderSurface
 import androidx.compose.ui.platform.LocalConfiguration
@@ -274,7 +278,7 @@ import com.sbro.emucoreh.ui.theme.neon.neonShape
 import com.sbro.emucoreh.ui.theme.neon.neonShapeCorners
 
 private enum class SettingsTab {
-    General, Graphics, Controls, Emulation, Network, Audio, Library, Customization, GameMenu, Updates, Pro, Arcade, About
+    General, Graphics, DualScreen, Controls, Emulation, Network, Audio, Library, Customization, GameMenu, Updates, Pro, Arcade, About
 }
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
@@ -306,6 +310,7 @@ fun SettingsScreen(
     val topInset = appScreenTopPadding()
     val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val horizontalSystemBarPadding = navigationBarsHorizontalPaddingValues()
+    val secondaryDisplay = rememberSecondaryDisplay()
     var selectedTab by rememberSaveable(initialTab) { mutableStateOf(initialTab.toSettingsTab()) }
     val pendingGamepadActionId = remember { mutableStateOf<String?>(null) }
     var pendingGamepadPadIndex by rememberSaveable { mutableIntStateOf(0) }
@@ -446,8 +451,11 @@ fun SettingsScreen(
     val openLanguageSheet = rememberDebouncedClick(onClick = { onOpenLanguageScreen?.invoke() })
     var selectedPlatformName by rememberSaveable { mutableStateOf(if (initialTab.equals("saturn", true)) EmulationPlatform.SATURN.name else com.sbro.emucoreh.core.CoreRuntime.platform.name) }
     val selectedPlatform = EmulationPlatform.valueOf(selectedPlatformName)
-    val settingsTabs = remember(selectedPlatform) {
-        SettingsTab.entries.filter { selectedPlatform.coreId == 0 || segaSettingsTabAvailable(it.name) }
+    val settingsTabs = remember(selectedPlatform, secondaryDisplay != null) {
+        SettingsTab.entries.filter {
+            if (it == SettingsTab.DualScreen) secondaryDisplay != null
+            else selectedPlatform.coreId == 0 || segaSettingsTabAvailable(it.name)
+        }
     }
     LaunchedEffect(settingsTabs) {
         if (selectedTab !in settingsTabs) selectedTab = SettingsTab.Emulation
@@ -600,6 +608,7 @@ fun SettingsScreen(
             SettingsContent(
     uiState = uiState,
     selectedTab = selectedTab,
+    secondaryDisplay = secondaryDisplay,
     platform = selectedPlatform,
     context = context,
     launchGamePicker = launchGamePicker,
@@ -1097,6 +1106,7 @@ private fun SettingsTabRow(
 private fun SettingsContent(
     uiState: SettingsUiState,
     selectedTab: SettingsTab,
+    secondaryDisplay: Display?,
     platform: EmulationPlatform,
     searchQuery: String,
     context: android.content.Context,
@@ -1143,7 +1153,7 @@ private fun SettingsContent(
     val touchscreenLeftStickSensitivity by settingsPreferences.touchscreenLeftStickSensitivity.collectAsState(
         initial = AppPreferences.DEFAULT_TOUCHSCREEN_LEFT_STICK_SENSITIVITY
     )
-    val searchEntries = rememberSettingsSearchEntries()
+    val searchEntries = rememberSettingsSearchEntries(secondaryDisplay != null)
     val orientationLock by viewModel.orientationLock.collectAsState()
     val emulationAllowsBothOrientations by viewModel.emulationAllowsBothOrientations.collectAsState()
     val notSetLabel = stringResource(R.string.settings_not_set)
@@ -2433,6 +2443,14 @@ private fun SettingsContent(
                     }
                 }
 
+
+                SettingsTab.DualScreen -> {
+                    if (secondaryDisplay != null) {
+                        SettingsSection(title = stringResource(R.string.settings_dual_screen_tab)) {
+                            SecondaryDisplaySettingsRows(secondaryDisplay, Modifier.padding(horizontal = 16.dp))
+                        }
+                    }
+                }
 
                 SettingsTab.Updates -> {
                     AppUpdateTab(
@@ -4647,7 +4665,7 @@ private data class SettingsSearchEntry(
 )
 
 @Composable
-private fun rememberSettingsSearchEntries(): List<SettingsSearchEntry> {
+private fun rememberSettingsSearchEntries(hasSecondaryDisplay: Boolean): List<SettingsSearchEntry> {
     @Composable
     fun entry(tab: SettingsTab, @StringRes titleRes: Int): SettingsSearchEntry {
         return SettingsSearchEntry(tab = tab, title = stringResource(titleRes), summary = tab.label(), titleRes = titleRes)
@@ -4752,6 +4770,9 @@ private fun rememberSettingsSearchEntries(): List<SettingsSearchEntry> {
         entry(SettingsTab.Arcade, R.string.naomi_guide_title),
         entry(SettingsTab.Arcade, R.string.settings_bios_path),
         entry(SettingsTab.Arcade, R.string.settings_covers_tab),
+        if (hasSecondaryDisplay) entry(SettingsTab.DualScreen, R.string.settings_dual_screen_tab) else null,
+        if (hasSecondaryDisplay) entry(SettingsTab.DualScreen, R.string.settings_companion_display_mode) else null,
+        if (hasSecondaryDisplay) entry(SettingsTab.DualScreen, R.string.settings_companion_show_performance) else null,
         entry(SettingsTab.Updates, R.string.settings_updates_tab)
     )
 }
@@ -6649,6 +6670,7 @@ private fun SettingsTab.label(): String {
         SettingsTab.Emulation -> stringResource(R.string.settings_emulation_tab)
         SettingsTab.Network -> stringResource(R.string.settings_network_tab)
         SettingsTab.Library -> stringResource(R.string.settings_library_tab)
+        SettingsTab.DualScreen -> stringResource(R.string.settings_dual_screen_tab)
         SettingsTab.Updates -> stringResource(R.string.settings_updates_tab)
         SettingsTab.Pro -> stringResource(R.string.settings_pro_tab)
         SettingsTab.Arcade -> stringResource(R.string.settings_arcade_tab)
@@ -6667,6 +6689,7 @@ private fun SettingsTab.icon(): ImageVector {
         SettingsTab.Emulation -> Icons.Rounded.Speed
         SettingsTab.Network -> Icons.Rounded.Link
         SettingsTab.Library -> Icons.Rounded.FolderOpen
+        SettingsTab.DualScreen -> Icons.Rounded.OndemandVideo
         SettingsTab.Updates -> Icons.Rounded.SystemUpdateAlt
         SettingsTab.Pro -> Icons.Rounded.Star
         SettingsTab.Arcade -> Icons.Rounded.SportsEsports
@@ -6686,6 +6709,7 @@ private fun String.toSettingsTab(): SettingsTab {
         "saturn" -> SettingsTab.Emulation
         "performance", "emulation" -> SettingsTab.Emulation
         "network", "wlan", "adhoc" -> SettingsTab.Network
+        "dual_screen", "second_display", "external_display" -> SettingsTab.DualScreen
         "updates", "update", "app_update", "app-update" -> SettingsTab.Updates
         "pro", "premium", "crimson", "support" -> SettingsTab.Pro
         "arcade", "naomi", "naomi2", "atomiswave", "mame" -> SettingsTab.Arcade
