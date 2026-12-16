@@ -720,7 +720,7 @@ object EmulatorBridge {
         } else {
             source
         }
-        return parseMetadataFromName(normalized).title.ifBlank { fallbackTitle }
+        return preferFileTitleCasing(parseMetadataFromName(normalized).title.ifBlank { fallbackTitle }, fallbackTitle)
     }
 
     private fun looksLikeStoragePath(value: String): Boolean {
