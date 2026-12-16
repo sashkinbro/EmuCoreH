@@ -42,7 +42,6 @@ import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Visibility
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -423,6 +422,7 @@ private fun AccountSection(
                     value = username,
                     onValueChange = { username = it },
                     label = { Text(stringResource(R.string.achievements_username)) },
+                    leadingIcon = { Icon(Icons.Rounded.Person, contentDescription = null) },
                     singleLine = true,
                     shape = neonShape(18.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -431,6 +431,7 @@ private fun AccountSection(
                     value = password,
                     onValueChange = { password = it },
                     label = { Text(stringResource(R.string.achievements_password)) },
+                    leadingIcon = { Icon(Icons.Rounded.Lock, contentDescription = null) },
                     singleLine = true,
                     shape = neonShape(18.dp),
                     visualTransformation = PasswordVisualTransformation(),

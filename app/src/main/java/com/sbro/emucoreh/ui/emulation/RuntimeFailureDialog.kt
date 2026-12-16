@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import com.sbro.emucoreh.ui.common.AppAlertDialog as AlertDialog
 import androidx.compose.material3.Text
 import com.sbro.emucoreh.ui.theme.style.TextButton
 import androidx.compose.runtime.Composable

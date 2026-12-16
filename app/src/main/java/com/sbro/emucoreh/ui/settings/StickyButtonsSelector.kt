@@ -1,5 +1,6 @@
 package com.sbro.emucoreh.ui.settings
 
+import com.sbro.emucoreh.ui.common.FadingLazyRow
 import android.widget.Toast
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -9,7 +10,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import com.sbro.emucoreh.ui.theme.style.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -137,7 +137,7 @@ internal fun StickyButtonsSelector(
                 )
             }
         }
-        LazyRow(
+        FadingLazyRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .tvFocusGroup(),

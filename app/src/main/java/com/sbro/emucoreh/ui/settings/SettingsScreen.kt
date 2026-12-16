@@ -1,5 +1,9 @@
 package com.sbro.emucoreh.ui.settings
 
+import com.sbro.emucoreh.ui.common.dialogCutoutPadding
+import com.sbro.emucoreh.ui.common.showNoDocumentPickerMessage
+import com.sbro.emucoreh.ui.common.safeLaunch
+import com.sbro.emucoreh.ui.common.FadingLazyRow
 import com.sbro.emucoreh.ui.emulation.SecondaryDisplaySettingsRows
 import com.sbro.emucoreh.ui.emulation.rememberSecondaryDisplay
 import androidx.compose.material.icons.rounded.OndemandVideo
@@ -30,7 +34,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -57,7 +60,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -433,13 +435,13 @@ fun SettingsScreen(
     val launchGamePicker = rememberDebouncedClick(
         onClick = {
             if (tvUiEnabled) tvStorageRequest = TvStorageRequest.GAME_FOLDER
-            else gamePicker.launch(null)
+            else gamePicker.safeLaunch(null) { context.showNoDocumentPickerMessage() }
         }
     )
     val launchBiosPicker = rememberDebouncedClick(
         onClick = {
             if (tvUiEnabled) tvStorageRequest = TvStorageRequest.BIOS_FOLDER
-            else biosPicker.launch(null)
+            else biosPicker.safeLaunch(null) { context.showNoDocumentPickerMessage() }
         }
     )
     val openEmulatorDataLocationDialog = rememberDebouncedClick(
@@ -616,17 +618,17 @@ fun SettingsScreen(
     onOpenNaomiGuide = { showNaomiArcadeGuide = true },
     openEmulatorDataLocationDialog = openEmulatorDataLocationDialog,
                 launchHomeBackgroundPicker = {
-                    homeBackgroundPicker.launch(arrayOf("image/*", "video/*"))
+                    homeBackgroundPicker.safeLaunch(arrayOf("image/*", "video/*")) { context.showNoDocumentPickerMessage() }
                 },
                 launchSideArtworkPicker = {
-                    sideArtworkPicker.launch(arrayOf("image/*"))
+                    sideArtworkPicker.safeLaunch(arrayOf("image/*")) { context.showNoDocumentPickerMessage() }
                 },
                 launchCustomSoundPicker = { kind ->
                     pendingSoundKindId = kind.id
-                    customSoundPicker.launch(arrayOf("audio/*", "application/ogg"))
+                    customSoundPicker.safeLaunch(arrayOf("audio/*", "application/ogg")) { context.showNoDocumentPickerMessage() }
                 },
                 launchCustomFontPicker = {
-                    customFontPicker.launch(
+                    customFontPicker.safeLaunch(
                         arrayOf(
                             "font/ttf",
                             "font/otf",
@@ -635,10 +637,10 @@ fun SettingsScreen(
                             "application/vnd.ms-opentype",
                             "application/octet-stream"
                         )
-                    )
+                    ) { context.showNoDocumentPickerMessage() }
                 },
                 launchShaderPackPicker = {
-                    shaderPackPicker.launch(arrayOf("application/zip", "application/octet-stream"))
+                    shaderPackPicker.safeLaunch(arrayOf("application/zip", "application/octet-stream")) { context.showNoDocumentPickerMessage() }
                 },
                 onClearCoverCache = { showClearCoverCacheDialog = true },
                 onResetCustomCovers = { showResetCustomCoversDialog = true },
@@ -646,7 +648,7 @@ fun SettingsScreen(
                     includeSaveStatesInBackup = false
                     showBackupExportDialog = true
                 },
-                launchSettingsBackupImport = { settingsBackupImporter.launch(arrayOf("application/zip", "*/*")) },
+                launchSettingsBackupImport = { settingsBackupImporter.safeLaunch(arrayOf("application/zip", "*/*")) { context.showNoDocumentPickerMessage() } },
                 launchCloudBackup = { showDriveBackupDialog = true },
                 openLanguageSheet = openLanguageSheet,
                 onRequestGamepadBinding = { padIndex, actionId ->
@@ -763,29 +765,15 @@ fun SettingsScreen(
     }
 
     if (showResetAllSettingsDialog.value) {
-        AlertDialog(
-            onDismissRequest = { showResetAllSettingsDialog.value = false },
-            title = {
-                Text(stringResource(R.string.settings_reset_all_title))
+        com.sbro.emucoreh.ui.common.DestructiveConfirmDialog(
+            title = stringResource(R.string.settings_reset_all_title),
+            message = stringResource(R.string.settings_reset_all_confirm),
+            confirmLabel = stringResource(R.string.settings_reset_all_confirm_button),
+            onConfirm = {
+                showResetAllSettingsDialog.value = false
+                viewModel.resetAllSettings()
             },
-            text = {
-                Text(stringResource(R.string.settings_reset_all_confirm))
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showResetAllSettingsDialog.value = false
-                        viewModel.resetAllSettings()
-                    }
-                ) {
-                    Text(stringResource(R.string.settings_reset_all_action))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showResetAllSettingsDialog.value = false }) {
-                    Text(stringResource(android.R.string.cancel))
-                }
-            }
+            onDismissRequest = { showResetAllSettingsDialog.value = false }
         )
     }
 
@@ -952,7 +940,7 @@ fun SettingsScreen(
             Button(
                 onClick = {
                     showBackupExportDialog = false
-                    settingsBackupExporter.launch("emucorea-settings-backup.zip")
+                    settingsBackupExporter.safeLaunch("emucoreh-settings-backup.zip") { context.showNoDocumentPickerMessage() }
                 },
                 modifier = Modifier.fillMaxWidth(),
                 shape = neonShape(18.dp)
@@ -1942,7 +1930,7 @@ private fun SettingsContent(
                             else uiState.gamepadBindingsByPad
                             )[selectedGamepadPadIndex].orEmpty()
                         val connectedControllerName = GamepadManager.connectedControllerName(selectedGamepadPadIndex)
-                        LazyRow(
+                        FadingLazyRow(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 16.dp)
@@ -1967,7 +1955,7 @@ private fun SettingsContent(
                                 )
                             }
                         }
-                        LazyRow(
+                        FadingLazyRow(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 16.dp)
@@ -2817,7 +2805,7 @@ private fun CustomizationSettingsTab(
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
             color = MaterialTheme.colorScheme.onSurface
         )
-        LazyRow(
+        FadingLazyRow(
             modifier = Modifier.fillMaxWidth(),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -3420,7 +3408,7 @@ private fun GameMenuLayoutStylePicker(
         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
         color = MaterialTheme.colorScheme.primary
     )
-    LazyRow(
+    FadingLazyRow(
         modifier = Modifier
             .fillMaxWidth()
             .tvFocusGroup(),
@@ -3451,7 +3439,7 @@ private fun DrawerVisualStylePicker(
         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
         color = MaterialTheme.colorScheme.primary
     )
-    LazyRow(
+    FadingLazyRow(
         modifier = Modifier
             .fillMaxWidth()
             .tvFocusGroup(),
@@ -4424,7 +4412,7 @@ private fun CustomControlsQuickSelector(
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(horizontal = 16.dp)
         )
-        LazyRow(
+        FadingLazyRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .tvFocusGroup(),
@@ -5360,6 +5348,7 @@ internal fun ShaderPresetSelector(
             BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxSize()
+                    .dialogCutoutPadding()
                     .imePadding()
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                 contentAlignment = Alignment.Center
@@ -5891,7 +5880,7 @@ private fun SideArtworkPicker(
             )
             SettingHelpButton(title = title, description = helpText)
         }
-        LazyRow(
+        FadingLazyRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .tvFocusGroup(),
@@ -6011,7 +6000,7 @@ internal fun ChoiceSection(
                 )
             }
         }
-        LazyRow(
+        FadingLazyRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .tvFocusGroup(),
@@ -6130,7 +6119,7 @@ internal fun CoreStringChoiceSection(
                 )
             }
         }
-        LazyRow(
+        FadingLazyRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .tvFocusGroup(),
@@ -6214,7 +6203,7 @@ private fun BitmaskChoiceSection(
                 )
             }
         }
-        LazyRow(
+        FadingLazyRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .tvFocusGroup(),
@@ -6405,7 +6394,7 @@ private fun GamepadAssignmentRow(
                     )
                 }
             }
-            LazyRow(
+            FadingLazyRow(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 10.dp, bottom = 12.dp),

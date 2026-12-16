@@ -1,6 +1,6 @@
 package com.sbro.emucoreh.ui.settings
 
-import androidx.compose.foundation.horizontalScroll
+import com.sbro.emucoreh.ui.common.fadingHorizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -60,7 +60,7 @@ internal fun platformLabel(platform: EmulationPlatform): String = stringResource
 @Composable
 internal fun PlatformSelector(platform: EmulationPlatform, onSelect: (EmulationPlatform) -> Unit) {
     // Sits right above the Settings tab row: the vertical gap keeps the two chip rows apart in compact styles.
-    Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 6.dp),
+    Row(Modifier.fadingHorizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         EmulationPlatform.entries.forEach { candidate ->
             FilterChip(selected = candidate == platform, onClick = { onSelect(candidate) }, colors = premiumFilterChipColors(),

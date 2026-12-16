@@ -1,5 +1,7 @@
 package com.sbro.emucoreh.ui.cheats
 
+import com.sbro.emucoreh.ui.common.showNoDocumentPickerMessage
+import com.sbro.emucoreh.ui.common.safeLaunch
 import android.provider.OpenableColumns
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -311,7 +313,7 @@ fun CheatManagerScreen(onBackClick: () -> Unit) {
                             )
                         }
                         OutlinedButton(
-                            shape = neonButtonShape(),onClick = { importLauncher.launch(arrayOf("*/*")) }) {
+                            shape = neonButtonShape(),onClick = { importLauncher.safeLaunch(arrayOf("*/*")) { context.showNoDocumentPickerMessage() } }) {
                             Icon(Icons.Rounded.FolderOpen, contentDescription = null)
                             Spacer(Modifier.width(8.dp))
                             Text(stringResource(R.string.cheat_manager_import_pnach))

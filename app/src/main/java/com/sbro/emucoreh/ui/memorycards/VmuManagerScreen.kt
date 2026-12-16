@@ -1,5 +1,7 @@
 package com.sbro.emucoreh.ui.memorycards
 
+import com.sbro.emucoreh.ui.common.showNoDocumentPickerMessage
+import com.sbro.emucoreh.ui.common.safeLaunch
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -143,7 +145,7 @@ fun VmuManagerScreen(onBackClick: () -> Unit) {
                         Text(stringResource(R.string.psp_memstick_create_action))
                     }
                     OutlinedButton(shape = neonButtonShape(),
-                        onClick = { backupLauncher.launch("EmuCoreH-VMU.zip") },
+                        onClick = { backupLauncher.safeLaunch("EmuCoreH-VMU.zip") { context.showNoDocumentPickerMessage() } },
                         enabled = !isWorking && vmus.isNotEmpty()) {
                         Icon(Icons.Rounded.Save, contentDescription = null,
                             modifier = Modifier.size(16.dp))
@@ -151,7 +153,7 @@ fun VmuManagerScreen(onBackClick: () -> Unit) {
                         Text(stringResource(R.string.psp_memstick_backup))
                     }
                     OutlinedButton(shape = neonButtonShape(),
-                        onClick = { restoreLauncher.launch(arrayOf("application/zip", "*/*")) },
+                        onClick = { restoreLauncher.safeLaunch(arrayOf("application/zip", "*/*")) { context.showNoDocumentPickerMessage() } },
                         enabled = !isWorking) {
                         Icon(Icons.Rounded.CloudDownload, contentDescription = null,
                             modifier = Modifier.size(16.dp))

@@ -1,5 +1,7 @@
 package com.sbro.emucoreh.ui.feedback
 
+import com.sbro.emucoreh.ui.common.safeLaunch
+import com.sbro.emucoreh.ui.common.showNoDocumentPickerMessage
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -273,8 +275,8 @@ fun FeedbackScreen(onBackClick: () -> Unit) {
                 subtitle = stringResource(R.string.feedback_subtitle),
                 onBackClick = requestBack,
                 modifier = Modifier
-                    .fillMaxWidth()
                     .widthIn(max = 760.dp)
+                    .fillMaxWidth()
                     .padding(top = 12.dp, bottom = 2.dp),
                 titleMaxLines = 2,
                 subtitleMaxLines = 2
@@ -286,8 +288,8 @@ fun FeedbackScreen(onBackClick: () -> Unit) {
         item {
             Surface(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .widthIn(max = 760.dp),
+                    .widthIn(max = 760.dp)
+                    .fillMaxWidth(),
                 shape = neonShape(20.dp),
                 color = MaterialTheme.colorScheme.surface.copy(alpha = 0.22f),
                 contentColor = MaterialTheme.colorScheme.onSurface,
@@ -534,8 +536,8 @@ fun FeedbackScreen(onBackClick: () -> Unit) {
         item {
             Surface(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .widthIn(max = 760.dp),
+                    .widthIn(max = 760.dp)
+                    .fillMaxWidth(),
                 shape = neonShape(20.dp),
                 color = MaterialTheme.colorScheme.surface.copy(alpha = 0.14f),
                 contentColor = MaterialTheme.colorScheme.onSurface,
@@ -577,8 +579,8 @@ fun FeedbackScreen(onBackClick: () -> Unit) {
                 onClick = submitFeedback,
                 enabled = !isQueueing && !isInspectingAttachments && FeedbackUploadScheduler.isConfigured,
                 modifier = Modifier
-                    .fillMaxWidth()
                     .widthIn(max = 760.dp)
+                    .fillMaxWidth()
                     .height(50.dp)
             ) {
                 if (isQueueing) {
@@ -618,7 +620,7 @@ fun FeedbackScreen(onBackClick: () -> Unit) {
                         shape = neonButtonShape(),
                         onClick = {
                             showAttachmentSourceDialog = false
-                            filePicker.launch(arrayOf("*/*"))
+                            filePicker.safeLaunch(arrayOf("*/*")) { context.showNoDocumentPickerMessage() }
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) {

@@ -1,5 +1,9 @@
 package com.sbro.emucoreh.ui.home
 
+import com.sbro.emucoreh.ui.common.fadingHorizontalScroll
+import com.sbro.emucoreh.ui.common.safeLaunch
+import com.sbro.emucoreh.ui.common.showNoDocumentPickerMessage
+import com.sbro.emucoreh.ui.common.FadingLazyRow
 import com.sbro.emucoreh.ui.theme.style.HeaderSurface
 import com.sbro.emucoreh.ui.theme.LocalThemeExtras
 import android.annotation.SuppressLint
@@ -18,7 +22,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -46,7 +49,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -394,7 +396,7 @@ fun HomeScreen(
         val game = gameAwaitingPickerLaunch ?: return@LaunchedEffect
         pendingCustomCoverGame = game
         gameAwaitingPickerLaunch = null
-        customCoverPicker.launch("image/*")
+        customCoverPicker.safeLaunch("image/*") { context.showNoDocumentPickerMessage() }
     }
 
     HomeLibraryFocusOnEntryAndResume(
@@ -451,7 +453,7 @@ fun HomeScreen(
                 gamesReady = uiState.gameFolderSet,
                 onFolderClick = {
                     if (tvUiEnabled) tvStorageRequest = TvStorageRequest.GAME_FOLDER
-                    else folderPicker.launch(null)
+                    else folderPicker.safeLaunch(null) { context.showNoDocumentPickerMessage() }
                 },
                 topInset = topInset
             )
@@ -521,7 +523,7 @@ fun HomeScreen(
                             }
 
                             item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
-                                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = horizontalInset),
+                                Row(Modifier.fillMaxWidth().fadingHorizontalScroll(rememberScrollState()).padding(horizontal = horizontalInset),
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     FilterChip(selected = uiState.platformFilters.isEmpty(), onClick = { viewModel.updatePlatformFilter(null) },
                                         colors = premiumFilterChipColors(),
@@ -585,7 +587,7 @@ fun HomeScreen(
                                                 HomeSectionDivider(modifier = Modifier.weight(1f))
                                             }
                                             Spacer(modifier = Modifier.height(sectionInnerSpacing))
-                                            LazyRow(
+                                            FadingLazyRow(
                                                 state = recentRowState,
                                                 modifier = Modifier
                                                     .fillMaxWidth()

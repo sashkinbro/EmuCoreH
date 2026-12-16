@@ -2760,4 +2760,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="companion_speed_normal">Prędkość 1×</string>
     <string name="companion_speed_fast">Bez limitu</string>
     <string name="settings_dual_screen_gameplay">Wyświetl grę na drugim ekranie</string>
+    <string name="picker_no_document_handler">Nie znaleziono menedżera plików do wyboru plików lub folderów. Zainstaluj aplikację menedżera plików i spróbuj ponownie.</string>
+    <string name="settings_reset_all_confirm_button">Resetuj</string>
 </resources>

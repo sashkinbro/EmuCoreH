@@ -1,5 +1,7 @@
 package com.sbro.emucoreh.ui.emulation
 
+import com.sbro.emucoreh.ui.common.safeLaunch
+import com.sbro.emucoreh.ui.common.showNoDocumentPickerMessage
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -151,7 +153,7 @@ internal fun EmulationCheatPacksSection(
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     CheatPackIdentity(state = state)
                     OutlinedButton(
-                        onClick = { importLauncher.launch(arrayOf("*/*")) },
+                        onClick = { importLauncher.safeLaunch(arrayOf("*/*")) { context.showNoDocumentPickerMessage() } },
                         enabled = !busy,
                         shape = neonButtonShape(),
                         modifier = Modifier.fillMaxWidth()

@@ -1,5 +1,7 @@
 package com.sbro.emucoreh.navigation
 
+import com.sbro.emucoreh.ui.common.showNoDocumentPickerMessage
+import com.sbro.emucoreh.ui.common.safeLaunch
 import android.net.Uri
 import android.util.Log
 import android.widget.Toast
@@ -390,7 +392,7 @@ fun AppNavigation(
         }
     }
     val launchGamePickerAction: () -> Unit = {
-        launchGamePicker.launch(GameFormats.launchMimeTypes)
+        launchGamePicker.safeLaunch(GameFormats.launchMimeTypes) { context.showNoDocumentPickerMessage() }
     }
     val launchBiosAction: () -> Unit = {
         navController.navigate(EmulationRoute(bootBios = true)) {
@@ -1271,9 +1273,54 @@ fun AppNavigation(
             }
 
             composable<AchievementsRoute> {
-                AchievementsScreen(
-                    onBackClick = { navController.popBackStack() }
-                )
+                AdaptiveShell(
+                    selected = PrimaryDestination.Achievements,
+                    onNavigateHub = navigateHub,
+                    onNavigateHome = {
+                        navController.navigate(HomeRoute) {
+                            launchSingleTop = true
+                            popUpTo(HomeRoute) { inclusive = false }
+                        }
+                    },
+                    onNavigateSearch = {
+                        navController.navigate(CatalogSearchRoute) {
+                            launchSingleTop = true
+                        }
+                    },
+                    onNavigateFormats = {
+                        navController.navigate(SupportedFormatsRoute) {
+                            launchSingleTop = true
+                        }
+                    },
+                    onNavigateSettings = {
+                        navController.navigate(SettingsRoute()) {
+                            launchSingleTop = true
+                        }
+                    },
+                    onNavigateDiscord = navigateDiscord,
+                    onNavigateFeedback = navigateFeedback,
+                    onNavigateProjects = navigateProjects,
+                    onNavigateGameSettingsManager = navigateGameSettingsManager,
+                    onNavigateDataTransfer = navigateDataTransfer,
+                    onResetAllSettings = resetAllSettingsAndOpenOnboarding,
+                    onNavigateSaveManager = {
+                        navController.navigate(SaveManagerRoute()) {
+                            launchSingleTop = true
+                        }
+                    },
+                    onNavigateMemoryCardManager = navigateMemoryCardManager,
+                    onNavigateTextureManager = navigateTextureManager,
+                    onNavigateCheatManager = navigateCheatManager,
+                    onNavigateAchievements = { },
+                    onNavigateProfile = navigateProfile,
+                    onBackClick = { navController.popBackStack() },
+                    onLaunchGame = launchGamePickerAction,
+                    onLaunchBios = launchBiosAction
+                ) {
+                    AchievementsScreen(
+                        onBackClick = { navController.popBackStack() }
+                    )
+                }
             }
 
             composable<CheatManagerRoute> {

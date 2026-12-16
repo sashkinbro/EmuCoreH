@@ -112,7 +112,7 @@ import kotlinx.coroutines.withContext
 import kotlin.time.Duration.Companion.milliseconds
 
 enum class PrimaryDestination {
-    Home, Search, Hub, Formats, Discord, Settings, Projects, Feedback, Profile
+    Home, Search, Hub, Formats, Discord, Settings, Projects, Feedback, Profile, Achievements
 }
 
 private enum class MobileLeadingAction {
@@ -763,7 +763,10 @@ private fun SideNavigation(
                 ShellItem(
                     icon = Icons.Rounded.EmojiEvents,
                     label = stringResource(R.string.shell_achievements),
-                    selected = false,
+                    selected = selected == PrimaryDestination.Achievements,
+                    modifier = if (selected == PrimaryDestination.Achievements && selectedItemFocusRequester != null) {
+                        Modifier.focusRequester(selectedItemFocusRequester)
+                    } else Modifier,
                     onClick = navigateAchievements
                 )
             }
@@ -951,29 +954,15 @@ private fun SideNavigation(
         }
 
         if (showResetDialog && onResetAllSettings != null) {
-            AlertDialog(
-                onDismissRequest = { showResetDialog = false },
-                title = {
-                    Text(stringResource(R.string.settings_reset_all_title))
+            com.sbro.emucoreh.ui.common.DestructiveConfirmDialog(
+                title = stringResource(R.string.settings_reset_all_title),
+                message = stringResource(R.string.settings_reset_all_confirm),
+                confirmLabel = stringResource(R.string.settings_reset_all_confirm_button),
+                onConfirm = {
+                    showResetDialog = false
+                    onResetAllSettings()
                 },
-                text = {
-                    Text(stringResource(R.string.settings_reset_all_confirm))
-                },
-                confirmButton = {
-                    TextButton(
-                        onClick = {
-                            showResetDialog = false
-                            onResetAllSettings()
-                        }
-                    ) {
-                        Text(stringResource(R.string.settings_reset_all_action))
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { showResetDialog = false }) {
-                        Text(stringResource(R.string.cancel))
-                    }
-                }
+                onDismissRequest = { showResetDialog = false }
             )
         }
     }

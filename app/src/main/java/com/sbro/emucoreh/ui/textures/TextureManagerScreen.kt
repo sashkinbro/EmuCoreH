@@ -1,5 +1,7 @@
 package com.sbro.emucoreh.ui.textures
 
+import com.sbro.emucoreh.ui.common.showNoDocumentPickerMessage
+import com.sbro.emucoreh.ui.common.safeLaunch
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -185,7 +187,7 @@ fun TextureManagerScreen(
                 ) {
                     FilledTonalButton(
                         shape = neonButtonShape(),
-                        onClick = { importLauncher.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) },
+                        onClick = { importLauncher.safeLaunch(arrayOf("application/zip", "application/octet-stream", "*/*")) { context.showNoDocumentPickerMessage() } },
                         enabled = !isWorking,
                         colors = ButtonDefaults.filledTonalButtonColors(
                             containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),

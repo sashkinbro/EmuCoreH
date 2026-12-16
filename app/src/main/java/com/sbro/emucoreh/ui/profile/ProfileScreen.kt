@@ -1,5 +1,7 @@
 package com.sbro.emucoreh.ui.profile
 
+import com.sbro.emucoreh.ui.common.dialogCutoutPadding
+import com.sbro.emucoreh.ui.common.FadingLazyRow
 import android.app.Activity
 import android.Manifest
 import android.content.Context
@@ -49,7 +51,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -1292,7 +1293,7 @@ private fun ProfileFriendsDialog(
             var showMenu by remember { mutableStateOf(false) }
             var showConfirm by remember { mutableStateOf(false) }
             if (showConfirm) {
-                androidx.compose.material3.AlertDialog(
+                com.sbro.emucoreh.ui.common.AppAlertDialog(
                     onDismissRequest = { showConfirm = false },
                     title = { Text(stringResource(R.string.profile_friend_remove_title)) },
                     text = { Text(stringResource(R.string.profile_friend_remove_confirm, profiles[relation.otherUid]?.displayName ?: relation.otherUid.take(8))) },
@@ -1813,8 +1814,8 @@ private fun EditProfileNameDialog(
         ) {
             Surface(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .widthIn(max = 560.dp),
+                    .widthIn(max = 560.dp)
+                    .fillMaxWidth(),
                 shape = neonShape(28.dp),
                 color = MaterialTheme.colorScheme.surface,
                 tonalElevation = 6.dp,
@@ -1970,7 +1971,7 @@ private fun FavoriteGamesShowcase(
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(contentPadding)
         )
-        LazyRow(
+        FadingLazyRow(
             contentPadding = contentPadding,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
@@ -2098,6 +2099,7 @@ private fun ProProfileCustomizationDialog(
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .dialogCutoutPadding()
                 .padding(
                     start = if (isLandscape) 10.dp else 14.dp,
                     top = if (isLandscape) 10.dp else 14.dp,
@@ -2668,7 +2670,7 @@ private fun ActivityChart(activity: List<PlayerActivityDay>) {
                 stringResource(R.string.profile_stats_weekly_chart),
                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
             )
-            LazyRow(
+            FadingLazyRow(
                 modifier = Modifier.height(150.dp),
                 horizontalArrangement = Arrangement.spacedBy(9.dp),
                 verticalAlignment = Alignment.Bottom
@@ -3132,7 +3134,7 @@ private fun RecentGamesCard(
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.onSurface
             )
-            LazyRow(
+            FadingLazyRow(
                 contentPadding = PaddingValues(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -3195,7 +3197,7 @@ private fun RecentGamesSkeletonCard() {
                     .height(22.dp)
                     .clip(neonShape(10.dp))
             )
-            LazyRow(
+            FadingLazyRow(
                 contentPadding = PaddingValues(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {

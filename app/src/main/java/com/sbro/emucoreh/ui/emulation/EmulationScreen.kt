@@ -1,6 +1,10 @@
 
 package com.sbro.emucoreh.ui.emulation
 
+import com.sbro.emucoreh.ui.common.showNoDocumentPickerMessage
+import com.sbro.emucoreh.ui.common.safeLaunch
+import com.sbro.emucoreh.ui.common.fadingHorizontalScroll
+import com.sbro.emucoreh.ui.common.FadingLazyRow
 import com.sbro.emucoreh.ui.common.SyncedSlider
 import android.annotation.SuppressLint
 import android.content.pm.ActivityInfo
@@ -27,7 +31,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -57,7 +60,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.ScrollState
@@ -1878,7 +1880,7 @@ fun EmulationScreen(
                     overlayDefaults = overlayDefaults,
                     onClose = toggleMenuClick,
                     onPauseToggle = togglePauseClick,
-                    onSwapDisc = { swapDiscPicker.launch(DISC_SWAP_MIME_TYPES) },
+                    onSwapDisc = { swapDiscPicker.safeLaunch(DISC_SWAP_MIME_TYPES) { context.showNoDocumentPickerMessage() } },
                     onQuickSave = requestQuickSaveClick,
                     onQuickLoad = requestQuickLoadClick,
                     onLoadAutoSave = requestAutoSaveLoadClick,
@@ -2164,7 +2166,7 @@ fun EmulationScreen(
             Row(
                 modifier = Modifier.fullBleedScrollViewport(contentInset)
                     .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
+                    .fadingHorizontalScroll(rememberScrollState())
                     .padding(horizontal = contentInset)
                     .tvFocusGroup(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -4984,7 +4986,7 @@ private fun GameMenuHorizontalNavigation(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            LazyRow(
+            FadingLazyRow(
                 modifier = Modifier
                     .weight(1f)
                     .tvFocusGroup(),
@@ -5017,7 +5019,7 @@ private fun GameMenuHorizontalNavigation(
         return
     }
 
-    LazyRow(
+    FadingLazyRow(
         modifier = Modifier
             .fillMaxWidth()
             .tvFocusGroup(),
@@ -5441,7 +5443,7 @@ private fun LiveSelectionRow(
                 SettingHelpButton(title = title, description = it)
             }
         }
-        LazyRow(
+        FadingLazyRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .fullBleedScrollViewport(contentInset),
@@ -6119,7 +6121,7 @@ private fun LiveBitmaskChoiceRow(
                 SettingHelpButton(title = title, description = it)
             }
         }
-        LazyRow(
+        FadingLazyRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .fullBleedScrollViewport(contentInset),

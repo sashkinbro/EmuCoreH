@@ -2738,4 +2738,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="companion_speed_normal">1× 속도</string>
     <string name="companion_speed_fast">제한 없음</string>
     <string name="settings_dual_screen_gameplay">두 번째 화면에 게임 표시</string>
+    <string name="picker_no_document_handler">파일이나 폴더를 선택할 파일 관리자를 찾을 수 없습니다. 파일 관리자 앱을 설치한 뒤 다시 시도해 주세요.</string>
+    <string name="settings_reset_all_confirm_button">초기화</string>
 </resources>

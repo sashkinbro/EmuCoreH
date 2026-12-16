@@ -200,20 +200,22 @@ open class MainActivity : ComponentActivity() {
                     customFontRevision = customFontRevision,
                     enableCrtOverlay = !isEmulationActive
                 ) {
-                    AppNavigation(
-                        launchIntentVersion = launchIntentVersion,
-                        restoredFromSavedState = restoredFromSavedState,
-                        onStartupReady = {
-                            keepSplashVisible = false
-                        },
-                        onEmulationActiveChanged = {
-                            isEmulationActive = it
-                            UiSoundManager.setEmulationActive(it)
-                        },
-                        onEmulationSessionCompleted = { activePlayTimeMs ->
-                            recordCompletedEmulationSession(preferences, activePlayTimeMs)
-                        }
-                    )
+                    com.sbro.emucoreh.navigation.UniformInAppBack(this@MainActivity) {
+                        AppNavigation(
+                            launchIntentVersion = launchIntentVersion,
+                            restoredFromSavedState = restoredFromSavedState,
+                            onStartupReady = {
+                                keepSplashVisible = false
+                            },
+                            onEmulationActiveChanged = {
+                                isEmulationActive = it
+                                UiSoundManager.setEmulationActive(it)
+                            },
+                            onEmulationSessionCompleted = { activePlayTimeMs ->
+                                recordCompletedEmulationSession(preferences, activePlayTimeMs)
+                            }
+                        )
+                    }
                 }
             }
         }

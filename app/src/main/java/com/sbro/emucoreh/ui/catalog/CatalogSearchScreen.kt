@@ -1,5 +1,6 @@
 package com.sbro.emucoreh.ui.catalog
 
+import com.sbro.emucoreh.ui.common.fadingHorizontalScroll
 import android.annotation.SuppressLint
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -8,7 +9,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
@@ -189,7 +189,7 @@ fun CatalogSearchScreen(
                     }
 
                     item(span = { GridItemSpan(maxLineSpan) }) {
-                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(Modifier.fillMaxWidth().fadingHorizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             FilterChip(selected = uiState.selectedPlatform == null, onClick = { viewModel.updatePlatform(null) },
                                 label = { Text(stringResource(R.string.achievement_filter_all)) })
                             uiState.availablePlatforms.forEach { platform ->

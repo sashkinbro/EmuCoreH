@@ -1,5 +1,6 @@
 package com.sbro.emucoreh.ui.detail
 
+import com.sbro.emucoreh.ui.common.FadingLazyRow
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ContentValues
@@ -39,7 +40,6 @@ import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -186,8 +186,8 @@ fun GameDetailScreen(
         Spacer(modifier = Modifier.height(topInset))
         Row(
             modifier = Modifier
-                .fillMaxWidth()
                 .widthIn(max = contentMaxWidth)
+                .fillMaxWidth()
                 .align(Alignment.CenterHorizontally)
                 .padding(horizontal = horizontalInset, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -327,7 +327,7 @@ fun GameDetailScreen(
                             title = stringResource(R.string.detail_screenshots)
                         )
                     }
-                    LazyRow(
+                    FadingLazyRow(
                         modifier = Modifier
                             .then(if (isLandscape) Modifier.align(Alignment.CenterHorizontally) else Modifier)
                             .then(if (isLandscape) Modifier.widthIn(max = contentMaxWidth) else Modifier)
@@ -357,7 +357,7 @@ fun GameDetailScreen(
                             title = stringResource(R.string.detail_videos)
                         )
                     }
-                    LazyRow(
+                    FadingLazyRow(
                         modifier = Modifier
                             .then(if (isLandscape) Modifier.align(Alignment.CenterHorizontally) else Modifier)
                             .then(if (isLandscape) Modifier.widthIn(max = contentMaxWidth) else Modifier)
@@ -492,7 +492,7 @@ private fun DetailSkeleton(
                 .height(24.dp)
                 .clip(neonShape(10.dp))
         )
-        LazyRow(
+        FadingLazyRow(
             contentPadding = PaddingValues(horizontal = horizontalInset),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {

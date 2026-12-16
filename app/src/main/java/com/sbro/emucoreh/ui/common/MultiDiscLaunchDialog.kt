@@ -1,6 +1,5 @@
 package com.sbro.emucoreh.ui.common
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -63,7 +62,7 @@ fun MultiDiscLaunchDialog(
                 Row(
                     modifier = Modifier.fullBleedScrollViewport(contentInset)
                         .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState())
+                        .fadingHorizontalScroll(rememberScrollState())
                         .padding(horizontal = contentInset)
                         .tvFocusGroup(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)

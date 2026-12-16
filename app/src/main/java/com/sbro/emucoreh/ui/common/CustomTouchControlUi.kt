@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.CircleShape
@@ -163,7 +162,7 @@ fun ActionSelector(
     Row(
         modifier = Modifier.fillMaxWidth()
             .fullBleedScrollViewport(horizontalContentPadding)
-            .horizontalScroll(rememberScrollState())
+            .fadingHorizontalScroll(rememberScrollState())
             .padding(horizontal = horizontalContentPadding)
             .tvFocusGroup(),
         horizontalArrangement = Arrangement.spacedBy(8.dp)

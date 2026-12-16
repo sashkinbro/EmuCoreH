@@ -1,5 +1,7 @@
 package com.sbro.emucoreh.ui.saves
 
+import com.sbro.emucoreh.ui.common.safeLaunch
+import com.sbro.emucoreh.ui.common.showNoDocumentPickerMessage
 import android.annotation.SuppressLint
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -347,7 +349,7 @@ fun SaveManagerScreen(
                                 } else {
                                     "EmuCoreH_saves.zip"
                                 }
-                                backupLauncher.launch(fileName)
+                                backupLauncher.safeLaunch(fileName) { context.showNoDocumentPickerMessage() }
                             },
                             enabled = entries.isNotEmpty() && !isWorking,
                             modifier = Modifier.weight(0.86f),
@@ -367,7 +369,7 @@ fun SaveManagerScreen(
                         }
                         OutlinedButton(
                             onClick = {
-                                restoreLauncher.launch(arrayOf("application/zip", "application/octet-stream", "*/*"))
+                                restoreLauncher.safeLaunch(arrayOf("application/zip", "application/octet-stream", "*/*")) { context.showNoDocumentPickerMessage() }
                             },
                             enabled = !isWorking,
                             modifier = Modifier.weight(1.14f),

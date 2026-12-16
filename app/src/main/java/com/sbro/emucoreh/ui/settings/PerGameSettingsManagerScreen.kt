@@ -1,12 +1,14 @@
 package com.sbro.emucoreh.ui.settings
 
+import com.sbro.emucoreh.ui.common.showNoDocumentPickerMessage
+import com.sbro.emucoreh.ui.common.safeLaunch
+import com.sbro.emucoreh.ui.common.FadingLazyRow
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Arrangement
@@ -28,7 +30,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
@@ -397,7 +398,7 @@ fun PerGameSettingsManagerScreen(
                                 },
                                 onClick = {
                                     showTopBarMenu = false
-                                    exportLauncher.launch("emucorea-game-settings.json")
+                                    exportLauncher.safeLaunch("emucoreh-game-settings.json") { context.showNoDocumentPickerMessage() }
                                 }
                             )
                             DropdownMenuItem(
@@ -410,7 +411,7 @@ fun PerGameSettingsManagerScreen(
                                 },
                                 onClick = {
                                     showTopBarMenu = false
-                                    importLauncher.launch(arrayOf("application/json", "*/*"))
+                                    importLauncher.safeLaunch(arrayOf("application/json", "*/*")) { context.showNoDocumentPickerMessage() }
                                 }
                             )
                             selectedProfile?.let { profile ->
@@ -814,7 +815,7 @@ private fun GameSettingsManagerTabRow(
     selectedTab: GameSettingsManagerTab,
     onSelected: (GameSettingsManagerTab) -> Unit
 ) {
-    LazyRow(
+    FadingLazyRow(
         modifier = Modifier
             .fillMaxWidth()
             .tvFocusGroup(),
@@ -1636,7 +1637,7 @@ private fun SelectionRow(
                 SettingHelpButton(title = title, description = it)
             }
         }
-        LazyRow(
+        FadingLazyRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .sectionContentFullBleed(GameSettingsSectionContentPadding)

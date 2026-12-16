@@ -1,5 +1,8 @@
 package com.sbro.emucoreh.ui.emulation
 
+import com.sbro.emucoreh.ui.common.safeLaunch
+import com.sbro.emucoreh.ui.common.showNoDocumentPickerMessage
+import com.sbro.emucoreh.ui.common.dialogCutoutPadding
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -475,7 +478,7 @@ private fun ShaderPackCard(
                 )
             }
             OutlinedButton(
-                onClick = { importLauncher.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) },
+                onClick = { importLauncher.safeLaunch(arrayOf("application/zip", "application/octet-stream", "*/*")) { context.showNoDocumentPickerMessage() } },
                 enabled = !state.busy,
                 shape = neonButtonShape(),
                 modifier = Modifier.fillMaxWidth(),
@@ -654,6 +657,7 @@ private fun ShaderPresetPickerDialog(
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
+                .dialogCutoutPadding()
                 .imePadding()
                 .padding(horizontal = 12.dp, vertical = 8.dp),
             contentAlignment = Alignment.Center
@@ -664,7 +668,7 @@ private fun ShaderPresetPickerDialog(
                     .fillMaxWidth(if (isLandscape) 0.78f else 0.94f)
                     .widthIn(max = if (isLandscape) 820.dp else 620.dp)
                     .fillMaxHeight(0.94f),
-                shape = neonShape(26.dp),
+                shape = neonShape(28.dp),
                 color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(
                     1.dp,
