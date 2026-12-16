@@ -422,7 +422,8 @@ fun OnboardingScreen(
                                 .verticalScroll(rememberScrollState())
                                 .statusBarsPadding()
                                 .displayCutoutPadding()
-                                .padding(start = 24.dp, bottom = 12.dp),
+                                // Same bottom reserve as the right column, so the hero and the text beside it share a centre line.
+                                .padding(start = 24.dp, bottom = navigationReservedHeight),
                             contentAlignment = Alignment.Center
                         ) {
                             when {
