@@ -13,6 +13,11 @@ object BiosValidator {
     private val biosImageExtensions = setOf("bin", "rom")
     private val fileNameHints = listOf("dc_boot", "dc_bios", "bios", "flash")
 
+    // BIOS sets are often kept zipped (Sega CD and 32X dumps). Only the explicit "bios" hints
+    // count for archives: "flash" also appears in real game names.
+    private val biosArchiveExtensions = setOf("zip", "7z")
+    private val archiveNameHints = listOf("dc_boot", "dc_bios", "bios")
+
     fun isLikelyBiosLibraryEntry(
         fileName: String,
         title: String?,
@@ -20,16 +25,21 @@ object BiosValidator {
     ): Boolean {
         val lowerTitle = title.orEmpty().lowercase()
         val lowerSerial = serial.orEmpty().lowercase()
+        // Sega CD / Mega-CD BIOS headers read "BOOT ROM", "MEGA-CD BOOT ROM" or "SEGA-CD BOOT ROM".
         val titleLooksLikeBios = lowerTitle == "bios" ||
             lowerTitle.contains("dreamcast bios") ||
-            lowerTitle.contains("bios dump")
+            lowerTitle.contains("bios dump") ||
+            lowerTitle.endsWith("boot rom")
         val serialLooksLikeBios = lowerSerial.contains("bios")
         return titleLooksLikeBios || serialLooksLikeBios || isLikelyBiosName(fileName)
     }
 
     fun isLikelyBiosName(name: String?): Boolean {
         val fileName = name?.lowercase() ?: return false
-        val ext = fileName.substringAfterLast('.', "")
-        return ext in biosImageExtensions && fileNameHints.any(fileName::contains)
+        return when (fileName.substringAfterLast('.', "")) {
+            in biosImageExtensions -> fileNameHints.any(fileName::contains)
+            in biosArchiveExtensions -> archiveNameHints.any(fileName::contains)
+            else -> false
+        }
     }
 }
