@@ -1475,6 +1475,8 @@ internal fun GameSettingsTabContent(
                     }
                 }
 
+                PerGameInputRemapItem(gameKey = draft.gameKey, platform = platform)
+                PerGameControlFeelItem(gameKey = draft.gameKey, platform = platform)
                 PerGameGamepadMappingSection(
                     platform = platform,
                     bindingsByPad = draft.gamepadBindingsByPad,

@@ -6,6 +6,9 @@ import org.json.JSONObject
 /** Optional nested settings preserve compatibility with existing backup formats. */
 object SegaSettingsBackup {
     fun export(context: Context): JSONObject = JSONObject().apply {
+        // Button remapping (per console and per game) and the global Flycast core options.
+        put("inputRemap", com.sbro.emucoreh.data.InputRemapRepository(context).exportJson())
+        put("flycastCoreOptions", CoreOptionStore.exportJson(context))
         put("coreOptions", JSONObject().apply {
             EmulationPlatform.entries.filter { it.isSega || it.isSaturn }.forEach { platform ->
                 put(platform.name, JSONObject(if (platform.isSaturn) SaturnCoreOptions.persistedEntries(context, platform) else SegaCoreOptions.persistedEntries(context, platform)))
@@ -30,8 +33,11 @@ object SegaSettingsBackup {
         com.sbro.emucoreh.data.SegaTouchLayoutPreferences(context).restoreJson(JSONObject())
     }
 
-    fun restore(context: Context, json: JSONObject?) {
+    suspend fun restore(context: Context, json: JSONObject?) {
         if (json == null) return
+        // Backups made before these existed have no such key and leave the local data unchanged.
+        json.optJSONObject("inputRemap")?.let { com.sbro.emucoreh.data.InputRemapRepository(context).importJson(it) }
+        json.optJSONObject("flycastCoreOptions")?.let { CoreOptionStore.importJson(context, it) }
         com.sbro.emucoreh.data.SegaTouchLayoutPreferences(context).restoreJson(json.optJSONObject("touchLayouts"))
         json.optJSONObject("coreOptions")?.let { options ->
             EmulationPlatform.entries.filter { it.isSega || it.isSaturn }.forEach { platform ->

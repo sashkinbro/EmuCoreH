@@ -227,6 +227,65 @@ class AppPreferences(private val context: Context) {
     private val localePrefs = context.getSharedPreferences("ui_locale", Context.MODE_PRIVATE)
 
     companion object {
+        /** Sanitizing decoder for the standard-overlay layout JSON (also the Store `layout.overlay` format). */
+        internal fun decodeControlLayouts(raw: String?): Map<String, OverlayControlLayout> {
+            if (raw.isNullOrBlank()) return emptyMap()
+            return runCatching {
+                val json = JSONObject(raw)
+                buildMap {
+                    val keys = json.keys()
+                    while (keys.hasNext()) {
+                        val id = keys.next()
+                        val item = json.optJSONObject(id) ?: continue
+                        put(
+                            id,
+                            OverlayControlLayout(
+                                offset = (item.optDouble("x", 0.0).toFloat()) to (item.optDouble("y", 0.0).toFloat()),
+                                scale = item.optInt("scale", OVERLAY_CONTROL_SCALE_DEFAULT)
+                                    .coerceIn(OVERLAY_CONTROL_SCALE_MIN, OVERLAY_CONTROL_SCALE_MAX),
+                                widthScale = item.optInt(
+                                    "widthScale",
+                                    if (id.contains("stick")) 160 else 100
+                                ).coerceIn(100, 240),
+                                opacity = item.optInt("opacity", OVERLAY_CONTROL_OPACITY_DEFAULT)
+                                    .coerceIn(OVERLAY_CONTROL_OPACITY_MIN, OVERLAY_CONTROL_OPACITY_MAX),
+                                visible = item.optBoolean("visible", true),
+                                surfaceOnly = item.optBoolean("surfaceOnly", false),
+                                secondaryActionId = item.optString("secondaryActionId")
+                                    .takeIf { it in CustomTouchControl.ALLOWED_ACTION_IDS }
+                            )
+                        )
+                    }
+                }
+            }.getOrDefault(emptyMap())
+        }
+
+        internal fun encodeControlLayouts(layouts: Map<String, OverlayControlLayout>): String? {
+            if (layouts.isEmpty()) return null
+            return JSONObject().apply {
+                layouts.toSortedMap().forEach { (id, layout) ->
+                    put(
+                        id,
+                        JSONObject().apply {
+                            put("x", layout.offset.first.toDouble())
+                            put("y", layout.offset.second.toDouble())
+                            put("scale", layout.scale.coerceIn(OVERLAY_CONTROL_SCALE_MIN, OVERLAY_CONTROL_SCALE_MAX))
+                            put("widthScale", layout.widthScale.coerceIn(100, 240))
+                            put(
+                                "opacity",
+                                layout.opacity.coerceIn(OVERLAY_CONTROL_OPACITY_MIN, OVERLAY_CONTROL_OPACITY_MAX)
+                            )
+                            put("visible", layout.visible)
+                            put("surfaceOnly", layout.surfaceOnly)
+                            layout.secondaryActionId
+                                ?.takeIf { it in CustomTouchControl.ALLOWED_ACTION_IDS }
+                                ?.let { put("secondaryActionId", it) }
+                        }
+                    )
+                }
+            }.toString()
+        }
+
         const val DEFAULT_LOCAL_LINK_PORT = 19072
         private const val CURRENT_OVERLAY_LAYOUT_VERSION = 18
         const val DEFAULT_NTSC_FRAMERATE = 59.94f
@@ -333,6 +392,62 @@ class AppPreferences(private val context: Context) {
         const val DEFAULT_PRESSURE_MODIFIER_AMOUNT = 50
         const val DEFAULT_PAD_VIBRATION_STRENGTH = 100
         const val DEFAULT_TOUCH_HAPTICS_STRENGTH = 60
+        const val DEFAULT_TOUCH_STICK_DEADZONE = 12
+        const val MAX_TOUCH_STICK_DEADZONE = 40
+        const val TOUCH_STICK_RESPONSE_LINEAR = 0
+        const val TOUCH_STICK_RESPONSE_PRECISE = 1
+        const val TOUCH_STICK_RESPONSE_FAST = 2
+        const val MAX_OVERLAY_AUTO_DIM_SECONDS = 30
+        /** On by default: idle on-screen controls fade after 5 s; 0 turns it off. */
+        const val DEFAULT_OVERLAY_AUTO_DIM_SECONDS = 5
+        const val GAME_MENU_HANDLE_STYLE_PILL = 0
+        const val GAME_MENU_HANDLE_STYLE_GLASS = 1
+        const val GAME_MENU_HANDLE_STYLE_NEON = 2
+        const val GAME_MENU_HANDLE_STYLE_TAB = 3
+        const val GAME_MENU_HANDLE_STYLE_DOTS = 4
+        const val GAME_MENU_HANDLE_STYLE_COUNT = 5
+        /** Which edge-handle gesture opens what: tap → quick actions and pull → menu, swapped, or menu only. */
+        const val GAME_MENU_HANDLE_GESTURES_TAP_DOCK = 0
+        const val GAME_MENU_HANDLE_GESTURES_PULL_DOCK = 1
+        const val GAME_MENU_HANDLE_GESTURES_MENU_ONLY = 2
+        const val GAME_MENU_HANDLE_GESTURES_DOCK_ONLY = 3
+        const val DEFAULT_GAME_MENU_HANDLE_SIZE = 100
+        const val MIN_GAME_MENU_HANDLE_SIZE = 60
+        const val MAX_GAME_MENU_HANDLE_SIZE = 160
+        const val DEFAULT_GAME_MENU_HANDLE_OPACITY = 45
+        const val MIN_GAME_MENU_HANDLE_OPACITY = 15
+        const val MAX_GAME_MENU_HANDLE_OPACITY = 100
+        /** Vertical centre of the handle as a fraction of the screen height (0 top, 1 bottom). */
+        const val DEFAULT_GAME_MENU_HANDLE_POSITION = 0.28f
+        const val DEFAULT_OVERLAY_DIM_OPACITY = 30
+        const val MIN_OVERLAY_DIM_OPACITY = 10
+        const val HOTKEY_QUICK_SAVE = "quick_save"
+        const val HOTKEY_QUICK_LOAD = "quick_load"
+        const val HOTKEY_FAST_FORWARD = "fast_forward"
+        const val HOTKEY_OPEN_MENU = "open_menu"
+        const val HOTKEY_PAUSE = "pause"
+        val HOTKEY_ACTIONS = listOf(HOTKEY_QUICK_SAVE, HOTKEY_QUICK_LOAD, HOTKEY_FAST_FORWARD, HOTKEY_PAUSE, HOTKEY_OPEN_MENU)
+        /** Select + partner defaults; partners are physical pad keys (see PadKeys), the same on every console. */
+        val DEFAULT_HOTKEYS: Map<String, Int> = mapOf(
+            HOTKEY_QUICK_SAVE to PadKeys.R1,
+            HOTKEY_QUICK_LOAD to PadKeys.L1,
+            HOTKEY_FAST_FORWARD to PadKeys.R2,
+            HOTKEY_PAUSE to PadKeys.SQUARE,
+            HOTKEY_OPEN_MENU to PadKeys.START
+        )
+
+        /** "action:key,action:key"; null or unreadable = defaults. Unknown actions/keys are dropped. */
+        internal fun decodeHotkeys(raw: String?): Map<String, Int> {
+            if (raw == null) return DEFAULT_HOTKEYS
+            return raw.split(',').mapNotNull { part ->
+                val action = part.substringBefore(':').trim()
+                val key = part.substringAfter(':', "").trim().toIntOrNull()
+                if (action in HOTKEY_ACTIONS && key != null && key in PadKeys.BUTTONS && key != PadKeys.SELECT) action to key else null
+            }.toMap()
+        }
+
+        internal fun encodeHotkeys(map: Map<String, Int>): String =
+            map.filterKeys { it in HOTKEY_ACTIONS }.entries.joinToString(",") { "${it.key}:${it.value}" }
         const val TOUCH_HAPTICS_PRESET_SOFT = 0
         const val TOUCH_HAPTICS_PRESET_BALANCED = 1
         const val TOUCH_HAPTICS_PRESET_CRISP = 2
@@ -547,6 +662,23 @@ class AppPreferences(private val context: Context) {
         private val RETRO_ACHIEVEMENTS_UNOFFICIAL = booleanPreferencesKey("retro_achievements_unofficial")
         private val RETRO_ACHIEVEMENTS_ENCORE = booleanPreferencesKey("retro_achievements_encore")
         private val TOUCH_HAPTICS = booleanPreferencesKey("touch_haptics")
+        private val TOUCH_STICK_FLOATING_LEFT = booleanPreferencesKey("touch_stick_floating_left")
+        private val TOUCH_STICK_FLOATING_RIGHT = booleanPreferencesKey("touch_stick_floating_right")
+        private val TOUCH_STICK_DEADZONE = intPreferencesKey("touch_stick_deadzone")
+        private val TOUCH_STICK_RESPONSE = intPreferencesKey("touch_stick_response")
+        private val TOUCH_STICK_SNAP8 = booleanPreferencesKey("touch_stick_snap8")
+        private val OVERLAY_AUTO_DIM_SECONDS = intPreferencesKey("overlay_auto_dim_seconds")
+        private val OVERLAY_DIM_OPACITY = intPreferencesKey("overlay_dim_opacity")
+        private val GAMEPAD_HOTKEYS_ENABLED = booleanPreferencesKey("gamepad_hotkeys_enabled")
+        private val GAME_MENU_EDGE_HANDLE = booleanPreferencesKey("game_menu_edge_handle")
+        private val GAME_MENU_HANDLE_STYLE = intPreferencesKey("game_menu_handle_style")
+        private val GAME_MENU_HANDLE_SIZE = intPreferencesKey("game_menu_handle_size")
+        private val GAME_MENU_HANDLE_OPACITY = intPreferencesKey("game_menu_handle_opacity")
+        private val GAME_MENU_HANDLE_LEFT = booleanPreferencesKey("game_menu_handle_left")
+        private val GAME_MENU_HANDLE_POSITION = floatPreferencesKey("game_menu_handle_position")
+        private val GAME_MENU_HANDLE_GESTURES = intPreferencesKey("game_menu_handle_gestures")
+        private val QUICK_DOCK_ACTIONS = stringPreferencesKey("quick_dock_actions")
+        private val GAMEPAD_HOTKEYS = stringPreferencesKey("gamepad_hotkeys")
         private val TOUCH_HAPTICS_PRESET = intPreferencesKey("touch_haptics_preset")
         private val TOUCH_HAPTICS_STRENGTH = intPreferencesKey("touch_haptics_strength")
         private val GYRO_MODE = intPreferencesKey("gyro_mode")
@@ -645,7 +777,13 @@ class AppPreferences(private val context: Context) {
             "rightStickSensitivity", "invertLeftStick", "invertRightStick",
             "invertLeftStickHorizontal", "invertRightStickHorizontal", "stickSurfaceMode",
             "controlLayouts", "customTouchControls", "touchControlVisualStyle",
-            "touchControlPressEffect", "localMultiplayerMode"
+            "touchControlPressEffect", "localMultiplayerMode",
+            // Touch feel, idle dimming, gamepad hotkeys and the game-menu edge handle / quick dock.
+            "touchStickFloatingLeft", "touchStickFloatingRight", "touchStickDeadzone",
+            "touchStickResponse", "touchStickSnap8", "overlayAutoDimSeconds", "overlayDimOpacity",
+            "gamepadHotkeysEnabled", "gamepadHotkeys", "gameMenuEdgeHandle", "gameMenuHandleStyle",
+            "gameMenuHandleSize", "gameMenuHandleOpacity", "gameMenuHandleLeft", "gameMenuHandlePosition",
+            "gameMenuHandleGestures", "quickDockActions"
         )
     }
     private fun readThemeMode(prefs: Preferences): ThemeMode {
@@ -2058,6 +2196,57 @@ class AppPreferences(private val context: Context) {
         prefs[TOUCH_HAPTICS] ?: false
     }
 
+    // Touch stick feel, overlay idle dimming and gamepad hotkeys. Read where they apply
+    // (overlay / GamepadManager) instead of through the settings snapshot.
+    val touchStickFloatingLeft: Flow<Boolean> = context.dataStore.data.map { it[TOUCH_STICK_FLOATING_LEFT] ?: false }
+    val touchStickFloatingRight: Flow<Boolean> = context.dataStore.data.map { it[TOUCH_STICK_FLOATING_RIGHT] ?: false }
+    val touchStickDeadzone: Flow<Int> = context.dataStore.data.map { it[TOUCH_STICK_DEADZONE] ?: DEFAULT_TOUCH_STICK_DEADZONE }
+    val touchStickResponse: Flow<Int> = context.dataStore.data.map { it[TOUCH_STICK_RESPONSE] ?: TOUCH_STICK_RESPONSE_LINEAR }
+    val touchStickSnap8: Flow<Boolean> = context.dataStore.data.map { it[TOUCH_STICK_SNAP8] ?: false }
+    val overlayAutoDimSeconds: Flow<Int> = context.dataStore.data.map { it[OVERLAY_AUTO_DIM_SECONDS] ?: DEFAULT_OVERLAY_AUTO_DIM_SECONDS }
+    val overlayDimOpacity: Flow<Int> = context.dataStore.data.map { it[OVERLAY_DIM_OPACITY] ?: DEFAULT_OVERLAY_DIM_OPACITY }
+    val gamepadHotkeysEnabled: Flow<Boolean> = context.dataStore.data.map { it[GAMEPAD_HOTKEYS_ENABLED] ?: false }
+    val gameMenuEdgeHandle: Flow<Boolean> = context.dataStore.data.map { it[GAME_MENU_EDGE_HANDLE] ?: true }
+    val gameMenuHandleStyle: Flow<Int> = context.dataStore.data.map { (it[GAME_MENU_HANDLE_STYLE] ?: GAME_MENU_HANDLE_STYLE_PILL).coerceIn(0, GAME_MENU_HANDLE_STYLE_COUNT - 1) }
+    val gameMenuHandleSize: Flow<Int> = context.dataStore.data.map { (it[GAME_MENU_HANDLE_SIZE] ?: DEFAULT_GAME_MENU_HANDLE_SIZE).coerceIn(MIN_GAME_MENU_HANDLE_SIZE, MAX_GAME_MENU_HANDLE_SIZE) }
+    val gameMenuHandleOpacity: Flow<Int> = context.dataStore.data.map { (it[GAME_MENU_HANDLE_OPACITY] ?: DEFAULT_GAME_MENU_HANDLE_OPACITY).coerceIn(MIN_GAME_MENU_HANDLE_OPACITY, MAX_GAME_MENU_HANDLE_OPACITY) }
+    val gameMenuHandleLeft: Flow<Boolean> = context.dataStore.data.map { it[GAME_MENU_HANDLE_LEFT] ?: false }
+    val gameMenuHandleGestures: Flow<Int> = context.dataStore.data.map {
+        (it[GAME_MENU_HANDLE_GESTURES] ?: GAME_MENU_HANDLE_GESTURES_TAP_DOCK).coerceIn(GAME_MENU_HANDLE_GESTURES_TAP_DOCK, GAME_MENU_HANDLE_GESTURES_DOCK_ONLY)
+    }
+    val quickDockActions: Flow<List<QuickDockEntry>> = context.dataStore.data.map { QuickDockConfig.parse(it[QUICK_DOCK_ACTIONS]) }
+    val gameMenuHandlePosition: Flow<Float> = context.dataStore.data.map { (it[GAME_MENU_HANDLE_POSITION] ?: DEFAULT_GAME_MENU_HANDLE_POSITION).coerceIn(0f, 1f) }
+    /** Hotkey action id -> partner pad key pressed together with Select. */
+    val gamepadHotkeys: Flow<Map<String, Int>> = context.dataStore.data.map { decodeHotkeys(it[GAMEPAD_HOTKEYS]) }
+
+    suspend fun setTouchStickFloatingLeft(enabled: Boolean) { context.dataStore.edit { it[TOUCH_STICK_FLOATING_LEFT] = enabled } }
+    suspend fun setTouchStickFloatingRight(enabled: Boolean) { context.dataStore.edit { it[TOUCH_STICK_FLOATING_RIGHT] = enabled } }
+    suspend fun setTouchStickDeadzone(percent: Int) { context.dataStore.edit { it[TOUCH_STICK_DEADZONE] = percent.coerceIn(0, MAX_TOUCH_STICK_DEADZONE) } }
+    suspend fun setTouchStickResponse(mode: Int) { context.dataStore.edit { it[TOUCH_STICK_RESPONSE] = mode.coerceIn(TOUCH_STICK_RESPONSE_LINEAR, TOUCH_STICK_RESPONSE_FAST) } }
+    suspend fun setTouchStickSnap8(enabled: Boolean) { context.dataStore.edit { it[TOUCH_STICK_SNAP8] = enabled } }
+    suspend fun setOverlayAutoDimSeconds(seconds: Int) { context.dataStore.edit { it[OVERLAY_AUTO_DIM_SECONDS] = seconds.coerceIn(0, MAX_OVERLAY_AUTO_DIM_SECONDS) } }
+    suspend fun setOverlayDimOpacity(percent: Int) { context.dataStore.edit { it[OVERLAY_DIM_OPACITY] = percent.coerceIn(MIN_OVERLAY_DIM_OPACITY, 90) } }
+    suspend fun setGamepadHotkeysEnabled(enabled: Boolean) { context.dataStore.edit { it[GAMEPAD_HOTKEYS_ENABLED] = enabled } }
+    suspend fun setGameMenuEdgeHandle(enabled: Boolean) { context.dataStore.edit { it[GAME_MENU_EDGE_HANDLE] = enabled } }
+    suspend fun setGameMenuHandleStyle(style: Int) { context.dataStore.edit { it[GAME_MENU_HANDLE_STYLE] = style.coerceIn(0, GAME_MENU_HANDLE_STYLE_COUNT - 1) } }
+    suspend fun setGameMenuHandleSize(percent: Int) { context.dataStore.edit { it[GAME_MENU_HANDLE_SIZE] = percent.coerceIn(MIN_GAME_MENU_HANDLE_SIZE, MAX_GAME_MENU_HANDLE_SIZE) } }
+    suspend fun setGameMenuHandleOpacity(percent: Int) { context.dataStore.edit { it[GAME_MENU_HANDLE_OPACITY] = percent.coerceIn(MIN_GAME_MENU_HANDLE_OPACITY, MAX_GAME_MENU_HANDLE_OPACITY) } }
+    suspend fun setGameMenuHandleLeft(left: Boolean) { context.dataStore.edit { it[GAME_MENU_HANDLE_LEFT] = left } }
+    suspend fun setGameMenuHandleGestures(mode: Int) { context.dataStore.edit { it[GAME_MENU_HANDLE_GESTURES] = mode.coerceIn(GAME_MENU_HANDLE_GESTURES_TAP_DOCK, GAME_MENU_HANDLE_GESTURES_DOCK_ONLY) } }
+    suspend fun setQuickDockActions(entries: List<QuickDockEntry>) { context.dataStore.edit { it[QUICK_DOCK_ACTIONS] = QuickDockConfig.serialize(entries) } }
+    suspend fun setGameMenuHandlePosition(fraction: Float) { context.dataStore.edit { it[GAME_MENU_HANDLE_POSITION] = fraction.coerceIn(0f, 1f) } }
+    suspend fun setGamepadHotkey(actionId: String, padKey: Int?) {
+        context.dataStore.edit { prefs ->
+            val current = decodeHotkeys(prefs[GAMEPAD_HOTKEYS]).toMutableMap()
+            if (padKey == null) current.remove(actionId) else {
+                // One partner drives one action: taking a key from another action unbinds it there.
+                current.entries.removeAll { it.value == padKey }
+                current[actionId] = padKey
+            }
+            prefs[GAMEPAD_HOTKEYS] = encodeHotkeys(current)
+        }
+    }
+
     suspend fun setTouchHaptics(enabled: Boolean) {
         context.dataStore.edit { it[TOUCH_HAPTICS] = enabled }
     }
@@ -3177,64 +3366,6 @@ class AppPreferences(private val context: Context) {
 
     private fun formatOffsetStr(x: Float, y: Float): String = "$x,$y"
 
-    private fun decodeControlLayouts(raw: String?): Map<String, OverlayControlLayout> {
-        if (raw.isNullOrBlank()) return emptyMap()
-        return runCatching {
-            val json = JSONObject(raw)
-            buildMap {
-                val keys = json.keys()
-                while (keys.hasNext()) {
-                    val id = keys.next()
-                    val item = json.optJSONObject(id) ?: continue
-                    put(
-                        id,
-                        OverlayControlLayout(
-                            offset = (item.optDouble("x", 0.0).toFloat()) to (item.optDouble("y", 0.0).toFloat()),
-                            scale = item.optInt("scale", OVERLAY_CONTROL_SCALE_DEFAULT)
-                                .coerceIn(OVERLAY_CONTROL_SCALE_MIN, OVERLAY_CONTROL_SCALE_MAX),
-                            widthScale = item.optInt(
-                                "widthScale",
-                                if (id.contains("stick")) 160 else 100
-                            ).coerceIn(100, 240),
-                            opacity = item.optInt("opacity", OVERLAY_CONTROL_OPACITY_DEFAULT)
-                                .coerceIn(OVERLAY_CONTROL_OPACITY_MIN, OVERLAY_CONTROL_OPACITY_MAX),
-                            visible = item.optBoolean("visible", true),
-                            surfaceOnly = item.optBoolean("surfaceOnly", false),
-                            secondaryActionId = item.optString("secondaryActionId")
-                                .takeIf { it in CustomTouchControl.ALLOWED_ACTION_IDS }
-                        )
-                    )
-                }
-            }
-        }.getOrDefault(emptyMap())
-    }
-
-    private fun encodeControlLayouts(layouts: Map<String, OverlayControlLayout>): String? {
-        if (layouts.isEmpty()) return null
-        return JSONObject().apply {
-            layouts.toSortedMap().forEach { (id, layout) ->
-                put(
-                    id,
-                    JSONObject().apply {
-                        put("x", layout.offset.first.toDouble())
-                        put("y", layout.offset.second.toDouble())
-                        put("scale", layout.scale.coerceIn(OVERLAY_CONTROL_SCALE_MIN, OVERLAY_CONTROL_SCALE_MAX))
-                        put("widthScale", layout.widthScale.coerceIn(100, 240))
-                        put(
-                            "opacity",
-                            layout.opacity.coerceIn(OVERLAY_CONTROL_OPACITY_MIN, OVERLAY_CONTROL_OPACITY_MAX)
-                        )
-                        put("visible", layout.visible)
-                        put("surfaceOnly", layout.surfaceOnly)
-                        layout.secondaryActionId
-                            ?.takeIf { it in CustomTouchControl.ALLOWED_ACTION_IDS }
-                            ?.let { put("secondaryActionId", it) }
-                    }
-                )
-            }
-        }.toString()
-    }
-
     private fun migrateGlobalStickSurfaceMode(prefs: MutablePreferences) {
         if (prefs[STICK_SURFACE_MODE] == true) {
             val stickScale = (prefs[STICK_SCALE] ?: OVERLAY_CONTROL_SCALE_DEFAULT)
@@ -3599,6 +3730,23 @@ class AppPreferences(private val context: Context) {
                     TOUCHSCREEN_RIGHT_STICK_SENSITIVITY_MAX
                 )
             )
+            put("touchStickFloatingLeft", prefs[TOUCH_STICK_FLOATING_LEFT] ?: false)
+            put("touchStickFloatingRight", prefs[TOUCH_STICK_FLOATING_RIGHT] ?: false)
+            put("touchStickDeadzone", prefs[TOUCH_STICK_DEADZONE] ?: DEFAULT_TOUCH_STICK_DEADZONE)
+            put("touchStickResponse", prefs[TOUCH_STICK_RESPONSE] ?: TOUCH_STICK_RESPONSE_LINEAR)
+            put("touchStickSnap8", prefs[TOUCH_STICK_SNAP8] ?: false)
+            put("overlayAutoDimSeconds", prefs[OVERLAY_AUTO_DIM_SECONDS] ?: DEFAULT_OVERLAY_AUTO_DIM_SECONDS)
+            put("overlayDimOpacity", prefs[OVERLAY_DIM_OPACITY] ?: DEFAULT_OVERLAY_DIM_OPACITY)
+            put("gamepadHotkeysEnabled", prefs[GAMEPAD_HOTKEYS_ENABLED] ?: false)
+            put("gameMenuEdgeHandle", prefs[GAME_MENU_EDGE_HANDLE] ?: true)
+            put("gameMenuHandleStyle", prefs[GAME_MENU_HANDLE_STYLE] ?: GAME_MENU_HANDLE_STYLE_PILL)
+            put("gameMenuHandleSize", prefs[GAME_MENU_HANDLE_SIZE] ?: DEFAULT_GAME_MENU_HANDLE_SIZE)
+            put("gameMenuHandleOpacity", prefs[GAME_MENU_HANDLE_OPACITY] ?: DEFAULT_GAME_MENU_HANDLE_OPACITY)
+            put("gameMenuHandleLeft", prefs[GAME_MENU_HANDLE_LEFT] ?: false)
+            put("gameMenuHandleGestures", prefs[GAME_MENU_HANDLE_GESTURES] ?: GAME_MENU_HANDLE_GESTURES_TAP_DOCK)
+            put("quickDockActions", prefs[QUICK_DOCK_ACTIONS] ?: QuickDockConfig.serialize(QuickDockConfig.DEFAULT))
+            put("gameMenuHandlePosition", (prefs[GAME_MENU_HANDLE_POSITION] ?: DEFAULT_GAME_MENU_HANDLE_POSITION).toDouble())
+            put("gamepadHotkeys", prefs[GAMEPAD_HOTKEYS])
             put("touchHaptics", prefs[TOUCH_HAPTICS] ?: false)
             put("touchHapticsPreset", (prefs[TOUCH_HAPTICS_PRESET] ?: DEFAULT_TOUCH_HAPTICS_PRESET).coerceIn(TOUCH_HAPTICS_PRESET_SOFT, TOUCH_HAPTICS_PRESET_STRONG))
             put("touchHapticsStrength", (prefs[TOUCH_HAPTICS_STRENGTH] ?: DEFAULT_TOUCH_HAPTICS_STRENGTH).coerceIn(10, 100))
@@ -3911,6 +4059,24 @@ class AppPreferences(private val context: Context) {
                 TOUCHSCREEN_RIGHT_STICK_SENSITIVITY_MIN,
                 TOUCHSCREEN_RIGHT_STICK_SENSITIVITY_MAX
             )
+            prefs[TOUCH_STICK_FLOATING_LEFT] = json.optBoolean("touchStickFloatingLeft", false)
+            prefs[TOUCH_STICK_FLOATING_RIGHT] = json.optBoolean("touchStickFloatingRight", false)
+            prefs[TOUCH_STICK_DEADZONE] = json.optInt("touchStickDeadzone", DEFAULT_TOUCH_STICK_DEADZONE).coerceIn(0, MAX_TOUCH_STICK_DEADZONE)
+            prefs[TOUCH_STICK_RESPONSE] = json.optInt("touchStickResponse", TOUCH_STICK_RESPONSE_LINEAR).coerceIn(TOUCH_STICK_RESPONSE_LINEAR, TOUCH_STICK_RESPONSE_FAST)
+            prefs[TOUCH_STICK_SNAP8] = json.optBoolean("touchStickSnap8", false)
+            prefs[OVERLAY_AUTO_DIM_SECONDS] = json.optInt("overlayAutoDimSeconds", DEFAULT_OVERLAY_AUTO_DIM_SECONDS).coerceIn(0, MAX_OVERLAY_AUTO_DIM_SECONDS)
+            prefs[OVERLAY_DIM_OPACITY] = json.optInt("overlayDimOpacity", DEFAULT_OVERLAY_DIM_OPACITY).coerceIn(MIN_OVERLAY_DIM_OPACITY, 90)
+            prefs[GAMEPAD_HOTKEYS_ENABLED] = json.optBoolean("gamepadHotkeysEnabled", false)
+            prefs[GAME_MENU_EDGE_HANDLE] = json.optBoolean("gameMenuEdgeHandle", true)
+            prefs[GAME_MENU_HANDLE_STYLE] = json.optInt("gameMenuHandleStyle", GAME_MENU_HANDLE_STYLE_PILL).coerceIn(0, GAME_MENU_HANDLE_STYLE_COUNT - 1)
+            prefs[GAME_MENU_HANDLE_SIZE] = json.optInt("gameMenuHandleSize", DEFAULT_GAME_MENU_HANDLE_SIZE).coerceIn(MIN_GAME_MENU_HANDLE_SIZE, MAX_GAME_MENU_HANDLE_SIZE)
+            prefs[GAME_MENU_HANDLE_OPACITY] = json.optInt("gameMenuHandleOpacity", DEFAULT_GAME_MENU_HANDLE_OPACITY).coerceIn(MIN_GAME_MENU_HANDLE_OPACITY, MAX_GAME_MENU_HANDLE_OPACITY)
+            prefs[GAME_MENU_HANDLE_LEFT] = json.optBoolean("gameMenuHandleLeft", false)
+            prefs[GAME_MENU_HANDLE_GESTURES] = json.optInt("gameMenuHandleGestures", GAME_MENU_HANDLE_GESTURES_TAP_DOCK).coerceIn(GAME_MENU_HANDLE_GESTURES_TAP_DOCK, GAME_MENU_HANDLE_GESTURES_DOCK_ONLY)
+            prefs[QUICK_DOCK_ACTIONS] = QuickDockConfig.serialize(QuickDockConfig.parse(json.optString("quickDockActions", "")))
+            prefs[GAME_MENU_HANDLE_POSITION] = json.optDouble("gameMenuHandlePosition", DEFAULT_GAME_MENU_HANDLE_POSITION.toDouble()).toFloat().let { if (it.isNaN()) DEFAULT_GAME_MENU_HANDLE_POSITION else it.coerceIn(0f, 1f) }
+            json.optString("gamepadHotkeys").takeIf { it.isNotBlank() && it != "null" }
+                ?.let { prefs[GAMEPAD_HOTKEYS] = encodeHotkeys(decodeHotkeys(it)) } ?: prefs.remove(GAMEPAD_HOTKEYS)
             prefs[TOUCH_HAPTICS] = json.optBoolean("touchHaptics", false)
             prefs[TOUCH_HAPTICS_PRESET] = json.optInt("touchHapticsPreset", DEFAULT_TOUCH_HAPTICS_PRESET).coerceIn(TOUCH_HAPTICS_PRESET_SOFT, TOUCH_HAPTICS_PRESET_STRONG)
             prefs[TOUCH_HAPTICS_STRENGTH] = json.optInt("touchHapticsStrength", DEFAULT_TOUCH_HAPTICS_STRENGTH).coerceIn(10, 100)

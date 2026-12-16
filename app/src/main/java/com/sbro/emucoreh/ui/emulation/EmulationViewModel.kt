@@ -1414,6 +1414,11 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
                 _uiState.value = resolvedTouchState(overlayState)
                 syncNativePerformanceOverlayState(_uiState.value)
                 GamepadManager.setPlatform(currentTouchPlatform)
+                // Button remaps follow the game: its own profile, or its console's.
+                runCatching {
+                    com.sbro.emucoreh.data.InputRemapRepository(getApplication())
+                        .activateGame(activePerGameKey(), currentTouchPlatform)
+                }
                 syncGamepadRuntimeSettings(_uiState.value)
                 if (_uiState.value.gameSettingsProfileActive) {
                     val state = _uiState.value
@@ -1702,6 +1707,11 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
                 }
             } catch (_: Exception) {}
         }
+    }
+
+    /** Turbo toggle from the quick dock: fast-forward stays on until toggled off or the game stops. */
+    fun setFastForwardHeld(held: Boolean) {
+        NativeApp.setFastForwardLatched(held)
     }
 
     fun togglePause() {
@@ -2298,6 +2308,15 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
             val control = updatedLayouts[controlId] ?: defaults[controlId] ?: OverlayControlLayout()
             updatedLayouts[controlId] = control.copy(surfaceOnly = enabled)
             persistTouchControlsLayout(current.copy(controlLayouts = updatedLayouts))
+        }
+    }
+
+    /** Replaces the whole layout of the current scope (editor undo/redo and saved layouts). */
+    fun restoreTouchControlsLayout(layouts: Map<String, OverlayControlLayout>, library: CustomTouchControlLibrary) {
+        viewModelScope.launch {
+            persistTouchControlsLayout(_uiState.value.copy(controlLayouts = layouts))
+            val sanitized = library.sanitized()
+            if (sanitized != _uiState.value.customTouchControls) setCustomTouchControls(sanitized)
         }
     }
 
@@ -4233,6 +4252,8 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
 
     override fun onCleared() {
         DiscordIntegration.clearGame()
+        com.sbro.emucoreh.data.InputRemapRepository.deactivate()
+        NativeApp.setFastForwardLatched(false)
         androidGamePerformance.update(AndroidGamePhase.Idle)
         NativeApp.setPerformanceMetricsEnabled(visible = false, detailed = false)
         if (_uiState.value.isRunning) {

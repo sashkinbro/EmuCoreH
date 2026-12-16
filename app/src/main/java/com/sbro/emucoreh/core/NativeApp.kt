@@ -316,7 +316,21 @@ object NativeApp {
     @JvmStatic fun onHostKeyEvent(keyCode: Int, pressed: Boolean) {
         setPadButton(0, keyCode, 0, pressed)
     }
-    @JvmStatic fun resetKeyStatus() { resetPadState(0); resetPadState(1) }
+    @JvmStatic fun resetKeyStatus() {
+        setFastForwardLatched(false)
+        resetPadState(0)
+        resetPadState(1)
+    }
+
+    /** Fast-forward that stays on without a held button (the quick dock's Turbo toggle). */
+    @Volatile
+    private var fastForwardLatched = false
+
+    @JvmStatic @Synchronized fun setFastForwardLatched(enabled: Boolean) {
+        if (fastForwardLatched == enabled) return
+        fastForwardLatched = enabled
+        updateTimeControl()
+    }
     @JvmStatic @Synchronized fun resetPadState(padIndex: Int) {
         if (padIndex !in 0..1) return
         timeControlButtons[padIndex].forEach { it.reset() }
@@ -679,7 +693,7 @@ object NativeApp {
 
     private fun updateTimeControl() {
         // Rewind is not supported by the core; only fast forward is exposed.
-        val fastForward = (0..1).any { pad ->
+        val fastForward = fastForwardLatched || (0..1).any { pad ->
             timeControlButtons[pad][0].active || timeControlButtons[pad][2].active
         }
         val mode = if (fastForward) 1 else 0

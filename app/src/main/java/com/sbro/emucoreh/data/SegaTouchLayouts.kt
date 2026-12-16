@@ -33,6 +33,8 @@ object SegaTouchLayouts {
     fun keyCode(platform: EmulationPlatform, id: String): Int? {
         val canonical = canonicalId(id)
         if (canonical == "fast_forward" && platform.usesPlatformTouchLayouts) return 126
+        // Walk scales the left stick, so only the Model 3 profile (the one with sticks) offers it.
+        if (canonical == "walk") return if (platform.isModel3) PadKeys.WALK else null
         if (canonical !in controlIds(platform)) return null
         return directions[canonical] ?: when (canonical) {
             "a" -> 96; "b" -> 97; "x" -> 99; "y" -> 100

@@ -148,7 +148,7 @@ data class CustomTouchControl(
             "a", "b", "x", "y",
             "triangle", "cross", "square", "circle",
             "l1", "l2", "r1", "r2", "l3", "r3",
-            "select", "start", "fast_forward",
+            "select", "start", "fast_forward", "walk",
             // Arcade service switches (Naomi/Atomiswave).
             "coin", "test", "service",
             "gun_trigger", "gun_pedal", "gun_reload", "gun_recalibrate"
@@ -178,6 +178,7 @@ data class CustomTouchControl(
             "gun_recalibrate" -> "CENTER"
             "start" -> "START"
             "fast_forward" -> "≫"
+            "walk" -> "WALK"
             else -> "X"
         }
     }

@@ -61,7 +61,12 @@ class CloudEmulatorSettingsRepository(context: Context) {
             error("A maximum of $MAX_PROFILES cloud profiles is supported")
         }
 
+        // Remapping, the per-console settings (core options, touch layouts, pad profiles) and the
+        // global Flycast core options ride inside portableSettings as one JSON string: the Firestore
+        // rules only allow the known top-level fields, and per-game keys would otherwise become
+        // field names. importEmulatorCloudJson ignores this key, so older apps skip it.
         val portable = preferences.exportEmulatorCloudJson()
+            .put(PORTABLE_CONSOLE_SETTINGS, com.sbro.emucoreh.core.SegaSettingsBackup.export(appContext).toString())
         val perGame = perGameSettings.exportJson()
         val payloadBytes = portable.toString().toByteArray(StandardCharsets.UTF_8).size +
             perGame.toString().toByteArray(StandardCharsets.UTF_8).size
@@ -107,6 +112,10 @@ class CloudEmulatorSettingsRepository(context: Context) {
 
         preferences.importEmulatorCloudJson(portable)
         perGameSettings.importJson(perGame)
+        // Profiles saved before this existed have no such key and leave the local data unchanged.
+        portable.optString(PORTABLE_CONSOLE_SETTINGS).takeIf { it.isNotBlank() }?.let {
+            com.sbro.emucoreh.core.SegaSettingsBackup.restore(appContext, JSONObject(it))
+        }
     }
 
     suspend fun delete(profileId: String) {
@@ -165,6 +174,7 @@ class CloudEmulatorSettingsRepository(context: Context) {
         const val EMULATOR_PROFILES = "emulatorProfiles"
         const val FIELD_CREATED_AT = "createdAt"
         const val FIELD_UPDATED_AT = "updatedAt"
+        const val PORTABLE_CONSOLE_SETTINGS = "consoleSettingsJson"
         const val SCHEMA_VERSION = 1
         const val MAX_PROFILES = 5
         const val MAX_NAME_LENGTH = 64

@@ -14,6 +14,7 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import com.sbro.emucoreh.data.AppPreferences
 import com.sbro.emucoreh.data.GamepadBindingRules
+import com.sbro.emucoreh.data.PadKeys
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -111,6 +112,9 @@ object GamepadManager {
     const val ACTION_QUICK_SAVE = "quick_save"
     const val ACTION_QUICK_LOAD = "quick_load"
     const val ACTION_FAST_FORWARD = "fast_forward"
+    /** Hotkey-only actions (Select + partner); never bound as plain buttons. */
+    const val ACTION_PAUSE = "pause"
+    const val ACTION_OPEN_MENU = "open_menu"
     private val FINGERPRINT_UINPUT_DEVICE_TOKENS = setOf(
         "uinput-fpc",
         "uinput-goodix",
@@ -312,6 +316,7 @@ object GamepadManager {
         MappableButtonAction("gun_recalibrate", PadKey.GunRecalibrate, emptyList()),
         MappableButtonAction("start", PadKey.Start, listOf(KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_BUTTON_10)),
         MappableButtonAction("left_input_toggle", PadKey.AnalogToggle, emptyList()),
+        MappableButtonAction("walk", PadKeys.WALK, emptyList()),
         MappableButtonAction(ACTION_QUICK_SAVE, null, emptyList()),
         MappableButtonAction(ACTION_QUICK_LOAD, null, emptyList()),
         MappableButtonAction(ACTION_FAST_FORWARD, PadKey.FastForward, listOf(KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_BUTTON_10)),
@@ -737,6 +742,27 @@ object GamepadManager {
         if (!isGameController(event.device)) return false
 
         val padIndex = resolvePadIndexForDevice(event.deviceId) ?: return false
+        val physicalKey = event.deviceId to event.keyCode
+        if (event.action == KeyEvent.ACTION_UP) {
+            // The partner of a fired Select hotkey never reached the game; swallow its release too.
+            val firedAction = synchronized(connectionLock) { hotkeyHeldKeys.remove(physicalKey) }
+            if (firedAction != null) {
+                if (firedAction == ACTION_FAST_FORWARD) EmulatorBridge.setPadButton(padIndex, PadKey.FastForward, 0, false)
+                return true
+            }
+        }
+        if (hotkeysEnabled) {
+            val hotkeyPadKey = hotkeyPadKeyFor(padIndex, event.keyCode)
+            if (hotkeyPadKey == PadKey.Select) {
+                synchronized(connectionLock) {
+                    if (event.action == KeyEvent.ACTION_DOWN) selectHeldKeys.add(physicalKey) else selectHeldKeys.remove(physicalKey)
+                }
+            } else if (event.action == KeyEvent.ACTION_DOWN && hotkeyPadKey != null &&
+                tryFireHotkey(padIndex, hotkeyPadKey, physicalKey, event)
+            ) {
+                return true
+            }
+        }
         val selectedActionId = resolveMappedActionIdForKeyCode(event.keyCode, customBindingsByPad[padIndex].orEmpty(), padIndex)
         mapKeyCodeToShortcutActionId(padIndex, event.keyCode)
             ?.takeUnless { selectedActionId != null && GamepadBindingRules.isArcadeAction(selectedActionId) }
@@ -770,6 +796,50 @@ object GamepadManager {
         }
         if (!updateDpadLightGunDirection(padIndex, padKey, pressed)) {
             EmulatorBridge.setPadButton(padIndex, padKey, range, pressed)
+        }
+        return true
+    }
+
+    @Volatile
+    private var hotkeysEnabled = false
+    @Volatile
+    private var hotkeyActionsByPartner: Map<Int, String> = emptyMap()
+    /** physical key (device, key code) -> hotkey action it fired, until that key is released. */
+    private val hotkeyHeldKeys = mutableMapOf<Pair<Int, Int>, String>()
+    /** Physical keys currently holding Select, keyed by (device, key code); the pad index is resolved per device. */
+    private val selectHeldKeys = mutableSetOf<Pair<Int, Int>>()
+
+    /** Select + partner hotkeys; [hotkeys] maps action id -> partner pad key. */
+    fun setHotkeys(enabled: Boolean, hotkeys: Map<String, Int>) {
+        hotkeysEnabled = enabled
+        hotkeyActionsByPartner = hotkeys.entries.associate { it.value to it.key }
+        if (!enabled) synchronized(connectionLock) { selectHeldKeys.clear() }
+    }
+
+    /**
+     * The controller button behind [keyCode] for hotkeys. Hotkeys name physical buttons, so a
+     * console without that button (Select on the Saturn or the 8-bit pads, R1 on a 3-button pad)
+     * still has them: the binding is used when the console has the action, the default otherwise.
+     */
+    private fun hotkeyPadKeyFor(padIndex: Int, keyCode: Int): Int? =
+        mapKeyCodeToRawPadKey(padIndex, keyCode)?.takeIf { it in PadKeys.BUTTONS }
+            ?: mappableActions.firstOrNull { keyCode in it.defaultKeyCodes && it.padKey in PadKeys.BUTTONS }?.padKey
+
+    private fun tryFireHotkey(padIndex: Int, padKey: Int, physicalKey: Pair<Int, Int>, event: KeyEvent): Boolean {
+        val action = hotkeyActionsByPartner[padKey] ?: return false
+        val selectHeld = synchronized(connectionLock) {
+            selectHeldKeys.any { (deviceId, _) -> resolvePadIndexForDevice(deviceId) == padIndex }
+        }
+        if (!selectHeld) return false
+        if (event.repeatCount > 0) return true
+        // The game saw Select go down; let it go up now so the combo does not also act as Select.
+        EmulatorBridge.setPadButton(padIndex, PadKey.Select, 0, false)
+        synchronized(connectionLock) { hotkeyHeldKeys[physicalKey] = action }
+        playGamepadButtonHaptic()
+        if (action == ACTION_FAST_FORWARD) {
+            EmulatorBridge.setPadButton(padIndex, PadKey.FastForward, 0, true)
+        } else {
+            _gamepadShortcutActions.tryEmit(GamepadShortcutAction(padIndex, action))
         }
         return true
     }
