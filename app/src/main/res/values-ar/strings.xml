@@ -1197,7 +1197,7 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="hub_sort_title">العنوان أ–ي</string>
     <string name="hub_filter_all_topics">كل الموضوعات</string>
     <string name="hub_filter_emucorea">EmuCoreH</string>
-    <string name="hub_filter_emucorev">EmuCoreHV</string>
+    <string name="hub_filter_emucorev">EmuCoreV</string>
     <string name="hub_filter_ps1">Dreamcast</string>
     <string name="hub_filter_other_emulators">محاكيات أخرى</string>
     <string name="hub_clear_filters">مسح عوامل التصفية</string>

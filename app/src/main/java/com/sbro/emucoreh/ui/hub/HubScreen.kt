@@ -644,9 +644,9 @@ private fun HubSortOrder.label(): String = when (this) {
 @Composable
 private fun HubProductFilter.label(): String = when (this) {
     HubProductFilter.ALL -> stringResource(R.string.hub_filter_all_topics)
-    HubProductFilter.EMUCOREA -> stringResource(R.string.hub_filter_emucorea)
+    HubProductFilter.EMUCOREH -> stringResource(R.string.hub_filter_emucorea)
     HubProductFilter.EMUCOREV -> stringResource(R.string.hub_filter_emucorev)
-    HubProductFilter.PLAYSTATION_1 -> stringResource(R.string.hub_filter_ps1)
+    HubProductFilter.DREAMCAST -> stringResource(R.string.hub_filter_ps1)
     HubProductFilter.OTHER_EMULATORS -> stringResource(R.string.hub_filter_other_emulators)
 }
 

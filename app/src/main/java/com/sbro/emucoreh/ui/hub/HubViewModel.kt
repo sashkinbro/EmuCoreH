@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.text.Normalizer
@@ -42,9 +43,9 @@ enum class HubSortOrder {
 
 enum class HubProductFilter {
     ALL,
-    EMUCOREA,
+    EMUCOREH,
     EMUCOREV,
-    PLAYSTATION_1,
+    DREAMCAST,
     OTHER_EMULATORS
 }
 
@@ -194,10 +195,16 @@ class HubViewModel(application: Application) : AndroidViewModel(application) {
                     error = null
                 )
             }
-            runCatching { repository.sync(locale, forceRefresh = force) }
+            val outcome = runCatching { repository.sync(locale, forceRefresh = force) }
+            // Room re-emits the cached items asynchronously, so on a quick sync (cooldown, catalog
+            // unchanged) "loading finished" could otherwise land before the first items and flash
+            // the empty state for a frame. Read them here so both change in one state update.
+            val stored = runCatching { repository.observeItems(locale).first() }.getOrNull()
+            outcome
                 .onSuccess { result ->
                     _uiState.update {
                         it.copy(
+                            items = stored ?: it.items,
                             isInitialLoading = false,
                             isRefreshing = false,
                             showRefreshIndicator = false,
@@ -208,13 +215,16 @@ class HubViewModel(application: Application) : AndroidViewModel(application) {
                     }
                 }
                 .onFailure { error ->
+                    if (error is kotlinx.coroutines.CancellationException) throw error
                     if (com.sbro.emucoreh.BuildConfig.DEBUG) Log.w(LOG_TAG, "Hub synchronization failed", error)
                     _uiState.update {
+                        val items = stored ?: it.items
                         it.copy(
+                            items = items,
                             isInitialLoading = false,
                             isRefreshing = false,
                             showRefreshIndicator = false,
-                            isOffline = it.items.isNotEmpty(),
+                            isOffline = items.isNotEmpty(),
                             error = error
                         )
                     }
@@ -254,11 +264,11 @@ private fun HubItem.matchesProductFilter(filter: HubProductFilter): Boolean {
     val products = relatedProductIds.mapTo(mutableSetOf()) { it.lowercase(Locale.ROOT) }
     return when (filter) {
         HubProductFilter.ALL -> true
-        HubProductFilter.EMUCOREA -> "emucorea" in products
+        HubProductFilter.EMUCOREH -> "emucoreh" in products
         HubProductFilter.EMUCOREV -> "emucorev" in products
-        HubProductFilter.PLAYSTATION_1 -> products.any { it in PS1_PRODUCT_IDS }
+        HubProductFilter.DREAMCAST -> products.any { it in DREAMCAST_PRODUCT_IDS }
         HubProductFilter.OTHER_EMULATORS -> products.none {
-            it == "emucorea" || it == "emucorev" || it in PS1_PRODUCT_IDS
+            it == "emucoreh" || it == "emucorev" || it in DREAMCAST_PRODUCT_IDS
         }
     }
 }
@@ -282,12 +292,12 @@ private fun HubItem.sortDateKey(): String = when (kind) {
     else -> publishedAt
 }
 
-private val PS1_PRODUCT_IDS = setOf(
-    "ps1",
-    "psx",
-    "playstation",
-    "playstation-1",
-    "duckstation",
-    "beetle-psx",
-    "pcsx-rearmed"
+// Dreamcast platform and emulator ids used in the Hub catalog (the "Dreamcast" filter chip).
+private val DREAMCAST_PRODUCT_IDS = setOf(
+    "dreamcast",
+    "sega-dreamcast",
+    "flycast",
+    "redream",
+    "naomi",
+    "atomiswave"
 )
