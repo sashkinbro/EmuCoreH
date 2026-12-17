@@ -474,7 +474,7 @@ private val aaEnglishTitles = PreviewDrawer { c, w, h, t, after, _, d ->
 }
 
 /** BIOS file: without it the slot is empty and nothing boots; with it the chip clicks in and lights up. */
-private val aaBiosPath = PreviewDrawer { c, w, h, t, after, _, d ->
+internal val aaBiosPath = PreviewDrawer { c, w, h, t, after, _, d ->
     AudioAppKit.backdrop(c, w, h, d)
     val p = frac(t / 4.5f)
     val fx = w * 0.2f

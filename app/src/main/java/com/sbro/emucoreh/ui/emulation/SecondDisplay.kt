@@ -292,18 +292,21 @@ internal fun SecondaryDisplaySettingsRows(
             enabled = true,
             onChange = { scope.launch { preferences.setCompanionKeepMainOverlay(it) } }
         )
-        SettingTitle(
-            stringResource(R.string.dual_touchpad_sensitivity) + "  ·  ${settings.touchpadSensitivity}%",
-            stringResource(R.string.help_dual_touchpad_sensitivity)
-        )
-        var sensitivity by remember(settings.touchpadSensitivity) { mutableFloatStateOf(settings.touchpadSensitivity.toFloat()) }
-        Slider(
-            value = sensitivity,
-            onValueChange = { sensitivity = it },
-            onValueChangeFinished = { scope.launch { preferences.setCompanionTouchpadSensitivity(sensitivity.roundToInt()) } },
-            valueRange = CompanionDisplaySettings.TOUCHPAD_MIN.toFloat()..CompanionDisplaySettings.TOUCHPAD_MAX.toFloat(),
-            steps = (CompanionDisplaySettings.TOUCHPAD_MAX - CompanionDisplaySettings.TOUCHPAD_MIN) / 25 - 1
-        )
+        // Only systems with a right stick have a touchpad mode; elsewhere there is nothing to tune.
+        if (cameraTouchpad) {
+            SettingTitle(
+                stringResource(R.string.dual_touchpad_sensitivity) + "  ·  ${settings.touchpadSensitivity}%",
+                stringResource(R.string.help_dual_touchpad_sensitivity)
+            )
+            var sensitivity by remember(settings.touchpadSensitivity) { mutableFloatStateOf(settings.touchpadSensitivity.toFloat()) }
+            Slider(
+                value = sensitivity,
+                onValueChange = { sensitivity = it },
+                onValueChangeFinished = { scope.launch { preferences.setCompanionTouchpadSensitivity(sensitivity.roundToInt()) } },
+                valueRange = CompanionDisplaySettings.TOUCHPAD_MIN.toFloat()..CompanionDisplaySettings.TOUCHPAD_MAX.toFloat(),
+                steps = (CompanionDisplaySettings.TOUCHPAD_MAX - CompanionDisplaySettings.TOUCHPAD_MIN) / 25 - 1
+            )
+        }
         SettingTitle(stringResource(R.string.dual_dim_after), stringResource(R.string.help_dual_dim_after))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             for (seconds in CompanionDisplaySettings.DIM_CHOICES) {

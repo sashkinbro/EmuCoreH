@@ -160,7 +160,7 @@ internal val PREVIEW_BY_HELP_TEXT: List<KindPreview> = listOf(
 /** Every custom preview, family by family. Each family file owns its own list. */
 internal val CUSTOM_PREVIEWS: List<Pair<Int, CustomPreview>> by lazy {
     controlsPreviews + audioAppPreviews + emulationPreviews + graphicsFixPreviews +
-        extraInputPreviews + extraAppPreviews + dualScreenPreviews + miscPreviews + segaPreviews
+        extraInputPreviews + extraAppPreviews + dualScreenPreviews + miscPreviews + segaPreviews + flycastExtraPreviews
 }
 
 /** The preview for a help dialog, found by its (already localized) description text. */

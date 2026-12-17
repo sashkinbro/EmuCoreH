@@ -53,7 +53,7 @@ private fun diagram(d: PreviewDrawer, labels: Pair<Int, Int>? = OFF_ON, text: Pr
     CustomPreview(d, layout = PreviewLayout.SideBySide, labels = labels, labelText = text)
 
 /** A small console body with a front slot, centred on (cx, cy). */
-private fun console(c: Canvas, cx: Float, cy: Float, s: Float, accent: Int, u: Float) {
+internal fun console(c: Canvas, cx: Float, cy: Float, s: Float, accent: Int, u: Float) {
     rect.set(cx - s * 1.3f, cy - s * 0.45f, cx + s * 1.3f, cy + s * 0.45f)
     fill.style = Paint.Style.FILL
     fill.color = 0xFF222B38.toInt()
@@ -67,7 +67,7 @@ private fun console(c: Canvas, cx: Float, cy: Float, s: Float, accent: Int, u: F
 }
 
 /** A cartridge, [tag] drawn on its label. */
-private fun cartridge(c: Canvas, cx: Float, cy: Float, s: Float, color: Int, tag: String, u: Float) {
+internal fun cartridge(c: Canvas, cx: Float, cy: Float, s: Float, color: Int, tag: String, u: Float) {
     rect.set(cx - s * 0.7f, cy - s * 0.55f, cx + s * 0.7f, cy + s * 0.55f)
     fill.style = Paint.Style.FILL
     fill.color = 0xFF2C3646.toInt()
