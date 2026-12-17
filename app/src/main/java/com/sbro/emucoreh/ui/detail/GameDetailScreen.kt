@@ -266,13 +266,8 @@ fun GameDetailScreen(
                     )
                 }
 
-                if (catalog.platforms.isNotEmpty()) {
-                    FlowRow(modifier = Modifier.padding(horizontal = horizontalInset),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        catalog.platforms.forEach { platform -> GenreChip(text = catalogPlatformLabel(platform)) }
-                    }
-                }
-                if (catalog.genres.isNotEmpty()) {
+                // Platforms and genres share one aligned chip row, so a platform chip never sits apart at the edge.
+                if (catalog.platforms.isNotEmpty() || catalog.genres.isNotEmpty()) {
                     Box(
                         modifier = Modifier
                             .then(if (isLandscape) Modifier.align(Alignment.CenterHorizontally) else Modifier)
@@ -283,6 +278,7 @@ fun GameDetailScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
+                            catalog.platforms.forEach { platform -> GenreChip(text = catalogPlatformLabel(platform)) }
                             catalog.genres.forEach { genre ->
                                 GenreChip(text = genre)
                             }
