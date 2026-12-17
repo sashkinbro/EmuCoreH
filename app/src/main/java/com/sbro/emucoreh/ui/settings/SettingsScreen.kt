@@ -94,6 +94,7 @@ import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Newspaper
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.RateReview
@@ -3047,6 +3048,7 @@ private fun CustomizationSettingsTab(
                 DrawerItemId.SUPPORTED_FORMATS,
                 DrawerItemId.ACHIEVEMENTS,
                 DrawerItemId.PROFILE,
+                DrawerItemId.PLAY_TIME,
                 DrawerItemId.FEEDBACK,
                 DrawerItemId.DISCORD
             )
@@ -3798,6 +3800,7 @@ private fun drawerItemIcon(item: DrawerItemId): ImageVector = when (item) {
     DrawerItemId.FEEDBACK -> Icons.Rounded.RateReview
     DrawerItemId.DISCORD -> Icons.Rounded.Forum
     DrawerItemId.PROFILE -> Icons.Rounded.Person
+    DrawerItemId.PLAY_TIME -> Icons.Rounded.Timer
 }
 
 @Composable
@@ -3820,6 +3823,7 @@ private fun drawerItemLabel(item: DrawerItemId): String = when (item) {
     DrawerItemId.FEEDBACK -> stringResource(R.string.feedback_title)
     DrawerItemId.DISCORD -> stringResource(R.string.discord_title)
     DrawerItemId.PROFILE -> stringResource(R.string.profile_title)
+    DrawerItemId.PLAY_TIME -> stringResource(R.string.nav_play_time)
 }
 
 @Composable

@@ -36,6 +36,16 @@ class PlayTimeSyncCacheRepository(context: Context) {
         }
     }
 
+    /**
+     * Read-only view of the play time the cloud has not received yet (the pending entries). Nothing
+     * is drained or rewritten.
+     */
+    suspend fun snapshotUnflushed(): List<PlayerPlayTimeDelta> {
+        return mutex.withLock {
+            withContext(Dispatchers.IO) { readEntriesLocked().values.toList() }
+        }
+    }
+
     suspend fun drain(): List<PlayerPlayTimeDelta> {
         return mutex.withLock {
             withContext(Dispatchers.IO) {

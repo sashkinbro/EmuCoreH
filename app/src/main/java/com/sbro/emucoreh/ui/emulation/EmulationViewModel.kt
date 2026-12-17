@@ -53,6 +53,7 @@ import com.sbro.emucoreh.core.AppAnalytics
 import com.sbro.emucoreh.core.PerformanceProfiles
 import com.sbro.emucoreh.data.PlayerPlayTimeDelta
 import com.sbro.emucoreh.data.PlayerProfileRepository
+import com.sbro.emucoreh.data.PlayTimeRepository
 import com.sbro.emucoreh.data.PlayTimeSyncCacheRepository
 import com.sbro.emucoreh.data.SaveStateRepository
 import com.sbro.emucoreh.data.OverlayLayoutSnapshot
@@ -391,6 +392,9 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
     private val saveStateRepository = SaveStateRepository(application)
     private val playerProfileRepository = PlayerProfileRepository(application)
     private val playTimeSyncCacheRepository = PlayTimeSyncCacheRepository(application)
+    private val playTimeSessionTracker = PlayTimeSessionTracker(PlayTimeRepository(application))
+    /** The local play-time session opens on the first second of play, once the core knows the console. */
+    private var playTimeSessionPending = false
     private val performanceCpuName = MobileSocNameMapper.currentDeviceName()
     private val performanceGpuName = GpuHardwareProfiles.gpuDisplayName()
     private val androidGamePerformance = AndroidGamePerformance(application)
@@ -992,6 +996,20 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
 
         val nextPlayTimeMs = state.activePlayTimeMs + 1_000L
         _uiState.value = state.copy(activePlayTimeMs = nextPlayTimeMs)
+        if (playTimeSessionPending) {
+            playTimeSessionPending = false
+            currentGamePath?.takeIf { it.isNotBlank() }?.let { sessionPath ->
+                playTimeSessionTracker.begin(
+                    gamePath = sessionPath,
+                    serial = currentGameSerial,
+                    title = currentGameTitle,
+                    coverArtPath = currentGameCoverArtPath,
+                    platform = com.sbro.emucoreh.core.CoreRuntime.platform.takeIf { it.coreId != 0 }?.name,
+                    startedAt = System.currentTimeMillis() - 1_000L
+                )
+            }
+        }
+        playTimeSessionTracker.onActiveTick(nextPlayTimeMs)
         if (shouldTrackCurrentProfilePlayTime) {
             pendingPlayTimeSyncMs += 1_000L
             if (pendingPlayTimeSyncMs >= PLAY_TIME_LOCAL_CACHE_INTERVAL_MS) {
@@ -1229,6 +1247,8 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
         pendingPlayTimeSyncMs = 0L
         shouldCountCurrentProfileSession = false
         shouldTrackCurrentProfilePlayTime = false
+        playTimeSessionPending = false
+        playTimeSessionTracker.finish(_uiState.value.activePlayTimeMs)
         currentGameIsArcade = false
         _uiState.value = _uiState.value
             .copy(
@@ -1423,6 +1443,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
                     }
                     shouldTrackCurrentProfilePlayTime = true
                     shouldCountCurrentProfileSession = shouldTrackCurrentProfilePlayTime
+                    playTimeSessionPending = shouldTrackCurrentProfilePlayTime
                     currentGameIsArcade = isArcadeContentPath(launchPath ?: safePath)
                     pendingPerGameCoreOptions = (
                         existingProfile
@@ -4335,6 +4356,8 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun onHostBackgrounded() {
         hostForeground = false
+        // Process death in the background must not lose the minute since the last heartbeat.
+        playTimeSessionTracker.flush(_uiState.value.activePlayTimeMs)
         com.sbro.emucoreh.core.CoreRuntime.setHostForeground(false)
         viewModelScope.launch(Dispatchers.IO) {
             lifecycleMutex.withLock {
@@ -4389,6 +4412,8 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
             val completedRunningSession = analyticsState.isRunning
             isShuttingDown = true
             pausedForBackground = false
+            playTimeSessionPending = false
+            playTimeSessionTracker.finish(analyticsState.activePlayTimeMs)
             try {
                 try {
                     EmulatorBridge.resetKeyStatus()
@@ -4519,6 +4544,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     override fun onCleared() {
+        playTimeSessionTracker.finish(_uiState.value.activePlayTimeMs)
         DiscordIntegration.clearGame()
         com.sbro.emucoreh.data.InputRemapRepository.deactivate()
         NativeApp.setFastForwardLatched(false)

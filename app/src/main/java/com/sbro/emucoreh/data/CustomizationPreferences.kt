@@ -144,7 +144,8 @@ enum class DrawerItemId(val required: Boolean = false) {
     SUPPORTED_FORMATS,
     FEEDBACK,
     DISCORD,
-    PROFILE
+    PROFILE,
+    PLAY_TIME
 }
 
 enum class GameMenuSectionId(val tab: GameMenuTabId) {

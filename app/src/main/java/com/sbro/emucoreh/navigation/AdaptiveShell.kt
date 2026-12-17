@@ -40,6 +40,7 @@ import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.Newspaper
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Save
@@ -112,7 +113,7 @@ import kotlinx.coroutines.withContext
 import kotlin.time.Duration.Companion.milliseconds
 
 enum class PrimaryDestination {
-    Home, Search, Hub, Formats, Discord, Settings, Projects, Feedback, Profile, Achievements
+    Home, Search, Hub, Formats, Discord, Settings, Projects, Feedback, Profile, PlayTime, Achievements
 }
 
 private enum class MobileLeadingAction {
@@ -158,6 +159,7 @@ fun AdaptiveShell(
     onNavigateCheatManager: (() -> Unit)? = null,
     onNavigateAchievements: (() -> Unit)? = null,
     onNavigateProfile: (() -> Unit)? = null,
+    onNavigatePlayTime: (() -> Unit)? = null,
     onBackClick: (() -> Unit)? = null,
     onLaunchGame: (() -> Unit)? = null,
     onLaunchBios: (() -> Unit)? = null,
@@ -197,6 +199,7 @@ fun AdaptiveShell(
             onNavigateCheatManager = onNavigateCheatManager,
             onNavigateAchievements = onNavigateAchievements,
             onNavigateProfile = onNavigateProfile,
+            onNavigatePlayTime = onNavigatePlayTime,
             onLaunchGame = onLaunchGame,
             onLaunchBios = onLaunchBios,
             selectedItemFocusRequester = if (tvUiEnabled) tvNavigationFocusRequester else null,
@@ -286,6 +289,7 @@ fun AdaptiveShell(
             onNavigateCheatManager = onNavigateCheatManager,
             onNavigateAchievements = onNavigateAchievements,
             onNavigateProfile = onNavigateProfile,
+            onNavigatePlayTime = onNavigatePlayTime,
             onBackClick = onBackClick,
             onLaunchGame = onLaunchGame,
             onLaunchBios = onLaunchBios,
@@ -319,6 +323,7 @@ private fun CompactAdaptiveShell(
     onNavigateCheatManager: (() -> Unit)?,
     onNavigateAchievements: (() -> Unit)?,
     onNavigateProfile: (() -> Unit)?,
+    onNavigatePlayTime: (() -> Unit)?,
     onBackClick: (() -> Unit)?,
     onLaunchGame: (() -> Unit)?,
     onLaunchBios: (() -> Unit)?,
@@ -509,6 +514,7 @@ private fun CompactAdaptiveShell(
                     onNavigateCheatManager = onNavigateCheatManager,
                     onNavigateAchievements = onNavigateAchievements,
                     onNavigateProfile = onNavigateProfile,
+                    onNavigatePlayTime = onNavigatePlayTime,
                     onLaunchGame = onLaunchGame,
                     onLaunchBios = onLaunchBios,
                     selectedItemFocusRequester = selectedDrawerItemFocusRequester,
@@ -545,6 +551,7 @@ private fun SideNavigation(
     onNavigateCheatManager: (() -> Unit)?,
     onNavigateAchievements: (() -> Unit)?,
     onNavigateProfile: (() -> Unit)?,
+    onNavigatePlayTime: (() -> Unit)?,
     onLaunchGame: (() -> Unit)?,
     onLaunchBios: (() -> Unit)?,
     selectedItemFocusRequester: FocusRequester? = null,
@@ -630,6 +637,11 @@ private fun SideNavigation(
         }
     }
     val navigateProfile = onNavigateProfile?.let {
+        rememberDebouncedClick {
+            closeDrawerThen(it)
+        }
+    }
+    val navigatePlayTime = onNavigatePlayTime?.let {
         rememberDebouncedClick {
             closeDrawerThen(it)
         }
@@ -779,6 +791,17 @@ private fun SideNavigation(
                         Modifier.focusRequester(selectedItemFocusRequester)
                     } else Modifier,
                     onClick = navigateProfile
+                )
+            }
+            if (navigatePlayTime != null && DrawerItemId.PLAY_TIME !in hiddenDrawerItems) {
+                ShellItem(
+                    icon = Icons.Rounded.Timer,
+                    label = stringResource(R.string.nav_play_time),
+                    selected = selected == PrimaryDestination.PlayTime,
+                    modifier = if (selected == PrimaryDestination.PlayTime && selectedItemFocusRequester != null) {
+                        Modifier.focusRequester(selectedItemFocusRequester)
+                    } else Modifier,
+                    onClick = navigatePlayTime
                 )
             }
             if (navigateDiscord != null && DrawerItemId.DISCORD !in hiddenDrawerItems) {

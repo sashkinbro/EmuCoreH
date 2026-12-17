@@ -13,6 +13,8 @@ import com.sbro.emucoreh.core.BackupSessionGate
 import com.sbro.emucoreh.core.CrashLogger
 import com.sbro.emucoreh.core.EmulatorBridge
 import com.sbro.emucoreh.data.AppPreferences
+import com.sbro.emucoreh.data.PlayTimeRepository
+import com.sbro.emucoreh.data.PlayTimeWrites
 import com.sbro.emucoreh.data.drive.DriveBackupArchive
 import com.sbro.emucoreh.data.drive.DriveBackupException
 import com.sbro.emucoreh.data.drive.DriveBackupWork
@@ -41,6 +43,12 @@ class EmuCoreHApp : Application() {
         // subsequent init steps. Release builds keep it too: a tester build has
         // to leave the reason a game failed to start in files/logs/crash.log.
         startupStep("crash_logger") { CrashLogger.init(this) }
+        // Close play sessions a killed process left open, at their last heartbeat. Queued on the
+        // play-time writer ahead of any new session; sessions of this process are never touched.
+        val processStartedAtMs = System.currentTimeMillis()
+        PlayTimeWrites.scope.launch {
+            runCatching { PlayTimeRepository(this@EmuCoreHApp).recoverOpenSessions(processStartedAtMs) }
+        }
         if (DriveBackupArchive.hasPendingRecovery(this)) applicationScope.launch {
             try { BackupSessionGate.whileStopped { DriveBackupArchive(this@EmuCoreHApp).recoverPending() } }
             catch (cancelled: CancellationException) { throw cancelled }
