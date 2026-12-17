@@ -49,6 +49,23 @@
     <string name="detail_igdb_source_note">Deskripsi game dan metadata di layar ini disediakan melalui API IGDB.</string>
     <string name="detail_screenshots">Tangkapan Layar</string>
     <string name="detail_videos">Video</string>
+    <string name="detail_comments">Komentar komunitas</string>
+    <string name="detail_comments_empty">Belum ada komentar untuk game ini.</string>
+    <string name="detail_comments_sign_in_hint">Masuk untuk menilai game dan meninggalkan komentar.</string>
+    <string name="detail_comments_players_rating">Rating pemain</string>
+    <string name="detail_comments_rating_count">Penilaian: %1$d</string>
+    <string name="detail_comments_your_rating">Penilaian Anda</string>
+    <string name="detail_comments_rating_1">Buruk</string>
+    <string name="detail_comments_rating_2">Lumayan</string>
+    <string name="detail_comments_rating_3">Bagus</string>
+    <string name="detail_comments_rating_4">Sangat bagus</string>
+    <string name="detail_comments_rating_5">Luar biasa</string>
+    <string name="detail_comments_error">Komentar untuk sementara tidak tersedia.</string>
+    <string name="detail_comments_load_more">Muat 3 lagi</string>
+    <string name="detail_comment_placeholder">Tulis komentar</string>
+    <string name="detail_comment_post">Kirim komentar</string>
+    <string name="detail_comment_device">Perangkat</string>
+    <string name="detail_comment_unknown_user">Pemain</string>
     <string name="detail_show_more">Tampilkan lebih banyak</string>
     <string name="detail_show_less">Tampilkan lebih sedikit</string>
     <string name="detail_no_data_title">Tidak ada detail tersedia</string>
@@ -308,6 +325,10 @@
     <string name="settings_help_invert_left_stick_horizontal">Membalikkan sumbu horizontal untuk stik analog kiri.</string>
     <string name="settings_help_invert_right_stick_horizontal">Membalikkan sumbu horizontal untuk stik analog kanan.</string>
     <string name="settings_help_gamepad_stick_deadzone">Mengabaikan pergerakan stik fisik kecil di dekat bagian tengah. Naikkan jika pengontrol Anda menyimpang dengan sendirinya (drift); jaga tetap rendah jika Anda menginginkan respons yang lebih cepat di sekitar bagian tengah.</string>
+    <string name="settings_help_gamepad_external_player_one">Biarkan aktif saat menghubungkan perangkat genggam ke TV: kontroler Bluetooth atau USB eksternal otomatis menjadi Pemain 1, sedangkan kontrol bawaan berpindah ke Pemain 2. Nonaktifkan jika kontrol bawaan harus tetap menjadi Pemain 1 untuk multipemain lokal.</string>
+    <string name="settings_help_gamepad_stick_negative_deadzone" formatted="false">Memperluas gerakan stik kecil sebelum deadzone diterapkan, sehingga stik keluar dari deadzone lebih awal dan kemudi atau bidikan bereaksi lebih cepat. Naikkan jika game atau pengontrol memiliki deadzone bawaan yang besar; 0% mempertahankan respons standar.</string>
+    <string name="settings_help_gamepad_stick_anti_deadzone" formatted="false">Menetapkan nilai terkecil yang dikirim begitu stik keluar dari deadzone. Naikkan untuk game yang deadzone bawaannya mengabaikan kemiringan ringan, agar gerakan langsung mulai alih-alih terlambat. 0% berarti nonaktif.</string>
+    <string name="settings_help_gamepad_stick_curve" formatted="false">Mengatur seberapa cepat keluaran stik naik seiring gerakan. 100% linier; di atas 100% memberi kendali lebih halus di dekat tengah untuk kemudi atau bidikan presisi, di bawah 100% bereaksi lebih cepat pada kemiringan kecil.</string>
     <string name="settings_help_gamepad_left_stick_sensitivity">Menyesuaikan seberapa kuat stik fisik kiri merespons setelah pemrosesan deadzone. Nilai yang lebih tinggi mencapai gerakan penuh lebih cepat, sedangkan nilai yang lebih rendah memudahkan pergerakan halus.</string>
     <string name="settings_help_gamepad_right_stick_sensitivity">Menyesuaikan seberapa kuat stik fisik kanan merespons setelah pemrosesan deadzone. Nilai yang lebih tinggi membuat kamera atau bidikan bereaksi lebih cepat, sedangkan nilai yang lebih rendah memberikan kendali yang lebih halus kepada Anda.</string>
     <string name="settings_help_hide_overlay_on_gamepad">Menyembunyikan hamparan kontrol sentuh (overlay) kapan pun pengontrol fisik aktif. Ini membuat layar menjadi lebih bersih, tetapi nonaktifkan jika Anda masih ingin tombol sentuh tersedia saat pengontrol tersambung.</string>
@@ -388,6 +409,14 @@
     <string name="settings_gamepad_stick_deadzone">Deadzone Stik</string>
     <string name="settings_gamepad_left_stick_sensitivity">Sensitivitas Stik Kiri</string>
     <string name="settings_gamepad_right_stick_sensitivity">Sensitivitas Stik Kanan</string>
+    <string name="settings_gamepad_external_player_one">Prioritaskan Kontroler Eksternal untuk Pemain 1</string>
+    <string name="settings_gamepad_external_player_one_desc">Tetapkan kontroler Bluetooth atau USB sebagai Pemain 1 sebelum kontrol bawaan perangkat genggam</string>
+    <string name="settings_gamepad_left_stick_negative_deadzone">Deadzone Negatif Stik Kiri</string>
+    <string name="settings_gamepad_left_stick_anti_deadzone">Anti-Deadzone Stik Kiri</string>
+    <string name="settings_gamepad_left_stick_curve">Kurva Stik Kiri</string>
+    <string name="settings_gamepad_right_stick_negative_deadzone">Deadzone Negatif Stik Kanan</string>
+    <string name="settings_gamepad_right_stick_anti_deadzone">Anti-Deadzone Stik Kanan</string>
+    <string name="settings_gamepad_right_stick_curve">Kurva Stik Kanan</string>
     <string name="settings_gamepad_mode">Mode Gamepad Tunggal</string>
     <string name="settings_gamepad_mode_desc">Pilih apakah satu gamepad yang tersambung menggantikan kontrol sentuh atau bekerja bersamanya.</string>
     <string name="settings_gamepad_mode_replace_touch">Ganti Sentuh</string>
@@ -545,6 +574,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="catalog_empty_title">Tidak ada kecocokan ditemukan</string>
     <string name="catalog_empty_body">Coba nama game lain atau frasa penelusuran yang lebih pendek.</string>
     <string name="formats_title">Format yang Didukung</string>
+    <string name="formats_overview_title">Format Game</string>
+    <string name="formats_overview_body">EmuCoreH memainkan game Sega, dari Dreamcast dan papan arkade hingga Saturn, Mega Drive, dan konsol genggam. Inilah file yang dapat dibukanya.</string>
     <string name="formats_converter_unavailable">Konversi image disk ke CHD tidak tersedia di build ini.</string>
     <string name="formats_converter_success_title">Konversi Selesai</string>
     <string name="formats_converter_failed_title">Konversi gagal</string>

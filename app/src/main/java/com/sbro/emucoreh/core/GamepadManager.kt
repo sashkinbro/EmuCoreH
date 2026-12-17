@@ -213,6 +213,18 @@ object GamepadManager {
     @Volatile
     private var rightStickSensitivity = AppPreferences.DEFAULT_GAMEPAD_STICK_SENSITIVITY / 100f
     @Volatile
+    private var leftNegativeDeadzone = AppPreferences.DEFAULT_GAMEPAD_STICK_NEGATIVE_DEADZONE / 100f
+    @Volatile
+    private var rightNegativeDeadzone = AppPreferences.DEFAULT_GAMEPAD_STICK_NEGATIVE_DEADZONE / 100f
+    @Volatile
+    private var leftAntiDeadzone = AppPreferences.DEFAULT_GAMEPAD_STICK_ANTI_DEADZONE / 100f
+    @Volatile
+    private var rightAntiDeadzone = AppPreferences.DEFAULT_GAMEPAD_STICK_ANTI_DEADZONE / 100f
+    @Volatile
+    private var leftStickCurve = AppPreferences.DEFAULT_GAMEPAD_STICK_CURVE / 100f
+    @Volatile
+    private var rightStickCurve = AppPreferences.DEFAULT_GAMEPAD_STICK_CURVE / 100f
+    @Volatile
     private var invertLeftStick = false
     @Volatile
     private var invertRightStick = false
@@ -226,6 +238,8 @@ object GamepadManager {
     private var rightStickDownToL2 = false
     @Volatile
     private var singleGamepadReplacesTouch = true
+    @Volatile
+    private var preferExternalGamepadAsPlayerOne = AppPreferences.DEFAULT_PREFER_EXTERNAL_GAMEPAD_PLAYER_ONE
     @Volatile
     private var deviceAssignmentKeysByPad: Map<Int, String> = emptyMap()
     @Volatile
@@ -241,6 +255,18 @@ object GamepadManager {
     private var savedGlobalLeftStickSensitivity: Float = leftStickSensitivity
     @Volatile
     private var savedGlobalRightStickSensitivity: Float = rightStickSensitivity
+    @Volatile
+    private var savedGlobalLeftNegativeDeadzone: Float = leftNegativeDeadzone
+    @Volatile
+    private var savedGlobalRightNegativeDeadzone: Float = rightNegativeDeadzone
+    @Volatile
+    private var savedGlobalLeftAntiDeadzone: Float = leftAntiDeadzone
+    @Volatile
+    private var savedGlobalRightAntiDeadzone: Float = rightAntiDeadzone
+    @Volatile
+    private var savedGlobalLeftStickCurve: Float = leftStickCurve
+    @Volatile
+    private var savedGlobalRightStickCurve: Float = rightStickCurve
 
     private val connectionLock = Any()
     private var appContext: Context? = null
@@ -506,6 +532,42 @@ object GamepadManager {
             }
         }
         scope.launch {
+            preferences.gamepadLeftStickNegativeDeadzone.collectLatest { value ->
+                val normalized = value.coerceIn(0, 30) / 100f
+                if (perGameBindingsActive) savedGlobalLeftNegativeDeadzone = normalized else leftNegativeDeadzone = normalized
+            }
+        }
+        scope.launch {
+            preferences.gamepadRightStickNegativeDeadzone.collectLatest { value ->
+                val normalized = value.coerceIn(0, 30) / 100f
+                if (perGameBindingsActive) savedGlobalRightNegativeDeadzone = normalized else rightNegativeDeadzone = normalized
+            }
+        }
+        scope.launch {
+            preferences.gamepadLeftStickAntiDeadzone.collectLatest { value ->
+                val normalized = value.coerceIn(0, 50) / 100f
+                if (perGameBindingsActive) savedGlobalLeftAntiDeadzone = normalized else leftAntiDeadzone = normalized
+            }
+        }
+        scope.launch {
+            preferences.gamepadRightStickAntiDeadzone.collectLatest { value ->
+                val normalized = value.coerceIn(0, 50) / 100f
+                if (perGameBindingsActive) savedGlobalRightAntiDeadzone = normalized else rightAntiDeadzone = normalized
+            }
+        }
+        scope.launch {
+            preferences.gamepadLeftStickCurve.collectLatest { value ->
+                val normalized = value.coerceIn(50, 200) / 100f
+                if (perGameBindingsActive) savedGlobalLeftStickCurve = normalized else leftStickCurve = normalized
+            }
+        }
+        scope.launch {
+            preferences.gamepadRightStickCurve.collectLatest { value ->
+                val normalized = value.coerceIn(50, 200) / 100f
+                if (perGameBindingsActive) savedGlobalRightStickCurve = normalized else rightStickCurve = normalized
+            }
+        }
+        scope.launch {
             preferences.invertLeftStick.collectLatest { enabled ->
                 invertLeftStick = enabled
             }
@@ -528,6 +590,12 @@ object GamepadManager {
         scope.launch {
             preferences.enableAutoGamepad.collectLatest { enabled ->
                 singleGamepadReplacesTouch = enabled
+                refreshConnectedGamepads()
+            }
+        }
+        scope.launch {
+            preferences.preferExternalGamepadPlayerOne.collectLatest { enabled ->
+                preferExternalGamepadAsPlayerOne = enabled
                 refreshConnectedGamepads()
             }
         }
@@ -700,12 +768,24 @@ object GamepadManager {
         bindingsByPad: Map<Int, Map<String, Int>>?,
         deadzone: Int?,
         leftSensitivity: Int?,
-        rightSensitivity: Int?
+        rightSensitivity: Int?,
+        leftNegativeDeadzone: Int? = null,
+        rightNegativeDeadzone: Int? = null,
+        leftAntiDeadzone: Int? = null,
+        rightAntiDeadzone: Int? = null,
+        leftStickCurve: Int? = null,
+        rightStickCurve: Int? = null
     ) {
         if (!perGameBindingsActive) {
             savedGlobalAnalogDeadzone = analogDeadzone
             savedGlobalLeftStickSensitivity = leftStickSensitivity
             savedGlobalRightStickSensitivity = rightStickSensitivity
+            savedGlobalLeftNegativeDeadzone = this.leftNegativeDeadzone
+            savedGlobalRightNegativeDeadzone = this.rightNegativeDeadzone
+            savedGlobalLeftAntiDeadzone = this.leftAntiDeadzone
+            savedGlobalRightAntiDeadzone = this.rightAntiDeadzone
+            savedGlobalLeftStickCurve = this.leftStickCurve
+            savedGlobalRightStickCurve = this.rightStickCurve
             perGameBindingsActive = true
         }
         if (bindingsByPad != null && bindingsByPad.isNotEmpty()) {
@@ -723,6 +803,12 @@ object GamepadManager {
         if (rightSensitivity != null) {
             rightStickSensitivity = rightSensitivity.coerceIn(50, 200) / 100f
         }
+        if (leftNegativeDeadzone != null) this.leftNegativeDeadzone = leftNegativeDeadzone.coerceIn(0, 30) / 100f
+        if (rightNegativeDeadzone != null) this.rightNegativeDeadzone = rightNegativeDeadzone.coerceIn(0, 30) / 100f
+        if (leftAntiDeadzone != null) this.leftAntiDeadzone = leftAntiDeadzone.coerceIn(0, 50) / 100f
+        if (rightAntiDeadzone != null) this.rightAntiDeadzone = rightAntiDeadzone.coerceIn(0, 50) / 100f
+        if (leftStickCurve != null) this.leftStickCurve = leftStickCurve.coerceIn(50, 200) / 100f
+        if (rightStickCurve != null) this.rightStickCurve = rightStickCurve.coerceIn(50, 200) / 100f
     }
 
     fun clearPerGameOverrides() {
@@ -733,6 +819,12 @@ object GamepadManager {
         analogDeadzone = savedGlobalAnalogDeadzone
         leftStickSensitivity = savedGlobalLeftStickSensitivity
         rightStickSensitivity = savedGlobalRightStickSensitivity
+        leftNegativeDeadzone = savedGlobalLeftNegativeDeadzone
+        rightNegativeDeadzone = savedGlobalRightNegativeDeadzone
+        leftAntiDeadzone = savedGlobalLeftAntiDeadzone
+        rightAntiDeadzone = savedGlobalRightAntiDeadzone
+        leftStickCurve = savedGlobalLeftStickCurve
+        rightStickCurve = savedGlobalRightStickCurve
     }
 
     fun isEmulationInputEnabled(): Boolean = emulationInputEnabled
@@ -854,9 +946,11 @@ object GamepadManager {
             analogStatesByDeviceId.getOrPut(event.deviceId) { AnalogState() }
         }
 
-        val leftX = processStickAxis(event.getAxisValue(MotionEvent.AXIS_X), leftStickSensitivity)
+        val leftX = processStickAxis(event.getAxisValue(MotionEvent.AXIS_X), leftStickSensitivity,
+            leftNegativeDeadzone, leftAntiDeadzone, leftStickCurve)
             .let { if (invertLeftStickHorizontal) -it else it }
-        val leftY = processStickAxis(event.getAxisValue(MotionEvent.AXIS_Y), leftStickSensitivity)
+        val leftY = processStickAxis(event.getAxisValue(MotionEvent.AXIS_Y), leftStickSensitivity,
+            leftNegativeDeadzone, leftAntiDeadzone, leftStickCurve)
             .let { if (invertLeftStick) -it else it }
         val useLeftStickForGun = padIndex in lightGunPorts && lightGunAimSource == 1
         if (!(activePlatform.isSega || activePlatform.isSaturn) && !useLeftStickForGun && (leftX != state.prevLeftX || leftY != state.prevLeftY)) {
@@ -875,11 +969,11 @@ object GamepadManager {
 
         val rightX = processStickAxis(
             getAxisValueWithFallback(event, MotionEvent.AXIS_Z, MotionEvent.AXIS_RX),
-            rightStickSensitivity
+            rightStickSensitivity, rightNegativeDeadzone, rightAntiDeadzone, rightStickCurve
         ).let { if (invertRightStickHorizontal) -it else it }
         val physicalRightY = processStickAxis(
             getAxisValueWithFallback(event, MotionEvent.AXIS_RZ, MotionEvent.AXIS_RY),
-            rightStickSensitivity
+            rightStickSensitivity, rightNegativeDeadzone, rightAntiDeadzone, rightStickCurve
         )
         val rightY = physicalRightY.let { if (invertRightStick) -it else it }
         val physicalLT = getAxisValueWithFallback(event, MotionEvent.AXIS_LTRIGGER, MotionEvent.AXIS_BRAKE)
@@ -1269,9 +1363,13 @@ object GamepadManager {
         }
     }
 
-    private fun processStickAxis(value: Float, sensitivity: Float): Float {
-        return shapeGamepadStickAxis(value, analogDeadzone, sensitivity)
-    }
+    private fun processStickAxis(
+        value: Float,
+        sensitivity: Float,
+        negativeDeadzone: Float = 0f,
+        antiDeadzone: Float = 0f,
+        curve: Float = 1f
+    ): Float = shapeGamepadStickAxis(value, analogDeadzone, sensitivity, negativeDeadzone, antiDeadzone, curve)
 
     private fun getAxisValueWithFallback(event: MotionEvent, primaryAxis: Int, fallbackAxis: Int): Float {
         return if (hasJoystickAxis(event.device, primaryAxis)) {
@@ -1355,6 +1453,7 @@ object GamepadManager {
                 previousAssignments = previousAssignments,
                 connectedDeviceIds = connectedDevices.map { it.id },
                 singleGamepadReplacesTouch = singleGamepadReplacesTouch,
+                preferExternalGamepadAsPlayerOne = preferExternalGamepadAsPlayerOne,
                 externalDeviceIds = externalDeviceIds,
                 deviceKeysByDeviceId = deviceKeysByDeviceId,
                 padDeviceKeys = deviceAssignmentKeysByPad,

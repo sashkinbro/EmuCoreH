@@ -34,6 +34,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import com.sbro.emucoreh.ui.common.safeLaunch
+import com.sbro.emucoreh.ui.common.showNoDocumentPickerMessage
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -253,7 +255,11 @@ internal fun TouchLayoutsDialog(
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(
-                        onClick = { importLauncher.launch(arrayOf("application/json", "application/zip", "application/octet-stream", "text/plain")) },
+                        onClick = {
+                            importLauncher.safeLaunch(
+                                arrayOf("application/json", "application/zip", "application/octet-stream", "text/plain")
+                            ) { context.showNoDocumentPickerMessage() }
+                        },
                         shape = neonShape(14.dp)
                     ) {
                         Icon(Icons.Rounded.FileDownload, contentDescription = null)
@@ -265,7 +271,7 @@ internal fun TouchLayoutsDialog(
                                 .replace(Regex("[^\\p{L}\\p{N} _-]"), "")
                                 .trim()
                                 .ifEmpty { "layout" }
-                            exportLauncher.launch("$fileName.json")
+                            exportLauncher.safeLaunch("$fileName.json") { context.showNoDocumentPickerMessage() }
                         },
                         shape = neonShape(14.dp)
                     ) {

@@ -46,6 +46,23 @@
     <string name="detail_igdb_source_note">La descrizione del gioco e i metadati in questa schermata sono forniti tramite l\'API di IGDB.</string>
     <string name="detail_screenshots">Screenshot</string>
     <string name="detail_videos">Video</string>
+    <string name="detail_comments">Commenti della community</string>
+    <string name="detail_comments_empty">Nessun commento per questo gioco al momento.</string>
+    <string name="detail_comments_sign_in_hint">Accedi per valutare il gioco e lasciare un commento.</string>
+    <string name="detail_comments_players_rating">Valutazione dei giocatori</string>
+    <string name="detail_comments_rating_count">Valutazioni: %1$d</string>
+    <string name="detail_comments_your_rating">La tua valutazione</string>
+    <string name="detail_comments_rating_1">Scarso</string>
+    <string name="detail_comments_rating_2">Discreto</string>
+    <string name="detail_comments_rating_3">Buono</string>
+    <string name="detail_comments_rating_4">Molto buono</string>
+    <string name="detail_comments_rating_5">Eccellente</string>
+    <string name="detail_comments_error">I commenti sono temporaneamente non disponibili.</string>
+    <string name="detail_comments_load_more">Carica altri 3</string>
+    <string name="detail_comment_placeholder">Scrivi un commento</string>
+    <string name="detail_comment_post">Pubblica commento</string>
+    <string name="detail_comment_device">Dispositivo</string>
+    <string name="detail_comment_unknown_user">Giocatore</string>
     <string name="detail_show_more">Mostra di più</string>
     <string name="detail_show_less">Mostra di meno</string>
     <string name="detail_no_data_title">Nessun dettaglio disponibile</string>
@@ -211,6 +228,10 @@
     <string name="settings_help_left_stick_sensitivity">Regola la velocità con cui la levetta touch sinistra raggiunge un input di movimento più forte. Valori più alti reagiscono più velocemente, mentre valori più bassi facilitano piccole correzioni di movimento.</string>
     <string name="settings_help_right_stick_sensitivity">Regola la velocità con cui la levetta touch destra raggiunge un input più forte. Valori più alti fanno reagire più velocemente i cambi di telecamera o la mira, mentre valori più bassi offrono un controllo più preciso.</string>
     <string name="settings_help_gamepad_stick_deadzone">Ignora i piccoli movimenti della levetta fisica vicino al centro. Aumentala se il tuo controller "drifta" da solo; mantienila bassa se vuoi una risposta più veloce intorno al centro.</string>
+    <string name="settings_help_gamepad_external_player_one">Mantieni attiva questa opzione quando colleghi una console portatile alla TV: il controller Bluetooth o USB esterno diventa automaticamente il giocatore 1 e i comandi integrati passano al giocatore 2. Disattivala se vuoi che i comandi integrati restino il giocatore 1 nel multigiocatore locale.</string>
+    <string name="settings_help_gamepad_stick_negative_deadzone" formatted="false">Amplia i piccoli movimenti della levetta prima dell\'applicazione della zona morta, così la levetta esce prima dalla zona morta e sterzo o mira reagiscono prima. Aumentala se un gioco o il controller ha una grande zona morta integrata; 0% mantiene la risposta standard.</string>
+    <string name="settings_help_gamepad_stick_anti_deadzone" formatted="false">Imposta il valore minimo inviato quando la levetta esce dalla zona morta. Aumentalo per i giochi la cui zona morta ignora le inclinazioni leggere, così il movimento parte subito invece di arrivare in ritardo. 0% è disattivato.</string>
+    <string name="settings_help_gamepad_stick_curve" formatted="false">Definisce quanto rapidamente l\'uscita della levetta cresce con la corsa. 100% è lineare; oltre 100% offre un controllo più fine vicino al centro per sterzare o mirare con precisione, sotto 100% reagisce più in fretta ai piccoli movimenti.</string>
     <string name="settings_help_gamepad_left_stick_sensitivity">Regola quanto fortemente risponde la levetta sinistra fisica dopo l\'elaborazione della zona morta. Valori più alti raggiungono il movimento completo più velocemente, mentre valori più bassi facilitano il movimento di precisione.</string>
     <string name="settings_help_gamepad_right_stick_sensitivity">Regola quanto fortemente risponde la levetta destra fisica dopo l\'elaborazione della zona morta. Valori più alti fanno reagire più velocemente il movimento della telecamera o della mira, mentre valori più bassi offrono un controllo più preciso.</string>
     <string name="settings_help_hide_overlay_on_gamepad">Nasconde l\'overlay touch ogni volta che un controller fisico è attivo. Questo rende lo schermo più pulito, ma disattivalo se vuoi avere ancora i pulsanti touch disponibili mentre è collegato un controller.</string>
@@ -248,6 +269,14 @@
     <string name="settings_gamepad_stick_deadzone">Zona morta levetta</string>
     <string name="settings_gamepad_left_stick_sensitivity">Sensibilità levetta sinistra</string>
     <string name="settings_gamepad_right_stick_sensitivity">Sensibilità levetta destra</string>
+    <string name="settings_gamepad_external_player_one">Preferisci controller esterno per il giocatore 1</string>
+    <string name="settings_gamepad_external_player_one_desc">Assegna un controller Bluetooth o USB al giocatore 1 prima dei comandi integrati della console portatile</string>
+    <string name="settings_gamepad_left_stick_negative_deadzone">Zona morta negativa della levetta sinistra</string>
+    <string name="settings_gamepad_left_stick_anti_deadzone">Anti-zona morta della levetta sinistra</string>
+    <string name="settings_gamepad_left_stick_curve">Curva della levetta sinistra</string>
+    <string name="settings_gamepad_right_stick_negative_deadzone">Zona morta negativa della levetta destra</string>
+    <string name="settings_gamepad_right_stick_anti_deadzone">Anti-zona morta della levetta destra</string>
+    <string name="settings_gamepad_right_stick_curve">Curva della levetta destra</string>
     <string name="settings_gamepad_mode">Modalità singolo Gamepad</string>
     <string name="settings_gamepad_mode_desc">Scegli se un gamepad collegato sostituisce i controlli touch o funziona insieme a essi.</string>
     <string name="settings_gamepad_mode_replace_touch">Sostituisci touch</string>
@@ -395,6 +424,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="catalog_empty_title">Nessuna corrispondenza trovata</string>
     <string name="catalog_empty_body">Prova con un nome di gioco diverso o una frase di ricerca più breve.</string>
     <string name="formats_title">Formati supportati</string>
+    <string name="formats_overview_title">Formati di gioco</string>
+    <string name="formats_overview_body">EmuCoreH esegue i giochi Sega, da Dreamcast e schede arcade a Saturn, Mega Drive e le portatili. Questi sono i file che può aprire.</string>
     <string name="formats_converter_unavailable">La conversione di immagini disco in CHD non è disponibile in questa build.</string>
     <string name="formats_converter_success_title">Conversione completata</string>
     <string name="formats_converter_failed_title">Conversione fallita</string>

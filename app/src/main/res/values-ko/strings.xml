@@ -46,6 +46,23 @@
     <string name="detail_igdb_source_note">이 화면의 게임 설명 및 메타데이터는 IGDB API를 통해 제공됩니다.</string>
     <string name="detail_screenshots">스크린샷</string>
     <string name="detail_videos">비디오</string>
+    <string name="detail_comments">커뮤니티 댓글</string>
+    <string name="detail_comments_empty">이 게임에 대한 댓글이 아직 없습니다.</string>
+    <string name="detail_comments_sign_in_hint">게임을 평가하고 댓글을 남기려면 로그인하세요.</string>
+    <string name="detail_comments_players_rating">플레이어 평점</string>
+    <string name="detail_comments_rating_count">평가 수: %1$d</string>
+    <string name="detail_comments_your_rating">내 평점</string>
+    <string name="detail_comments_rating_1">별로예요</string>
+    <string name="detail_comments_rating_2">그저 그래요</string>
+    <string name="detail_comments_rating_3">괜찮아요</string>
+    <string name="detail_comments_rating_4">좋아요</string>
+    <string name="detail_comments_rating_5">최고예요</string>
+    <string name="detail_comments_error">댓글을 일시적으로 사용할 수 없습니다.</string>
+    <string name="detail_comments_load_more">3개 더 보기</string>
+    <string name="detail_comment_placeholder">댓글 쓰기</string>
+    <string name="detail_comment_post">댓글 등록</string>
+    <string name="detail_comment_device">기기</string>
+    <string name="detail_comment_unknown_user">플레이어</string>
     <string name="detail_show_more">더 보기</string>
     <string name="detail_show_less">간략히 보기</string>
     <string name="detail_no_data_title">상세 정보 없음</string>
@@ -251,6 +268,10 @@
     <string name="settings_help_left_stick_sensitivity">왼쪽 터치 스틱이 더 강한 이동 입력에 도달하는 속도를 조정합니다. 값이 높을수록 더 빨리 반응하고, 값이 낮을수록 미세한 이동 보정이 더 쉬워집니다.</string>
     <string name="settings_help_right_stick_sensitivity">오른쪽 터치 스틱이 더 강한 입력에 도달하는 속도를 조정합니다. 값이 높을수록 카메라 또는 조준 변경이 더 빨리 반응하고, 값이 낮을수록 더 미세한 제어가 가능합니다.</string>
     <string name="settings_help_gamepad_stick_deadzone">중심 근처의 작은 물리적 스틱 움직임을 무시합니다. 컨트롤러가 혼자 쏠림(drift)이 발생하면 올리고, 중앙 부근에서 더 빠른 응답을 원하면 낮게 유지하세요.</string>
+    <string name="settings_help_gamepad_external_player_one">휴대용 기기를 TV에 연결할 때 이 옵션을 켜 두세요. 외부 Bluetooth 또는 USB 컨트롤러가 자동으로 플레이어 1이 되고 내장 조작은 플레이어 2로 이동합니다. 로컬 멀티플레이에서 내장 조작을 플레이어 1로 유지하려면 끄세요.</string>
+    <string name="settings_help_gamepad_stick_negative_deadzone" formatted="false">데드존을 적용하기 전에 작은 스틱 움직임을 확장하여 스틱이 데드존을 더 빨리 벗어나게 합니다. 게임이나 컨트롤러 자체의 데드존이 클 때 올리세요. 0%는 기본 반응을 유지합니다.</string>
+    <string name="settings_help_gamepad_stick_anti_deadzone" formatted="false">스틱이 데드존을 벗어나는 순간 보내는 최소 출력을 설정합니다. 게임 자체 데드존이 약한 기울기를 무시할 때 올리면 움직임이 늦게 시작되지 않고 즉시 반응합니다. 0%는 꺼짐입니다.</string>
+    <string name="settings_help_gamepad_stick_curve" formatted="false">스틱 이동에 따라 출력이 얼마나 빠르게 상승하는지 조정합니다. 100%는 선형이며, 100%보다 높으면 중앙 부근에서 더 정밀하게 조향하거나 조준할 수 있고, 낮으면 작은 기울기에 더 빠르게 반응합니다.</string>
     <string name="settings_help_gamepad_left_stick_sensitivity">데드존 처리 후 물리적 왼쪽 스틱이 얼마나 강하게 반응하는지 조정합니다. 값이 높을수록 전체 이동 속도에 도달하는 시간이 짧아지고, 값이 낮을수록 미세한 이동이 쉬워집니다.</string>
     <string name="settings_help_gamepad_right_stick_sensitivity">데드존 처리 후 물리적 오른쪽 스틱이 얼마나 강하게 반응하는지 조정합니다. 값이 높을수록 카메라나 조준 이동이 더 빠르게 반응하고, 값이 낮을수록 더 미세한 제어가 가능합니다.</string>
     <string name="settings_help_hide_overlay_on_gamepad">물리 컨트롤러가 활성화될 때마다 터치 오버레이를 숨깁니다. 이렇게 하면 화면이 더 깔끔해지지만 컨트롤러가 연결된 상태에서도 터치 버튼을 계속 사용하려면 끄세요.</string>
@@ -288,6 +309,14 @@
     <string name="settings_gamepad_stick_deadzone">스틱 데드존</string>
     <string name="settings_gamepad_left_stick_sensitivity">왼쪽 스틱 감도</string>
     <string name="settings_gamepad_right_stick_sensitivity">오른쪽 스틱 감도</string>
+    <string name="settings_gamepad_external_player_one">플레이어 1에 외부 컨트롤러 우선</string>
+    <string name="settings_gamepad_external_player_one_desc">휴대용 기기의 내장 조작보다 Bluetooth 또는 USB 컨트롤러를 플레이어 1에 먼저 할당합니다</string>
+    <string name="settings_gamepad_left_stick_negative_deadzone">왼쪽 스틱 음수 데드존</string>
+    <string name="settings_gamepad_left_stick_anti_deadzone">왼쪽 스틱 안티 데드존</string>
+    <string name="settings_gamepad_left_stick_curve">왼쪽 스틱 곡선</string>
+    <string name="settings_gamepad_right_stick_negative_deadzone">오른쪽 스틱 음수 데드존</string>
+    <string name="settings_gamepad_right_stick_anti_deadzone">오른쪽 스틱 안티 데드존</string>
+    <string name="settings_gamepad_right_stick_curve">오른쪽 스틱 곡선</string>
     <string name="settings_gamepad_mode">단일 게임패드 모드</string>
     <string name="settings_gamepad_mode_desc">연결된 하나의 게임패드가 터치 컨트롤을 대체할지 또는 함께 작동할지 선택합니다.</string>
     <string name="settings_gamepad_mode_replace_touch">터치 교체</string>
@@ -435,6 +464,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="catalog_empty_title">일치하는 항목을 찾을 수 없음</string>
     <string name="catalog_empty_body">다른 게임 이름이나 더 짧은 검색어를 시도해 보세요.</string>
     <string name="formats_title">지원되는 형식</string>
+    <string name="formats_overview_title">게임 형식</string>
+    <string name="formats_overview_body">EmuCoreH는 Dreamcast와 아케이드 기판부터 Saturn, Mega Drive, 휴대용 기기까지 Sega 게임을 실행합니다. 열 수 있는 파일은 다음과 같습니다.</string>
     <string name="formats_converter_unavailable">디스크 이미지의 CHD 변환은 이 빌드에서 사용할 수 없습니다.</string>
     <string name="formats_converter_success_title">변환 완료</string>
     <string name="formats_converter_failed_title">변환 실패</string>

@@ -37,6 +37,23 @@
     <string name="detail_overview">Огляд</string>
     <string name="detail_screenshots">Скріншоти</string>
     <string name="detail_videos">Відео</string>
+    <string name="detail_comments">Коментарі спільноти</string>
+    <string name="detail_comments_empty">Для цієї гри поки немає коментарів.</string>
+    <string name="detail_comments_sign_in_hint">Увійдіть, щоб оцінити гру й залишити коментар.</string>
+    <string name="detail_comments_players_rating">Оцінка гравців</string>
+    <string name="detail_comments_rating_count">Оцінок: %1$d</string>
+    <string name="detail_comments_your_rating">Ваша оцінка</string>
+    <string name="detail_comments_rating_1">Погано</string>
+    <string name="detail_comments_rating_2">Так собі</string>
+    <string name="detail_comments_rating_3">Нормально</string>
+    <string name="detail_comments_rating_4">Добре</string>
+    <string name="detail_comments_rating_5">Чудово</string>
+    <string name="detail_comments_error">Коментарі тимчасово недоступні.</string>
+    <string name="detail_comments_load_more">Завантажити ще 3</string>
+    <string name="detail_comment_placeholder">Написати коментар</string>
+    <string name="detail_comment_post">Опублікувати коментар</string>
+    <string name="detail_comment_device">Пристрій</string>
+    <string name="detail_comment_unknown_user">Гравець</string>
     <string name="detail_show_more">Показати більше</string>
     <string name="detail_show_less">Показати менше</string>
     <string name="detail_no_data_title">Немає доступних деталей</string>
@@ -299,6 +316,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="catalog_empty_title">Збігів не знайдено</string>
     <string name="catalog_empty_body">Спробуйте іншу назву гри або коротшу пошукову фразу.</string>
     <string name="formats_title">Підтримувані формати</string>
+    <string name="formats_overview_title">Формати Ігор</string>
+    <string name="formats_overview_body">EmuCoreH запускає ігри Sega — від Dreamcast і аркадних плат до Saturn, Mega Drive та портативних консолей. Ось файли, які він уміє відкривати.</string>
     <string name="formats_converter_unavailable">Перетворення образу диска в CHD недоступне в цій збірці.</string>
     <string name="formats_converter_success_title">Конвертацію завершено</string>
     <string name="formats_converter_failed_title">Помилка конвертації</string>
@@ -456,6 +475,10 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_help_left_stick_sensitivity">Регулює, як швидко лівий сенсорний стік досягає сильнішого вводу руху. Вищі значення змушують його реагувати швидше, а нижчі — полегшують дрібні коригування руху.</string>
     <string name="settings_help_right_stick_sensitivity">Регулює, як швидко правий сенсорний стік досягає сильнішого вводу. Вищі значення прискорюють реакцію камери або прицілювання, а нижчі — дають вам точніший контроль.</string>
     <string name="settings_help_gamepad_stick_deadzone">Ігнорує невеликі фізичні рухи стіка біля центру. Збільште значення, якщо ваш контролер дрейфує сам по собі (дрифт); зробіть його нижчим, якщо хочете швидшого відгуку біля центру.</string>
+    <string name="settings_help_gamepad_external_player_one">Залиште ввімкненим при підключенні портативної консолі до телевізора: зовнішній Bluetooth- або USB-контролер автоматично стане Гравцем 1, а вбудоване керування — Гравцем 2. Вимкніть, якщо для локальної гри вбудоване керування має залишатися Гравцем 1.</string>
+    <string name="settings_help_gamepad_stick_negative_deadzone" formatted="false">Розширює невеликі рухи стіка до застосування мертвої зони, тому стік виходить із неї раніше і кермування чи прицілювання реагує швидше. Збільште, якщо гра або контролер має велику власну мертву зону; 0% — стандартна реакція.</string>
+    <string name="settings_help_gamepad_stick_anti_deadzone" formatted="false">Визначає найменше значення, яке надсилається, щойно стік вийде з мертвої зони. Збільште для ігор, чия власна мертва зона ігнорує легкі нахили, щоб рух починався одразу, а не із запізненням. 0% — вимкнено.</string>
+    <string name="settings_help_gamepad_stick_curve" formatted="false">Визначає, як швидко вихідне значення стіка зростає з його відхиленням. 100% — лінійно; понад 100% дає точніше керування поблизу центру для точного кермування чи прицілювання, нижче 100% — швидшу реакцію на малих нахилах.</string>
     <string name="settings_help_gamepad_left_stick_sensitivity">Регулює силу реакції фізичного лівого стіка після обробки мертвої зони. Вищі значення швидше досягають повного руху, а нижчі — полегшують точні рухи.</string>
     <string name="settings_help_gamepad_right_stick_sensitivity">Регулює силу реакції фізичного правого стіка після обробки мертвої зони. Вищі значення прискорюють рух камери або прицілювання, а нижчі — дають вам точніший контроль.</string>
     <string name="settings_left_stick_sensitivity">Чутливість лівого стіка</string>
@@ -466,6 +489,14 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_gamepad_stick_deadzone">Мертва зона стіка</string>
     <string name="settings_gamepad_left_stick_sensitivity">Чутливість лівого стіка</string>
     <string name="settings_gamepad_right_stick_sensitivity">Чутливість правого стіка</string>
+    <string name="settings_gamepad_external_player_one">Зовнішній контролер як Гравець 1</string>
+    <string name="settings_gamepad_external_player_one_desc">Призначати Bluetooth- або USB-контролер Гравцем 1 замість вбудованого керування консолі</string>
+    <string name="settings_gamepad_left_stick_negative_deadzone">Негативна мертва зона лівого стіка</string>
+    <string name="settings_gamepad_left_stick_anti_deadzone">Анти-мертва зона лівого стіка</string>
+    <string name="settings_gamepad_left_stick_curve">Крива лівого стіка</string>
+    <string name="settings_gamepad_right_stick_negative_deadzone">Негативна мертва зона правого стіка</string>
+    <string name="settings_gamepad_right_stick_anti_deadzone">Анти-мертва зона правого стіка</string>
+    <string name="settings_gamepad_right_stick_curve">Крива правого стіка</string>
     <string name="settings_help_gamepad_mode">Виберіть, як один фізичний контролер має взаємодіяти із сенсорним керуванням. «Замінити сенсор» негайно призначає геймпаду Гравця 1, тоді як «Сенсор + Геймпад» залишає сенсорне керування на Гравці 1 і переводить єдиний геймпад на Гравця 2. Якщо одночасно підключено два фізичні контролери, вони завжди стають Гравцем 1 і Гравцем 2.</string>
     <string name="settings_gamepad_mode">Режим одного геймпада</string>
     <string name="settings_gamepad_mode_desc">Виберіть, чи має один підключений геймпад замінювати сенсорне керування, чи працювати паралельно з ним.</string>

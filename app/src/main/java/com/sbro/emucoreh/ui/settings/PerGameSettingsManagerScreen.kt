@@ -105,8 +105,12 @@ import com.sbro.emucoreh.data.GameLibraryCacheRepository
 import com.sbro.emucoreh.data.GameItem
 import com.sbro.emucoreh.data.GamepadBindingRules
 import com.sbro.emucoreh.data.flattenLibraryGroups
+import com.sbro.emucoreh.data.PerGameInterfaceSettings
 import com.sbro.emucoreh.data.PerGameSettings
 import com.sbro.emucoreh.data.PerGameSettingsRepository
+import com.sbro.emucoreh.data.PerformanceOverlayMetrics
+import com.sbro.emucoreh.ui.emulation.globalInterfaceSettings
+import com.sbro.emucoreh.ui.emulation.readInterfaceSettings
 import com.sbro.emucoreh.data.RetroArchShaderPreset
 import com.sbro.emucoreh.data.RetroArchShaderRepository
 import com.sbro.emucoreh.data.SettingsSnapshot
@@ -183,6 +187,7 @@ fun PerGameSettingsManagerScreen(
     val preferences = remember(context) { AppPreferences(context) }
     val libraryCacheRepository = remember(context) { GameLibraryCacheRepository(context) }
     val settingsSnapshot by preferences.settingsSnapshot.collectAsState(initial = SettingsSnapshot())
+    val interfaceDefaults by preferences.globalInterfaceSettings.collectAsState(initial = PerGameInterfaceSettings())
     val rootPaths by preferences.gamePaths.collectAsState(initial = emptyList())
     val preferEnglishTitles by preferences.preferEnglishGameTitles.collectAsState(initial = false)
     val scope = rememberCoroutineScope()
@@ -222,9 +227,14 @@ fun PerGameSettingsManagerScreen(
         return profileMutationMutex.withLock {
             withContext(Dispatchers.IO) {
                 val currentLayout = repository.get(draft.gameKey)?.touchControlsLayout
+                // Interface options stay sparse: only values that differ from the app settings
+                // belong to the game, so the rest keeps following later global changes.
+                val interfaceOverrides = draft.interfaceSettings
+                    ?.overridesComparedWith(preferences.readInterfaceSettings())
                 repository.save(
                     draft.copy(
                         touchControlsLayout = currentLayout,
+                        interfaceSettings = interfaceOverrides,
                         gpuDriverOverride = repository.get(draft.gameKey)?.gpuDriverOverride,
                         providedKeys = null
                     )
@@ -531,8 +541,9 @@ fun PerGameSettingsManagerScreen(
             selectedGame?.let { game ->
                 item {
                     val storedProfile = profiles.firstOrNull { it.gameKey == game.path }
-                    val defaultProfile = remember(settingsSnapshot, game, platform) {
-                        settingsSnapshot.toPerGameSettings(game).let { if (platform.isModel3) it.copy(renderer = settingsSnapshot.model3Renderer) else it }
+                    val defaultProfile = remember(settingsSnapshot, interfaceDefaults, game, platform) {
+                        settingsSnapshot.toPerGameSettings(game).copy(interfaceSettings = interfaceDefaults)
+                            .let { if (platform.isModel3) it.copy(renderer = settingsSnapshot.model3Renderer) else it }
                     }
                     val editableProfile = remember(storedProfile, defaultProfile) {
                         (storedProfile ?: defaultProfile).resolveAgainst(defaultProfile)
@@ -1127,6 +1138,23 @@ internal fun GameSettingsTabContent(
                             onDraftChange(draft.copy(autoLoadOnStart = defaultProfile.autoLoadOnStart))
                         }
                     )
+                    PerGameInterfaceSettingsRows(
+                        group = PerGameInterfaceGroup.Session,
+                        platform = platform,
+                        draft = draft,
+                        defaultProfile = defaultProfile,
+                        onDraftChange = onDraftChange
+                    )
+                }
+
+                EditorSection(title = stringResource(R.string.emulation_performance_stats)) {
+                    PerGameInterfaceSettingsRows(
+                        group = PerGameInterfaceGroup.StatusOverlay,
+                        platform = platform,
+                        draft = draft,
+                        defaultProfile = defaultProfile,
+                        onDraftChange = onDraftChange
+                    )
                 }
 
                 if (platform.coreId == 0 || platform.isSega || platform.isSaturn) EditorSection(title = stringResource(R.string.settings_core_cpu)) {
@@ -1251,6 +1279,15 @@ internal fun GameSettingsTabContent(
                         },
                         helpText = stringResource(R.string.settings_customization_touch_press_effect_help),
                         onResetToDefault = { onDraftChange(draft.copy(touchControlPressEffect = null)) }
+                    )
+                }
+                EditorSection(title = stringResource(R.string.settings_touch_controls)) {
+                    PerGameInterfaceSettingsRows(
+                        group = PerGameInterfaceGroup.Overlay,
+                        platform = platform,
+                        draft = draft,
+                        defaultProfile = defaultProfile,
+                        onDraftChange = onDraftChange
                     )
                 }
                 EditorSection(title = stringResource(R.string.settings_controls_tab)) {
@@ -1473,6 +1510,69 @@ internal fun GameSettingsTabContent(
                         onResetToDefault = { onDraftChange(draft.copy(gamepadRightStickSensitivity = defaultProfile.gamepadRightStickSensitivity)) }
                     )
                     }
+                    // Stick tuning only matters on consoles whose pads have analog sticks.
+                    if (platform.supportsAnalogControlSettings()) {
+                    SliderRow(
+                        title = stringResource(R.string.settings_gamepad_left_stick_negative_deadzone),
+                        value = draft.gamepadLeftStickNegativeDeadzone.toFloat(),
+                        valueLabel = "${draft.gamepadLeftStickNegativeDeadzone}%",
+                        range = 0f..AppPreferences.GAMEPAD_STICK_NEGATIVE_DEADZONE_MAX.toFloat(),
+                        steps = AppPreferences.GAMEPAD_STICK_NEGATIVE_DEADZONE_MAX - 1,
+                        onValueChange = { onDraftChange(draft.copy(gamepadLeftStickNegativeDeadzone = it.roundToInt())) },
+                        helpText = stringResource(R.string.settings_help_gamepad_stick_negative_deadzone),
+                        onResetToDefault = { onDraftChange(draft.copy(gamepadLeftStickNegativeDeadzone = defaultProfile.gamepadLeftStickNegativeDeadzone)) }
+                    )
+                    SliderRow(
+                        title = stringResource(R.string.settings_gamepad_right_stick_negative_deadzone),
+                        value = draft.gamepadRightStickNegativeDeadzone.toFloat(),
+                        valueLabel = "${draft.gamepadRightStickNegativeDeadzone}%",
+                        range = 0f..AppPreferences.GAMEPAD_STICK_NEGATIVE_DEADZONE_MAX.toFloat(),
+                        steps = AppPreferences.GAMEPAD_STICK_NEGATIVE_DEADZONE_MAX - 1,
+                        onValueChange = { onDraftChange(draft.copy(gamepadRightStickNegativeDeadzone = it.roundToInt())) },
+                        helpText = stringResource(R.string.settings_help_gamepad_stick_negative_deadzone),
+                        onResetToDefault = { onDraftChange(draft.copy(gamepadRightStickNegativeDeadzone = defaultProfile.gamepadRightStickNegativeDeadzone)) }
+                    )
+                    SliderRow(
+                        title = stringResource(R.string.settings_gamepad_left_stick_anti_deadzone),
+                        value = draft.gamepadLeftStickAntiDeadzone.toFloat(),
+                        valueLabel = "${draft.gamepadLeftStickAntiDeadzone}%",
+                        range = 0f..AppPreferences.GAMEPAD_STICK_ANTI_DEADZONE_MAX.toFloat(),
+                        steps = AppPreferences.GAMEPAD_STICK_ANTI_DEADZONE_MAX - 1,
+                        onValueChange = { onDraftChange(draft.copy(gamepadLeftStickAntiDeadzone = it.roundToInt())) },
+                        helpText = stringResource(R.string.settings_help_gamepad_stick_anti_deadzone),
+                        onResetToDefault = { onDraftChange(draft.copy(gamepadLeftStickAntiDeadzone = defaultProfile.gamepadLeftStickAntiDeadzone)) }
+                    )
+                    SliderRow(
+                        title = stringResource(R.string.settings_gamepad_right_stick_anti_deadzone),
+                        value = draft.gamepadRightStickAntiDeadzone.toFloat(),
+                        valueLabel = "${draft.gamepadRightStickAntiDeadzone}%",
+                        range = 0f..AppPreferences.GAMEPAD_STICK_ANTI_DEADZONE_MAX.toFloat(),
+                        steps = AppPreferences.GAMEPAD_STICK_ANTI_DEADZONE_MAX - 1,
+                        onValueChange = { onDraftChange(draft.copy(gamepadRightStickAntiDeadzone = it.roundToInt())) },
+                        helpText = stringResource(R.string.settings_help_gamepad_stick_anti_deadzone),
+                        onResetToDefault = { onDraftChange(draft.copy(gamepadRightStickAntiDeadzone = defaultProfile.gamepadRightStickAntiDeadzone)) }
+                    )
+                    SliderRow(
+                        title = stringResource(R.string.settings_gamepad_left_stick_curve),
+                        value = draft.gamepadLeftStickCurve.toFloat(),
+                        valueLabel = "${draft.gamepadLeftStickCurve}%",
+                        range = AppPreferences.GAMEPAD_STICK_CURVE_MIN.toFloat()..AppPreferences.GAMEPAD_STICK_CURVE_MAX.toFloat(),
+                        steps = AppPreferences.GAMEPAD_STICK_CURVE_MAX - AppPreferences.GAMEPAD_STICK_CURVE_MIN - 1,
+                        onValueChange = { onDraftChange(draft.copy(gamepadLeftStickCurve = it.roundToInt())) },
+                        helpText = stringResource(R.string.settings_help_gamepad_stick_curve),
+                        onResetToDefault = { onDraftChange(draft.copy(gamepadLeftStickCurve = defaultProfile.gamepadLeftStickCurve)) }
+                    )
+                    SliderRow(
+                        title = stringResource(R.string.settings_gamepad_right_stick_curve),
+                        value = draft.gamepadRightStickCurve.toFloat(),
+                        valueLabel = "${draft.gamepadRightStickCurve}%",
+                        range = AppPreferences.GAMEPAD_STICK_CURVE_MIN.toFloat()..AppPreferences.GAMEPAD_STICK_CURVE_MAX.toFloat(),
+                        steps = AppPreferences.GAMEPAD_STICK_CURVE_MAX - AppPreferences.GAMEPAD_STICK_CURVE_MIN - 1,
+                        onValueChange = { onDraftChange(draft.copy(gamepadRightStickCurve = it.roundToInt())) },
+                        helpText = stringResource(R.string.settings_help_gamepad_stick_curve),
+                        onResetToDefault = { onDraftChange(draft.copy(gamepadRightStickCurve = defaultProfile.gamepadRightStickCurve)) }
+                    )
+                    }
                 }
 
                 PerGameInputRemapItem(gameKey = draft.gameKey, platform = platform)
@@ -1504,6 +1604,189 @@ internal fun GameSettingsTabContent(
         }
     }
 }
+
+private enum class PerGameInterfaceGroup { Overlay, StatusOverlay, Session }
+
+/** Rows for the game's interface overrides; each edits the effective draft, which is saved sparsely. */
+@Composable
+private fun PerGameInterfaceSettingsRows(
+    group: PerGameInterfaceGroup,
+    platform: com.sbro.emucoreh.core.EmulationPlatform,
+    draft: PerGameSettings,
+    defaultProfile: PerGameSettings,
+    onDraftChange: (PerGameSettings) -> Unit
+) {
+    val base = defaultProfile.interfaceSettings ?: PerGameInterfaceSettings()
+    val current = draft.interfaceSettings ?: base
+    fun update(settings: PerGameInterfaceSettings) = onDraftChange(draft.copy(interfaceSettings = settings.sanitized()))
+    when (group) {
+        PerGameInterfaceGroup.Overlay -> {
+            ToggleRow(
+                title = stringResource(R.string.emulation_show_controls),
+                checked = current.overlayShow,
+                onCheckedChange = { update(current.copy(overlayShow = it)) },
+                onResetToDefault = { update(current.copy(overlayShow = base.overlayShow)) }
+            )
+            ToggleRow(
+                title = stringResource(R.string.settings_gamepad_hide_overlay),
+                checked = current.hideOverlayOnGamepad,
+                onCheckedChange = { update(current.copy(hideOverlayOnGamepad = it)) },
+                helpText = stringResource(R.string.settings_help_hide_overlay_on_gamepad),
+                onResetToDefault = { update(current.copy(hideOverlayOnGamepad = base.hideOverlayOnGamepad)) }
+            )
+            SliderRow(
+                title = stringResource(R.string.settings_overlay_scale),
+                value = current.overlayScale.toFloat(),
+                valueLabel = "${current.overlayScale}%",
+                range = PerGameInterfaceSettings.OVERLAY_SCALE_MIN.toFloat()..PerGameInterfaceSettings.OVERLAY_SCALE_MAX.toFloat(),
+                steps = PerGameInterfaceSettings.OVERLAY_SCALE_MAX - PerGameInterfaceSettings.OVERLAY_SCALE_MIN - 1,
+                onValueChange = { update(current.copy(overlayScale = it.roundToInt())) },
+                valueLabelForValue = { "${it.roundToInt()}%" },
+                helpText = stringResource(R.string.settings_help_overlay_scale),
+                onResetToDefault = { update(current.copy(overlayScale = base.overlayScale)) }
+            )
+            SliderRow(
+                title = stringResource(R.string.settings_overlay_opacity),
+                value = current.overlayOpacity.toFloat(),
+                valueLabel = "${current.overlayOpacity}%",
+                range = AppPreferences.OVERLAY_OPACITY_MIN.toFloat()..AppPreferences.OVERLAY_OPACITY_MAX.toFloat(),
+                steps = AppPreferences.OVERLAY_OPACITY_MAX - AppPreferences.OVERLAY_OPACITY_MIN - 1,
+                onValueChange = { update(current.copy(overlayOpacity = it.roundToInt())) },
+                valueLabelForValue = { "${it.roundToInt()}%" },
+                helpText = stringResource(R.string.settings_help_overlay_opacity),
+                onResetToDefault = { update(current.copy(overlayOpacity = base.overlayOpacity)) }
+            )
+            // The on-screen sticks only exist on consoles with analog pads.
+            if (platform.supportsAnalogControlSettings()) {
+                SliderRow(
+                    title = stringResource(R.string.settings_left_stick_sensitivity),
+                    value = current.leftStickSensitivity.toFloat(),
+                    valueLabel = "${current.leftStickSensitivity}%",
+                    range = PerGameInterfaceSettings.STICK_SENSITIVITY_MIN.toFloat()..PerGameInterfaceSettings.STICK_SENSITIVITY_MAX.toFloat(),
+                    steps = PerGameInterfaceSettings.STICK_SENSITIVITY_MAX - PerGameInterfaceSettings.STICK_SENSITIVITY_MIN - 1,
+                    onValueChange = { update(current.copy(leftStickSensitivity = it.roundToInt())) },
+                    valueLabelForValue = { "${it.roundToInt()}%" },
+                    helpText = stringResource(R.string.settings_help_left_stick_sensitivity),
+                    onResetToDefault = { update(current.copy(leftStickSensitivity = base.leftStickSensitivity)) }
+                )
+                SliderRow(
+                    title = stringResource(R.string.settings_right_stick_sensitivity),
+                    value = current.rightStickSensitivity.toFloat(),
+                    valueLabel = "${current.rightStickSensitivity}%",
+                    range = PerGameInterfaceSettings.STICK_SENSITIVITY_MIN.toFloat()..PerGameInterfaceSettings.STICK_SENSITIVITY_MAX.toFloat(),
+                    steps = PerGameInterfaceSettings.STICK_SENSITIVITY_MAX - PerGameInterfaceSettings.STICK_SENSITIVITY_MIN - 1,
+                    onValueChange = { update(current.copy(rightStickSensitivity = it.roundToInt())) },
+                    valueLabelForValue = { "${it.roundToInt()}%" },
+                    helpText = stringResource(R.string.settings_help_right_stick_sensitivity),
+                    onResetToDefault = { update(current.copy(rightStickSensitivity = base.rightStickSensitivity)) }
+                )
+                ToggleRow(
+                    title = stringResource(R.string.settings_invert_left_stick),
+                    checked = current.invertLeftStick,
+                    onCheckedChange = { update(current.copy(invertLeftStick = it)) },
+                    helpText = stringResource(R.string.settings_help_invert_left_stick),
+                    onResetToDefault = { update(current.copy(invertLeftStick = base.invertLeftStick)) }
+                )
+                ToggleRow(
+                    title = stringResource(R.string.settings_invert_left_stick_horizontal),
+                    checked = current.invertLeftStickHorizontal,
+                    onCheckedChange = { update(current.copy(invertLeftStickHorizontal = it)) },
+                    helpText = stringResource(R.string.settings_help_invert_left_stick_horizontal),
+                    onResetToDefault = { update(current.copy(invertLeftStickHorizontal = base.invertLeftStickHorizontal)) }
+                )
+                ToggleRow(
+                    title = stringResource(R.string.settings_invert_right_stick),
+                    checked = current.invertRightStick,
+                    onCheckedChange = { update(current.copy(invertRightStick = it)) },
+                    helpText = stringResource(R.string.settings_help_invert_right_stick),
+                    onResetToDefault = { update(current.copy(invertRightStick = base.invertRightStick)) }
+                )
+                ToggleRow(
+                    title = stringResource(R.string.settings_invert_right_stick_horizontal),
+                    checked = current.invertRightStickHorizontal,
+                    onCheckedChange = { update(current.copy(invertRightStickHorizontal = it)) },
+                    helpText = stringResource(R.string.settings_help_invert_right_stick_horizontal),
+                    onResetToDefault = { update(current.copy(invertRightStickHorizontal = base.invertRightStickHorizontal)) }
+                )
+            }
+        }
+        PerGameInterfaceGroup.StatusOverlay -> {
+            SelectionRow(
+                title = stringResource(R.string.settings_fps_overlay_position),
+                options = listOf(
+                    AppPreferences.FPS_OVERLAY_CORNER_TOP_LEFT to stringResource(R.string.settings_fps_overlay_corner_top_left),
+                    AppPreferences.FPS_OVERLAY_CORNER_TOP_RIGHT to stringResource(R.string.settings_fps_overlay_corner_top_right),
+                    AppPreferences.FPS_OVERLAY_CORNER_BOTTOM_LEFT to stringResource(R.string.settings_fps_overlay_corner_bottom_left),
+                    AppPreferences.FPS_OVERLAY_CORNER_BOTTOM_RIGHT to stringResource(R.string.settings_fps_overlay_corner_bottom_right)
+                ),
+                selectedValue = current.fpsOverlayCorner,
+                onSelected = { update(current.copy(fpsOverlayCorner = it)) },
+                onResetToDefault = { update(current.copy(fpsOverlayCorner = base.fpsOverlayCorner)) }
+            )
+            SliderRow(
+                title = stringResource(R.string.settings_fps_overlay_scale),
+                value = current.fpsOverlayScale.toFloat(),
+                valueLabel = "${current.fpsOverlayScale}%",
+                range = AppPreferences.MIN_FPS_OVERLAY_SCALE.toFloat()..AppPreferences.MAX_FPS_OVERLAY_SCALE.toFloat(),
+                steps = AppPreferences.MAX_FPS_OVERLAY_SCALE - AppPreferences.MIN_FPS_OVERLAY_SCALE - 1,
+                onValueChange = { update(current.copy(fpsOverlayScale = it.roundToInt())) },
+                valueLabelForValue = { "${it.roundToInt()}%" },
+                helpText = stringResource(R.string.settings_help_fps_overlay_scale),
+                onResetToDefault = { update(current.copy(fpsOverlayScale = base.fpsOverlayScale)) }
+            )
+            BitmaskSelectionRow(
+                title = stringResource(R.string.settings_fps_overlay_metrics),
+                options = managerFpsOverlayMetricOptions(),
+                selectedMask = current.fpsOverlayMetrics,
+                onToggle = { metric -> update(current.copy(fpsOverlayMetrics = current.fpsOverlayMetrics xor metric)) },
+                helpText = stringResource(R.string.settings_help_fps_overlay_metrics),
+                onResetToDefault = { update(current.copy(fpsOverlayMetrics = base.fpsOverlayMetrics)) }
+            )
+        }
+        PerGameInterfaceGroup.Session -> {
+            ToggleRow(
+                title = stringResource(R.string.settings_keep_screen_on),
+                checked = current.keepScreenOn,
+                onCheckedChange = { update(current.copy(keepScreenOn = it)) },
+                helpText = stringResource(R.string.settings_help_keep_screen_on),
+                onResetToDefault = { update(current.copy(keepScreenOn = base.keepScreenOn)) }
+            )
+            ToggleRow(
+                title = stringResource(R.string.emulation_auto_save_title),
+                checked = current.autoSaveEnabled,
+                onCheckedChange = { update(current.copy(autoSaveEnabled = it)) },
+                helpText = stringResource(R.string.emulation_help_auto_save),
+                onResetToDefault = { update(current.copy(autoSaveEnabled = base.autoSaveEnabled)) }
+            )
+            if (current.autoSaveEnabled) {
+                val minutesSuffix = stringResource(R.string.emulation_auto_save_interval_suffix)
+                SliderRow(
+                    title = stringResource(R.string.emulation_auto_save_interval_label),
+                    value = current.autoSaveIntervalMinutes.toFloat(),
+                    valueLabel = "${current.autoSaveIntervalMinutes} $minutesSuffix",
+                    range = PerGameInterfaceSettings.AUTO_SAVE_INTERVAL_MIN.toFloat()..PerGameInterfaceSettings.AUTO_SAVE_INTERVAL_MAX.toFloat(),
+                    steps = PerGameInterfaceSettings.AUTO_SAVE_INTERVAL_MAX - PerGameInterfaceSettings.AUTO_SAVE_INTERVAL_MIN - 1,
+                    onValueChange = { update(current.copy(autoSaveIntervalMinutes = it.roundToInt())) },
+                    valueLabelForValue = { "${it.roundToInt()} $minutesSuffix" },
+                    helpText = stringResource(R.string.emulation_help_auto_save_interval),
+                    onResetToDefault = { update(current.copy(autoSaveIntervalMinutes = base.autoSaveIntervalMinutes)) }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun managerFpsOverlayMetricOptions(): List<Pair<Int, String>> = listOf(
+    PerformanceOverlayMetrics.VERSION to stringResource(R.string.settings_fps_metric_version),
+    PerformanceOverlayMetrics.FPS to stringResource(R.string.settings_fps_metric_fps),
+    PerformanceOverlayMetrics.SPEED to stringResource(R.string.settings_fps_metric_speed),
+    PerformanceOverlayMetrics.RENDERER to stringResource(R.string.settings_fps_metric_renderer),
+    PerformanceOverlayMetrics.FRAME_TIME to stringResource(R.string.settings_fps_metric_frame_time),
+    PerformanceOverlayMetrics.RESOLUTION to stringResource(R.string.settings_fps_metric_resolution),
+    PerformanceOverlayMetrics.HOST_CPU to stringResource(R.string.settings_fps_metric_host_cpu),
+    PerformanceOverlayMetrics.AUDIO to stringResource(R.string.settings_fps_metric_audio)
+)
 
 @Composable
 private fun EditorSection(
@@ -1658,6 +1941,73 @@ private fun SelectionRow(
                     shape = neonChipShape(),
                     selected = selectedValue == value,
                     onClick = { onSelected(value) },
+                    interactionSource = optionInteractionSource,
+                    colors = premiumFilterChipColors(),
+                    label = { Text(label) }
+                )
+            }
+        }
+    }
+}
+
+/** [SelectionRow] for bit flags: every chip toggles its own bit. */
+@Composable
+private fun BitmaskSelectionRow(
+    title: String,
+    options: List<Pair<Int, String>>,
+    selectedMask: Int,
+    onToggle: (Int) -> Unit,
+    helpText: String? = null,
+    onResetToDefault: (() -> Unit)? = null
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val context = LocalContext.current
+    val resetToast = stringResource(R.string.settings_reset_to_default_toast)
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(
+            modifier = Modifier.combinedClickable(
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = {},
+                onLongClick = onResetToDefault?.let {
+                    {
+                        it()
+                        Toast.makeText(context, resetToast, Toast.LENGTH_SHORT).show()
+                    }
+                }
+            ),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f)
+            )
+            helpText?.let {
+                SettingHelpButton(title = title, description = it)
+            }
+        }
+        FadingLazyRow(
+            modifier = Modifier
+                .fillMaxWidth()
+                .sectionContentFullBleed(GameSettingsSectionContentPadding)
+                .tvFocusGroup(),
+            contentPadding = PaddingValues(horizontal = GameSettingsSectionContentPadding),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items(options, key = { it.first }) { (value, label) ->
+                val optionInteractionSource = remember { MutableInteractionSource() }
+                FilterChip(
+                    modifier = Modifier.tvGamepadFocusableCard(
+                        shape = neonShape(16.dp),
+                        interactionSource = optionInteractionSource,
+                        addFocusTarget = false
+                    ),
+                    shape = neonChipShape(),
+                    selected = selectedMask and value != 0,
+                    onClick = { onToggle(value) },
                     interactionSource = optionInteractionSource,
                     colors = premiumFilterChipColors(),
                     label = { Text(label) }
@@ -1933,6 +2283,15 @@ private fun SettingsSnapshot.toPerGameSettings(game: GameItem): PerGameSettings 
         gamepadRightStickUpToR2 = gamepadRightStickUpToR2,
         gamepadRightStickDownToL2 = gamepadRightStickDownToL2,
         gamepadButtonHaptics = gamepadButtonHaptics,
+        gamepadStickDeadzone = gamepadStickDeadzone,
+        gamepadLeftStickSensitivity = gamepadLeftStickSensitivity,
+        gamepadRightStickSensitivity = gamepadRightStickSensitivity,
+        gamepadLeftStickNegativeDeadzone = gamepadLeftStickNegativeDeadzone,
+        gamepadRightStickNegativeDeadzone = gamepadRightStickNegativeDeadzone,
+        gamepadLeftStickAntiDeadzone = gamepadLeftStickAntiDeadzone,
+        gamepadRightStickAntiDeadzone = gamepadRightStickAntiDeadzone,
+        gamepadLeftStickCurve = gamepadLeftStickCurve,
+        gamepadRightStickCurve = gamepadRightStickCurve,
         pressureModifierAmount = pressureModifierAmount,
         audioVolume = audioVolume,
         audioMuted = audioMuted,
@@ -1948,9 +2307,14 @@ private fun SettingsSnapshot.toPerGameSettings(game: GameItem): PerGameSettings 
 }
 
 internal fun PerGameSettings.resolveAgainst(defaultProfile: PerGameSettings): PerGameSettings {
-    val keys = providedKeys ?: return copy(providedKeys = null)
+    // Interface overrides are always sparse, whatever the profile's own providedKeys say.
+    val effectiveInterface = interfaceSettings
+        ?.resolveAgainst(defaultProfile.interfaceSettings ?: PerGameInterfaceSettings())
+        ?: defaultProfile.interfaceSettings
+    val keys = providedKeys ?: return copy(interfaceSettings = effectiveInterface, providedKeys = null)
     fun <T> pick(key: String, current: T, fallback: T): T = if (key in keys) current else fallback
     return defaultProfile.copy(
+        interfaceSettings = effectiveInterface,
         gameKey = gameKey,
         gameTitle = gameTitle,
         gameSerial = gameSerial,
@@ -1996,6 +2360,15 @@ internal fun PerGameSettings.resolveAgainst(defaultProfile: PerGameSettings): Pe
         gamepadRightStickUpToR2 = pick("gamepadRightStickUpToR2", gamepadRightStickUpToR2, defaultProfile.gamepadRightStickUpToR2),
         gamepadRightStickDownToL2 = pick("gamepadRightStickDownToL2", gamepadRightStickDownToL2, defaultProfile.gamepadRightStickDownToL2),
         gamepadButtonHaptics = pick("gamepadButtonHaptics", gamepadButtonHaptics, defaultProfile.gamepadButtonHaptics),
+        gamepadStickDeadzone = pick("gamepadStickDeadzone", gamepadStickDeadzone, defaultProfile.gamepadStickDeadzone),
+        gamepadLeftStickSensitivity = pick("gamepadLeftStickSensitivity", gamepadLeftStickSensitivity, defaultProfile.gamepadLeftStickSensitivity),
+        gamepadRightStickSensitivity = pick("gamepadRightStickSensitivity", gamepadRightStickSensitivity, defaultProfile.gamepadRightStickSensitivity),
+        gamepadLeftStickNegativeDeadzone = pick("gamepadLeftStickNegativeDeadzone", gamepadLeftStickNegativeDeadzone, defaultProfile.gamepadLeftStickNegativeDeadzone),
+        gamepadRightStickNegativeDeadzone = pick("gamepadRightStickNegativeDeadzone", gamepadRightStickNegativeDeadzone, defaultProfile.gamepadRightStickNegativeDeadzone),
+        gamepadLeftStickAntiDeadzone = pick("gamepadLeftStickAntiDeadzone", gamepadLeftStickAntiDeadzone, defaultProfile.gamepadLeftStickAntiDeadzone),
+        gamepadRightStickAntiDeadzone = pick("gamepadRightStickAntiDeadzone", gamepadRightStickAntiDeadzone, defaultProfile.gamepadRightStickAntiDeadzone),
+        gamepadLeftStickCurve = pick("gamepadLeftStickCurve", gamepadLeftStickCurve, defaultProfile.gamepadLeftStickCurve),
+        gamepadRightStickCurve = pick("gamepadRightStickCurve", gamepadRightStickCurve, defaultProfile.gamepadRightStickCurve),
         pressureModifierAmount = pick("pressureModifierAmount", pressureModifierAmount, defaultProfile.pressureModifierAmount),
         autoSaveOnExit = pick("autoSaveOnExit", autoSaveOnExit, defaultProfile.autoSaveOnExit),
         autoLoadOnStart = pick("autoLoadOnStart", autoLoadOnStart, defaultProfile.autoLoadOnStart),

@@ -46,6 +46,23 @@
     <string name="detail_igdb_source_note">يتم توفير وصف اللعبة والبيانات الوصفية في هذه الشاشة عبر واجهة IGDB API.</string>
     <string name="detail_screenshots">لقطات الشاشة</string>
     <string name="detail_videos">مقاطع الفيديو</string>
+    <string name="detail_comments">تعليقات المجتمع</string>
+    <string name="detail_comments_empty">لا توجد تعليقات لهذه اللعبة حتى الآن.</string>
+    <string name="detail_comments_sign_in_hint">سجّل الدخول لتقييم اللعبة وترك تعليق.</string>
+    <string name="detail_comments_players_rating">تقييم اللاعبين</string>
+    <string name="detail_comments_rating_count">التقييمات: %1$d</string>
+    <string name="detail_comments_your_rating">تقييمك</string>
+    <string name="detail_comments_rating_1">سيئ</string>
+    <string name="detail_comments_rating_2">مقبول</string>
+    <string name="detail_comments_rating_3">جيد</string>
+    <string name="detail_comments_rating_4">جيد جدًا</string>
+    <string name="detail_comments_rating_5">ممتاز</string>
+    <string name="detail_comments_error">التعليقات غير متاحة مؤقتًا.</string>
+    <string name="detail_comments_load_more">تحميل 3 إضافية</string>
+    <string name="detail_comment_placeholder">اكتب تعليقًا</string>
+    <string name="detail_comment_post">نشر التعليق</string>
+    <string name="detail_comment_device">الجهاز</string>
+    <string name="detail_comment_unknown_user">لاعب</string>
     <string name="detail_show_more">عرض المزيد</string>
     <string name="detail_show_less">عرض أقل</string>
     <string name="detail_no_data_title">لا توجد تفاصيل متاحة</string>
@@ -251,6 +268,10 @@
     <string name="settings_help_left_stick_sensitivity">يضبط مدى سرعة وصول عصا اللمس اليسرى إلى إدخال حركة أقوى. القيم الأعلى تتفاعل بشكل أسرع، بينما تجعل القيم الأقل تصحيحات الحركة الصغيرة أسهل.</string>
     <string name="settings_help_right_stick_sensitivity">يضبط مدى سرعة وصول عصا اللمس اليمنى إلى إدخال أقوى. تجعل القيم الأعلى حركة الكاميرا أو التصويب تتفاعل بشكل أسرع، بينما تمنحك القيم الأقل تحكمًا أدق.</string>
     <string name="settings_help_gamepad_stick_deadzone">يتجاهل حركات العصا الفعلية الصغيرة بالقرب من المركز. ارفعه إذا انحرفت وحدة التحكم الخاصة بك من تلقاء نفسها؛ ابقه أقل إذا كنت تريد استجابة أسرع حول المركز.</string>
+    <string name="settings_help_gamepad_external_player_one">اترك هذا الخيار مفعلاً عند توصيل الجهاز المحمول بالتلفاز: تصبح وحدة تحكم Bluetooth أو USB الخارجية هي اللاعب 1 تلقائياً، بينما تنتقل عناصر التحكم المدمجة إلى اللاعب 2. عطّله إذا أردت أن تبقى عناصر التحكم المدمجة هي اللاعب 1 في اللعب الجماعي المحلي.</string>
+    <string name="settings_help_gamepad_stick_negative_deadzone" formatted="false">يوسّع حركات العصا الصغيرة قبل تطبيق المنطقة الميتة، فتخرج العصا من المنطقة الميتة أبكر ويستجيب التوجيه أو التصويب أسرع. ارفعه إذا كانت اللعبة أو وحدة التحكم لديها منطقة ميتة كبيرة مدمجة؛ 0% يحافظ على الاستجابة القياسية.</string>
+    <string name="settings_help_gamepad_stick_anti_deadzone" formatted="false">يحدد أصغر قيمة تُرسل بمجرد خروج العصا من المنطقة الميتة. ارفعه للألعاب التي تتجاهل منطقتها الميتة الإمالات الخفيفة، ليبدأ الحركة فورًا بدلًا من التأخر. 0% يعني إيقاف.</string>
+    <string name="settings_help_gamepad_stick_curve" formatted="false">يحدد مدى سرعة ارتفاع خرج العصا مع مقدار الحركة. 100% خطي؛ فوق 100% يمنح تحكمًا أدق قرب المركز للتوجيه أو التصويب الدقيق، وتحت 100% يستجيب أسرع للإمالات الصغيرة.</string>
     <string name="settings_help_gamepad_left_stick_sensitivity">يضبط مدى قوة استجابة العصا اليسرى الفعلية بعد معالجة المنطقة الميتة. تصل القيم الأعلى إلى الحركة الكاملة بشكل أسرع، بينما تجعل القيم الأقل الحركة الدقيقة أسهل.</string>
     <string name="settings_help_gamepad_right_stick_sensitivity">يضبط مدى قوة استجابة العصا اليمنى الفعلية بعد معالجة المنطقة الميتة. تجعل القيم الأعلى حركة الكاميرا أو التصويب تتفاعل بشكل أسرع، بينما تمنحك القيم الأقل تحكمًا أدق.</string>
     <string name="settings_help_hide_overlay_on_gamepad">يخفي طبقة اللمس كلما كانت وحدة تحكم فعلية نشطة. هذا يجعل الشاشة أنظف، ولكن أوقفه إذا كنت لا تزال تريد توفر أزرار اللمس أثناء توصيل وحدة التحكم.</string>
@@ -288,6 +309,14 @@
     <string name="settings_gamepad_stick_deadzone">المنطقة الميتة للعصا</string>
     <string name="settings_gamepad_left_stick_sensitivity">حساسية العصا اليسرى</string>
     <string name="settings_gamepad_right_stick_sensitivity">حساسية العصا اليمنى</string>
+    <string name="settings_gamepad_external_player_one">تفضيل وحدة التحكم الخارجية للاعب 1</string>
+    <string name="settings_gamepad_external_player_one_desc">تعيين وحدة تحكم Bluetooth أو USB للاعب 1 قبل عناصر التحكم المدمجة في الجهاز المحمول</string>
+    <string name="settings_gamepad_left_stick_negative_deadzone">المنطقة الميتة السلبية للعصا اليسرى</string>
+    <string name="settings_gamepad_left_stick_anti_deadzone">المنطقة الميتة المضادة للعصا اليسرى</string>
+    <string name="settings_gamepad_left_stick_curve">منحنى العصا اليسرى</string>
+    <string name="settings_gamepad_right_stick_negative_deadzone">المنطقة الميتة السلبية للعصا اليمنى</string>
+    <string name="settings_gamepad_right_stick_anti_deadzone">المنطقة الميتة المضادة للعصا اليمنى</string>
+    <string name="settings_gamepad_right_stick_curve">منحنى العصا اليمنى</string>
     <string name="settings_gamepad_mode">وضع وحدة التحكم المفردة</string>
     <string name="settings_gamepad_mode_desc">اختر ما إذا كانت وحدة تحكم واحدة متصلة تستبدل عناصر التحكم باللمس أو تعمل جنبًا إلى جنب معها.</string>
     <string name="settings_gamepad_mode_replace_touch">استبدال اللمس</string>
@@ -435,6 +464,8 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="catalog_empty_title">لم يتم العثور على تطابقات</string>
     <string name="catalog_empty_body">جرب اسم لعبة مختلفًا أو عبارة بحث أقصر.</string>
     <string name="formats_title">الصيغ المدعومة</string>
+    <string name="formats_overview_title">صيغ الألعاب</string>
+    <string name="formats_overview_body">يشغّل EmuCoreH ألعاب Sega، من Dreamcast ولوحات الآركيد إلى Saturn وMega Drive والأجهزة المحمولة. هذه هي الملفات التي يمكنه فتحها.</string>
     <string name="formats_converter_unavailable">تحويل صورة القرص إلى CHD غير متاح في هذا الإصدار.</string>
     <string name="formats_converter_success_title">اكتمل التحويل</string>
     <string name="formats_converter_failed_title">فشل التحويل</string>

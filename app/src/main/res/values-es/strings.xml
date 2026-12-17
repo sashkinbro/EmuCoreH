@@ -36,6 +36,23 @@
     <string name="detail_overview">Resumen</string>
     <string name="detail_screenshots">Capturas de pantalla</string>
     <string name="detail_videos">Videos</string>
+    <string name="detail_comments">Comentarios de la comunidad</string>
+    <string name="detail_comments_empty">Aún no hay comentarios para este juego.</string>
+    <string name="detail_comments_sign_in_hint">Inicia sesión para valorar el juego y dejar un comentario.</string>
+    <string name="detail_comments_players_rating">Valoración de los jugadores</string>
+    <string name="detail_comments_rating_count">Valoraciones: %1$d</string>
+    <string name="detail_comments_your_rating">Tu valoración</string>
+    <string name="detail_comments_rating_1">Malo</string>
+    <string name="detail_comments_rating_2">Regular</string>
+    <string name="detail_comments_rating_3">Bueno</string>
+    <string name="detail_comments_rating_4">Muy bueno</string>
+    <string name="detail_comments_rating_5">Excelente</string>
+    <string name="detail_comments_error">Los comentarios no están disponibles temporalmente.</string>
+    <string name="detail_comments_load_more">Cargar 3 más</string>
+    <string name="detail_comment_placeholder">Escribe un comentario</string>
+    <string name="detail_comment_post">Publicar comentario</string>
+    <string name="detail_comment_device">Dispositivo</string>
+    <string name="detail_comment_unknown_user">Jugador</string>
     <string name="detail_show_more">Mostrar más</string>
     <string name="detail_show_less">Mostrar menos</string>
     <string name="detail_no_data_title">Sin detalles disponibles</string>
@@ -290,6 +307,8 @@
     <string name="catalog_empty_title">No se encontraron coincidencias</string>
     <string name="catalog_empty_body">Prueba con un nombre de juego diferente o una frase de búsqueda más corta.</string>
     <string name="formats_title">Formatos compatibles</string>
+    <string name="formats_overview_title">Formatos de juego</string>
+    <string name="formats_overview_body">EmuCoreH ejecuta juegos de Sega, desde Dreamcast y placas arcade hasta Saturn, Mega Drive y las portátiles. Estos son los archivos que puede abrir.</string>
     <string name="formats_converter_unavailable">La conversión de imágenes de disco a CHD no está disponible en esta compilación.</string>
     <string name="formats_converter_success_title">Conversión completada</string>
     <string name="formats_converter_failed_title">Conversión fallida</string>
@@ -440,6 +459,10 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_help_left_stick_sensitivity">Ajusta la rapidez con la que el stick táctil izquierdo alcanza una entrada de movimiento más fuerte. Los valores más altos reaccionan más rápido, mientras que los valores más bajos facilitan las pequeñas correcciones de movimiento.</string>
     <string name="settings_help_right_stick_sensitivity">Ajusta la rapidez con la que el stick táctil derecho alcanza una entrada más fuerte. Los valores más altos hacen que los cambios de cámara o puntería reaccionen más rápido, mientras que los valores más bajos te dan un control más preciso.</string>
     <string name="settings_help_gamepad_stick_deadzone">Ignora los pequeños movimientos físicos del stick cerca del centro. Auméntalo si tu mando se desvía solo (drift); mantenlo más bajo si quieres una respuesta más rápida alrededor del centro.</string>
+    <string name="settings_help_gamepad_external_player_one">Déjalo activado al conectar una consola portátil al televisor: el mando Bluetooth o USB externo se convierte automáticamente en el jugador 1 y los controles integrados pasan al jugador 2. Desactívalo si quieres que los controles integrados sigan siendo el jugador 1 en el multijugador local.</string>
+    <string name="settings_help_gamepad_stick_negative_deadzone" formatted="false">Amplía los movimientos pequeños del stick antes de aplicar la zona muerta, así el stick sale antes de ella y la dirección o la puntería reaccionan más pronto. Súbela si un juego o mando tiene una zona muerta grande propia; 0 % mantiene la respuesta estándar.</string>
+    <string name="settings_help_gamepad_stick_anti_deadzone" formatted="false">Define el valor más pequeño que se envía en cuanto el stick sale de la zona muerta. Súbela en juegos cuya propia zona muerta ignora inclinaciones suaves, para que el movimiento empiece de inmediato en vez de llegar tarde. 0 % está desactivado.</string>
+    <string name="settings_help_gamepad_stick_curve" formatted="false">Define con qué rapidez aumenta la salida del stick según el recorrido. 100 % es lineal; por encima de 100 % da un control más fino cerca del centro para dirigir o apuntar con precisión, y por debajo reacciona antes a inclinaciones pequeñas.</string>
     <string name="settings_help_gamepad_left_stick_sensitivity">Ajusta la fuerza con la que responde el stick físico izquierdo después del procesamiento de la zona muerta. Los valores más altos alcanzan el movimiento completo más rápido, mientras que los valores más bajos facilitan el movimiento preciso.</string>
     <string name="settings_help_gamepad_right_stick_sensitivity">Ajusta la fuerza con la que responde el stick físico derecho después del procesamiento de la zona muerta. Los valores más altos hacen que el movimiento de la cámara o la puntería reaccionen más rápido, mientras que los valores más bajos te dan un control más preciso.</string>
     <string name="settings_left_stick_sensitivity">Sensibilidad del stick izquierdo</string>
@@ -450,6 +473,14 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_gamepad_stick_deadzone">Zona muerta del stick</string>
     <string name="settings_gamepad_left_stick_sensitivity">Sensibilidad del stick izquierdo</string>
     <string name="settings_gamepad_right_stick_sensitivity">Sensibilidad del stick derecho</string>
+    <string name="settings_gamepad_external_player_one">Preferir mando externo para el jugador 1</string>
+    <string name="settings_gamepad_external_player_one_desc">Asignar un mando Bluetooth o USB al jugador 1 antes que los controles integrados de la consola portátil</string>
+    <string name="settings_gamepad_left_stick_negative_deadzone">Zona muerta negativa del stick izquierdo</string>
+    <string name="settings_gamepad_left_stick_anti_deadzone">Antizona muerta del stick izquierdo</string>
+    <string name="settings_gamepad_left_stick_curve">Curva del stick izquierdo</string>
+    <string name="settings_gamepad_right_stick_negative_deadzone">Zona muerta negativa del stick derecho</string>
+    <string name="settings_gamepad_right_stick_anti_deadzone">Antizona muerta del stick derecho</string>
+    <string name="settings_gamepad_right_stick_curve">Curva del stick derecho</string>
     <string name="settings_help_gamepad_mode">Elige cómo debe interactuar un único mando físico con los controles táctiles. \"Reemplazar táctil\" hace que un mando asuma el Jugador 1 inmediatamente, mientras que \"Táctil + Mando\" mantiene lo táctil en el Jugador 1 y mueve el único mando al Jugador 2. Si se conectan dos mandos físicos al mismo tiempo, siempre se convierten en el Jugador 1 y el Jugador 2.</string>
     <string name="settings_gamepad_mode">Modo de un solo mando</string>
     <string name="settings_gamepad_mode_desc">Elige si un mando conectado reemplaza los controles táctiles o funciona junto a ellos.</string>

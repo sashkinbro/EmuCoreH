@@ -49,6 +49,23 @@
     <string name="detail_igdb_source_note">توضیحات بازی و متادیتا در این صفحه از طریق IGDB API ارائه می‌شوند.</string>
     <string name="detail_screenshots">اسکرین‌شات‌ها</string>
     <string name="detail_videos">ویدیوها</string>
+    <string name="detail_comments">نظرات جامعه</string>
+    <string name="detail_comments_empty">هنوز نظری برای این بازی ثبت نشده است.</string>
+    <string name="detail_comments_sign_in_hint">برای امتیاز دادن به بازی و نوشتن نظر وارد شوید.</string>
+    <string name="detail_comments_players_rating">امتیاز بازیکنان</string>
+    <string name="detail_comments_rating_count">امتیازها: %1$d</string>
+    <string name="detail_comments_your_rating">امتیاز شما</string>
+    <string name="detail_comments_rating_1">ضعیف</string>
+    <string name="detail_comments_rating_2">متوسط رو به پایین</string>
+    <string name="detail_comments_rating_3">خوب</string>
+    <string name="detail_comments_rating_4">خیلی خوب</string>
+    <string name="detail_comments_rating_5">عالی</string>
+    <string name="detail_comments_error">نظرات موقتاً در دسترس نیستند.</string>
+    <string name="detail_comments_load_more">بارگذاری ۳ مورد دیگر</string>
+    <string name="detail_comment_placeholder">نظری بنویسید</string>
+    <string name="detail_comment_post">ارسال نظر</string>
+    <string name="detail_comment_device">دستگاه</string>
+    <string name="detail_comment_unknown_user">بازیکن</string>
     <string name="detail_show_more">نمایش بیشتر</string>
     <string name="detail_show_less">نمایش کمتر</string>
     <string name="detail_no_data_title">جزئیاتی در دسترس نیست</string>
@@ -308,6 +325,10 @@
     <string name="settings_help_invert_left_stick_horizontal">محور افقی را برای استیک آنالوگ چپ معکوس می‌کند.</string>
     <string name="settings_help_invert_right_stick_horizontal">محور افقی را برای استیک آنالوگ راست معکوس می‌کند.</string>
     <string name="settings_help_gamepad_stick_deadzone">حرکات فیزیکی کوچک استیک در نزدیکی مرکز را نادیده می‌گیرد.</string>
+    <string name="settings_help_gamepad_external_player_one">هنگام اتصال دستگاه دستی به تلویزیون این گزینه را روشن نگه دارید: کنترلر خارجی Bluetooth یا USB به‌طور خودکار بازیکن ۱ می‌شود و کنترل‌های داخلی به بازیکن ۲ منتقل می‌شوند. اگر می‌خواهید در بازی چندنفره محلی کنترل‌های داخلی بازیکن ۱ باقی بمانند، آن را خاموش کنید.</string>
+    <string name="settings_help_gamepad_stick_negative_deadzone" formatted="false">حرکات کوچک استیک را پیش از اعمال نقطه کور گسترش می‌دهد تا استیک زودتر از نقطه کور خارج شود و فرمان یا نشانه‌گیری سریع‌تر واکنش دهد. اگر بازی یا دسته نقطه کور داخلی بزرگی دارد آن را افزایش دهید؛ ۰٪ پاسخ استاندارد را حفظ می‌کند.</string>
+    <string name="settings_help_gamepad_stick_anti_deadzone" formatted="false">کمترین مقداری را تعیین می‌کند که پس از خروج استیک از نقطه کور ارسال می‌شود. برای بازی‌هایی که نقطه کور خودشان شیب‌های ملایم را نادیده می‌گیرد آن را افزایش دهید تا حرکت بی‌درنگ شروع شود. ۰٪ خاموش است.</string>
+    <string name="settings_help_gamepad_stick_curve" formatted="false">تعیین می‌کند خروجی استیک با حرکت چقدر سریع بالا برود. ۱۰۰٪ خطی است؛ بالای ۱۰۰٪ کنترل دقیق‌تر نزدیک مرکز برای فرمان یا نشانه‌گیری فراهم می‌کند و زیر ۱۰۰٪ به شیب‌های کوچک سریع‌تر واکنش می‌دهد.</string>
     <string name="settings_help_gamepad_left_stick_sensitivity">تنظیم می‌کند که استیک چپ فیزیکی چقدر قوی پاسخ می‌دهد.</string>
     <string name="settings_help_gamepad_right_stick_sensitivity">تنظیم می‌کند که استیک راست فیزیکی چقدر قوی پاسخ می‌دهد.</string>
     <string name="settings_help_hide_overlay_on_gamepad">هر زمان که یک کنترلر فیزیکی فعال باشد، روکش لمسی را مخفی می‌کند.</string>
@@ -388,6 +409,14 @@
     <string name="settings_gamepad_stick_deadzone">نقطه کور استیک (Deadzone)</string>
     <string name="settings_gamepad_left_stick_sensitivity">حساسیت استیک چپ</string>
     <string name="settings_gamepad_right_stick_sensitivity">حساسیت استیک راست</string>
+    <string name="settings_gamepad_external_player_one">اولویت کنترلر خارجی برای بازیکن ۱</string>
+    <string name="settings_gamepad_external_player_one_desc">اختصاص کنترلر Bluetooth یا USB به بازیکن ۱ پیش از کنترل‌های داخلی دستگاه دستی</string>
+    <string name="settings_gamepad_left_stick_negative_deadzone">نقطه کور منفی استیک چپ</string>
+    <string name="settings_gamepad_left_stick_anti_deadzone">نقطه کور معکوس استیک چپ</string>
+    <string name="settings_gamepad_left_stick_curve">منحنی استیک چپ</string>
+    <string name="settings_gamepad_right_stick_negative_deadzone">نقطه کور منفی استیک راست</string>
+    <string name="settings_gamepad_right_stick_anti_deadzone">نقطه کور معکوس استیک راست</string>
+    <string name="settings_gamepad_right_stick_curve">منحنی استیک راست</string>
     <string name="settings_gamepad_mode">حالت گیم‌پد تک</string>
     <string name="settings_gamepad_mode_desc">انتخاب کنید که آیا یک گیم‌پد متصل جایگزین کنترل‌های لمسی شود یا در کنار آن‌ها کار کند.</string>
     <string name="settings_gamepad_mode_replace_touch">جایگزینی لمس</string>
@@ -545,6 +574,8 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="catalog_empty_title">هیچ مطابقتی یافت نشد</string>
     <string name="catalog_empty_body">یک نام بازی متفاوت یا یک عبارت جستجوی کوتاه‌تر را امتحان کنید.</string>
     <string name="formats_title">فرمت‌های پشتیبانی شده</string>
+    <string name="formats_overview_title">فرمت‌های بازی</string>
+    <string name="formats_overview_body">EmuCoreH بازی‌های Sega را اجرا می‌کند؛ از Dreamcast و بردهای آرکید تا Saturn، Mega Drive و کنسول‌های دستی. این‌ها فایل‌هایی هستند که می‌تواند باز کند.</string>
     <string name="formats_converter_unavailable">تبدیل تصویر دیسک به CHD در این نسخه در دسترس نیست.</string>
     <string name="formats_converter_success_title">تبدیل کامل شد</string>
     <string name="formats_converter_failed_title">تبدیل ناموفق بود</string>

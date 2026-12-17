@@ -36,6 +36,23 @@
     <string name="detail_overview">Übersicht</string>
     <string name="detail_screenshots">Screenshots</string>
     <string name="detail_videos">Videos</string>
+    <string name="detail_comments">Community-Kommentare</string>
+    <string name="detail_comments_empty">Noch keine Kommentare für dieses Spiel.</string>
+    <string name="detail_comments_sign_in_hint">Melde dich an, um das Spiel zu bewerten und einen Kommentar zu schreiben.</string>
+    <string name="detail_comments_players_rating">Spielerbewertung</string>
+    <string name="detail_comments_rating_count">Bewertungen: %1$d</string>
+    <string name="detail_comments_your_rating">Deine Bewertung</string>
+    <string name="detail_comments_rating_1">Schlecht</string>
+    <string name="detail_comments_rating_2">Mäßig</string>
+    <string name="detail_comments_rating_3">Gut</string>
+    <string name="detail_comments_rating_4">Sehr gut</string>
+    <string name="detail_comments_rating_5">Hervorragend</string>
+    <string name="detail_comments_error">Kommentare sind vorübergehend nicht verfügbar.</string>
+    <string name="detail_comments_load_more">3 weitere laden</string>
+    <string name="detail_comment_placeholder">Schreibe einen Kommentar</string>
+    <string name="detail_comment_post">Kommentar posten</string>
+    <string name="detail_comment_device">Gerät</string>
+    <string name="detail_comment_unknown_user">Spieler</string>
     <string name="detail_show_more">Mehr anzeigen</string>
     <string name="detail_show_less">Weniger anzeigen</string>
     <string name="detail_no_data_title">Keine Details verfügbar</string>
@@ -290,6 +307,8 @@
     <string name="catalog_empty_title">Keine Treffer gefunden</string>
     <string name="catalog_empty_body">Versuche einen anderen Spielnamen oder einen kürzeren Suchbegriff.</string>
     <string name="formats_title">Unterstützte Formate</string>
+    <string name="formats_overview_title">Spieleformate</string>
+    <string name="formats_overview_body">EmuCoreH spielt Sega-Spiele, von Dreamcast und Arcade-Boards bis zu Saturn, Mega Drive und den Handhelds. Diese Dateien kann es öffnen.</string>
     <string name="formats_converter_unavailable">Die Konvertierung von Disc-Images in CHD ist in dieser Version nicht verfügbar.</string>
     <string name="formats_converter_success_title">Konvertierung abgeschlossen</string>
     <string name="formats_converter_failed_title">Konvertierung fehlgeschlagen</string>
@@ -440,6 +459,10 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_help_left_stick_sensitivity">Passt an, wie schnell der linke Touch-Stick eine stärkere Bewegungseingabe erreicht. Höhere Werte reagieren schneller, während niedrigere Werte kleine Bewegungskorrekturen erleichtern.</string>
     <string name="settings_help_right_stick_sensitivity">Passt an, wie schnell der rechte Touch-Stick eine stärkere Eingabe erreicht. Höhere Werte lassen Kamera- oder Zieländerungen schneller reagieren, während niedrigere Werte eine feinere Kontrolle ermöglichen.</string>
     <string name="settings_help_gamepad_stick_deadzone">Ignoriert kleine physische Stick-Bewegungen nahe der Mitte. Erhöhe den Wert, wenn dein Controller von alleine driftet; halte ihn niedriger, wenn du eine schnellere Reaktion um die Mitte herum wünschst.</string>
+    <string name="settings_help_gamepad_external_player_one">Beim Anschluss eines Handhelds an einen Fernseher aktiviert lassen: Ein externer Bluetooth- oder USB-Controller wird automatisch Spieler 1, während die integrierte Steuerung zu Spieler 2 wechselt. Deaktivieren, wenn die integrierte Steuerung im lokalen Mehrspielermodus Spieler 1 bleiben soll.</string>
+    <string name="settings_help_gamepad_stick_negative_deadzone" formatted="false">Erweitert kleine Stick-Bewegungen, bevor die Deadzone greift. Dadurch verlässt der Stick die Deadzone früher und Lenkung oder Zielen reagiert schneller. Erhöhe den Wert, wenn ein Spiel oder Controller eine große eigene Deadzone hat; 0% lässt die Standardreaktion.</string>
+    <string name="settings_help_gamepad_stick_anti_deadzone" formatted="false">Legt den kleinsten Wert fest, der gesendet wird, sobald der Stick die Deadzone verlässt. Erhöhe ihn für Spiele, deren eigene Deadzone sanfte Neigungen ignoriert, damit Bewegung sofort beginnt statt verspätet einzusetzen. 0% ist aus.</string>
+    <string name="settings_help_gamepad_stick_curve" formatted="false">Bestimmt, wie schnell der Stick-Ausgang mit dem Weg ansteigt. 100% ist linear; über 100% ermöglicht feinere Kontrolle nahe der Mitte für präzises Lenken oder Zielen, unter 100% reagiert bei kleinen Neigungen schneller.</string>
     <string name="settings_help_gamepad_left_stick_sensitivity">Passt an, wie stark der physische linke Stick nach der Deadzone-Verarbeitung reagiert. Höhere Werte erreichen die volle Bewegung schneller, während niedrigere Werte feine Bewegungen erleichtern.</string>
     <string name="settings_help_gamepad_right_stick_sensitivity">Passt an, wie stark der physische rechte Stick nach der Deadzone-Verarbeitung reagiert. Höhere Werte lassen Kamera- oder Zielbewegungen schneller reagieren, während niedrigere Werte eine feinere Kontrolle ermöglichen.</string>
     <string name="settings_left_stick_sensitivity">Empfindlichkeit des linken Sticks</string>
@@ -450,6 +473,14 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_gamepad_stick_deadzone">Stick-Deadzone</string>
     <string name="settings_gamepad_left_stick_sensitivity">Empfindlichkeit des linken Sticks</string>
     <string name="settings_gamepad_right_stick_sensitivity">Empfindlichkeit des rechten Sticks</string>
+    <string name="settings_gamepad_external_player_one">Externen Controller für Spieler 1 bevorzugen</string>
+    <string name="settings_gamepad_external_player_one_desc">Einen Bluetooth- oder USB-Controller vor der integrierten Handheld-Steuerung Spieler 1 zuweisen</string>
+    <string name="settings_gamepad_left_stick_negative_deadzone">Negative Deadzone des linken Sticks</string>
+    <string name="settings_gamepad_left_stick_anti_deadzone">Anti-Deadzone des linken Sticks</string>
+    <string name="settings_gamepad_left_stick_curve">Kurve des linken Sticks</string>
+    <string name="settings_gamepad_right_stick_negative_deadzone">Negative Deadzone des rechten Sticks</string>
+    <string name="settings_gamepad_right_stick_anti_deadzone">Anti-Deadzone des rechten Sticks</string>
+    <string name="settings_gamepad_right_stick_curve">Kurve des rechten Sticks</string>
     <string name="settings_help_gamepad_mode">Wähle, wie ein einzelner physischer Controller mit der Touch-Steuerung interagieren soll. \"Touch ersetzen\" weist einem Gamepad sofort Spieler 1 zu, während \"Touch + Gamepad\" die Touch-Steuerung auf Spieler 1 belässt und das einzelne Gamepad Spieler 2 zuweist. Wenn zwei physische Controller gleichzeitig verbunden sind, werden sie immer zu Spieler 1 und Spieler 2.</string>
     <string name="settings_gamepad_mode">Modus für einzelnes Gamepad</string>
     <string name="settings_gamepad_mode_desc">Wähle, ob ein verbundenes Gamepad die Touch-Steuerung ersetzt oder parallel dazu funktioniert.</string>

@@ -1,14 +1,41 @@
 package com.sbro.emucoreh.core
 
 import kotlin.math.abs
+import kotlin.math.pow
 import kotlin.math.sign
 
-internal fun shapeGamepadStickAxis(value: Float, deadzone: Float, sensitivity: Float): Float {
+/**
+ * Gamepad stick shaping, in order:
+ *  1. Negative deadzone: expands the raw input before the inner deadzone so the stick leaves it
+ *     sooner (for pads or games that swallow small deflections). True centre still reads 0.
+ *  2. Inner deadzone: ignores centre noise.
+ *  3. Response curve: exponent on the magnitude; 1 is linear, above 1 gives finer control near
+ *     the centre, below 1 reacts faster.
+ *  4. Sensitivity: linear output scale.
+ *  5. Anti-deadzone: lifts any non-zero output to a minimum, so a game with its own large
+ *     deadzone responds the instant the stick moves. Centre (0) stays 0.
+ */
+internal fun shapeGamepadStickAxis(
+    value: Float,
+    deadzone: Float,
+    sensitivity: Float,
+    negativeDeadzone: Float = 0f,
+    antiDeadzone: Float = 0f,
+    curve: Float = 1f
+): Float {
+    val raw = value.coerceIn(-1f, 1f)
+    val negative = negativeDeadzone.coerceIn(0f, 0.3f)
+    val expanded = if (negative > 0f) (raw / (1f - negative)).coerceIn(-1f, 1f) else raw
     val safeDeadzone = deadzone.coerceIn(0f, 0.35f)
-    val magnitude = abs(value)
+    val magnitude = abs(expanded)
     if (magnitude <= safeDeadzone) return 0f
     val normalized = ((magnitude - safeDeadzone) / (1f - safeDeadzone)).coerceIn(0f, 1f)
-    return (normalized * sign(value) * sensitivity.coerceIn(0.5f, 2f)).coerceIn(-1f, 1f)
+    val exponent = curve.coerceIn(0.5f, 2f)
+    val curved = if (exponent != 1f) normalized.pow(exponent) else normalized
+    val scaled = (curved * sign(expanded) * sensitivity.coerceIn(0.5f, 2f)).coerceIn(-1f, 1f)
+    val anti = antiDeadzone.coerceIn(0f, 0.5f)
+    if (anti <= 0f || scaled == 0f) return scaled
+    return (sign(scaled) * (anti + abs(scaled) * (1f - anti))).coerceIn(-1f, 1f)
 }
 
 internal fun selectLightGunStick(

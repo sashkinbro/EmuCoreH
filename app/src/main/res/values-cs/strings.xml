@@ -49,6 +49,23 @@
     <string name="detail_igdb_source_note">Popis hry a metadata na této obrazovce poskytuje IGDB API.</string>
     <string name="detail_screenshots">Snímky obrazovky</string>
     <string name="detail_videos">Videa</string>
+    <string name="detail_comments">Komentáře komunity</string>
+    <string name="detail_comments_empty">Zatím žádné komentáře k této hře.</string>
+    <string name="detail_comments_sign_in_hint">Přihlaste se, abyste mohli hru ohodnotit a napsat komentář.</string>
+    <string name="detail_comments_players_rating">Hodnocení hráčů</string>
+    <string name="detail_comments_rating_count">Hodnocení: %1$d</string>
+    <string name="detail_comments_your_rating">Vaše hodnocení</string>
+    <string name="detail_comments_rating_1">Špatné</string>
+    <string name="detail_comments_rating_2">Ujde to</string>
+    <string name="detail_comments_rating_3">Dobré</string>
+    <string name="detail_comments_rating_4">Velmi dobré</string>
+    <string name="detail_comments_rating_5">Výborné</string>
+    <string name="detail_comments_error">Komentáře jsou dočasně nedostupné.</string>
+    <string name="detail_comments_load_more">Načíst další 3</string>
+    <string name="detail_comment_placeholder">Napsat komentář</string>
+    <string name="detail_comment_post">Odeslat komentář</string>
+    <string name="detail_comment_device">Zařízení</string>
+    <string name="detail_comment_unknown_user">Hráč</string>
     <string name="detail_show_more">Zobrazit více</string>
     <string name="detail_show_less">Zobrazit méně</string>
     <string name="detail_no_data_title">Nejsou k dispozici žádné podrobnosti</string>
@@ -317,6 +334,10 @@
     <string name="settings_help_invert_left_stick_horizontal">Obrátí vodorovnou osu pro levou analogovou páčku.</string>
     <string name="settings_help_invert_right_stick_horizontal">Obrátí vodorovnou osu pro pravou analogovou páčku.</string>
     <string name="settings_help_gamepad_stick_deadzone">Ignoruje drobné fyzické pohyby páčky poblíž středu. Zvyšte, pokud se ovladač hýbe sám o sobě; ponechte nižší, pokud chcete rychlejší odezvu blízko středu.</string>
+    <string name="settings_help_gamepad_external_player_one">Při připojení handheldu k televizi ponechte zapnuto: externí ovladač Bluetooth nebo USB se automaticky stane hráčem 1 a vestavěné ovládání se přesune na hráče 2. Vypněte, pokud má při místní hře pro více hráčů zůstat hráčem 1 vestavěné ovládání.</string>
+    <string name="settings_help_gamepad_stick_negative_deadzone" formatted="false">Rozšiřuje malé pohyby páčky před uplatněním mrtvé zóny, takže páčka opustí mrtvou zónu dříve a řízení či míření reaguje rychleji. Zvyšte, pokud má hra nebo ovladač velkou vlastní mrtvou zónu; 0 % zachová standardní odezvu.</string>
+    <string name="settings_help_gamepad_stick_anti_deadzone" formatted="false">Nastavuje nejmenší hodnotu odesílanou, jakmile páčka opustí mrtvou zónu. Zvyšte u her, jejichž vlastní mrtvá zóna ignoruje jemné náklony, aby pohyb začal okamžitě místo pozdního nástupu. 0 % je vypnuto.</string>
+    <string name="settings_help_gamepad_stick_curve" formatted="false">Určuje, jak rychle výstup páčky roste s výchylkou. 100 % je lineární; nad 100 % dává jemnější kontrolu u středu pro přesné řízení či míření, pod 100 % reaguje rychleji na malé výchylky.</string>
     <string name="settings_help_gamepad_left_stick_sensitivity">Upravuje, jak silně fyzická levá páčka reaguje po zpracování mrtvé zóny. Vyšší hodnoty rychleji dosáhnou plného pohybu, zatímco nižší hodnoty usnadňují jemný pohyb.</string>
     <string name="settings_help_gamepad_right_stick_sensitivity">Upravuje, jak silně fyzická pravá páčka reaguje po zpracování mrtvé zóny. Vyšší hodnoty urychlují pohyb kamery nebo míření, zatímco nižší hodnoty poskytují jemnější kontrolu.</string>
     <string name="settings_help_hide_overlay_on_gamepad">Skryje dotykové překrytí na obrazovce, kdykoli je aktivní fyzický ovladač. Udrží to obrazovku čistší, ale vypněte to, pokud chcete mít i při připojeném ovladači dotyková tlačítka stále k dispozici.</string>
@@ -409,6 +430,14 @@
     <string name="settings_gamepad_stick_deadzone">Mrtvá zóna páčky (Deadzone)</string>
     <string name="settings_gamepad_left_stick_sensitivity">Citlivost levé páčky</string>
     <string name="settings_gamepad_right_stick_sensitivity">Citlivost pravé páčky</string>
+    <string name="settings_gamepad_external_player_one">Upřednostnit externí ovladač pro hráče 1</string>
+    <string name="settings_gamepad_external_player_one_desc">Přiřadit ovladač Bluetooth nebo USB hráči 1 před vestavěným ovládáním handheldu</string>
+    <string name="settings_gamepad_left_stick_negative_deadzone">Negativní mrtvá zóna levé páčky</string>
+    <string name="settings_gamepad_left_stick_anti_deadzone">Anti-mrtvá zóna levé páčky</string>
+    <string name="settings_gamepad_left_stick_curve">Křivka levé páčky</string>
+    <string name="settings_gamepad_right_stick_negative_deadzone">Negativní mrtvá zóna pravé páčky</string>
+    <string name="settings_gamepad_right_stick_anti_deadzone">Anti-mrtvá zóna pravé páčky</string>
+    <string name="settings_gamepad_right_stick_curve">Křivka pravé páčky</string>
     <string name="settings_gamepad_mode">Režim jednoho gamepadu</string>
     <string name="settings_gamepad_mode_desc">Vyberte si, zda jeden připojený gamepad nahradí dotykové ovládání nebo bude fungovat společně s ním.</string>
     <string name="settings_gamepad_mode_replace_touch">Nahradit dotyk</string>
@@ -569,6 +598,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="catalog_empty_title">Nebyly nalezeny žádné shody</string>
     <string name="catalog_empty_body">Zkuste jiný název hry nebo kratší hledanou frázi.</string>
     <string name="formats_title">Podporované formáty</string>
+    <string name="formats_overview_title">Formáty her</string>
+    <string name="formats_overview_body">EmuCoreH spouští hry Sega, od Dreamcastu a arkádových desek po Saturn, Mega Drive a kapesní konzole. Toto jsou soubory, které umí otevřít.</string>
     <string name="formats_converter_unavailable">Převod obrazu disku do CHD není v této sestavení dostupný.</string>
     <string name="formats_converter_success_title">Převod dokončen</string>
     <string name="formats_converter_failed_title">Převod selhal</string>

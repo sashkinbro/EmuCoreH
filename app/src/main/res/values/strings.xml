@@ -50,6 +50,23 @@
     <string name="detail_igdb_source_note">Game description and metadata on this screen are provided via the IGDB API.</string>
     <string name="detail_screenshots">Screenshots</string>
     <string name="detail_videos">Videos</string>
+    <string name="detail_comments">Community comments</string>
+    <string name="detail_comments_empty">No comments for this game yet.</string>
+    <string name="detail_comments_sign_in_hint">Sign in to rate the game and leave a comment.</string>
+    <string name="detail_comments_players_rating">Player rating</string>
+    <string name="detail_comments_rating_count">Ratings: %1$d</string>
+    <string name="detail_comments_your_rating">Your rating</string>
+    <string name="detail_comments_rating_1">Poor</string>
+    <string name="detail_comments_rating_2">Fair</string>
+    <string name="detail_comments_rating_3">Good</string>
+    <string name="detail_comments_rating_4">Very good</string>
+    <string name="detail_comments_rating_5">Excellent</string>
+    <string name="detail_comments_error">Comments are temporarily unavailable.</string>
+    <string name="detail_comments_load_more">Load 3 more</string>
+    <string name="detail_comment_placeholder">Write a comment</string>
+    <string name="detail_comment_post">Post comment</string>
+    <string name="detail_comment_device">Device</string>
+    <string name="detail_comment_unknown_user">Player</string>
     <string name="detail_show_more">Show more</string>
     <string name="detail_show_less">Show less</string>
     <string name="detail_no_data_title">No details available</string>
@@ -319,6 +336,10 @@
     <string name="settings_help_invert_left_stick_horizontal">Inverts the horizontal axis for the left analog stick.</string>
     <string name="settings_help_invert_right_stick_horizontal">Inverts the horizontal axis for the right analog stick.</string>
     <string name="settings_help_gamepad_stick_deadzone">Ignores small physical stick movements near the center. Raise it if your controller drifts on its own; keep it lower if you want faster response around center.</string>
+    <string name="settings_help_gamepad_external_player_one">Keep this enabled when connecting a handheld to a TV: an external Bluetooth or USB controller becomes Player 1 automatically, while the built-in controls move to Player 2. Disable it when you want the handheld controls to remain Player 1 for local multiplayer.</string>
+    <string name="settings_help_gamepad_stick_negative_deadzone" formatted="false">Expands small stick movements before the deadzone is applied, so the stick leaves the deadzone sooner and steering or aiming reacts earlier. Raise it when a game or controller has a large built-in deadzone; 0% keeps the standard response.</string>
+    <string name="settings_help_gamepad_stick_anti_deadzone" formatted="false">Sets the smallest output sent once the stick leaves the deadzone. Raise it for games whose own deadzone ignores gentle tilts, so movement starts immediately instead of jumping in late. 0% is off.</string>
+    <string name="settings_help_gamepad_stick_curve" formatted="false">Shapes how quickly stick output rises with travel. 100% is linear; above 100% gives finer control near center for precise steering or aiming, below 100% reacts faster at small tilts.</string>
     <string name="settings_help_gamepad_left_stick_sensitivity">Adjusts how strongly the physical left stick responds after deadzone processing. Higher values reach full movement faster, while lower values make fine movement easier.</string>
     <string name="settings_help_gamepad_right_stick_sensitivity">Adjusts how strongly the physical right stick responds after deadzone processing. Higher values make camera or aim movement react faster, while lower values give you finer control.</string>
     <string name="settings_help_hide_overlay_on_gamepad">Hides the touch overlay whenever a physical controller is active. This makes the screen cleaner, but turn it off if you still want touch buttons available while a controller is connected.</string>
@@ -413,6 +434,14 @@
     <string name="settings_gamepad_stick_deadzone">Stick Deadzone</string>
     <string name="settings_gamepad_left_stick_sensitivity">Left Stick Sensitivity</string>
     <string name="settings_gamepad_right_stick_sensitivity">Right Stick Sensitivity</string>
+    <string name="settings_gamepad_external_player_one">Prefer External Controller for Player 1</string>
+    <string name="settings_gamepad_external_player_one_desc">Assign a Bluetooth or USB controller to Player 1 ahead of built-in handheld controls</string>
+    <string name="settings_gamepad_left_stick_negative_deadzone">Left Stick Negative Deadzone</string>
+    <string name="settings_gamepad_left_stick_anti_deadzone">Left Stick Anti-Deadzone</string>
+    <string name="settings_gamepad_left_stick_curve">Left Stick Curve</string>
+    <string name="settings_gamepad_right_stick_negative_deadzone">Right Stick Negative Deadzone</string>
+    <string name="settings_gamepad_right_stick_anti_deadzone">Right Stick Anti-Deadzone</string>
+    <string name="settings_gamepad_right_stick_curve">Right Stick Curve</string>
     <string name="settings_gamepad_mode">Single Gamepad Mode</string>
     <string name="settings_gamepad_mode_desc">Choose whether one connected gamepad replaces touch controls or works alongside them.</string>
     <string name="settings_gamepad_mode_replace_touch">Replace Touch</string>
@@ -573,6 +602,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="catalog_empty_title">No matches found</string>
     <string name="catalog_empty_body">Try a different game name or a shorter search phrase.</string>
     <string name="formats_title">Supported Formats</string>
+    <string name="formats_overview_title">Game Formats</string>
+    <string name="formats_overview_body">EmuCoreH plays Sega games, from Dreamcast and arcade boards to Saturn, Mega Drive and the handhelds. These are the files it can open.</string>
     <string name="formats_psp_supported_title">Supported Dreamcast formats</string>
     <string name="formats_psp_supported_body">Dreamcast disc images use Flycast. Cartridge systems and Sega CD use jgenesis; their formats are listed below.</string>
     <string name="formats_psp_recommended_title">GD-ROM disc images</string>

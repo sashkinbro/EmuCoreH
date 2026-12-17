@@ -46,6 +46,23 @@
     <string name="detail_igdb_source_note">この画面のゲーム説明とメタデータはIGDB APIから提供されています。</string>
     <string name="detail_screenshots">スクリーンショット</string>
     <string name="detail_videos">動画</string>
+    <string name="detail_comments">コミュニティのコメント</string>
+    <string name="detail_comments_empty">このゲームのコメントはまだありません。</string>
+    <string name="detail_comments_sign_in_hint">ゲームを評価してコメントするにはサインインしてください。</string>
+    <string name="detail_comments_players_rating">プレイヤー評価</string>
+    <string name="detail_comments_rating_count">評価数: %1$d</string>
+    <string name="detail_comments_your_rating">あなたの評価</string>
+    <string name="detail_comments_rating_1">悪い</string>
+    <string name="detail_comments_rating_2">いまいち</string>
+    <string name="detail_comments_rating_3">普通</string>
+    <string name="detail_comments_rating_4">良い</string>
+    <string name="detail_comments_rating_5">最高</string>
+    <string name="detail_comments_error">コメントは一時的に利用できません。</string>
+    <string name="detail_comments_load_more">さらに3件読み込む</string>
+    <string name="detail_comment_placeholder">コメントを書く</string>
+    <string name="detail_comment_post">コメントを投稿</string>
+    <string name="detail_comment_device">デバイス</string>
+    <string name="detail_comment_unknown_user">プレイヤー</string>
     <string name="detail_show_more">もっと見る</string>
     <string name="detail_show_less">閉じる</string>
     <string name="detail_no_data_title">詳細情報はありません</string>
@@ -251,6 +268,10 @@
     <string name="settings_help_left_stick_sensitivity">左タッチスティックがより強い移動入力にどれだけ早く到達するかを調整します。値が高いほど反応が速くなり、値が低いほど小さな動きの補正が容易になります。</string>
     <string name="settings_help_right_stick_sensitivity">右タッチスティックがより強い入力にどれだけ早く到達するかを調整します。値が高いほどカメラや照準の変更が速く反応し、値が低いほどより細かい制御が可能になります。</string>
     <string name="settings_help_gamepad_stick_deadzone">中央付近の小さな物理スティックの動きを無視します。コントローラーが勝手にドリフトする場合は上げてください。中央付近でより速い応答が必要な場合は低く保ちます。</string>
+    <string name="settings_help_gamepad_external_player_one">携帯機をテレビに接続するときは有効にしてください。外部のBluetoothまたはUSBコントローラーが自動的にプレイヤー1となり、内蔵操作はプレイヤー2へ移動します。ローカルマルチプレイで内蔵操作をプレイヤー1のままにする場合は無効にしてください。</string>
+    <string name="settings_help_gamepad_stick_negative_deadzone" formatted="false">デッドゾーンを適用する前に小さなスティックの動きを拡大し、スティックがデッドゾーンを早く抜けるようにします。ゲームやコントローラー側のデッドゾーンが大きい場合に上げてください。0% で標準の応答になります。</string>
+    <string name="settings_help_gamepad_stick_anti_deadzone" formatted="false">スティックがデッドゾーンを抜けた直後に送る最小値を設定します。ゲーム独自のデッドゾーンが軽い傾きを無視する場合に上げると、動きが遅れて始まるのではなく即座に反応します。0% でオフです。</string>
+    <string name="settings_help_gamepad_stick_curve" formatted="false">スティックの傾きに対して出力がどれだけ速く立ち上がるかを調整します。100% でリニア、100% より上では中央付近がより精密になり正確なステアリングやエイムがしやすく、100% より下では小さな傾きに素早く反応します。</string>
     <string name="settings_help_gamepad_left_stick_sensitivity">デッドゾーン処理後の物理的な左スティックの反応の強さを調整します。値が高いほどフルムーブメントに早く到達し、値が低いほど細かい動きが容易になります。</string>
     <string name="settings_help_gamepad_right_stick_sensitivity">デッドゾーン処理後の物理的な右スティックの反応の強さを調整します。値が高いほどカメラや照準の動きが速く反応し、値が低いほどより細かい制御が可能になります。</string>
     <string name="settings_help_hide_overlay_on_gamepad">物理コントローラーがアクティブなときは常にタッチオーバーレイを非表示にします。これにより画面がきれいになりますが、コントローラーが接続されている間もタッチボタンを使用できるようにしたい場合はオフにしてください。</string>
@@ -288,6 +309,14 @@
     <string name="settings_gamepad_stick_deadzone">スティックのデッドゾーン</string>
     <string name="settings_gamepad_left_stick_sensitivity">左スティックの感度</string>
     <string name="settings_gamepad_right_stick_sensitivity">右スティックの感度</string>
+    <string name="settings_gamepad_external_player_one">プレイヤー1に外部コントローラーを優先</string>
+    <string name="settings_gamepad_external_player_one_desc">携帯機の内蔵操作より先にBluetoothまたはUSBコントローラーをプレイヤー1へ割り当てます</string>
+    <string name="settings_gamepad_left_stick_negative_deadzone">左スティックの負のデッドゾーン</string>
+    <string name="settings_gamepad_left_stick_anti_deadzone">左スティックのアンチデッドゾーン</string>
+    <string name="settings_gamepad_left_stick_curve">左スティックのカーブ</string>
+    <string name="settings_gamepad_right_stick_negative_deadzone">右スティックの負のデッドゾーン</string>
+    <string name="settings_gamepad_right_stick_anti_deadzone">右スティックのアンチデッドゾーン</string>
+    <string name="settings_gamepad_right_stick_curve">右スティックのカーブ</string>
     <string name="settings_gamepad_mode">シングルゲームパッドモード</string>
     <string name="settings_gamepad_mode_desc">接続された1つのゲームパッドがタッチコントロールを置き換えるか、タッチコントロールと一緒に機能するかを選択します。</string>
     <string name="settings_gamepad_mode_replace_touch">タッチを置換</string>
@@ -435,6 +464,8 @@ Sega 32X: 32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin</string>
     <string name="catalog_empty_title">一致する結果が見つかりません</string>
     <string name="catalog_empty_body">別のゲーム名を試すか、検索語句を短くしてください。</string>
     <string name="formats_title">対応フォーマット</string>
+    <string name="formats_overview_title">ゲーム形式</string>
+    <string name="formats_overview_body">EmuCoreH は Dreamcast やアーケード基板から Saturn、Mega Drive、携帯機まで Sega のゲームを遊べます。開けるファイルは次のとおりです。</string>
     <string name="formats_converter_unavailable">ディスクイメージのCHD変換はこのビルドでは利用できません。</string>
     <string name="formats_converter_success_title">変換完了</string>
     <string name="formats_converter_failed_title">変換失敗</string>

@@ -46,6 +46,23 @@
     <string name="detail_igdb_source_note">इस स्क्रीन पर गेम का विवरण और मेटाडेटा IGDB API के माध्यम से प्रदान किए जाते हैं।</string>
     <string name="detail_screenshots">स्क्रीनशॉट</string>
     <string name="detail_videos">वीडियो</string>
+    <string name="detail_comments">कम्युनिटी टिप्पणियाँ</string>
+    <string name="detail_comments_empty">इस गेम के लिए अभी तक कोई टिप्पणी नहीं है।</string>
+    <string name="detail_comments_sign_in_hint">गेम को रेट करने और टिप्पणी छोड़ने के लिए साइन इन करें।</string>
+    <string name="detail_comments_players_rating">खिलाड़ियों की रेटिंग</string>
+    <string name="detail_comments_rating_count">रेटिंग: %1$d</string>
+    <string name="detail_comments_your_rating">आपकी रेटिंग</string>
+    <string name="detail_comments_rating_1">खराब</string>
+    <string name="detail_comments_rating_2">ठीक-ठाक</string>
+    <string name="detail_comments_rating_3">अच्छा</string>
+    <string name="detail_comments_rating_4">बहुत अच्छा</string>
+    <string name="detail_comments_rating_5">शानदार</string>
+    <string name="detail_comments_error">टिप्पणियाँ अस्थायी रूप से अनुपलब्ध हैं।</string>
+    <string name="detail_comments_load_more">3 और लोड करें</string>
+    <string name="detail_comment_placeholder">एक टिप्पणी लिखें</string>
+    <string name="detail_comment_post">टिप्पणी पोस्ट करें</string>
+    <string name="detail_comment_device">डिवाइस</string>
+    <string name="detail_comment_unknown_user">खिलाड़ी</string>
     <string name="detail_show_more">और दिखाएं</string>
     <string name="detail_show_less">कम दिखाएं</string>
     <string name="detail_no_data_title">कोई विवरण उपलब्ध नहीं</string>
@@ -211,6 +228,10 @@
     <string name="settings_help_left_stick_sensitivity">समायोजित करता है कि लेफ्ट टच स्टिक कितनी तेज़ी से मजबूत गति इनपुट तक पहुँचता है। उच्च मान तेज़ी से प्रतिक्रिया करते हैं, जबकि कम मान छोटे गति सुधारों को आसान बनाते हैं।</string>
     <string name="settings_help_right_stick_sensitivity">समायोजित करता है कि राइट टच स्टिक कितनी तेज़ी से मजबूत इनपुट तक पहुँचता है। उच्च मान कैमरा या लक्ष्य परिवर्तन को तेज़ी से प्रतिक्रिया देते हैं, जबकि कम मान आपको बेहतर नियंत्रण देते हैं।</string>
     <string name="settings_help_gamepad_stick_deadzone">केंद्र के पास छोटे भौतिक स्टिक आंदोलनों को नज़रअंदाज़ करता है। यदि आपका नियंत्रक अपने आप ड्रिफ्ट होता है तो इसे बढ़ाएं; यदि आप केंद्र के आसपास तेज़ प्रतिक्रिया चाहते हैं तो इसे कम रखें।</string>
+    <string name="settings_help_gamepad_external_player_one">हैंडहेल्ड को टीवी से जोड़ते समय इसे चालू रखें: बाहरी Bluetooth या USB कंट्रोलर अपने आप खिलाड़ी 1 बन जाएगा और बिल्ट-इन कंट्रोल खिलाड़ी 2 पर चले जाएँगे। लोकल मल्टीप्लेयर में बिल्ट-इन कंट्रोल को खिलाड़ी 1 रखना हो तो इसे बंद करें।</string>
+    <string name="settings_help_gamepad_stick_negative_deadzone" formatted="false">डेडज़ोन लागू होने से पहले स्टिक की छोटी हरकतों को बढ़ाता है, जिससे स्टिक डेडज़ोन से जल्दी बाहर निकलता है और स्टीयरिंग या निशाना जल्दी प्रतिक्रिया देता है। अगर गेम या कंट्रोलर का अपना डेडज़ोन बड़ा हो तो इसे बढ़ाएँ; 0% मानक प्रतिक्रिया रखता है।</string>
+    <string name="settings_help_gamepad_stick_anti_deadzone" formatted="false">स्टिक के डेडज़ोन से बाहर निकलते ही भेजी जाने वाली सबसे छोटी वैल्यू तय करता है। जिन गेम का अपना डेडज़ोन हल्के झुकाव को नज़रअंदाज़ करता है, उनके लिए इसे बढ़ाएँ ताकि हरकत देर से शुरू होने के बजाय तुरंत शुरू हो। 0% बंद है।</string>
+    <string name="settings_help_gamepad_stick_curve" formatted="false">यह तय करता है कि स्टिक के झुकाव के साथ आउटपुट कितनी तेज़ी से बढ़ता है। 100% लीनियर है; 100% से ऊपर केंद्र के पास बारीक नियंत्रण देता है ताकि सटीक स्टीयरिंग या निशाना लगाया जा सके, और 100% से नीचे छोटे झुकाव पर तेज़ प्रतिक्रिया देता है।</string>
     <string name="settings_help_gamepad_left_stick_sensitivity">समायोजित करता है कि डेडज़ोन प्रसंस्करण के बाद भौतिक लेफ्ट स्टिक कितनी दृढ़ता से प्रतिक्रिया देता है। उच्च मान तेज़ी से पूर्ण गति तक पहुँचते हैं, जबकि कम मान सूक्ष्म गति को आसान बनाते हैं।</string>
     <string name="settings_help_gamepad_right_stick_sensitivity">समायोजित करता है कि डेडज़ोन प्रसंस्करण के बाद भौतिक राइट स्टिक कितनी दृढ़ता से प्रतिक्रिया देता है। उच्च मान कैमरा या लक्ष्य गति को तेज़ी से प्रतिक्रिया देते हैं, जबकि कम मान आपको बेहतर नियंत्रण देते हैं।</string>
     <string name="settings_help_hide_overlay_on_gamepad">जब भी कोई भौतिक नियंत्रक सक्रिय होता है तो टच ओवरले को छुपाता है। यह स्क्रीन को क्लीनर बनाता है, लेकिन इसे बंद कर दें यदि आप अभी भी चाहते हैं कि नियंत्रक के कनेक्ट होने के दौरान टच बटन उपलब्ध हों।</string>
@@ -248,6 +269,14 @@
     <string name="settings_gamepad_stick_deadzone">स्टिक डेडज़ोन</string>
     <string name="settings_gamepad_left_stick_sensitivity">लेफ्ट स्टिक संवेदनशीलता</string>
     <string name="settings_gamepad_right_stick_sensitivity">राइट स्टिक संवेदनशीलता</string>
+    <string name="settings_gamepad_external_player_one">खिलाड़ी 1 के लिए बाहरी कंट्रोलर को प्राथमिकता दें</string>
+    <string name="settings_gamepad_external_player_one_desc">हैंडहेल्ड के बिल्ट-इन कंट्रोल से पहले Bluetooth या USB कंट्रोलर को खिलाड़ी 1 असाइन करें</string>
+    <string name="settings_gamepad_left_stick_negative_deadzone">बाएँ स्टिक का नेगेटिव डेडज़ोन</string>
+    <string name="settings_gamepad_left_stick_anti_deadzone">बाएँ स्टिक का एंटी डेडज़ोन</string>
+    <string name="settings_gamepad_left_stick_curve">बाएँ स्टिक कर्व</string>
+    <string name="settings_gamepad_right_stick_negative_deadzone">दाएँ स्टिक का नेगेटिव डेडज़ोन</string>
+    <string name="settings_gamepad_right_stick_anti_deadzone">दाएँ स्टिक का एंटी डेडज़ोन</string>
+    <string name="settings_gamepad_right_stick_curve">दाएँ स्टिक कर्व</string>
     <string name="settings_gamepad_mode">सिंगल गेमपैड मोड</string>
     <string name="settings_gamepad_mode_desc">चुनें कि क्या कोई कनेक्टेड गेमपैड टच कंट्रोल्स को बदल देता है या उनके साथ काम करता है।</string>
     <string name="settings_gamepad_mode_replace_touch">टच बदलें</string>
@@ -395,6 +424,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="catalog_empty_title">कोई मिलान नहीं मिला</string>
     <string name="catalog_empty_body">कोई भिन्न गेम नाम या छोटा खोज वाक्यांश आज़माएं।</string>
     <string name="formats_title">समर्थित फॉर्मेट</string>
+    <string name="formats_overview_title">गेम फॉर्मेट</string>
+    <string name="formats_overview_body">EmuCoreH Sega गेम चलाता है, Dreamcast और आर्केड बोर्ड से लेकर Saturn, Mega Drive और हैंडहेल्ड तक। ये वे फ़ाइलें हैं जिन्हें यह खोल सकता है।</string>
     <string name="formats_converter_unavailable">डिस्क इमेज का CHD में रूपांतरण इस बिल्ड में उपलब्ध नहीं है।</string>
     <string name="formats_converter_success_title">रूपांतरण पूर्ण</string>
     <string name="formats_converter_failed_title">रूपांतरण विफल</string>

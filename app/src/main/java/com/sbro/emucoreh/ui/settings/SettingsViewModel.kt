@@ -210,10 +210,9 @@ data class SettingsUiState(
     val invertRightStickHorizontal: Boolean = false,
     // Gamepad
     val enableAutoGamepad: Boolean = true,
+    val preferExternalGamepadPlayerOne: Boolean = AppPreferences.DEFAULT_PREFER_EXTERNAL_GAMEPAD_PLAYER_ONE,
     val hideOverlayOnGamepad: Boolean = true,
-    val gamepadStickDeadzone: Int = AppPreferences.DEFAULT_GAMEPAD_STICK_DEADZONE,
-    val gamepadLeftStickSensitivity: Int = AppPreferences.DEFAULT_GAMEPAD_STICK_SENSITIVITY,
-    val gamepadRightStickSensitivity: Int = AppPreferences.DEFAULT_GAMEPAD_STICK_SENSITIVITY,
+    val gamepadSticks: com.sbro.emucoreh.data.GamepadStickTuning = com.sbro.emucoreh.data.GamepadStickTuning(),
     val gamepadRightStickUpToR2: Boolean = false,
     val gamepadRightStickDownToL2: Boolean = false,
     val gamepadButtonHaptics: Boolean = false,
@@ -229,7 +228,19 @@ data class SettingsUiState(
     val targetFps: Int = 0,
     val ntscFramerate: Float = AppPreferences.DEFAULT_NTSC_FRAMERATE,
     val palFramerate: Float = AppPreferences.DEFAULT_PAL_FRAMERATE,
-)
+) {
+    // Derived views over gamepadSticks; grouping keeps this data class below the DEX limit of
+    // 255 parameters for its generated copy$default method.
+    val gamepadStickDeadzone: Int get() = gamepadSticks.stickDeadzone
+    val gamepadLeftStickSensitivity: Int get() = gamepadSticks.leftStickSensitivity
+    val gamepadRightStickSensitivity: Int get() = gamepadSticks.rightStickSensitivity
+    val gamepadLeftStickNegativeDeadzone: Int get() = gamepadSticks.leftStickNegativeDeadzone
+    val gamepadRightStickNegativeDeadzone: Int get() = gamepadSticks.rightStickNegativeDeadzone
+    val gamepadLeftStickAntiDeadzone: Int get() = gamepadSticks.leftStickAntiDeadzone
+    val gamepadRightStickAntiDeadzone: Int get() = gamepadSticks.rightStickAntiDeadzone
+    val gamepadLeftStickCurve: Int get() = gamepadSticks.leftStickCurve
+    val gamepadRightStickCurve: Int get() = gamepadSticks.rightStickCurve
+}
 
 data class AppUpdateUiState(
     val releaseHistory: List<AppUpdateRelease> = emptyList(),
@@ -410,10 +421,19 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             invertLeftStickHorizontal = snapshot.invertLeftStickHorizontal,
             invertRightStickHorizontal = snapshot.invertRightStickHorizontal,
             enableAutoGamepad = snapshot.enableAutoGamepad,
+            preferExternalGamepadPlayerOne = snapshot.preferExternalGamepadPlayerOne,
             hideOverlayOnGamepad = snapshot.hideOverlayOnGamepad,
-            gamepadStickDeadzone = snapshot.gamepadStickDeadzone,
-            gamepadLeftStickSensitivity = snapshot.gamepadLeftStickSensitivity,
-            gamepadRightStickSensitivity = snapshot.gamepadRightStickSensitivity,
+            gamepadSticks = com.sbro.emucoreh.data.GamepadStickTuning(
+                stickDeadzone = snapshot.gamepadStickDeadzone,
+                leftStickSensitivity = snapshot.gamepadLeftStickSensitivity,
+                rightStickSensitivity = snapshot.gamepadRightStickSensitivity,
+                leftStickNegativeDeadzone = snapshot.gamepadLeftStickNegativeDeadzone,
+                rightStickNegativeDeadzone = snapshot.gamepadRightStickNegativeDeadzone,
+                leftStickAntiDeadzone = snapshot.gamepadLeftStickAntiDeadzone,
+                rightStickAntiDeadzone = snapshot.gamepadRightStickAntiDeadzone,
+                leftStickCurve = snapshot.gamepadLeftStickCurve,
+                rightStickCurve = snapshot.gamepadRightStickCurve
+            ),
             gamepadRightStickUpToR2 = snapshot.gamepadRightStickUpToR2,
             gamepadRightStickDownToL2 = snapshot.gamepadRightStickDownToL2,
             gamepadButtonHaptics = snapshot.gamepadButtonHaptics,
@@ -1212,10 +1232,17 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     // Gamepad
     fun setEnableAutoGamepad(enabled: Boolean) { viewModelScope.launch { preferences.setEnableAutoGamepad(enabled) } }
+    fun setPreferExternalGamepadPlayerOne(enabled: Boolean) { viewModelScope.launch { preferences.setPreferExternalGamepadPlayerOne(enabled) } }
     fun setHideOverlayOnGamepad(enabled: Boolean) { viewModelScope.launch { preferences.setHideOverlayOnGamepad(enabled) } }
     fun setGamepadStickDeadzone(value: Int) { viewModelScope.launch { preferences.setGamepadStickDeadzone(value) } }
     fun setGamepadLeftStickSensitivity(value: Int) { viewModelScope.launch { preferences.setGamepadLeftStickSensitivity(value) } }
     fun setGamepadRightStickSensitivity(value: Int) { viewModelScope.launch { preferences.setGamepadRightStickSensitivity(value) } }
+    fun setGamepadLeftStickNegativeDeadzone(value: Int) { viewModelScope.launch { preferences.setGamepadLeftStickNegativeDeadzone(value) } }
+    fun setGamepadRightStickNegativeDeadzone(value: Int) { viewModelScope.launch { preferences.setGamepadRightStickNegativeDeadzone(value) } }
+    fun setGamepadLeftStickAntiDeadzone(value: Int) { viewModelScope.launch { preferences.setGamepadLeftStickAntiDeadzone(value) } }
+    fun setGamepadRightStickAntiDeadzone(value: Int) { viewModelScope.launch { preferences.setGamepadRightStickAntiDeadzone(value) } }
+    fun setGamepadLeftStickCurve(value: Int) { viewModelScope.launch { preferences.setGamepadLeftStickCurve(value) } }
+    fun setGamepadRightStickCurve(value: Int) { viewModelScope.launch { preferences.setGamepadRightStickCurve(value) } }
     fun setGamepadRightStickUpToR2(enabled: Boolean) { viewModelScope.launch { preferences.setGamepadRightStickUpToR2(enabled) } }
     fun setGamepadRightStickDownToL2(enabled: Boolean) { viewModelScope.launch { preferences.setGamepadRightStickDownToL2(enabled) } }
     fun setGamepadButtonHaptics(enabled: Boolean) { viewModelScope.launch { preferences.setGamepadButtonHaptics(enabled) } }

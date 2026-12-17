@@ -23,7 +23,7 @@ object GpuModelParser {
         )
     private val MALI =
         Regex("""mali[\s\-]*(g|t)?\s*(\d{2,4})(?:\s*((?:mc|mp)\s*\d{1,2}))?""", RegexOption.IGNORE_CASE)
-    private val XCLIPSE = Regex("""xclipse[\s\-]*(\d{3})""", RegexOption.IGNORE_CASE)
+    private val XCLIPSE = Regex("""\bxclipse[\s\-]*(\d{3})(?![a-z0-9])""", RegexOption.IGNORE_CASE)
     private val MALEOON = Regex("""maleoon[\s\-]*(\d{3})""", RegexOption.IGNORE_CASE)
     private val POWERVR_CXT =
         Regex("""cxt(p)?[\s\-]*(\d{2,5}(?:[\s\-]+\d{2,5})*)""", RegexOption.IGNORE_CASE)

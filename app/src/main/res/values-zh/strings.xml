@@ -36,6 +36,23 @@
     <string name="detail_overview">總覽</string>
     <string name="detail_screenshots">螢幕截圖</string>
     <string name="detail_videos">影片</string>
+    <string name="detail_comments">社区评论</string>
+    <string name="detail_comments_empty">此游戏暂无评论。</string>
+    <string name="detail_comments_sign_in_hint">登录后即可为游戏评分并发表评论。</string>
+    <string name="detail_comments_players_rating">玩家评分</string>
+    <string name="detail_comments_rating_count">评分数：%1$d</string>
+    <string name="detail_comments_your_rating">你的评分</string>
+    <string name="detail_comments_rating_1">很差</string>
+    <string name="detail_comments_rating_2">一般</string>
+    <string name="detail_comments_rating_3">不错</string>
+    <string name="detail_comments_rating_4">很好</string>
+    <string name="detail_comments_rating_5">非常棒</string>
+    <string name="detail_comments_error">评论暂时不可用。</string>
+    <string name="detail_comments_load_more">再加载 3 条</string>
+    <string name="detail_comment_placeholder">写评论</string>
+    <string name="detail_comment_post">发表评论</string>
+    <string name="detail_comment_device">设备</string>
+    <string name="detail_comment_unknown_user">玩家</string>
     <string name="detail_show_more">顯示更多</string>
     <string name="detail_show_less">顯示較少</string>
     <string name="detail_no_data_title">沒有可用的詳細資訊</string>
@@ -290,6 +307,8 @@
     <string name="catalog_empty_title">找不到符合的結果</string>
     <string name="catalog_empty_body">請嘗試其他遊戲名稱或較短的搜尋關鍵字。</string>
     <string name="formats_title">支援的格式</string>
+    <string name="formats_overview_title">遊戲格式</string>
+    <string name="formats_overview_body">EmuCoreH 可运行 Sega 游戏，从 Dreamcast 和街机基板到 Saturn、Mega Drive 以及掌机。以下是它能打开的文件。</string>
     <string name="formats_converter_unavailable">此版本不支持将光盘映像转换为 CHD。</string>
     <string name="formats_converter_success_title">轉換完成</string>
     <string name="formats_converter_failed_title">轉換失敗</string>
@@ -440,6 +459,10 @@ Sega 32X：32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin</string>
     <string name="settings_help_left_stick_sensitivity">调整左侧虚拟摇杆达到更强移动输入的快慢。较高的值反应更快，而较低的值使微小的移动修正更容易。</string>
     <string name="settings_help_right_stick_sensitivity">调整右侧虚拟摇杆达到更强输入的快慢。较高的值可使相机或瞄准的改变反应更快，而较低的值可提供更精细的控制。</string>
     <string name="settings_help_gamepad_stick_deadzone">忽略中心附近轻微的物理摇杆移动。如果您的控制器会自动漂移，请调高此值；如果您希望在中心附近有更快的响应，请保持较低值。</string>
+    <string name="settings_help_gamepad_external_player_one">将掌机连接到电视时请保持开启：外接 Bluetooth 或 USB 手柄会自动成为玩家 1，内置控制则移至玩家 2。如果本地多人游戏需要内置控制保持为玩家 1，请关闭此选项。</string>
+    <string name="settings_help_gamepad_stick_negative_deadzone" formatted="false">在应用死区前放大摇杆的微小移动，使摇杆更早离开死区，转向或瞄准响应更快。当游戏或手柄自身死区较大时调高；0% 保持标准响应。</string>
+    <string name="settings_help_gamepad_stick_anti_deadzone" formatted="false">设置摇杆离开死区后发送的最小输出值。对于自身死区会忽略轻微倾斜的游戏，调高此值可让移动立即开始而不是延迟触发。0% 为关闭。</string>
+    <string name="settings_help_gamepad_stick_curve" formatted="false">调整摇杆输出随行程上升的速度。100% 为线性；高于 100% 时中心附近控制更精细，便于精准转向或瞄准；低于 100% 时对小幅倾斜反应更快。</string>
     <string name="settings_help_gamepad_left_stick_sensitivity">调整物理左摇杆在死区处理后响应的强度。较高的值会更快达到满量程移动，而较低的值使精细移动更容易。</string>
     <string name="settings_help_gamepad_right_stick_sensitivity">调整物理右摇杆在死区处理后响应的强度。较高的值会使相机或瞄准移动的反应更快，而较低的值可提供更精细的控制。</string>
     <string name="settings_left_stick_sensitivity">左摇杆灵敏度</string>
@@ -450,6 +473,14 @@ Sega 32X：32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin</string>
     <string name="settings_gamepad_stick_deadzone">摇杆死区</string>
     <string name="settings_gamepad_left_stick_sensitivity">左摇杆灵敏度</string>
     <string name="settings_gamepad_right_stick_sensitivity">右摇杆灵敏度</string>
+    <string name="settings_gamepad_external_player_one">优先将外接手柄设为玩家 1</string>
+    <string name="settings_gamepad_external_player_one_desc">优先于掌机内置控制，将 Bluetooth 或 USB 手柄分配给玩家 1</string>
+    <string name="settings_gamepad_left_stick_negative_deadzone">左摇杆负死区</string>
+    <string name="settings_gamepad_left_stick_anti_deadzone">左摇杆反死区</string>
+    <string name="settings_gamepad_left_stick_curve">左摇杆曲线</string>
+    <string name="settings_gamepad_right_stick_negative_deadzone">右摇杆负死区</string>
+    <string name="settings_gamepad_right_stick_anti_deadzone">右摇杆反死区</string>
+    <string name="settings_gamepad_right_stick_curve">右摇杆曲线</string>
     <string name="settings_help_gamepad_mode">选择单个物理控制器应如何与触屏控制交互。“替换触控”会使一个手柄立即接管玩家 1，而“触控 + 手柄”则将玩家 1 保留为触屏控制，并将单个手柄分配给玩家 2。如果同时连接了两个物理控制器，它们将始终成为玩家 1 和玩家 2。</string>
     <string name="settings_gamepad_mode">单手柄模式</string>
     <string name="settings_gamepad_mode_desc">选择连接的一个手柄是替换触屏控制还是与触屏控制同时工作。</string>

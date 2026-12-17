@@ -46,6 +46,23 @@
     <string name="detail_igdb_source_note">Bu ekrandaki oyun açıklaması ve meta veriler IGDB API aracılığıyla sağlanmaktadır.</string>
     <string name="detail_screenshots">Ekran Görüntüleri</string>
     <string name="detail_videos">Videolar</string>
+    <string name="detail_comments">Topluluk yorumları</string>
+    <string name="detail_comments_empty">Bu oyun için henüz yorum yok.</string>
+    <string name="detail_comments_sign_in_hint">Oyunu puanlamak ve yorum bırakmak için giriş yapın.</string>
+    <string name="detail_comments_players_rating">Oyuncu puanı</string>
+    <string name="detail_comments_rating_count">Puanlar: %1$d</string>
+    <string name="detail_comments_your_rating">Puanınız</string>
+    <string name="detail_comments_rating_1">Kötü</string>
+    <string name="detail_comments_rating_2">İdare eder</string>
+    <string name="detail_comments_rating_3">İyi</string>
+    <string name="detail_comments_rating_4">Çok iyi</string>
+    <string name="detail_comments_rating_5">Mükemmel</string>
+    <string name="detail_comments_error">Yorumlar geçici olarak kullanılamıyor.</string>
+    <string name="detail_comments_load_more">3 tane daha yükle</string>
+    <string name="detail_comment_placeholder">Yorum yaz</string>
+    <string name="detail_comment_post">Yorumu gönder</string>
+    <string name="detail_comment_device">Cihaz</string>
+    <string name="detail_comment_unknown_user">Oyuncu</string>
     <string name="detail_show_more">Daha fazla göster</string>
     <string name="detail_show_less">Daha az göster</string>
     <string name="detail_no_data_title">Ayrıntı mevcut değil</string>
@@ -251,6 +268,10 @@
     <string name="settings_help_left_stick_sensitivity">Sol dokunmatik çubuğun daha güçlü hareket girdisine ne kadar hızlı ulaşacağını ayarlar. Daha yüksek değerler daha hızlı tepki verirken, daha düşük değerler küçük hareket düzeltmelerini kolaylaştırır.</string>
     <string name="settings_help_right_stick_sensitivity">Sağ dokunmatik çubuğun daha güçlü girdiye ne kadar hızlı ulaşacağını ayarlar. Daha yüksek değerler kamera veya nişan alma değişikliklerinin daha hızlı tepki vermesini sağlarken, daha düşük değerler size daha ince kontrol sağlar.</string>
     <string name="settings_help_gamepad_stick_deadzone">Merkeze yakın küçük fiziksel çubuk hareketlerini yok sayar. Kontrolcünüz kendi kendine kayıyorsa (drift) yükseltin; merkezin etrafında daha hızlı yanıt istiyorsanız daha düşük tutun.</string>
+    <string name="settings_help_gamepad_external_player_one">El konsolunu TV\'ye bağlarken bunu açık tutun: harici Bluetooth veya USB kumanda otomatik olarak Oyuncu 1 olur, dahili kontroller ise Oyuncu 2\'ye geçer. Yerel çok oyunculu modda dahili kontrollerin Oyuncu 1 olarak kalmasını istiyorsanız kapatın.</string>
+    <string name="settings_help_gamepad_stick_negative_deadzone" formatted="false">Ölü bölge uygulanmadan önce küçük çubuk hareketlerini genişletir; böylece çubuk ölü bölgeden daha erken çıkar ve direksiyon veya nişan alma daha erken tepki verir. Oyunun veya kontrolcünün kendi ölü bölgesi büyükse artırın; %0 standart tepkiyi korur.</string>
+    <string name="settings_help_gamepad_stick_anti_deadzone" formatted="false">Çubuk ölü bölgeden çıktığında gönderilen en küçük değeri belirler. Kendi ölü bölgesi hafif eğimleri yok sayan oyunlarda artırın; böylece hareket geç başlamak yerine hemen başlar. %0 kapalıdır.</string>
+    <string name="settings_help_gamepad_stick_curve" formatted="false">Çubuk çıkışının hareketle ne kadar hızlı arttığını belirler. %100 doğrusaldır; %100 üzeri hassas direksiyon veya nişan için merkeze yakın daha ince kontrol sağlar, %100 altı küçük eğimlerde daha hızlı tepki verir.</string>
     <string name="settings_help_gamepad_left_stick_sensitivity">Ölü bölge (deadzone) işleminden sonra fiziksel sol çubuğun ne kadar güçlü tepki vereceğini ayarlar. Daha yüksek değerler tam harekete daha hızlı ulaşırken, daha düşük değerler ince hareketi kolaylaştırır.</string>
     <string name="settings_help_gamepad_right_stick_sensitivity">Ölü bölge işleminden sonra fiziksel sağ çubuğun ne kadar güçlü tepki vereceğini ayarlar. Daha yüksek değerler kamera veya nişan alma hareketinin daha hızlı tepki vermesini sağlarken, daha düşük değerler size daha ince kontrol sağlar.</string>
     <string name="settings_help_hide_overlay_on_gamepad">Fiziksel bir kontrolcü aktif olduğunda dokunmatik arayüzü gizler. Bu ekranı daha temiz yapar, ancak bir kontrolcü bağlıyken hala dokunmatik düğmelerin mevcut olmasını istiyorsanız kapatın.</string>
@@ -288,6 +309,14 @@
     <string name="settings_gamepad_stick_deadzone">Çubuk Ölü Bölgesi (Deadzone)</string>
     <string name="settings_gamepad_left_stick_sensitivity">Sol Çubuk Hassasiyeti</string>
     <string name="settings_gamepad_right_stick_sensitivity">Sağ Çubuk Hassasiyeti</string>
+    <string name="settings_gamepad_external_player_one">Oyuncu 1 için Harici Kumandaya Öncelik Ver</string>
+    <string name="settings_gamepad_external_player_one_desc">Bluetooth veya USB kumandayı dahili el konsolu kontrollerinden önce Oyuncu 1 olarak ata</string>
+    <string name="settings_gamepad_left_stick_negative_deadzone">Sol Çubuk Negatif Ölü Bölge</string>
+    <string name="settings_gamepad_left_stick_anti_deadzone">Sol Çubuk Anti-Ölü Bölge</string>
+    <string name="settings_gamepad_left_stick_curve">Sol Çubuk Eğrisi</string>
+    <string name="settings_gamepad_right_stick_negative_deadzone">Sağ Çubuk Negatif Ölü Bölge</string>
+    <string name="settings_gamepad_right_stick_anti_deadzone">Sağ Çubuk Anti-Ölü Bölge</string>
+    <string name="settings_gamepad_right_stick_curve">Sağ Çubuk Eğrisi</string>
     <string name="settings_gamepad_mode">Tek Gamepad Modu</string>
     <string name="settings_gamepad_mode_desc">Bağlı bir gamepad\'in dokunmatik kontrollerin yerini mi alacağını yoksa onlarla birlikte mi çalışacağını seçin.</string>
     <string name="settings_gamepad_mode_replace_touch">Dokunmatiği Değiştir</string>
@@ -435,6 +464,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="catalog_empty_title">Eşleşme bulunamadı</string>
     <string name="catalog_empty_body">Farklı bir oyun ismi veya daha kısa bir arama ifadesi deneyin.</string>
     <string name="formats_title">Desteklenen Formatlar</string>
+    <string name="formats_overview_title">Oyun Formatları</string>
+    <string name="formats_overview_body">EmuCoreH, Dreamcast ve arcade kartlarından Saturn, Mega Drive ve el konsollarına kadar Sega oyunlarını çalıştırır. Açabildiği dosyalar şunlardır.</string>
     <string name="formats_converter_unavailable">Disk görüntüsünü CHD\'ye dönüştürme bu sürümde kullanılamıyor.</string>
     <string name="formats_converter_success_title">Dönüştürme tamamlandı</string>
     <string name="formats_converter_failed_title">Dönüştürme başarısız oldu</string>

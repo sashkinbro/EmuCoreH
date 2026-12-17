@@ -148,6 +148,7 @@ fun GameDetailScreen(
     val debouncedBack = rememberDebouncedClick(onClick = onBackClick)
     val selectedScreenshotIndex = rememberSaveable { mutableIntStateOf(-1) }
     val selectedVideoIndex = rememberSaveable { mutableIntStateOf(-1) }
+    var showSignInDialog by rememberSaveable { mutableStateOf(false) }
     val horizontalInset = ScreenHorizontalPadding
     val contentMaxWidth = if (isLandscape) {
         Dp((configuration.screenWidthDp * 0.9f).coerceIn(760f, 1200f))
@@ -375,6 +376,25 @@ fun GameDetailScreen(
                     }
                 }
 
+                Box(
+                    modifier = Modifier
+                        .then(if (isLandscape) Modifier.align(Alignment.CenterHorizontally) else Modifier)
+                        .widthIn(max = contentMaxWidth)
+                        .padding(horizontal = horizontalInset)
+                ) {
+                    GameCommentsSection(
+                        comments = uiState.comments,
+                        ratingSummary = uiState.ratingSummary,
+                        isLoading = uiState.isCommentsLoading,
+                        loadFailed = uiState.commentsLoadFailed,
+                        signedIn = uiState.account != null,
+                        isSubmitting = uiState.isCommentSubmitting,
+                        submitError = uiState.commentSubmitError,
+                        onSubmit = viewModel::submitComment,
+                        onClearSubmitError = viewModel::clearCommentSubmitError,
+                        onSignInClick = { showSignInDialog = true }
+                    )
+                }
             }
         }
 
@@ -387,6 +407,26 @@ fun GameDetailScreen(
             screenshots = catalog.screenshots,
             startIndex = selectedScreenshotIndex.intValue,
             onDismiss = { selectedScreenshotIndex.intValue = -1 }
+        )
+    }
+
+    val authContext = LocalContext.current
+    LaunchedEffect(uiState.authMessageRes, uiState.authError) {
+        uiState.authMessageRes?.let { Toast.makeText(authContext, it, Toast.LENGTH_SHORT).show() }
+        uiState.authError?.let { Toast.makeText(authContext, it, Toast.LENGTH_LONG).show() }
+        if (uiState.authMessageRes != null || uiState.authError != null) viewModel.clearAuthMessages()
+    }
+    LaunchedEffect(uiState.account) {
+        if (uiState.account != null) showSignInDialog = false
+    }
+    if (showSignInDialog && uiState.account == null) {
+        CommentSignInDialog(
+            isLoading = uiState.isAuthLoading,
+            onDismiss = { showSignInDialog = false },
+            onSignIn = viewModel::signIn,
+            onCreateAccount = viewModel::createAccount,
+            onResetPassword = viewModel::sendPasswordReset,
+            onGoogleSignIn = viewModel::signInWithGoogle
         )
     }
 

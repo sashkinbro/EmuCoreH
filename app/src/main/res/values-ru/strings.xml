@@ -36,6 +36,23 @@
     <string name="detail_overview">Обзор</string>
     <string name="detail_screenshots">Скриншоты</string>
     <string name="detail_videos">Видео</string>
+    <string name="detail_comments">Комментарии сообщества</string>
+    <string name="detail_comments_empty">Для этой игры пока нет комментариев.</string>
+    <string name="detail_comments_sign_in_hint">Войдите, чтобы оценить игру и оставить комментарий.</string>
+    <string name="detail_comments_players_rating">Оценка игроков</string>
+    <string name="detail_comments_rating_count">Оценок: %1$d</string>
+    <string name="detail_comments_your_rating">Ваша оценка</string>
+    <string name="detail_comments_rating_1">Плохо</string>
+    <string name="detail_comments_rating_2">Так себе</string>
+    <string name="detail_comments_rating_3">Нормально</string>
+    <string name="detail_comments_rating_4">Хорошо</string>
+    <string name="detail_comments_rating_5">Отлично</string>
+    <string name="detail_comments_error">Комментарии временно недоступны.</string>
+    <string name="detail_comments_load_more">Загрузить еще 3</string>
+    <string name="detail_comment_placeholder">Написать комментарий</string>
+    <string name="detail_comment_post">Отправить комментарий</string>
+    <string name="detail_comment_device">Устройство</string>
+    <string name="detail_comment_unknown_user">Игрок</string>
     <string name="detail_show_more">Показать больше</string>
     <string name="detail_show_less">Показать меньше</string>
     <string name="detail_no_data_title">Нет доступных деталей</string>
@@ -298,6 +315,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="catalog_empty_title">Совпадений не найдено</string>
     <string name="catalog_empty_body">Попробуйте другое название игры или более короткую поисковую фразу.</string>
     <string name="formats_title">Поддерживаемые форматы</string>
+    <string name="formats_overview_title">Форматы Игр</string>
+    <string name="formats_overview_body">EmuCoreH запускает игры Sega — от Dreamcast и аркадных плат до Saturn, Mega Drive и портативных консолей. Вот файлы, которые он умеет открывать.</string>
     <string name="formats_converter_unavailable">Преобразование образа диска в CHD недоступно в этой сборке.</string>
     <string name="formats_converter_success_title">Конвертация завершена</string>
     <string name="formats_converter_failed_title">Ошибка конвертации</string>
@@ -440,6 +459,10 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_help_left_stick_sensitivity">Регулирует, как быстро левый сенсорный стик достигает более сильного ввода движения. Более высокие значения заставляют его реагировать быстрее, а более низкие — облегчают мелкие корректировки движения.</string>
     <string name="settings_help_right_stick_sensitivity">Регулирует, как быстро правый сенсорный стик достигает более сильного ввода. Более высокие значения ускоряют реакцию камеры или прицеливания, а более низкие — дают вам более точный контроль.</string>
     <string name="settings_help_gamepad_stick_deadzone">Игнорирует небольшие физические движения стика около центра. Увеличьте значение, если ваш контроллер дрейфует сам по себе; сделайте его ниже, если хотите более быстрого отклика около центра.</string>
+    <string name="settings_help_gamepad_external_player_one">Оставьте включённым при подключении портативной консоли к телевизору: внешний Bluetooth- или USB-контроллер автоматически станет Игроком 1, а встроенное управление — Игроком 2. Отключите, если для локальной игры встроенное управление должно оставаться Игроком 1.</string>
+    <string name="settings_help_gamepad_stick_negative_deadzone" formatted="false">Расширяет небольшие движения стика до применения мертвой зоны, поэтому стик выходит из нее раньше, а руление или прицеливание реагирует быстрее. Увеличьте, если у игры или контроллера большая собственная мертвая зона; 0% — стандартный отклик.</string>
+    <string name="settings_help_gamepad_stick_anti_deadzone" formatted="false">Задает минимальное значение, отправляемое после выхода стика из мертвой зоны. Увеличьте для игр, чья собственная мертвая зона игнорирует легкие наклоны, чтобы движение начиналось сразу, а не с запозданием. 0% — выключено.</string>
+    <string name="settings_help_gamepad_stick_curve" formatted="false">Определяет, как быстро выход стика растет с его отклонением. 100% — линейно; выше 100% дает более точное управление возле центра для точного руления или прицеливания, ниже 100% — быстрее реагирует на малых отклонениях.</string>
     <string name="settings_help_gamepad_left_stick_sensitivity">Регулирует силу реакции физического левого стика после обработки мертвой зоны. Более высокие значения быстрее достигают полного движения, а более низкие — облегчают точные движения.</string>
     <string name="settings_help_gamepad_right_stick_sensitivity">Регулирует силу реакции физического правого стика после обработки мертвой зоны. Более высокие значения ускоряют реакцию камеры или прицеливания, а более низкие — дают вам более точный контроль.</string>
     <string name="settings_left_stick_sensitivity">Чувствительность левого стика</string>
@@ -450,6 +473,14 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_gamepad_stick_deadzone">Мертвая зона стика</string>
     <string name="settings_gamepad_left_stick_sensitivity">Чувствительность левого стика</string>
     <string name="settings_gamepad_right_stick_sensitivity">Чувствительность правого стика</string>
+    <string name="settings_gamepad_external_player_one">Внешний контроллер как Игрок 1</string>
+    <string name="settings_gamepad_external_player_one_desc">Назначать Bluetooth- или USB-контроллер Игроком 1 вместо встроенного управления консоли</string>
+    <string name="settings_gamepad_left_stick_negative_deadzone">Отрицательная мертвая зона левого стика</string>
+    <string name="settings_gamepad_left_stick_anti_deadzone">Антимертвая зона левого стика</string>
+    <string name="settings_gamepad_left_stick_curve">Кривая левого стика</string>
+    <string name="settings_gamepad_right_stick_negative_deadzone">Отрицательная мертвая зона правого стика</string>
+    <string name="settings_gamepad_right_stick_anti_deadzone">Антимертвая зона правого стика</string>
+    <string name="settings_gamepad_right_stick_curve">Кривая правого стика</string>
     <string name="settings_help_gamepad_mode">Выберите, как один физический контроллер должен взаимодействовать с сенсорным управлением. «Заменить сенсор» немедленно назначает геймпаду Игрока 1, в то время как «Сенсор + Геймпад» оставляет сенсорное управление на Игроке 1 и переводит единственный геймпад на Игрока 2. Если одновременно подключены два физических контроллера, они всегда становятся Игроком 1 и Игроком 2.</string>
     <string name="settings_gamepad_mode">Режим одного геймпада</string>
     <string name="settings_gamepad_mode_desc">Выберите, должен ли один подключенный геймпад заменять сенсорное управление или работать параллельно с ним.</string>

@@ -36,6 +36,23 @@
     <string name="detail_overview">Visão Geral</string>
     <string name="detail_screenshots">Capturas de Tela</string>
     <string name="detail_videos">Vídeos</string>
+    <string name="detail_comments">Comentários da comunidade</string>
+    <string name="detail_comments_empty">Ainda não há comentários para este jogo.</string>
+    <string name="detail_comments_sign_in_hint">Entre para avaliar o jogo e deixar um comentário.</string>
+    <string name="detail_comments_players_rating">Avaliação dos jogadores</string>
+    <string name="detail_comments_rating_count">Avaliações: %1$d</string>
+    <string name="detail_comments_your_rating">Sua avaliação</string>
+    <string name="detail_comments_rating_1">Ruim</string>
+    <string name="detail_comments_rating_2">Regular</string>
+    <string name="detail_comments_rating_3">Bom</string>
+    <string name="detail_comments_rating_4">Muito bom</string>
+    <string name="detail_comments_rating_5">Excelente</string>
+    <string name="detail_comments_error">Os comentários estão temporariamente indisponíveis.</string>
+    <string name="detail_comments_load_more">Carregar mais 3</string>
+    <string name="detail_comment_placeholder">Escrever um comentário</string>
+    <string name="detail_comment_post">Publicar comentário</string>
+    <string name="detail_comment_device">Dispositivo</string>
+    <string name="detail_comment_unknown_user">Jogador</string>
     <string name="detail_show_more">Mostrar mais</string>
     <string name="detail_show_less">Mostrar menos</string>
     <string name="detail_no_data_title">Sem detalhes disponíveis</string>
@@ -290,6 +307,8 @@
     <string name="catalog_empty_title">Nenhuma correspondência encontrada</string>
     <string name="catalog_empty_body">Tente um nome de jogo diferente ou uma frase de pesquisa mais curta.</string>
     <string name="formats_title">Formatos Suportados</string>
+    <string name="formats_overview_title">Formatos de Jogo</string>
+    <string name="formats_overview_body">O EmuCoreH roda jogos da Sega, do Dreamcast e placas de arcade ao Saturn, Mega Drive e portáteis. Estes são os arquivos que ele consegue abrir.</string>
     <string name="formats_converter_unavailable">A conversão de imagem de disco para CHD não está disponível nesta versão.</string>
     <string name="formats_converter_success_title">Conversão concluída</string>
     <string name="formats_converter_failed_title">Falha na conversão</string>
@@ -440,6 +459,10 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_help_left_stick_sensitivity">Ajusta a rapidez com que a alavanca de toque esquerda atinge uma entrada de movimento mais forte. Valores mais altos reagem mais rápido, enquanto valores mais baixos facilitam pequenas correções de movimento.</string>
     <string name="settings_help_right_stick_sensitivity">Ajusta a rapidez com que a alavanca de toque direita atinge uma entrada mais forte. Valores mais altos fazem com que mudanças de câmera ou mira reajam mais rápido, enquanto valores mais baixos oferecem um controle mais preciso.</string>
     <string name="settings_help_gamepad_stick_deadzone">Ignora pequenos movimentos físicos da alavanca perto do centro. Aumente se o seu controle apresentar desvio sozinho (drift); mantenha mais baixo se quiser uma resposta mais rápida ao redor do centro.</string>
+    <string name="settings_help_gamepad_external_player_one">Mantenha ativado ao conectar um portátil à TV: o controle Bluetooth ou USB externo se torna automaticamente o Jogador 1, enquanto os controles integrados passam para o Jogador 2. Desative se quiser manter os controles integrados como Jogador 1 no multijogador local.</string>
+    <string name="settings_help_gamepad_stick_negative_deadzone" formatted="false">Amplia pequenos movimentos do analógico antes da aplicação da zona morta, então o analógico sai da zona morta mais cedo e a direção ou a mira reage antes. Aumente se um jogo ou controle tiver uma zona morta grande própria; 0% mantém a resposta padrão.</string>
+    <string name="settings_help_gamepad_stick_anti_deadzone" formatted="false">Define o menor valor enviado assim que o analógico sai da zona morta. Aumente para jogos cuja própria zona morta ignora inclinações leves, para o movimento começar imediatamente em vez de chegar atrasado. 0% está desligado.</string>
+    <string name="settings_help_gamepad_stick_curve" formatted="false">Define a rapidez com que a saída do analógico aumenta com o curso. 100% é linear; acima de 100% dá controle mais fino perto do centro para dirigir ou mirar com precisão, abaixo de 100% reage mais rápido a inclinações pequenas.</string>
     <string name="settings_help_gamepad_left_stick_sensitivity">Ajusta a intensidade com que a alavanca física esquerda responde após o processamento da zona morta. Valores mais altos atingem o movimento completo mais rápido, enquanto valores mais baixos facilitam movimentos precisos.</string>
     <string name="settings_help_gamepad_right_stick_sensitivity">Ajusta a intensidade com que a alavanca física direita responde após o processamento da zona morta. Valores mais altos fazem com que o movimento da câmera ou da mira reaja mais rápido, enquanto valores mais baixos oferecem um controle mais preciso.</string>
     <string name="settings_left_stick_sensitivity">Sensibilidade do analógico esquerdo</string>
@@ -450,6 +473,14 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_gamepad_stick_deadzone">Zona morta do analógico</string>
     <string name="settings_gamepad_left_stick_sensitivity">Sensibilidade do analógico esquerdo</string>
     <string name="settings_gamepad_right_stick_sensitivity">Sensibilidade do analógico direito</string>
+    <string name="settings_gamepad_external_player_one">Preferir controle externo para o Jogador 1</string>
+    <string name="settings_gamepad_external_player_one_desc">Atribuir um controle Bluetooth ou USB ao Jogador 1 antes dos controles integrados do portátil</string>
+    <string name="settings_gamepad_left_stick_negative_deadzone">Zona morta negativa do analógico esquerdo</string>
+    <string name="settings_gamepad_left_stick_anti_deadzone">Anti-zona morta do analógico esquerdo</string>
+    <string name="settings_gamepad_left_stick_curve">Curva do analógico esquerdo</string>
+    <string name="settings_gamepad_right_stick_negative_deadzone">Zona morta negativa do analógico direito</string>
+    <string name="settings_gamepad_right_stick_anti_deadzone">Anti-zona morta do analógico direito</string>
+    <string name="settings_gamepad_right_stick_curve">Curva do analógico direito</string>
     <string name="settings_help_gamepad_mode">Escolha como um único controle físico deve interagir com os controles por toque. \"Substituir toque\" faz com que um gamepad assuma o Jogador 1 imediatamente, enquanto \"Toque + Gamepad\" mantém o toque no Jogador 1 e move o único gamepad para o Jogador 2. Se dois controles físicos estiverem conectados ao mesmo tempo, eles sempre se tornam o Jogador 1 e o Jogador 2.</string>
     <string name="settings_gamepad_mode">Modo de gamepad único</string>
     <string name="settings_gamepad_mode_desc">Escolha se um gamepad conectado substitui os controles por toque ou funciona junto com eles.</string>

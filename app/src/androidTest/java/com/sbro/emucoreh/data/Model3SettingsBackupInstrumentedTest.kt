@@ -94,7 +94,7 @@ class Model3SettingsBackupInstrumentedTest {
         assertFalse(nested.getJSONObject("coreOptions").has(EmulationPlatform.MODEL_3.name))
         SegaSettingsBackup.resetAll(context)
         assertTrue(SegaControlProfiles.load(context, EmulationPlatform.MODEL_3).isEmpty())
-        SegaSettingsBackup.restore(context, nested)
+        runBlocking { SegaSettingsBackup.restore(context, nested) }
         assertEquals("enabled", com.sbro.emucoreh.core.SaturnCoreOptions.value(context, "beetle_saturn_midsync"))
         assertEquals("enabled", com.sbro.emucoreh.core.SaturnCoreOptions.value(context, "beetle_saturn_cdimagecache"))
         assertEquals(model3, SegaControlProfiles.load(context, EmulationPlatform.MODEL_3))

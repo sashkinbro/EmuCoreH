@@ -49,6 +49,23 @@
     <string name="detail_igdb_source_note">Opis gry i metadane na tym ekranie są dostarczane przez API IGDB.</string>
     <string name="detail_screenshots">Zrzuty ekranu</string>
     <string name="detail_videos">Wideo</string>
+    <string name="detail_comments">Komentarze społeczności</string>
+    <string name="detail_comments_empty">Brak komentarzy dla tej gry.</string>
+    <string name="detail_comments_sign_in_hint">Zaloguj się, aby ocenić grę i dodać komentarz.</string>
+    <string name="detail_comments_players_rating">Ocena graczy</string>
+    <string name="detail_comments_rating_count">Oceny: %1$d</string>
+    <string name="detail_comments_your_rating">Twoja ocena</string>
+    <string name="detail_comments_rating_1">Słabo</string>
+    <string name="detail_comments_rating_2">Przeciętnie</string>
+    <string name="detail_comments_rating_3">Dobrze</string>
+    <string name="detail_comments_rating_4">Bardzo dobrze</string>
+    <string name="detail_comments_rating_5">Świetnie</string>
+    <string name="detail_comments_error">Komentarze są tymczasowo niedostępne.</string>
+    <string name="detail_comments_load_more">Wczytaj 3 kolejne</string>
+    <string name="detail_comment_placeholder">Napisz komentarz</string>
+    <string name="detail_comment_post">Opublikuj komentarz</string>
+    <string name="detail_comment_device">Urządzenie</string>
+    <string name="detail_comment_unknown_user">Gracz</string>
     <string name="detail_show_more">Pokaż więcej</string>
     <string name="detail_show_less">Pokaż mniej</string>
     <string name="detail_no_data_title">Brak dostępnych szczegółów</string>
@@ -314,6 +331,10 @@
     <string name="settings_help_invert_left_stick_horizontal">Odwraca oś poziomą dla lewej gałki analogowej.</string>
     <string name="settings_help_invert_right_stick_horizontal">Odwraca oś poziomą dla prawej gałki analogowej.</string>
     <string name="settings_help_gamepad_stick_deadzone">Ignoruje drobne wychylenia fizycznych gałek w okolicach ich centrum. Podnieś tę wartość, jeśli pad dryfuje samoistnie (drift); zostaw mniejszą, jeśli chcesz szybszej reakcji blisko środka.</string>
+    <string name="settings_help_gamepad_external_player_one">Pozostaw włączone podczas podłączania konsoli przenośnej do telewizora: zewnętrzny kontroler Bluetooth lub USB automatycznie zostanie graczem 1, a wbudowane sterowanie przejdzie na gracza 2. Wyłącz, jeśli w lokalnym trybie wieloosobowym wbudowane sterowanie ma pozostać graczem 1.</string>
+    <string name="settings_help_gamepad_stick_negative_deadzone" formatted="false">Rozszerza niewielkie ruchy gałki przed zastosowaniem martwej strefy, dzięki czemu gałka szybciej opuszcza martwą strefę, a kierowanie lub celowanie reaguje wcześniej. Zwiększ, gdy gra lub pad ma dużą własną martwą strefę; 0% to standardowa reakcja.</string>
+    <string name="settings_help_gamepad_stick_anti_deadzone" formatted="false">Ustawia najmniejszą wartość wysyłaną, gdy gałka opuści martwą strefę. Zwiększ w grach, których własna martwa strefa ignoruje delikatne wychylenia, aby ruch zaczynał się natychmiast, a nie z opóźnieniem. 0% wyłącza.</string>
+    <string name="settings_help_gamepad_stick_curve" formatted="false">Określa, jak szybko wychylenie gałki przekłada się na wynik. 100% to liniowość; powyżej 100% daje precyzyjniejszą kontrolę blisko środka przy dokładnym kierowaniu lub celowaniu, poniżej 100% szybciej reaguje na małe wychylenia.</string>
     <string name="settings_help_gamepad_left_stick_sensitivity">Dostosowuje, jak mocno reaguje fizyczna lewa gałka po przetworzeniu martwej strefy. Wyższe wartości szybciej osiągają pełen ruch, podczas gdy niższe ułatwiają płynniejsze poruszanie się.</string>
     <string name="settings_help_gamepad_right_stick_sensitivity">Dostosowuje, jak mocno reaguje fizyczna prawa gałka po przetworzeniu martwej strefy. Wyższe wartości sprawiają, że kamera i celowanie reagują szybciej, podczas gdy niższe zapewniają lepszą kontrolę.</string>
     <string name="settings_help_hide_overlay_on_gamepad">Ukrywa nakładkę dotykową za każdym razem, gdy aktywny jest fizyczny kontroler. Dzięki temu ekran jest czystszy, ale wyłącz tę opcję, jeśli nadal chcesz mieć dostęp do przycisków ekranowych pomimo podpiętego pada.</string>
@@ -406,6 +427,14 @@
     <string name="settings_gamepad_stick_deadzone">Martwa strefa gałki</string>
     <string name="settings_gamepad_left_stick_sensitivity">Czułość lewej gałki</string>
     <string name="settings_gamepad_right_stick_sensitivity">Czułość prawej gałki</string>
+    <string name="settings_gamepad_external_player_one">Preferuj zewnętrzny kontroler dla gracza 1</string>
+    <string name="settings_gamepad_external_player_one_desc">Przypisz kontroler Bluetooth lub USB do gracza 1 przed wbudowanym sterowaniem konsoli przenośnej</string>
+    <string name="settings_gamepad_left_stick_negative_deadzone">Ujemna martwa strefa lewej gałki</string>
+    <string name="settings_gamepad_left_stick_anti_deadzone">Antymartwa strefa lewej gałki</string>
+    <string name="settings_gamepad_left_stick_curve">Krzywa lewej gałki</string>
+    <string name="settings_gamepad_right_stick_negative_deadzone">Ujemna martwa strefa prawej gałki</string>
+    <string name="settings_gamepad_right_stick_anti_deadzone">Antymartwa strefa prawej gałki</string>
+    <string name="settings_gamepad_right_stick_curve">Krzywa prawej gałki</string>
     <string name="settings_gamepad_mode">Tryb pojedynczego gamepada</string>
     <string name="settings_gamepad_mode_desc">Wybierz, czy podłączony gamepad ma zastępować kontrolki dotykowe, czy współpracować z nimi.</string>
     <string name="settings_gamepad_mode_replace_touch">Zastąp dotyk</string>
@@ -566,6 +595,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="catalog_empty_title">Brak pasujących wyników</string>
     <string name="catalog_empty_body">Spróbuj wpisać inną nazwę gry lub krótszą frazę wyszukiwania.</string>
     <string name="formats_title">Obsługiwane formaty</string>
+    <string name="formats_overview_title">Formaty gier</string>
+    <string name="formats_overview_body">EmuCoreH uruchamia gry Sega, od Dreamcasta i płyt automatów po Saturna, Mega Drive i konsole przenośne. Oto pliki, które potrafi otworzyć.</string>
     <string name="formats_converter_unavailable">Konwersja obrazu płyty do CHD nie jest dostępna w tej kompilacji.</string>
     <string name="formats_converter_success_title">Konwersja zakończona</string>
     <string name="formats_converter_failed_title">Konwersja nie powiodła się</string>
