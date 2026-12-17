@@ -119,8 +119,12 @@ internal fun Modifier.gameMenuMotion(
         scaleX = scale
         scaleY = scale
     }
-    // The fade finishes a little before the movement, as in the transitions above.
-    if (part.fade) alpha = (progress / FADE_SHARE).coerceIn(0f, 1f)
+    // The fade finishes a little before the movement, as in the transitions above: fully opaque early on
+    // the way in, fully gone before the menu stops moving on the way out.
+    if (part.fade) {
+        alpha = if (state.opening) (progress / FADE_SHARE).coerceIn(0f, 1f)
+        else ((progress - (1f - FADE_SHARE)) / FADE_SHARE).coerceIn(0f, 1f)
+    }
 }
 
 private const val FADE_SHARE = 0.72f
