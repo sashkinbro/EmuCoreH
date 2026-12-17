@@ -124,6 +124,11 @@ fun SettingHelpButton(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
+            // A live before/after comparison of what the option changes, for options that have one.
+            com.sbro.emucoreh.ui.common.helppreview.rememberHelpPreview(description)?.let { spec ->
+                com.sbro.emucoreh.ui.common.helppreview.HelpPreviewPanel(spec)
+            }
+
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = neonShape(18.dp),
@@ -420,7 +425,7 @@ private fun StyledDialogScaffold(
                 .dialogCutoutPadding()
                 .padding(
                     start = if (isLandscape) 10.dp else 14.dp,
-                    top = if (isLandscape) 10.dp else 14.dp,
+                    top = if (isLandscape) 10.dp else 16.dp,
                     end = if (isLandscape) 10.dp else 14.dp,
                     bottom = if (isLandscape) 4.dp else 8.dp
                 ),

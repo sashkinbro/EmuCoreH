@@ -575,8 +575,10 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     private fun syncNativePerformanceOverlayState(state: EmulationUiState) {
+        // The second screen's monitor needs the FPS figures even while the on-screen counter is off.
+        val visible = state.showFps || companionPerformanceRequested
         val detailed = state.showFps && state.fpsOverlayMode != FPS_OVERLAY_MODE_SIMPLE
-        NativeApp.setPerformanceMetricsEnabled(visible = state.showFps, detailed = detailed)
+        NativeApp.setPerformanceMetricsEnabled(visible = visible, detailed = detailed)
     }
 
     private fun syncGamepadRightStickTriggerMapping(state: EmulationUiState) {
@@ -1166,7 +1168,10 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
     private var companionPerformanceRequested = false
 
     internal fun setCompanionPerformanceRequested(requested: Boolean) {
-        companionPerformanceRequested = requested
+        if (companionPerformanceRequested != requested) {
+            companionPerformanceRequested = requested
+            syncNativePerformanceOverlayState(_uiState.value)
+        }
     }
 
     private fun pollNativePerformanceMetrics() {
@@ -4150,6 +4155,19 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
                     savePreviewVersion = savePreviewVersion.incrementAndGet()
                 )
             }
+        }
+    }
+
+    /** Every manual slot with its time and picture, for the second display's save gallery. */
+    internal suspend fun companionSaveSlots(): List<CompanionSaveSlot> = withContext(Dispatchers.IO) {
+        val path = currentGamePath ?: return@withContext emptyList()
+        (1..10).map { slot ->
+            val file = resolveSaveStateFile(path, slot)?.takeIf { it.exists() }
+            CompanionSaveSlot(
+                slot = slot,
+                modified = file?.lastModified() ?: 0L,
+                previewPath = file?.let { runCatching { saveStateRepository.getPreviewImagePath(it) }.getOrNull() }
+            )
         }
     }
 

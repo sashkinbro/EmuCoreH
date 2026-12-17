@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_app_theme">Mění barvy celé aplikace. „Systémový“ sleduje světlý nebo tmavý režim telefonu, „Světlý“ a „Tmavý“ zůstávají vždy stejné, „Neon“ je černý s jasně žlutými a tyrkysovými akcenty a Crimson Pro je sytě červený motiv. Motivy vytvořené ve Správci motivů nebo stažené z Obchodu se v tomto seznamu objeví také.</string>
+    <string name="help_app_language">Nastavuje jazyk rozhraní EmuCoreA. „Výchozí nastavení systému“ použije jazyk telefonu, pokud je podporován. Jazyk samotných her se tím nemění.</string>
+    <string name="help_app_background_dim">Ztmaví vlastní pozadí za knihovnou. Zvyšte, pokud jsou obaly a text na světlém obrázku špatně čitelné; snižte, aby byl obrázek víc vidět.</string>
+    <string name="help_app_side_artwork_dim">Ztmaví postranní grafiku kolem obrazu hry. Vyšší hodnota grafiku ztlumí, aby neodváděla pozornost od hry; nižší ji ukáže v plném jasu.</string>
+    <string name="help_app_ui_sound_volume">Nastavuje hlasitost tohoto zvuku vůči ostatním zvukům aplikace. Uplatní se navíc k hlasitosti médií v zařízení, takže hudba může hrát potichu a kliknutí zůstanou zřetelná.</string>
+    <string name="help_app_ra_enabled">Propojí podporované hry s RetroAchievements: při hraní se sledují úspěchy, žebříčky a rich presence. Nejprve se přihlaste ke svému účtu RetroAchievements; vypnutím se veškeré sledování zastaví.</string>
+    <string name="help_app_ra_hardcore">Hraje se podle přísných pravidel: načítání uložených stavů, cheaty a zpomalení hry jsou zablokované a za to se úspěchy počítají jako hardcore a výsledky se odesílají do žebříčků. Zapnutí během běžící hry vyžaduje její restart.</string>
+    <string name="help_app_show_controls">Zobrazí dotykové ovládání přes hru. Vypněte pro čistý obraz při hraní s ovladačem; kdykoli ho můžete vrátit z herního menu.</string>
+    <string name="settings_help_cover_art_style">Vybírá výchozí typ přebalu používaný při stahování grafiky. Možnost "Plochý" (Flat) odpovídá klasickému vzhledu přední strany krabičky, zatímco "3D Box" používá úhlové rendery krabičky, pokud je zdroj poskytuje. 3D přebaly mohou vypadat dramatičtěji, ale jejich dostupnost může být o něco horší než u ploché grafiky.</string>
+    <string name="help_app_ra_unofficial">Načte i achievementy, které se na RetroAchievements teprve testují a zatím nedávají oficiální body. Hodí se k vyzkoušení nových sad; jejich odemčení se do skóre nepočítá.</string>
+    <string name="help_app_ra_encore">Už získané achievementy se v této relaci mohou odemknout znovu, takže můžete sadu hrát znovu a vidět každé oznámení. Původní data odemčení zůstanou beze změny.</string>
+</resources>

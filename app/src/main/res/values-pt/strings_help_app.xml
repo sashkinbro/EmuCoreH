@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_app_theme">Muda as cores de todo o app. “Sistema” acompanha o modo claro ou escuro do celular, “Claro” e “Escuro” nunca mudam, “Neon” é preto com destaques amarelo vivo e ciano, e Crimson Pro é um tema vermelho profundo. Temas criados no Gerenciador de Temas ou baixados da Loja também aparecem nesta lista.</string>
+    <string name="help_app_language">Define o idioma da interface do EmuCoreA. “Padrão do sistema” usa o idioma do celular quando ele é compatível. O idioma dos próprios jogos não muda.</string>
+    <string name="help_app_background_dim">Escurece o seu fundo personalizado atrás da biblioteca. Aumente se capas e textos ficarem difíceis de ler sobre uma imagem clara; diminua para mostrar mais da imagem.</string>
+    <string name="help_app_side_artwork_dim">Escurece a arte lateral ao redor da imagem do jogo. Um valor alto deixa a arte discreta para não tirar a atenção do jogo; um valor baixo a mostra com brilho total.</string>
+    <string name="help_app_ui_sound_volume">Define o volume deste som em relação aos outros sons do app. Ele é aplicado sobre o volume de mídia do aparelho, então a música pode ficar baixa enquanto os cliques continuam nítidos.</string>
+    <string name="help_app_ra_enabled">Conecta os jogos compatíveis ao RetroAchievements: conquistas, placares e rich presence são registrados enquanto você joga. Entre primeiro com sua conta RetroAchievements; ao desativar, todo o registro para.</string>
+    <string name="help_app_ra_hardcore">Joga pelas regras rígidas: carregar save states, trapaças e deixar o jogo mais lento ficam bloqueados e, em troca, suas conquistas contam como hardcore e os resultados vão para os placares. Ativar com um jogo em andamento exige reiniciá-lo.</string>
+    <string name="help_app_show_controls">Mostra os controles de toque sobre o jogo. Desative para ter uma imagem limpa quando jogar com controle; você pode trazê-los de volta a qualquer momento pelo menu do jogo.</string>
+    <string name="settings_help_cover_art_style">Escolhe o tipo de capa padrão usado ao baixar as artes. Capas planas correspondem à aparência clássica da frente da caixa, enquanto Caixa 3D usa renderizações de caixas anguladas quando a fonte as fornece. Capas 3D podem parecer mais dramáticas, mas a disponibilidade pode ser um pouco menor do que a arte plana.</string>
+    <string name="help_app_ra_unofficial">Carrega também as conquistas que ainda estão em teste no RetroAchievements e não dão pontos oficiais. Bom para experimentar conjuntos novos antes; os desbloqueios delas não contam na sua pontuação.</string>
+    <string name="help_app_ra_encore">Permite que conquistas que você já ganhou desbloqueiem de novo nesta sessão, para rejogar um conjunto e ver cada aviso outra vez. As datas originais de desbloqueio continuam iguais.</string>
+</resources>

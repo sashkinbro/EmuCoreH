@@ -1180,7 +1180,8 @@ private fun SettingsContent(
                             icon = Icons.Rounded.Language,
                             label = stringResource(R.string.settings_language),
                             value = languageLabel(uiState.languageTag),
-                            onClick = openLanguageSheet
+                            onClick = openLanguageSheet,
+                            helpText = stringResource(R.string.help_app_language)
                         )
                         val systemTelevision = remember(context) {
                             TvUiPolicy.isSystemTelevision(context)
@@ -2156,7 +2157,7 @@ private fun SettingsContent(
                             ),
                             selectedValue = uiState.coverArtStyle,
                             onSelect = viewModel::setCoverArtStyle,
-                            helpText = stringResource(R.string.settings_cover_art_style_desc),
+                            helpText = stringResource(R.string.settings_help_cover_art_style),
                             onResetToDefault = { viewModel.setCoverArtStyle(AppPreferences.COVER_ART_STYLE_3D) }
                         )
                         SettingsItem(
@@ -2896,6 +2897,7 @@ private fun CustomizationSettingsTab(
                 steps = 16,
                 onValueChange = { viewModel.setHomeBackgroundDim(it.roundToInt()) },
                 valueLabel = { "${it.roundToInt()}%" },
+                helpText = stringResource(R.string.help_app_background_dim),
                 onResetToDefault = {
                     viewModel.setHomeBackgroundDim(AppPreferences.DEFAULT_HOME_BACKGROUND_DIM)
                 }
@@ -2997,6 +2999,7 @@ private fun CustomizationSettingsTab(
                 steps = 16,
                 onValueChange = { viewModel.setEmulationSideArtworkDim(it.roundToInt()) },
                 valueLabel = { "${it.roundToInt()}%" },
+                helpText = stringResource(R.string.help_app_side_artwork_dim),
                 onResetToDefault = {
                     viewModel.setEmulationSideArtworkDim(AppPreferences.DEFAULT_EMULATION_SIDE_ARTWORK_DIM)
                 }
@@ -3336,6 +3339,7 @@ private fun UiSoundSettingsSection(
             onValueChange = { viewModel.setUiSoundVolume(kind, it.roundToInt()) },
             onValueChangeFinished = { UiSoundManager.preview(kind, it.roundToInt()) },
             valueLabel = { "${it.roundToInt()}%" },
+            helpText = stringResource(R.string.help_app_ui_sound_volume),
             onResetToDefault = {
                 viewModel.setUiSoundVolume(kind, UiSoundSettings.DEFAULT_VOLUME)
             }
@@ -4389,6 +4393,7 @@ private fun ThemeSelector(
     ChoiceSection(
         title = stringResource(R.string.settings_theme),
         options = options,
+        helpText = stringResource(R.string.help_app_theme),
         selectedValue = when (selected) {
             ThemeMode.SYSTEM -> 0
             ThemeMode.LIGHT -> 1

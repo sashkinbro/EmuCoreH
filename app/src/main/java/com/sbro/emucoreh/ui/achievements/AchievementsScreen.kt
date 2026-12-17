@@ -180,7 +180,8 @@ fun AchievementsScreen(
                     title = stringResource(R.string.achievements_enable),
                     subtitle = stringResource(R.string.achievements_enable_desc),
                     checked = state.enabled,
-                    onCheckedChange = viewModel::setEnabled
+                    onCheckedChange = viewModel::setEnabled,
+                    helpText = stringResource(R.string.help_app_ra_enabled)
                 )
                 ToggleItem(
                     icon = Icons.Rounded.SportsEsports,
@@ -188,6 +189,7 @@ fun AchievementsScreen(
                     subtitle = stringResource(R.string.achievements_hardcore_desc),
                     checked = state.hardcore,
                     onCheckedChange = viewModel::setHardcore,
+                    helpText = stringResource(R.string.help_app_ra_hardcore),
                     enabled = state.enabled
                 )
                 ToggleItem(
@@ -196,6 +198,7 @@ fun AchievementsScreen(
                     subtitle = stringResource(R.string.achievements_unofficial_desc),
                     checked = state.unofficial,
                     onCheckedChange = viewModel::setUnofficial,
+                    helpText = stringResource(R.string.help_app_ra_unofficial),
                     enabled = state.enabled
                 )
                 ToggleItem(
@@ -204,6 +207,7 @@ fun AchievementsScreen(
                     subtitle = stringResource(R.string.achievements_encore_desc),
                     checked = state.encore,
                     onCheckedChange = viewModel::setEncore,
+                    helpText = stringResource(R.string.help_app_ra_encore),
                     enabled = state.enabled
                 )
             }
