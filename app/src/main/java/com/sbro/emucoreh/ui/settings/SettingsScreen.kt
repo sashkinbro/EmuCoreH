@@ -1253,6 +1253,7 @@ private fun SettingsContent(
                             }
                         )
                         StoreEntryButton(tab = "themes")
+                        LiveThemeBackgroundsToggle()
                         SettingsItem(
                             icon = Icons.Rounded.Palette,
                             label = stringResource(R.string.settings_theme_manager),

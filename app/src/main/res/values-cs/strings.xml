@@ -2927,4 +2927,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="game_menu_motion_spring">Pružina</string>
     <string name="game_menu_motion_instant">Okamžitě</string>
     <string name="game_menu_store_item">Z Obchodu</string>
+    <string name="settings_live_theme_background">Animované pozadí motivu</string>
+    <string name="settings_live_theme_background_desc">Tento motiv má v knihovně živé pozadí</string>
+    <string name="settings_live_theme_background_help">Vypnutím bude pozadí statické. Statické zůstane i při spořiči baterie nebo vypnutých systémových animacích.</string>
 </resources>
