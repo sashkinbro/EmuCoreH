@@ -103,15 +103,17 @@ class RemoteContentCatalogRepository(context: Context) {
                 require(part.downloadUrl.isHttpsUrl()) { "Texture download must use HTTPS" }
                 require(part.sizeBytes in 1..MAX_TEXTURE_PART_BYTES) { "Texture archive part size is invalid" }
                 val temporary = File(downloadDir, "${target.name}.part${index + 1}")
-                temporaryParts += downloadFile(
-                    url = part.downloadUrl,
-                    target = temporary,
-                    expectedSize = part.sizeBytes,
-                    maxBytes = MAX_TEXTURE_PART_BYTES,
-                    expectedSha256 = part.sha256
-                ) { partProgress ->
-                    val downloaded = completedBytes + (part.sizeBytes * partProgress).toLong()
-                    onProgress((downloaded.toDouble() / pack.sizeBytes).toFloat().coerceIn(0f, 1f))
+                temporaryParts += downloadFromMirrors(part.downloadUrl) { url ->
+                    downloadFile(
+                        url = url,
+                        target = temporary,
+                        expectedSize = part.sizeBytes,
+                        maxBytes = MAX_TEXTURE_PART_BYTES,
+                        expectedSha256 = part.sha256
+                    ) { partProgress ->
+                        val downloaded = completedBytes + (part.sizeBytes * partProgress).toLong()
+                        onProgress((downloaded.toDouble() / pack.sizeBytes).toFloat().coerceIn(0f, 1f))
+                    }
                 }
                 completedBytes += part.sizeBytes
             }
@@ -128,8 +130,13 @@ class RemoteContentCatalogRepository(context: Context) {
 
     fun downloadCheatText(pack: RemoteCheatPack): String {
         require(pack.downloadUrl.isHttpsUrl()) { "Cheat download must use HTTPS" }
-        val bytes = fetchBytes(pack.downloadUrl, MAX_CHEAT_BYTES)
-        val text = bytes.toString(Charsets.UTF_8).removePrefix("\uFEFF")
+        return downloadFromMirrors(pack.downloadUrl) { url ->
+            val bytes = fetchBytes(url, MAX_CHEAT_BYTES)
+            bytes.toString(Charsets.UTF_8).removePrefix("\uFEFF").also(::requireSupportedCheatText)
+        }
+    }
+
+    private fun requireSupportedCheatText(text: String) {
         require(
             text.lineSequence().any { line ->
                 val trimmed = line.trim()
@@ -146,7 +153,6 @@ class RemoteContentCatalogRepository(context: Context) {
                     LIBRETRO_CHEAT_CODE_REGEX.containsMatchIn(candidate)
             }
         ) { "Downloaded file does not contain supported cheat codes" }
-        return text
     }
 
     fun discardDownload(file: File?) {
@@ -484,4 +490,37 @@ private fun serialVariants(value: String): List<String> {
     val raw = value.trim().takeIf(String::isNotBlank) ?: return emptyList()
     val normalized = DiscSerial.normalize(raw) ?: return listOf(raw)
     return if (normalized.equals(raw, ignoreCase = true)) listOf(raw) else listOf(raw, normalized)
+}
+
+/**
+ * Mirrors for a file in a GitHub repository: the raw URL itself, github.com/raw and jsDelivr.
+ * Other URLs (release assets, external hosts) have no mirror and are returned as they are.
+ */
+internal fun githubFileMirrors(url: String): List<String> {
+    val prefix = "https://raw.githubusercontent.com/"
+    if (!url.startsWith(prefix)) return listOf(url)
+    val segments = url.removePrefix(prefix).split('/', limit = 4)
+    if (segments.size < 4 || segments.any(String::isEmpty)) return listOf(url)
+    val (owner, repo, ref, path) = segments
+    return listOf(
+        url,
+        "https://github.com/$owner/$repo/raw/$ref/$path",
+        "https://cdn.jsdelivr.net/gh/$owner/$repo@$ref/$path"
+    )
+}
+
+/**
+ * Tries [url] and then its GitHub mirrors in order, so one blocked host does not break
+ * a cheat or texture install. The last failure is rethrown when every source fails.
+ */
+internal inline fun <T> downloadFromMirrors(url: String, fetch: (String) -> T): T {
+    var lastError: Throwable? = null
+    for (candidate in githubFileMirrors(url)) {
+        try {
+            return fetch(candidate)
+        } catch (error: Exception) {
+            lastError = error
+        }
+    }
+    throw lastError ?: IOException("Download failed")
 }
