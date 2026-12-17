@@ -13,6 +13,7 @@
 //   * save-state (retro_serialize) file IO.
 #include <jni.h>
 #include "audio_resampler.h"
+#include "core_thread_name.h"
 #include "crash_reporter.h"
 #include "disc_control.h"
 #include "light_gun_input.h"
@@ -1651,7 +1652,10 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_createSession(JNIEnv*, jobject) {
         g_core.set_audio_sample_batch(RetroAudioSampleBatchWrapper);
         g_core.set_input_poll(RetroInputPoll);
         g_core.set_input_state(RetroInputState);
-        g_core.init();
+        {
+            emucoreh::CoreThreadNameScope core_threads;
+            g_core.init();
+        }
         g_frontend.core_initialized.store(true);
         LOGI("retro_init complete");
     }
@@ -1844,7 +1848,13 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_loadBiosOnly(JNIEnv*, jobject, jlon
     // An empty content path makes the core boot its BIOS without a disc.
     retro_game_info info{};
     info.path = "";
-    if (!g_core.load_game(&info)) {
+    bool loaded = false;
+    {
+        // Unnamed worker threads started here are named for the ADPF session.
+        emucoreh::CoreThreadNameScope core_threads;
+        loaded = g_core.load_game(&info);
+    }
+    if (!loaded) {
         LOGE("retro_load_game failed for BIOS-only boot");
         return -3;
     }
@@ -1880,7 +1890,13 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_loadDisc(JNIEnv* env, jobject, jlon
 
     retro_game_info info{};
     info.path = path_string.c_str();
-    if (!g_core.load_game(&info)) {
+    bool loaded = false;
+    {
+        // Unnamed worker threads started here are named for the ADPF session.
+        emucoreh::CoreThreadNameScope core_threads;
+        loaded = g_core.load_game(&info);
+    }
+    if (!loaded) {
         LOGE("retro_load_game failed for %s", path_string.c_str());
         return -3;
     }
@@ -1916,7 +1932,11 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_changeDisc(JNIEnv* env, jobject, jl
         std::lock_guard<std::mutex> state_lock(g_frontend.mutex);
         callbacks = g_frontend.disk_control;
     }
-    const int result = emucoreh::ChangeDisc(callbacks, path_string);
+    int result = emucoreh::kDiscInvalidPath;
+    {
+        emucoreh::CoreThreadNameScope core_threads;
+        result = emucoreh::ChangeDisc(callbacks, path_string);
+    }
     if (result == emucoreh::kDiscChanged) LOGI("Changed disc: %s", path_string.c_str());
     else LOGW("Disc change failed: %d", result);
     return result;
@@ -2038,7 +2058,12 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_loadState(JNIEnv* env, jobject, jlo
     in.seekg(0, std::ios::beg);
     std::vector<uint8_t> buffer(static_cast<size_t>(size));
     if (!in.read(reinterpret_cast<char*>(buffer.data()), size)) return -3;
-    if (!g_core.unserialize(buffer.data(), buffer.size())) return -3;
+    bool restored = false;
+    {
+        emucoreh::CoreThreadNameScope core_threads;
+        restored = g_core.unserialize(buffer.data(), buffer.size());
+    }
+    if (!restored) return -3;
     return 0;
 }
 

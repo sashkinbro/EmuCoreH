@@ -1132,9 +1132,10 @@ internal object CoreRuntime {
         var metricsMaxIntervalNanos = 0L
         var metricsMaxCoreNanos = 0L
         var resetMetrics = true
-        var frameHint: FramePerformanceHint? = null
-        var hintAttempted = false
-        var hintTargetNanos = 14_166_667L
+        // ADPF session for this thread and the cores' worker threads; opened by
+        // the first completed frame, closed while paused or without a surface.
+        val frameHint = createFramePerformanceHint(context, android.os.Process.myTid())
+        var hintTargetNanos = 0L
         val audioManager = context?.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
         var nextVolumeCheckNanos = 0L
         var systemAudioMuted: Boolean? = null
@@ -1145,7 +1146,8 @@ internal object CoreRuntime {
                 // A false return is transient while no surface is attached;
                 // only a real setup failure ends the session, with the native
                 // side having written the reason to the crash log.
-                if (!bridge.ensureHardwareContext() && bridge.hardwareContextFailed()) {
+                val hardwareReady = bridge.ensureHardwareContext()
+                if (!hardwareReady && bridge.hardwareContextFailed()) {
                     // Flycast-style fallback: a Vulkan context that cannot be
                     // created reboots the game on OpenGL instead of ending
                     // the session with an error. The ViewModel performs the
@@ -1162,9 +1164,7 @@ internal object CoreRuntime {
                 }
                 drainFrameTasks()
                 if (paused || !hostPlayback.isForeground) {
-                    frameHint?.close()
-                    frameHint = null
-                    hintAttempted = false
+                    frameHint.close()
                     framePacer.reset()
                     resetMetrics = true
                     timingClock.reset()
@@ -1172,10 +1172,6 @@ internal object CoreRuntime {
                     lastRunRate = 0.0
                     Thread.sleep(8)
                     continue
-                }
-                if (!hintAttempted) {
-                    hintAttempted = true
-                    frameHint = context?.let { createFramePerformanceHint(it, android.os.Process.myTid(), hintTargetNanos) }
                 }
                 val volumeCheckTime = System.nanoTime()
                 if (volumeCheckTime >= nextVolumeCheckNanos) {
@@ -1218,10 +1214,9 @@ internal object CoreRuntime {
                             2 -> 2.0
                             else -> runRate * audioPlaybackRate
                         }
-                        if (pacedRate.isFinite() && pacedRate > 0.0) {
-                            // Reserve part of each frame for presentation and scheduling jitter.
-                            hintTargetNanos = (850_000_000.0 / pacedRate).toLong().coerceAtLeast(1L)
-                        }
+                        // Each frame's wall time (pacing wait included) is
+                        // reported against the paced period; 0 closes the hint.
+                        hintTargetNanos = FrameHintMath.targetNanos(pacedRate)
                         // The console speed is anchored to the sound card by the
                         // native audio push back pressure (standalone Flycast
                         // blocks in push() the same way). This deadline only
@@ -1244,6 +1239,7 @@ internal object CoreRuntime {
                 } else {
                     bridge.setAudioPlaybackRate(1.0)
                     framePacer.reset()
+                    hintTargetNanos = 0L
                 }
                 // Release measures only the user-requested performance overlay.
                 val collectMetrics = performanceMetricsEnabled
@@ -1296,7 +1292,7 @@ internal object CoreRuntime {
                         }
                         frameStartNanos = System.nanoTime()
                         framePacer.frameStarted(frameStartNanos)
-                        val coreStartNanos = if (collectMetrics || com.sbro.emucoreh.BuildConfig.DEBUG || frameHint != null) System.nanoTime() else 0L
+                        val coreStartNanos = if (collectMetrics || com.sbro.emucoreh.BuildConfig.DEBUG) System.nanoTime() else 0L
                         if (platform.coreId == 0) {
                             bridge.setLightGunCursorEnabled(lightGunCursorEnabled)
                         }
@@ -1304,7 +1300,7 @@ internal object CoreRuntime {
                         if (platform.coreId == 0) {
                             arcadeInputMode = bridge.getArcadeInputMode(session)
                         }
-                        val elapsed = if (collectMetrics || com.sbro.emucoreh.BuildConfig.DEBUG || frameHint != null) System.nanoTime() - coreStartNanos else 0L
+                        val elapsed = if (collectMetrics || com.sbro.emucoreh.BuildConfig.DEBUG) System.nanoTime() - coreStartNanos else 0L
                         bridge.getDisplayRect(session)
                             ?.takeIf { it.size == 4 && it[2] > 0 && it[3] > 0 }
                             ?.let {
@@ -1324,7 +1320,7 @@ internal object CoreRuntime {
                         elapsed
                     }
                 } ?: if (skippedPausedFrame) continue else break
-                frameHint?.report(coreNanos, hintTargetNanos)
+                frameHint.onFrameCompleted(System.nanoTime(), if (hardwareReady) hintTargetNanos else 0L)
                 val frameNanos = if (collectMetrics) System.nanoTime() - t0 else 0L
                 // Recover a disconnected stream in release builds as well.
                 output.bufferedFrames()
@@ -1394,7 +1390,7 @@ internal object CoreRuntime {
             if (com.sbro.emucoreh.BuildConfig.DEBUG) Log.e(TAG, "Emulation frame loop stopped", error)
             reportFailure("Emulation frame loop stopped: ${error.javaClass.simpleName}: ${error.message.orEmpty()}", error)
         } finally {
-            frameHint?.close()
+            frameHint.close()
             running = false
             // A failed worker retains its session for orderly UI cleanup, but
             // must not retain a playing stream after it stops producing audio.

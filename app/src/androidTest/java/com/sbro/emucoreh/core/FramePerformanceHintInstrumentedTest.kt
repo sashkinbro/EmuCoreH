@@ -20,25 +20,28 @@ import org.junit.Test
 class FramePerformanceHintInstrumentedTest {
     @Test fun unsupportedVersionsFallbackAndSupportedSessionsClose() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        assertNull(createFramePerformanceHint(context, Process.myTid(), 0))
-        val hint = createFramePerformanceHint(context, Process.myTid(), 16_666_667L)
+        val factory = createFrameHintSessionFactory(context)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-            assertNull(hint)
+            assertNull(factory)
             return
         }
-        assumeNotNull(hint)
-        requireNotNull(hint).apply {
-            report(12_000_000L, 16_666_667L)
-            report(18_000_000L, 20_000_000L)
-            close()
-            close()
-        }
+        assumeNotNull(factory)
+        val hint = createFramePerformanceHint(context, Process.myTid())
+        val start = SystemClock.elapsedRealtimeNanos()
+        hint.onFrameCompleted(start, 16_666_667L)
+        assumeTrue(hint.hasSession)
+        hint.onFrameCompleted(start + 16_666_667L, 16_666_667L)
+        hint.onFrameCompleted(start + 36_666_667L, 20_000_000L)
+        hint.onFrameCompleted(start + 56_666_667L, 0L)
+        assertFalse(hint.hasSession)
+        hint.close()
+        hint.close()
     }
     @Test fun runtimeClosesHintOnPauseAndReopensOnResume() {
         assumeTrue(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
-        val supported = createFramePerformanceHint(context, Process.myTid(), 16_666_667L)
+        val supported = createFrameHintSessionFactory(context)?.create(intArrayOf(Process.myTid()), 16_666_667L)
         assumeNotNull(supported)
         supported?.close()
         val root = File(context.cacheDir, "frame-hint-lifecycle-qa").apply { mkdirs() }
