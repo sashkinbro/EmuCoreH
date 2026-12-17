@@ -2894,4 +2894,15 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="game_screenshot">स्क्रीनशॉट</string>
     <string name="game_screenshot_failed">स्क्रीनशॉट सहेजा नहीं जा सका</string>
     <string name="game_screenshot_saved">स्क्रीनशॉट Pictures/EmuCoreH में सहेजा गया</string>
+    <string name="store_tab_game_menu">गेम मेनू</string>
+    <string name="game_menu_motion">मेनू एनिमेशन</string>
+    <string name="game_menu_motion_help">गेम मेनू कैसे दिखता और छिपता है। और एनिमेशन स्टोर के गेम मेनू टैब में हैं।</string>
+    <string name="game_menu_motion_slide">स्लाइड</string>
+    <string name="game_menu_motion_fade">फ़ेड</string>
+    <string name="game_menu_motion_zoom">ज़ूम</string>
+    <string name="game_menu_motion_rise">नीचे से</string>
+    <string name="game_menu_motion_drop">ऊपर से</string>
+    <string name="game_menu_motion_spring">स्प्रिंग</string>
+    <string name="game_menu_motion_instant">तुरंत</string>
+    <string name="game_menu_store_item">स्टोर से</string>
 </resources>

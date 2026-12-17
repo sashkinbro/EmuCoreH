@@ -2902,4 +2902,15 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="game_screenshot">لقطة</string>
     <string name="game_screenshot_failed">تعذّر حفظ اللقطة</string>
     <string name="game_screenshot_saved">تم حفظ اللقطة في Pictures/EmuCoreH</string>
+    <string name="store_tab_game_menu">قائمة اللعبة</string>
+    <string name="game_menu_motion">حركة القائمة</string>
+    <string name="game_menu_motion_help">طريقة ظهور قائمة اللعبة واختفائها. توجد حركات أخرى في المتجر ضمن تبويب قائمة اللعبة.</string>
+    <string name="game_menu_motion_slide">انزلاق</string>
+    <string name="game_menu_motion_fade">تلاشٍ</string>
+    <string name="game_menu_motion_zoom">تكبير</string>
+    <string name="game_menu_motion_rise">صعود</string>
+    <string name="game_menu_motion_drop">هبوط</string>
+    <string name="game_menu_motion_spring">نابض</string>
+    <string name="game_menu_motion_instant">فوري</string>
+    <string name="game_menu_store_item">من المتجر</string>
 </resources>

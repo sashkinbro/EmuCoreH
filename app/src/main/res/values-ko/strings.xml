@@ -2893,4 +2893,15 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="game_screenshot">스크린샷</string>
     <string name="game_screenshot_failed">스크린샷을 저장하지 못했습니다</string>
     <string name="game_screenshot_saved">스크린샷을 Pictures/EmuCoreH에 저장했습니다</string>
+    <string name="store_tab_game_menu">게임 메뉴</string>
+    <string name="game_menu_motion">메뉴 애니메이션</string>
+    <string name="game_menu_motion_help">게임 메뉴가 나타나고 사라지는 방식입니다. 더 많은 애니메이션은 스토어의 게임 메뉴 탭에 있습니다.</string>
+    <string name="game_menu_motion_slide">슬라이드</string>
+    <string name="game_menu_motion_fade">페이드</string>
+    <string name="game_menu_motion_zoom">확대</string>
+    <string name="game_menu_motion_rise">아래에서</string>
+    <string name="game_menu_motion_drop">위에서</string>
+    <string name="game_menu_motion_spring">스프링</string>
+    <string name="game_menu_motion_instant">즉시</string>
+    <string name="game_menu_store_item">스토어에서</string>
 </resources>

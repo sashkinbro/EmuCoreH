@@ -204,6 +204,7 @@ import com.sbro.emucoreh.data.CustomTouchControlPressMode
 import com.sbro.emucoreh.data.GameMenuTabId
 import com.sbro.emucoreh.data.GameMenuSectionId
 import com.sbro.emucoreh.data.GameMenuLayoutStyle
+import com.sbro.emucoreh.data.GameMenuMotionSpec
 import com.sbro.emucoreh.data.gameMenuSectionsForTab
 import com.sbro.emucoreh.ui.common.CustomControlVisual
 import com.sbro.emucoreh.ui.common.actionDrawableRes
@@ -1732,6 +1733,7 @@ fun EmulationScreen(
         val gameMenuHandleLeft by controlPreferences.gameMenuHandleLeft.collectAsState(initial = false)
         val gameMenuHandlePosition by controlPreferences.gameMenuHandlePosition.collectAsState(initial = AppPreferences.DEFAULT_GAME_MENU_HANDLE_POSITION)
         val gameMenuHandleGestures by controlPreferences.gameMenuHandleGestures.collectAsState(initial = AppPreferences.GAME_MENU_HANDLE_GESTURES_TAP_DOCK)
+        val gameMenuHandleSkin = rememberGameMenuHandleSkin(controlPreferences.gameMenuHandleSkin.collectAsState(initial = null).value)
         var quickDockOpen by remember { mutableStateOf(false) }
         SideEffect {
             quickDockTapGuard.open = quickDockOpen
@@ -1821,7 +1823,8 @@ fun EmulationScreen(
                     style = gameMenuHandleStyle,
                     sizePercent = gameMenuHandleSize,
                     opacityPercent = gameMenuHandleOpacity,
-                    left = gameMenuHandleLeft
+                    left = gameMenuHandleLeft,
+                    skin = gameMenuHandleSkin
                 ),
                 position = gameMenuHandlePosition,
                 dimFactor = if (shouldShowOverlay) dimFactor else 1f,
@@ -2021,11 +2024,9 @@ fun EmulationScreen(
         LaunchedEffect(gameMenuVisible) {
             UiSoundManager.setGameMenuOpen(gameMenuVisible)
         }
-        val menuSlideProgress by animateFloatAsState(
-            targetValue = if (gameMenuVisible) 0f else 1f,
-            animationSpec = tween(durationMillis = if (gameMenuVisible) 260 else 220),
-            label = "emulation_menu_slide"
-        )
+        // How the menu opens and closes: Settings -> Game menu, or an animation from the Store.
+        val gameMenuMotion by controlPreferences.gameMenuMotion.collectAsState(initial = GameMenuMotionSpec())
+        val gameMenuMotionState = rememberGameMenuMotionState(gameMenuVisible, gameMenuMotion)
         // The menu tree is disposed when the game session ends. Keep its
         // saveable state (selected tab and per-tab scroll positions) so opening
         // it again resumes exactly where the player left it.
@@ -2037,7 +2038,7 @@ fun EmulationScreen(
                     .fillMaxSize()
                     .zIndex(32f)
                     .onPreviewKeyEvent { exitDispatched }
-                    .graphicsLayer { translationX = menuSlideProgress * size.width }
+                    .gameMenuMotion(gameMenuMotionState, gameMenuMotion)
             ) {
                 gameMenuStateHolder.SaveableStateProvider("emulation_game_menu") {
                 Box(

@@ -2916,4 +2916,15 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="game_screenshot">Snímek</string>
     <string name="game_screenshot_failed">Snímek se nepodařilo uložit</string>
     <string name="game_screenshot_saved">Snímek uložen do Pictures/EmuCoreH</string>
+    <string name="store_tab_game_menu">Herní menu</string>
+    <string name="game_menu_motion">Animace menu</string>
+    <string name="game_menu_motion_help">Jak se herní menu objevuje a skrývá. Další animace najdete v Obchodě na kartě Herní menu.</string>
+    <string name="game_menu_motion_slide">Posun</string>
+    <string name="game_menu_motion_fade">Prolnutí</string>
+    <string name="game_menu_motion_zoom">Přiblížení</string>
+    <string name="game_menu_motion_rise">Zdola</string>
+    <string name="game_menu_motion_drop">Shora</string>
+    <string name="game_menu_motion_spring">Pružina</string>
+    <string name="game_menu_motion_instant">Okamžitě</string>
+    <string name="game_menu_store_item">Z Obchodu</string>
 </resources>

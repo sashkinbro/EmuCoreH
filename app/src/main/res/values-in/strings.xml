@@ -2908,4 +2908,15 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="game_screenshot">Tangkapan</string>
     <string name="game_screenshot_failed">Tidak dapat menyimpan tangkapan layar</string>
     <string name="game_screenshot_saved">Tangkapan layar disimpan ke Pictures/EmuCoreH</string>
+    <string name="store_tab_game_menu">Menu game</string>
+    <string name="game_menu_motion">Animasi menu</string>
+    <string name="game_menu_motion_help">Cara menu game muncul dan tersembunyi. Animasi lain ada di Toko, tab Menu game.</string>
+    <string name="game_menu_motion_slide">Geser</string>
+    <string name="game_menu_motion_fade">Pudar</string>
+    <string name="game_menu_motion_zoom">Zoom</string>
+    <string name="game_menu_motion_rise">Dari bawah</string>
+    <string name="game_menu_motion_drop">Dari atas</string>
+    <string name="game_menu_motion_spring">Pegas</string>
+    <string name="game_menu_motion_instant">Instan</string>
+    <string name="game_menu_store_item">Dari Toko</string>
 </resources>

@@ -2898,4 +2898,15 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="game_screenshot">Снимок</string>
     <string name="game_screenshot_failed">Не удалось сохранить снимок</string>
     <string name="game_screenshot_saved">Снимок сохранён в Pictures/EmuCoreH</string>
+    <string name="store_tab_game_menu">Игровое меню</string>
+    <string name="game_menu_motion">Анимация меню</string>
+    <string name="game_menu_motion_help">Как игровое меню появляется и скрывается. Больше анимаций — в Магазине, на вкладке «Игровое меню».</string>
+    <string name="game_menu_motion_slide">Сдвиг</string>
+    <string name="game_menu_motion_fade">Затухание</string>
+    <string name="game_menu_motion_zoom">Масштаб</string>
+    <string name="game_menu_motion_rise">Снизу</string>
+    <string name="game_menu_motion_drop">Сверху</string>
+    <string name="game_menu_motion_spring">Пружина</string>
+    <string name="game_menu_motion_instant">Мгновенно</string>
+    <string name="game_menu_store_item">Из Магазина</string>
 </resources>

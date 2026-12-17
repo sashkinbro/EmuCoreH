@@ -2919,4 +2919,15 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="game_screenshot">Screenshot</string>
     <string name="game_screenshot_failed">Couldn’t save the screenshot</string>
     <string name="game_screenshot_saved">Screenshot saved to Pictures/EmuCoreH</string>
+    <string name="store_tab_game_menu">Game menu</string>
+    <string name="game_menu_motion">Menu animation</string>
+    <string name="game_menu_motion_help">How the game menu appears and hides. More animations are in the Store, on the Game menu tab.</string>
+    <string name="game_menu_motion_slide">Slide</string>
+    <string name="game_menu_motion_fade">Fade</string>
+    <string name="game_menu_motion_zoom">Zoom</string>
+    <string name="game_menu_motion_rise">Rise</string>
+    <string name="game_menu_motion_drop">Drop</string>
+    <string name="game_menu_motion_spring">Spring</string>
+    <string name="game_menu_motion_instant">Instant</string>
+    <string name="game_menu_store_item">From Store</string>
 </resources>
