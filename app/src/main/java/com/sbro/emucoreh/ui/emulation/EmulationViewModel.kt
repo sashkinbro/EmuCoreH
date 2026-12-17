@@ -392,7 +392,9 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
     private val saveStateRepository = SaveStateRepository(application)
     private val playerProfileRepository = PlayerProfileRepository(application)
     private val playTimeSyncCacheRepository = PlayTimeSyncCacheRepository(application)
-    private val playTimeSessionTracker = PlayTimeSessionTracker(PlayTimeRepository(application))
+    private val playTimeSessionTracker = PlayTimeSessionTracker(PlayTimeRepository(application)) { session ->
+        playerProfileRepository.recordRecentSession(session)
+    }
     /** The local play-time session opens on the first second of play, once the core knows the console. */
     private var playTimeSessionPending = false
     private val performanceCpuName = MobileSocNameMapper.currentDeviceName()
