@@ -159,13 +159,17 @@ fun StoreItem.fitsThisApp(): Boolean {
     return platforms.isEmpty() || "platform:${StorePlatform.CURRENT}" in platforms
 }
 
+/** True for items tagged with this app's own console family (`platform:sega`): drawn for its buttons already. */
+fun StoreItem.drawnForThisApp(): Boolean = "platform:${StorePlatform.CURRENT}" in tags
+
 /**
- * The catalog as this app uses it. Controller skins are drawn for PlayStation buttons; this app installs their
- * label-free variant instead (and skips skins that have none), so the rest of the Store needs no special case.
+ * The catalog as this app uses it. Untagged controller skins are drawn for PlayStation buttons; this app installs
+ * their label-free variant instead (and skips skins that have none), so the rest of the Store needs no special
+ * case. Skins tagged for this app's own family are drawn for its buttons and are kept as they are.
  */
 fun StoreSnapshot.forThisApp(): StoreSnapshot =
     copy(catalog = catalog.copy(items = catalog.items.filter(StoreItem::fitsThisApp).mapNotNull { item ->
-        if (item.kind != StoreKind.CONTROLS) return@mapNotNull item
+        if (item.kind != StoreKind.CONTROLS || item.drawnForThisApp()) return@mapNotNull item
         val neutral = item.neutralPackageFile ?: return@mapNotNull null
         item.copy(packageFile = neutral, sizeBytes = item.neutralSizeBytes.takeIf { it > 0 } ?: neutral.bytes)
     }))
