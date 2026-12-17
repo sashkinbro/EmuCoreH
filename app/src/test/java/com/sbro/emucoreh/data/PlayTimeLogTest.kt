@@ -4,16 +4,15 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
-import org.robolectric.annotation.Config
+import org.junit.rules.TemporaryFolder
 import java.io.File
 
-@RunWith(RobolectricTestRunner::class)
-@Config(manifest = Config.NONE, sdk = [29])
 class PlayTimeLogTest {
+
+    @get:Rule
+    val temporaryFolder = TemporaryFolder()
 
     private fun session(id: String, key: String = "SLUS-20946", startedAt: Long = 1_000_000L) =
         PlayTimeSession(id = id, gameKey = key, title = "Game $key", startedAt = startedAt)
@@ -110,13 +109,12 @@ class PlayTimeLogTest {
 
     @Test
     fun `repository persists a full session lifecycle`() {
-        val context = RuntimeEnvironment.getApplication()
-        File(context.filesDir, PlayTimeRepository.FILE_NAME).delete()
-        val repository = PlayTimeRepository(context)
+        val file = File(temporaryFolder.root, PlayTimeRepository.FILE_NAME)
+        val repository = PlayTimeRepository(file)
 
         repository.startSession(session("live", startedAt = 1_000_000L))
         repository.heartbeat("live", 60_000L, 1_065_000L)
-        assertEquals(60_000L, PlayTimeRepository(context).loadSessions().single().durationMs)
+        assertEquals(60_000L, PlayTimeRepository(file).loadSessions().single().durationMs)
 
         // A new process recovers the session at its last heartbeat.
         repository.recoverOpenSessions(startedBefore = 2_000_000L)

@@ -145,9 +145,9 @@ internal object PlayTimeSessionLog {
 }
 
 /** File-backed session log. Calls block on disk I/O: use them off the main thread. */
-class PlayTimeRepository(context: Context) {
+class PlayTimeRepository internal constructor(private val file: File) {
 
-    private val file = File(context.applicationContext.filesDir, FILE_NAME)
+    constructor(context: Context) : this(File(context.applicationContext.filesDir, FILE_NAME))
 
     fun loadSessions(): List<PlayTimeSession> = synchronized(LOCK) { readLocked() }
 
