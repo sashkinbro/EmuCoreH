@@ -378,12 +378,13 @@ internal fun StoreShelfCard(
 @Composable
 internal fun StoreSkeletonCard(modifier: Modifier = Modifier) {
     val transition = rememberInfiniteTransition(label = "store-skeleton")
-    val alpha by transition.animateFloat(
+    val alpha = transition.animateFloat(
         initialValue = 0.35f,
         targetValue = 0.8f,
         animationSpec = infiniteRepeatable(tween(800), RepeatMode.Reverse),
         label = "store-skeleton-alpha"
     )
+    val bar = MaterialTheme.colorScheme.surfaceVariant
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = neonShape(18.dp),
@@ -395,14 +396,14 @@ internal fun StoreSkeletonCard(modifier: Modifier = Modifier) {
                 Modifier
                     .fillMaxWidth()
                     .aspectRatio(0.75f)
-                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = alpha * 0.6f))
+                    .drawBehind { drawRect(bar.copy(alpha = alpha.value * 0.6f)) } // draw phase: no recomposition per frame
             )
             Box(
                 Modifier
                     .padding(10.dp)
                     .size(width = 100.dp, height = 12.dp)
                     .clip(neonShape(6.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = alpha * 0.6f))
+                    .drawBehind { drawRect(bar.copy(alpha = alpha.value * 0.6f)) } // draw phase: no recomposition per frame
             )
         }
     }
