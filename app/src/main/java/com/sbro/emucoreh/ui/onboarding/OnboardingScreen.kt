@@ -416,9 +416,9 @@ fun OnboardingScreen(
                         horizontalArrangement = Arrangement.spacedBy(24.dp)
                     ) {
                         val landscapeScene = when (page) {
-                            0 -> OnboardingScene.Welcome
-                            1 -> OnboardingScene.Emulation
-                            2 -> OnboardingScene.Library
+                            0 -> OnboardingScene.Screens
+                            1 -> OnboardingScene.Lanes
+                            2 -> OnboardingScene.Shelf
                             3 -> OnboardingScene.Pro
                             else -> null
                         }
@@ -753,9 +753,9 @@ private fun OnboardingHero(
     showTitle: Boolean = true
 ) {
     val (titleRes, subtitleRes, scene) = when (page) {
-        0 -> Triple(R.string.onboarding_page_1_title, R.string.onboarding_page_1_subtitle, OnboardingScene.Welcome)
-        1 -> Triple(R.string.onboarding_page_2_title, R.string.onboarding_page_2_subtitle, OnboardingScene.Emulation)
-        else -> Triple(R.string.onboarding_page_3_title, R.string.onboarding_page_3_subtitle, OnboardingScene.Library)
+        0 -> Triple(R.string.onboarding_page_1_title, R.string.onboarding_page_1_subtitle, OnboardingScene.Screens)
+        1 -> Triple(R.string.onboarding_page_2_title, R.string.onboarding_page_2_subtitle, OnboardingScene.Lanes)
+        else -> Triple(R.string.onboarding_page_3_title, R.string.onboarding_page_3_subtitle, OnboardingScene.Shelf)
     }
     
     Column(

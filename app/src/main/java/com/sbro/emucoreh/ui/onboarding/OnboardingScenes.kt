@@ -7,7 +7,6 @@ import android.graphics.Path
 import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
-import android.graphics.SweepGradient
 import android.graphics.Typeface
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas as ComposeCanvas
@@ -35,9 +34,6 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.sbro.emucoreh.ui.common.helppreview.MiniScene
-import com.sbro.emucoreh.ui.common.helppreview.SceneOptions
-import com.sbro.emucoreh.ui.common.helppreview.SceneStyle
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -47,7 +43,7 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /** The animated picture at the top of an onboarding page. */
-internal enum class OnboardingScene { Welcome, Emulation, Library, Cloud, Account, Pro, Arcade }
+internal enum class OnboardingScene { Screens, Lanes, Shelf, Pro }
 
 /**
  * A small looping animation that shows what an onboarding page is about, drawn in code like the setting
@@ -108,7 +104,6 @@ internal fun OnboardingSceneCard(
 }
 
 private class OnboardingSceneRenderer(private val scene: OnboardingScene) {
-    private val mini = MiniScene()
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD); textAlign = Paint.Align.CENTER }
@@ -120,13 +115,10 @@ private class OnboardingSceneRenderer(private val scene: OnboardingScene) {
     fun draw(c: Canvas, w: Float, h: Float, t: Float, density: Float, primary: Int, tertiary: Int) {
         d = density
         when (scene) {
-            OnboardingScene.Welcome -> welcome(c, w, h, t, primary, tertiary)
-            OnboardingScene.Emulation -> emulation(c, w, h, t, primary, tertiary)
-            OnboardingScene.Library -> library(c, w, h, t, primary)
-            OnboardingScene.Cloud -> cloud(c, w, h, t, primary)
-            OnboardingScene.Account -> account(c, w, h, t, primary, tertiary)
+            OnboardingScene.Screens -> screens(c, w, h, t, primary)
+            OnboardingScene.Lanes -> lanes(c, w, h, t, primary, tertiary)
+            OnboardingScene.Shelf -> shelf(c, w, h, t, primary)
             OnboardingScene.Pro -> pro(c, w, h, t, primary)
-            OnboardingScene.Arcade -> arcade(c, w, h, t, primary, tertiary)
         }
     }
 
@@ -160,264 +152,559 @@ private class OnboardingSceneRenderer(private val scene: OnboardingScene) {
         c.drawPath(path2, fill)
     }
 
-    // ---- Welcome: grip halves dock onto a phone, the screen boots and the buttons start to play ----
+    // ---- Screens: one game scene lights up on a phone, then a tablet, then a TV ----
 
-    private fun welcome(c: Canvas, w: Float, h: Float, t: Float, accent: Int, second: Int) {
-        backdrop(c, w, h, accent)
-        val period = 6f
-        val p = (t % period) / period
-        val dock = ease(((p - 0.04f) / 0.22f).coerceIn(0f, 1f)) * (1f - ease(((p - 0.9f) / 0.1f).coerceIn(0f, 1f)))
-        val power = ((p - 0.3f) / 0.12f).coerceIn(0f, 1f) * (1f - ((p - 0.88f) / 0.06f).coerceIn(0f, 1f))
-        val cx = w / 2
-        val cy = h * 0.52f
-        val sw = h * 0.9f
-        val sh = h * 0.44f
-        // Floor glow.
+    /** A sliding blue-sky and green-hills game scene filling [l],[t],[r],[b]. Everything is placed by fractions of the rect, so it looks the same at any size. */
+    private fun skyScene(c: Canvas, l: Float, t: Float, r: Float, b: Float, tm: Float) {
+        val sw = r - l
+        val sh = b - t
         fill.color = 0xFF000000.toInt()
-        fill.shader = RadialGradient(cx, cy + sh * 0.85f, sw * 0.8f, withAlpha(accent, 0.18f + 0.25f * power), 0, Shader.TileMode.CLAMP)
-        c.drawOval(cx - sw, cy + sh * 0.55f, cx + sw, cy + sh * 1.15f, fill)
+        fill.shader = LinearGradient(0f, t, 0f, b, intArrayOf(0xFF2F6FE0.toInt(), 0xFF6FB6F5.toInt(), 0xFFCDEBFF.toInt()), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
+        c.drawRect(l, t, r, b, fill)
         fill.shader = null
-        // Grip halves, sliding in from the sides.
-        val gw = sh * 0.62f
-        val travel = w * 0.5f
-        for (side in 0..1) {
-            val dir = if (side == 0) -1f else 1f
-            val attach = cx + dir * (sw / 2 + gw / 2 - 2 * d)
-            val gx = attach + dir * travel * (1f - dock)
-            rect.set(gx - gw / 2, cy - sh * 0.58f, gx + gw / 2, cy + sh * 0.58f)
+        glowAt(c, l + sw * 0.8f, t + sh * 0.2f, sh * 0.5f, 0xFFFFF3B0.toInt(), 0.7f)
+        fill.color = 0xFFFFF7CC.toInt()
+        c.drawCircle(l + sw * 0.8f, t + sh * 0.2f, sh * 0.07f, fill)
+        // Clouds drifting left.
+        for (k in 0 until 3) {
+            val cxp = l + (((k * 0.37f + 0.1f - tm * 0.04f) % 1.2f + 1.2f) % 1.2f - 0.1f) * sw
+            val cyp = t + sh * (0.15f + 0.12f * k)
+            fill.color = 0xCCFFFFFF.toInt()
+            c.drawCircle(cxp, cyp, sh * 0.05f, fill)
+            c.drawCircle(cxp + sh * 0.06f, cyp - sh * 0.02f, sh * 0.065f, fill)
+            c.drawCircle(cxp + sh * 0.13f, cyp, sh * 0.05f, fill)
+        }
+        // Three layers of hills at different speeds.
+        val layers = floatArrayOf(0.5f, 0.64f, 0.78f)
+        val speeds = floatArrayOf(0.5f, 1.1f, 2f)
+        val amps = floatArrayOf(0.07f, 0.06f, 0.04f)
+        val colors = intArrayOf(0xFF4CAF86.toInt(), 0xFF2E9E5B.toInt(), 0xFF1E7A3C.toInt())
+        for (k in 0 until 3) {
             path.reset()
-            val rIn = 6 * d
-            val rOut = sh * 0.42f
-            val radii = if (side == 0) floatArrayOf(rOut, rOut, rIn, rIn, rIn, rIn, rOut, rOut) else floatArrayOf(rIn, rIn, rOut, rOut, rOut, rOut, rIn, rIn)
-            path.addRoundRect(rect, radii, Path.Direction.CW)
-            fill.color = 0xFF000000.toInt()
-            fill.shader = LinearGradient(0f, rect.top, 0f, rect.bottom, 0xFF2B3040.toInt(), 0xFF161A24.toInt(), Shader.TileMode.CLAMP)
+            path.moveTo(l, b)
+            for (i in 0..24) {
+                val xf = i / 24f
+                val y = t + sh * (layers[k] + sin(xf * (3.2f + k) * 2f + tm * speeds[k]) * amps[k])
+                path.lineTo(l + sw * xf, y)
+            }
+            path.lineTo(r, b)
+            path.close()
+            fill.color = colors[k]
             c.drawPath(path, fill)
+        }
+        // Ground strip with tiles rushing past.
+        fill.color = 0xFF7BD66B.toInt()
+        c.drawRect(l, t + sh * 0.9f, r, t + sh * 0.93f, fill)
+        fill.color = 0xFF165C2E.toInt()
+        c.drawRect(l, t + sh * 0.93f, r, b, fill)
+        fill.color = 0xFF1E7A3C.toInt()
+        for (k in 0 until 8) {
+            val x = l + ((k * 0.14f - tm * 0.3f) % 1.12f + 1.12f) % 1.12f * sw
+            c.drawRect(x, t + sh * 0.93f, x + sw * 0.07f, b, fill)
+        }
+        // Coins on an arc, and a hopping ball.
+        for (k in 0 until 5) {
+            val xf = (((k * 0.12f + 0.35f - tm * 0.2f) % 0.75f) + 0.75f) % 0.75f + 0.12f
+            val yf = 0.5f - sin((xf - 0.12f) / 0.75f * PI.toFloat()) * 0.12f
+            fill.color = 0xFFFFC94A.toInt()
+            c.drawCircle(l + sw * xf, t + sh * yf, sh * 0.035f, fill)
+            fill.color = 0xFFFFF3C4.toInt()
+            c.drawCircle(l + sw * xf - sh * 0.01f, t + sh * yf - sh * 0.01f, sh * 0.012f, fill)
+        }
+        val hop = abs(sin(tm * 3.2f))
+        val bx = l + sw * 0.28f
+        val by = t + sh * 0.82f - hop * sh * 0.22f
+        fill.color = 0x40000000
+        c.drawOval(bx - sh * 0.06f, t + sh * 0.9f, bx + sh * 0.06f, t + sh * 0.92f, fill)
+        fill.color = 0xFF2563EB.toInt()
+        c.drawCircle(bx, by, sh * 0.065f, fill)
+        fill.color = 0xFFFFFFFF.toInt()
+        c.drawCircle(bx + sh * 0.025f, by - sh * 0.015f, sh * 0.02f, fill)
+        fill.color = 0xFF0B1220.toInt()
+        c.drawCircle(bx + sh * 0.03f, by - sh * 0.015f, sh * 0.009f, fill)
+    }
+
+    private fun screens(c: Canvas, w: Float, h: Float, t: Float, accent: Int) {
+        backdrop(c, w, h, accent)
+        val u = h
+        val period = 8f
+        val p = (t % period) / period
+        val off = 1f - ease(clamp01((p - 0.88f) / 0.1f))
+        val starts = floatArrayOf(0.08f, 0.3f, 0.52f)
+        val lit = FloatArray(3) { k -> ease(clamp01((p - starts[k]) / 0.1f)) * off }
+        val x0 = (w - 1.46f * u) / 2
+        val base = 0.6f * u
+        // Devices: phone, tablet, TV. Each is (left, top, width, height).
+        val dl = floatArrayOf(x0, x0 + 0.36f * u, x0 + 0.86f * u)
+        val dw = floatArrayOf(0.3f * u, 0.44f * u, 0.6f * u)
+        val dh = floatArrayOf(0.17f * u, 0.33f * u, 0.34f * u)
+        val rad = floatArrayOf(7 * d, 9 * d, 6 * d)
+        val bez = floatArrayOf(3 * d, 4 * d, 3 * d)
+        // The cast line under the devices, with a pulse running to each next device.
+        val ly = 0.83f * u
+        val nx = FloatArray(3) { k -> dl[k] + dw[k] / 2 }
+        stroke.shader = null
+        stroke.color = withAlpha(accent, 0.25f)
+        stroke.strokeWidth = 1.5f * d
+        c.drawLine(nx[0], ly, nx[2], ly, stroke)
+        for (k in 0 until 3) {
+            stroke.color = withAlpha(accent, 0.15f + 0.5f * lit[k])
+            c.drawLine(nx[k], base + 0.01f * u + (if (k == 2) 0.08f * u else 0f), nx[k], ly, stroke)
+            glowAt(c, nx[k], ly, 0.05f * u, accent, 0.6f * lit[k])
             fill.shader = null
-            stroke.color = withAlpha(if (side == 0) accent else second, 0.35f + 0.5f * power)
-            stroke.strokeWidth = 1.5f * d
-            c.drawPath(path, stroke)
-            val stickY = if (side == 0) cy - sh * 0.2f else cy + sh * 0.22f
-            val clusterY = if (side == 0) cy + sh * 0.22f else cy - sh * 0.2f
-            // Thumbstick, tilting while the game runs.
-            val tilt = power * gw * 0.08f
-            val ox = sin(t * (if (side == 0) 2.1f else 1.6f)) * tilt
-            val oy = cos(t * (if (side == 0) 1.7f else 2.4f)) * tilt
-            fill.color = 0xFF0E1118.toInt()
-            c.drawCircle(gx, stickY, gw * 0.27f, fill)
-            fill.color = 0xFF3A4152.toInt()
-            c.drawCircle(gx + ox, stickY + oy, gw * 0.19f, fill)
-            stroke.color = withAlpha(0xFFFFFFFF.toInt(), 0.18f)
-            stroke.strokeWidth = 1f * d
-            c.drawCircle(gx + ox, stickY + oy, gw * 0.13f, stroke)
-            if (side == 0) {
-                // D-pad.
-                val a = gw * 0.11f
-                fill.color = 0xFF0E1118.toInt()
-                rect.set(gx - a * 2.6f, clusterY - a, gx + a * 2.6f, clusterY + a)
-                c.drawRoundRect(rect, a * 0.5f, a * 0.5f, fill)
-                rect.set(gx - a, clusterY - a * 2.6f, gx + a, clusterY + a * 2.6f)
-                c.drawRoundRect(rect, a * 0.5f, a * 0.5f, fill)
-                val dirLit = floor(t * 1.3f).toInt() % 4
-                if (power > 0.5f) {
-                    fill.color = withAlpha(accent, power)
-                    val (lx, ly) = when (dirLit) { 0 -> 0f to -1.6f; 1 -> 1.6f to 0f; 2 -> 0f to 1.6f; else -> -1.6f to 0f }
-                    c.drawCircle(gx + lx * a, clusterY + ly * a, a * 0.55f, fill)
-                }
-            } else {
-                // Four face buttons, one pressed at a time.
-                val colors = intArrayOf(0xFF4ADE80.toInt(), 0xFFF87171.toInt(), 0xFF60A5FA.toInt(), 0xFFF472B6.toInt())
-                val gap = gw * 0.17f
-                val pos = arrayOf(floatArrayOf(0f, -1f), floatArrayOf(1f, 0f), floatArrayOf(0f, 1f), floatArrayOf(-1f, 0f))
-                val beat = t * 1.8f
-                val active = floor(beat).toInt() % 4
-                val k = beat - floor(beat)
-                for (i in 0 until 4) {
-                    val bx = gx + pos[i][0] * gap
-                    val by = clusterY + pos[i][1] * gap
-                    val lit = power > 0.5f && i == active && k < 0.5f
-                    fill.color = if (lit) colors[i] else withAlpha(colors[i], 0.3f + 0.25f * power)
-                    c.drawCircle(bx, by, gw * (if (lit) 0.075f else 0.085f), fill)
-                    if (power > 0.5f && i == active) {
-                        stroke.color = withAlpha(colors[i], (1f - k) * 0.8f * power)
-                        stroke.strokeWidth = 1.2f * d
-                        c.drawCircle(bx, by, gw * 0.085f * (1f + k * 1.5f), stroke)
+            fill.color = mix(0xFF2A3342.toInt(), 0xFFFFFFFF.toInt(), lit[k])
+            c.drawCircle(nx[k], ly, 3.5f * d, fill)
+        }
+        for (k in 0 until 2) {
+            val f = clamp01((p - starts[k + 1] + 0.1f) / 0.1f)
+            if (f > 0f && f < 1f) {
+                val px = lerp(nx[k], nx[k + 1], ease(f))
+                glowAt(c, px, ly, 0.05f * u, accent, 0.8f)
+                fill.color = 0xFFFFFFFF.toInt()
+                c.drawCircle(px, ly, 2.4f * d, fill)
+            }
+        }
+        for (k in 0 until 3) {
+            val l = dl[k]
+            val b = base
+            val tp = b - dh[k]
+            glowAt(c, l + dw[k] / 2, tp + dh[k] / 2, dw[k] * 0.7f, accent, 0.28f * lit[k])
+            if (k == 2) {
+                // TV stand.
+                rrect(c, l + dw[k] / 2 - 0.03f * u, b, l + dw[k] / 2 + 0.03f * u, b + 0.06f * u, 2 * d, 0xFF1B2230.toInt())
+                rrect(c, l + dw[k] / 2 - 0.1f * u, b + 0.055f * u, l + dw[k] / 2 + 0.1f * u, b + 0.075f * u, 3 * d, 0xFF2A3342.toInt())
+            }
+            rrect(c, l, tp, l + dw[k], b, rad[k], 0xFF0B0D12.toInt())
+            outline(c, l, tp, l + dw[k], b, rad[k], withAlpha(mix(0xFF6B7280.toInt(), accent, lit[k]), 0.8f), 1.5f * d)
+            val sl = l + bez[k]
+            val st = tp + bez[k]
+            val sr = l + dw[k] - bez[k]
+            val sb = b - bez[k]
+            c.save()
+            path2.reset()
+            rect.set(sl, st, sr, sb)
+            path2.addRoundRect(rect, rad[k] * 0.6f, rad[k] * 0.6f, Path.Direction.CW)
+            c.clipPath(path2)
+            skyScene(c, sl, st, sr, sb, t)
+            fill.shader = null
+            fill.color = withAlpha(0xFF05070C.toInt(), 0.9f * (1f - lit[k]))
+            c.drawRect(sl, st, sr, sb, fill)
+            c.restore()
+            if (k == 0) {
+                // Camera dot on the phone.
+                fill.color = 0xFF2A3342.toInt()
+                c.drawCircle(l + dw[k] - 1.6f * d, tp + dh[k] / 2, 0.9f * d, fill)
+            }
+        }
+    }
+
+    // ---- Lanes: a cartridge, a disc and an arcade board each feed a core block and their own little game ----
+
+    private fun clipScreen(c: Canvas, l: Float, t: Float, r: Float, b: Float, rad: Float, body: () -> Unit) {
+        c.save()
+        path2.reset()
+        rect.set(l, t, r, b)
+        path2.addRoundRect(rect, rad, rad, Path.Direction.CW)
+        c.clipPath(path2)
+        body()
+        c.restore()
+    }
+
+    /** A 16-bit side scroller: stepped mountains, hills and ground at three speeds, with a jumping hero. */
+    private fun parallaxScene(c: Canvas, l: Float, t: Float, r: Float, b: Float, tm: Float) {
+        val sw = r - l
+        val sh = b - t
+        fill.color = 0xFF000000.toInt()
+        fill.shader = LinearGradient(0f, t, 0f, b, 0xFF1E3A8A.toInt(), 0xFFFDBA74.toInt(), Shader.TileMode.CLAMP)
+        c.drawRect(l, t, r, b, fill)
+        fill.shader = null
+        val step = sw / 40f
+        val layers = floatArrayOf(0.55f, 0.68f, 0.82f)
+        val speeds = floatArrayOf(0.05f, 0.12f, 0.3f)
+        val colors = intArrayOf(0xFF1D4E89.toInt(), 0xFF0F766E.toInt(), 0xFF15803D.toInt())
+        for (k in 0 until 3) {
+            fill.color = colors[k]
+            var x = 0f
+            while (x < sw) {
+                val xf = (x / sw + tm * speeds[k]) * (3f + k * 2f) * 2f
+                val hh = sh * (1f - layers[k] + (sin(xf) * 0.5f + sin(xf * 2.3f) * 0.25f) * (0.1f - 0.02f * k))
+                c.drawRect(l + x, t + sh * layers[k] - (hh - sh * (1f - layers[k])), l + x + step + 0.5f, b, fill)
+                x += step
+            }
+        }
+        fill.color = 0xFF86EFAC.toInt()
+        c.drawRect(l, t + sh * 0.9f, r, t + sh * 0.93f, fill)
+        val hop = abs(sin(tm * 3f))
+        val hx = l + sw * 0.3f
+        val hy = t + sh * 0.84f - hop * sh * 0.25f
+        fill.color = 0xFFF97316.toInt()
+        c.drawRect(hx - sh * 0.05f, hy - sh * 0.1f, hx + sh * 0.05f, hy, fill)
+        fill.color = 0xFFFFE4B5.toInt()
+        c.drawRect(hx - sh * 0.015f, hy - sh * 0.08f, hx + sh * 0.04f, hy - sh * 0.04f, fill)
+    }
+
+    /** A tunnel of turning squares rushing towards the viewer. */
+    private fun swirlScene(c: Canvas, l: Float, t: Float, r: Float, b: Float, tm: Float) {
+        val sw = r - l
+        val sh = b - t
+        val cx = (l + r) / 2
+        val cy = (t + b) / 2
+        fill.color = 0xFF04141C.toInt()
+        c.drawRect(l, t, r, b, fill)
+        glowAt(c, cx, cy, sh * 0.6f, 0xFF22D3EE.toInt(), 0.35f)
+        val n = 14
+        val shift = (tm * 1.1f) % 1f
+        stroke.shader = null
+        for (k in 0 until n) {
+            val f = (k + shift) / n
+            val half = f * f * max(sw, sh) * 0.75f
+            c.save()
+            c.rotate(tm * 35f + f * 120f, cx, cy)
+            stroke.color = withAlpha(mix(0xFF22D3EE.toInt(), 0xFFF59E0B.toInt(), f), 0.15f + 0.85f * f)
+            stroke.strokeWidth = (0.5f + 2.5f * f) * d
+            c.drawRect(cx - half, cy - half, cx + half, cy + half, stroke)
+            c.restore()
+        }
+    }
+
+    /** A road in perspective with a little car, and a waving chequered flag. */
+    private fun raceScene(c: Canvas, l: Float, t: Float, r: Float, b: Float, tm: Float) {
+        val sw = r - l
+        val sh = b - t
+        val hz = t + sh * 0.42f
+        fill.color = 0xFF000000.toInt()
+        fill.shader = LinearGradient(0f, t, 0f, hz, 0xFF1D4ED8.toInt(), 0xFFFDBA74.toInt(), Shader.TileMode.CLAMP)
+        c.drawRect(l, t, r, hz, fill)
+        fill.shader = null
+        val cx = (l + r) / 2
+        // Grass in moving bands.
+        val shift = (tm * 1.6f) % 1f
+        for (k in 0 until 10) {
+            val z0 = (k + shift) / 10f
+            val z1 = (k + 1 + shift) / 10f
+            val y0 = hz + (b - hz) * z0 * z0
+            val y1 = hz + (b - hz) * z1 * z1
+            fill.color = if (k % 2 == 0) 0xFF2E9E5B.toInt() else 0xFF23844A.toInt()
+            c.drawRect(l, y0, r, min(y1, b), fill)
+        }
+        // Road.
+        val sway = sin(tm * 0.9f) * sw * 0.05f
+        path.reset()
+        path.moveTo(cx + sway - sw * 0.03f, hz)
+        path.lineTo(cx + sway + sw * 0.03f, hz)
+        path.lineTo(cx + sw * 0.4f, b)
+        path.lineTo(cx - sw * 0.4f, b)
+        path.close()
+        fill.color = 0xFF3F4552.toInt()
+        c.drawPath(path, fill)
+        for (k in 0 until 10) {
+            if (k % 2 != 0) continue
+            val z0 = (k + shift) / 10f
+            val z1 = (k + 1 + shift) / 10f
+            val y0 = hz + (b - hz) * z0 * z0
+            val y1 = min(hz + (b - hz) * z1 * z1, b)
+            val x0 = cx + sway * (1f - z0)
+            val x1 = cx + sway * (1f - z1)
+            fill.color = 0xFFFDE68A.toInt()
+            path2.reset()
+            path2.moveTo(x0 - sw * 0.006f - sw * 0.01f * z0, y0)
+            path2.lineTo(x0 + sw * 0.006f + sw * 0.01f * z0, y0)
+            path2.lineTo(x1 + sw * 0.006f + sw * 0.01f * z1, y1)
+            path2.lineTo(x1 - sw * 0.006f - sw * 0.01f * z1, y1)
+            path2.close()
+            c.drawPath(path2, fill)
+        }
+        // Car.
+        val carX = cx + sin(tm * 0.9f + 0.6f) * sw * 0.08f
+        val carY = t + sh * 0.86f
+        rrect(c, carX - sw * 0.07f, carY - sh * 0.1f, carX + sw * 0.07f, carY, 3 * d, 0xFFEF4444.toInt())
+        rrect(c, carX - sw * 0.045f, carY - sh * 0.17f, carX + sw * 0.045f, carY - sh * 0.08f, 3 * d, 0xFFB91C1C.toInt())
+        rrect(c, carX - sw * 0.035f, carY - sh * 0.15f, carX + sw * 0.035f, carY - sh * 0.1f, 2 * d, 0xFF9CD8F5.toInt())
+        fill.color = 0xFF0B0D12.toInt()
+        c.drawRect(carX - sw * 0.08f, carY - sh * 0.04f, carX - sw * 0.06f, carY + sh * 0.01f, fill)
+        c.drawRect(carX + sw * 0.06f, carY - sh * 0.04f, carX + sw * 0.08f, carY + sh * 0.01f, fill)
+        fill.color = 0xFFFFE08A.toInt()
+        c.drawCircle(carX - sw * 0.045f, carY - sh * 0.03f, sh * 0.012f, fill)
+        c.drawCircle(carX + sw * 0.045f, carY - sh * 0.03f, sh * 0.012f, fill)
+        // Chequered flag.
+        val fx = l + sw * 0.76f
+        val fy = t + sh * 0.08f
+        stroke.shader = null
+        stroke.color = 0xFFE5E7EB.toInt()
+        stroke.strokeWidth = 1.5f * d
+        c.drawLine(fx, fy - sh * 0.02f, fx, fy + sh * 0.3f, stroke)
+        val cell = sh * 0.05f
+        for (i in 0 until 5) {
+            for (j in 0 until 3) {
+                val wave = sin(tm * 6f + i * 0.9f) * sh * 0.015f
+                fill.color = if ((i + j) % 2 == 0) 0xFFF8FAFC.toInt() else 0xFF111827.toInt()
+                c.drawRect(fx + i * cell, fy + j * cell + wave, fx + (i + 1) * cell, fy + (j + 1) * cell + wave, fill)
+            }
+        }
+    }
+
+    /** A cartridge, a disc or an arcade board, centred at [x],[y]; [s] is its half height. */
+    private fun laneMedium(c: Canvas, kind: Int, x: Float, y: Float, s: Float, glow: Float, t: Float) {
+        glowAt(c, x, y, s * 2.2f, 0xFFFFFFFF.toInt(), 0.12f * glow)
+        when (kind) {
+            0 -> { // wide cartridge
+                rrect(c, x - s * 1.35f, y - s * 0.85f, x + s * 1.35f, y + s * 0.85f, s * 0.15f, 0xFF3B4254.toInt())
+                rrect(c, x - s * 1.35f, y - s * 0.85f, x + s * 1.35f, y - s * 0.5f, s * 0.12f, 0xFF272C3A.toInt())
+                rrect(c, x - s * 0.95f, y - s * 0.35f, x + s * 0.95f, y + s * 0.3f, s * 0.1f, mix(0xFF1D4E89.toInt(), 0xFF38BDF8.toInt(), glow))
+                fill.color = withAlpha(0xFFFFFFFF.toInt(), 0.8f)
+                c.drawCircle(x - s * 0.55f, y - s * 0.02f, s * 0.15f, fill)
+                rrect(c, x - s * 0.25f, y - s * 0.12f, x + s * 0.7f, y - s * 0.02f, s * 0.04f, 0xCCFFFFFF.toInt())
+                rrect(c, x - s * 0.25f, y + s * 0.08f, x + s * 0.5f, y + s * 0.17f, s * 0.04f, 0x88FFFFFF.toInt())
+                rrect(c, x - s * 0.8f, y + s * 0.55f, x + s * 0.8f, y + s * 0.8f, s * 0.04f, 0xFFD4A94A.toInt())
+            }
+            1 -> { // disc
+                fill.shader = null
+                fill.color = 0xFFCBD5E1.toInt()
+                c.drawCircle(x, y, s, fill)
+                rect.set(x - s * 0.82f, y - s * 0.82f, x + s * 0.82f, y + s * 0.82f)
+                fill.color = withAlpha(0xFFF59E0B.toInt(), 0.55f)
+                c.drawArc(rect, t * 120f, 60f, true, fill)
+                c.drawArc(rect, t * 120f + 180f, 60f, true, fill)
+                stroke.shader = null
+                stroke.color = 0x80FFFFFF.toInt()
+                stroke.strokeWidth = 1f * d
+                c.drawCircle(x, y, s * 0.6f, stroke)
+                fill.color = 0xFF0B1220.toInt()
+                c.drawCircle(x, y, s * 0.2f, fill)
+            }
+            else -> { // arcade board with chips
+                rrect(c, x - s * 1.25f, y - s * 0.9f, x + s * 1.25f, y + s * 0.9f, s * 0.1f, 0xFF1F7A4D.toInt())
+                outline(c, x - s * 1.25f, y - s * 0.9f, x + s * 1.25f, y + s * 0.9f, s * 0.1f, 0xFF4ADE80.toInt(), 1f * d)
+                rrect(c, x - s * 0.95f, y - s * 0.6f, x - s * 0.15f, y + s * 0.05f, s * 0.05f, 0xFF111827.toInt())
+                rrect(c, x + s * 0.15f, y - s * 0.65f, x + s * 0.65f, y - s * 0.2f, s * 0.04f, 0xFF111827.toInt())
+                rrect(c, x + s * 0.2f, y + s * 0.05f, x + s * 0.9f, y + s * 0.4f, s * 0.04f, 0xFF111827.toInt())
+                fill.color = withAlpha(0xFFFACC15.toInt(), 0.5f + 0.5f * glow)
+                c.drawCircle(x - s * 0.55f, y - s * 0.28f, s * 0.08f, fill)
+                fill.color = 0xFFE5E7EB.toInt()
+                for (k in 0 until 4) c.drawRect(x - s * 0.9f + k * s * 0.12f, y + s * 0.3f, x - s * 0.84f + k * s * 0.12f, y + s * 0.5f, fill)
+                rrect(c, x - s * 0.9f, y + s * 0.7f, x + s * 0.9f, y + s * 0.85f, s * 0.03f, 0xFFD4A94A.toInt())
+            }
+        }
+    }
+
+    private fun lanes(c: Canvas, w: Float, h: Float, t: Float, accent: Int, second: Int) {
+        backdrop(c, w, h, accent)
+        val u = h
+        val period = 9f
+        val p = (t % period) / period
+        val seg = p * 3f
+        val lane = min(2, floor(seg).toInt())
+        val f = seg - lane
+        val act = FloatArray(3) { i -> if (i == lane) ease(clamp01(f / 0.2f)) else if (i < lane) 0.3f else 0f }
+        val laneY = floatArrayOf(0.22f * u, 0.5f * u, 0.78f * u)
+        val mediaX = 0.2f * u
+        val coreL = 0.57f * u
+        val coreR = 0.79f * u
+        val scrL = 1.08f * u
+        val scrW = 0.42f * u
+        val scrH = 0.22f * u
+        // Wires with bits.
+        for (i in 0 until 3) {
+            val y = laneY[i]
+            for (side in 0..1) {
+                val x0 = if (side == 0) mediaX + 0.17f * u else coreR + 0.02f * u
+                val x1 = if (side == 0) coreL - 0.02f * u else scrL - 0.01f * u
+                stroke.shader = null
+                stroke.color = withAlpha(accent, 0.15f + 0.35f * act[i])
+                stroke.strokeWidth = 1.6f * d
+                c.drawLine(x0, y, x1, y, stroke)
+                if (act[i] > 0.05f) {
+                    for (b in 0 until 3) {
+                        val q = (t * 0.8f + b / 3f + side * 0.33f) % 1f
+                        fill.shader = null
+                        fill.color = withAlpha(0xFFFFFFFF.toInt(), act[i])
+                        c.drawCircle(lerp(x0, x1, q), y, 2.2f * d, fill)
                     }
                 }
             }
         }
-        // Phone.
-        rect.set(cx - sw / 2, cy - sh / 2, cx + sw / 2, cy + sh / 2)
-        fill.color = 0xFF0B0D12.toInt()
-        c.drawRoundRect(rect, 12 * d, 12 * d, fill)
-        stroke.color = 0x55FFFFFF
-        stroke.strokeWidth = 1.5f * d
-        c.drawRoundRect(rect, 12 * d, 12 * d, stroke)
-        val inset = 4 * d
-        rect.set(cx - sw / 2 + inset, cy - sh / 2 + inset, cx + sw / 2 - inset, cy + sh / 2 - inset)
-        c.save()
-        path2.reset()
-        path2.addRoundRect(rect, 9 * d, 9 * d, Path.Direction.CW)
-        c.clipPath(path2)
-        if (power > 0f) {
-            fill.color = 0xFF000000.toInt()
-            fill.shader = LinearGradient(rect.left, rect.top, rect.right, rect.bottom, withAlpha(mix(0xFF0B1022.toInt(), accent, 0.45f), power), withAlpha(mix(0xFF120A1E.toInt(), second, 0.35f), power), Shader.TileMode.CLAMP)
-            c.drawRect(rect, fill)
-            fill.shader = null
-            // Rising sparks.
-            for (k in 0 until 18) {
-                val seed = k * 37.17f
-                val x = rect.left + ((seed * 13.3f) % 1f + (k * 0.618f) % 1f) % 1f * rect.width()
-                val y = rect.bottom - ((t * (0.12f + (k % 5) * 0.03f) + k * 0.13f) % 1f) * rect.height() * 1.1f
-                fill.color = withAlpha(if (k % 3 == 0) second else 0xFFFFFFFF.toInt(), power * (0.25f + 0.35f * ((k % 4) / 3f)))
-                c.drawCircle(x, y, (1f + (k % 3)) * d * 0.8f, fill)
-            }
-            // Boot ring, then a steady play mark.
-            val boot = ((p - 0.3f) / 0.18f).coerceIn(0f, 1f)
-            val ringR = rect.height() * (0.2f + 0.9f * boot)
-            stroke.color = withAlpha(0xFFFFFFFF.toInt(), (1f - boot) * 0.8f)
-            stroke.strokeWidth = 3f * d
-            c.drawCircle(cx, cy, ringR, stroke)
-            val mark = rect.height() * 0.2f * (1f + 0.05f * sin(t * 3f))
-            stroke.color = withAlpha(accent, power)
-            stroke.strokeWidth = 2.5f * d
-            c.drawCircle(cx, cy, mark * 1.25f, stroke)
-            path.reset()
-            path.moveTo(cx - mark * 0.4f, cy - mark * 0.6f)
-            path.lineTo(cx + mark * 0.65f, cy)
-            path.lineTo(cx - mark * 0.4f, cy + mark * 0.6f)
-            path.close()
-            fill.color = withAlpha(0xFFFFFFFF.toInt(), power)
-            c.drawPath(path, fill)
-        }
-        c.restore()
-        // Glass reflection.
-        fill.color = 0xFF000000.toInt()
-        fill.shader = LinearGradient(rect.left, rect.top, rect.left + rect.width() * 0.5f, rect.bottom, 0x1FFFFFFF, 0, Shader.TileMode.CLAMP)
-        c.drawRoundRect(rect, 9 * d, 9 * d, fill)
+        // Core block.
+        val load = max(act[0], max(act[1], act[2]))
+        glowAt(c, (coreL + coreR) / 2, 0.5f * u, 0.5f * u, accent, 0.15f + 0.3f * load)
         fill.shader = null
-    }
-
-    // ---- Emulation: a chip with pulses racing along its traces and a steady frame-time line ----
-
-    private val traces: List<FloatArray> = listOf(
-        floatArrayOf(-0.5f, -0.25f, -0.75f, -0.25f, -0.85f, -0.55f, -1.4f, -0.55f),
-        floatArrayOf(-0.5f, 0f, -1.4f, 0f),
-        floatArrayOf(-0.5f, 0.25f, -0.7f, 0.25f, -0.85f, 0.6f, -1.4f, 0.6f),
-        floatArrayOf(0.5f, -0.25f, 0.8f, -0.25f, 0.95f, -0.6f, 1.4f, -0.6f),
-        floatArrayOf(0.5f, 0.1f, 1.4f, 0.1f),
-        floatArrayOf(0.5f, 0.3f, 0.7f, 0.3f, 0.82f, 0.62f, 1.4f, 0.62f),
-        floatArrayOf(-0.2f, -0.5f, -0.2f, -0.72f, -0.45f, -0.95f, -0.45f, -1.3f),
-        floatArrayOf(0.15f, -0.5f, 0.15f, -1.3f),
-        floatArrayOf(-0.15f, 0.5f, -0.15f, 0.8f, -0.4f, 1.05f, -0.4f, 1.3f),
-        floatArrayOf(0.25f, 0.5f, 0.25f, 0.75f, 0.5f, 1f, 0.5f, 1.3f)
-    )
-
-    private fun emulation(c: Canvas, w: Float, h: Float, t: Float, accent: Int, second: Int) {
-        fill.color = 0xFF000000.toInt()
-        fill.shader = LinearGradient(0f, 0f, 0f, h, 0xFF07130F.toInt(), 0xFF050A09.toInt(), Shader.TileMode.CLAMP)
-        c.drawRect(0f, 0f, w, h, fill)
-        fill.shader = null
-        val cx = w * 0.4f
-        val cy = h * 0.5f
-        val s = h * 0.36f
-        val green = 0xFF34D399.toInt()
-        // Traces with pulses.
-        for ((i, tr) in traces.withIndex()) {
-            path.reset()
-            path.moveTo(cx + tr[0] * s, cy + tr[1] * s)
-            var j = 2
-            while (j < tr.size) { path.lineTo(cx + tr[j] * s, cy + tr[j + 1] * s); j += 2 }
-            stroke.color = withAlpha(green, 0.22f)
-            stroke.strokeWidth = 1.6f * d
-            c.drawPath(path, stroke)
-            val ex = cx + tr[tr.size - 2] * s
-            val ey = cy + tr[tr.size - 1] * s
-            fill.color = withAlpha(green, 0.4f)
-            c.drawCircle(ex, ey, 2.4f * d, fill)
-            val q = (t * 0.55f + i * 0.37f) % 1f
-            val pos = pointOn(tr, q)
-            val tail = pointOn(tr, max(0f, q - 0.12f))
-            stroke.color = 0xFF000000.toInt()
-            stroke.shader = LinearGradient(cx + tail[0] * s, cy + tail[1] * s, cx + pos[0] * s, cy + pos[1] * s, 0, if (i % 3 == 0) accent else green, Shader.TileMode.CLAMP)
-            stroke.strokeWidth = 2.4f * d
-            path2.reset()
-            var started = false
-            for (k in 0..8) {
-                val pt = pointOn(tr, max(0f, q - 0.12f) + (q - max(0f, q - 0.12f)) * k / 8f)
-                if (!started) { path2.moveTo(cx + pt[0] * s, cy + pt[1] * s); started = true } else path2.lineTo(cx + pt[0] * s, cy + pt[1] * s)
-            }
-            c.drawPath(path2, stroke)
-            stroke.shader = null
-            fill.color = 0xFFFFFFFF.toInt()
-            c.drawCircle(cx + pos[0] * s, cy + pos[1] * s, 1.8f * d, fill)
-        }
-        // Chip body with pins.
-        val half = s * 0.5f
         fill.color = 0xFFB8C2CC.toInt()
-        for (k in 0 until 6) {
-            val off = -half + half * 2 * (k + 0.5f) / 6f
-            c.drawRect(cx + off - 1.4f * d, cy - half - 4 * d, cx + off + 1.4f * d, cy - half, fill)
-            c.drawRect(cx + off - 1.4f * d, cy + half, cx + off + 1.4f * d, cy + half + 4 * d, fill)
-            c.drawRect(cx - half - 4 * d, cy + off - 1.4f * d, cx - half, cy + off + 1.4f * d, fill)
-            c.drawRect(cx + half, cy + off - 1.4f * d, cx + half + 4 * d, cy + off + 1.4f * d, fill)
+        for (i in 0 until 3) {
+            c.drawRect(coreL - 0.02f * u, laneY[i] - 1.4f * d, coreL, laneY[i] + 1.4f * d, fill)
+            c.drawRect(coreR, laneY[i] - 1.4f * d, coreR + 0.02f * u, laneY[i] + 1.4f * d, fill)
         }
-        rect.set(cx - half, cy - half, cx + half, cy + half)
-        fill.color = 0xFF000000.toInt()
-        fill.shader = LinearGradient(rect.left, rect.top, rect.right, rect.bottom, 0xFF2A2F3A.toInt(), 0xFF14171E.toInt(), Shader.TileMode.CLAMP)
-        c.drawRoundRect(rect, 6 * d, 6 * d, fill)
-        fill.shader = null
-        val glow = 0.55f + 0.45f * sin(t * 2.6f)
-        val core = half * 0.52f
-        fill.color = 0xFF000000.toInt()
-        fill.shader = RadialGradient(cx, cy, core * 2.2f, withAlpha(accent, 0.55f * glow), 0, Shader.TileMode.CLAMP)
-        c.drawCircle(cx, cy, core * 2.2f, fill)
-        fill.shader = null
-        rect.set(cx - core, cy - core, cx + core, cy + core)
-        fill.color = mix(0xFF1C2330.toInt(), accent, 0.35f + 0.25f * glow)
-        c.drawRoundRect(rect, 3 * d, 3 * d, fill)
-        stroke.color = withAlpha(0xFFFFFFFF.toInt(), 0.25f)
-        stroke.strokeWidth = 0.8f * d
-        for (k in 1 until 4) {
-            val o = -core + core * 2 * k / 4f
-            c.drawLine(cx + o, cy - core, cx + o, cy + core, stroke)
-            c.drawLine(cx - core, cy + o, cx + core, cy + o, stroke)
+        rrectGrad(c, coreL, 0.08f * u, coreR, 0.92f * u, 8 * d, 0xFF2A2F3A.toInt(), 0xFF14171E.toInt())
+        outline(c, coreL, 0.08f * u, coreR, 0.92f * u, 8 * d, withAlpha(accent, 0.35f + 0.5f * load), 1.4f * d)
+        for (i in 0 until 3) {
+            val die = 0.07f * u
+            val cxd = (coreL + coreR) / 2
+            rrect(c, cxd - die, laneY[i] - die, cxd + die, laneY[i] + die, 3 * d, mix(0xFF1C2330.toInt(), accent, 0.2f + 0.7f * act[i]))
+            stroke.shader = null
+            stroke.color = withAlpha(0xFFFFFFFF.toInt(), 0.25f)
+            stroke.strokeWidth = 0.8f * d
+            c.drawLine(cxd - die * 0.5f, laneY[i], cxd + die * 0.5f, laneY[i], stroke)
+            c.drawLine(cxd, laneY[i] - die * 0.5f, cxd, laneY[i] + die * 0.5f, stroke)
         }
-        // Frame-time panel.
-        val pl = w * 0.66f
-        val pr = w * 0.95f
-        val pt = h * 0.2f
-        val pb = h * 0.8f
-        rect.set(pl, pt, pr, pb)
-        fill.color = 0xCC0D1512.toInt()
-        c.drawRoundRect(rect, 10 * d, 10 * d, fill)
-        stroke.color = withAlpha(green, 0.3f)
-        stroke.strokeWidth = 1f * d
-        c.drawRoundRect(rect, 10 * d, 10 * d, stroke)
-        text.color = 0xFFFFFFFF.toInt()
-        text.textSize = (pb - pt) * 0.3f
-        c.drawText("60", (pl + pr) / 2, pt + (pb - pt) * 0.42f, text)
-        text.textSize = (pb - pt) * 0.1f
-        text.color = withAlpha(green, 0.9f)
-        c.drawText("FPS", (pl + pr) / 2, pt + (pb - pt) * 0.56f, text)
-        val gl = pl + 8 * d
-        val gr = pr - 8 * d
-        val gy = pt + (pb - pt) * 0.8f
-        stroke.color = withAlpha(green, 0.25f)
-        c.drawLine(gl, gy, gr, gy, stroke)
-        path.reset()
-        for (k in 0..40) {
-            val x = gl + (gr - gl) * k / 40f
-            val jitter = sin((k + t * 14f) * 1.7f) * sin((k + t * 9f) * 0.61f) * 1.6f * d
-            if (k == 0) path.moveTo(x, gy + jitter) else path.lineTo(x, gy + jitter)
+        // Media and screens.
+        for (i in 0 until 3) {
+            laneMedium(c, i, mediaX, laneY[i], 0.085f * u, act[i], t)
+            val sl = scrL
+            val st = laneY[i] - scrH / 2
+            glowAt(c, sl + scrW / 2, laneY[i], scrW * 0.8f, accent, 0.3f * act[i])
+            rrect(c, sl - 3 * d, st - 3 * d, sl + scrW + 3 * d, st + scrH + 3 * d, 7 * d, 0xFF0B0D12.toInt())
+            clipScreen(c, sl, st, sl + scrW, st + scrH, 5 * d) {
+                when (i) {
+                    0 -> parallaxScene(c, sl, st, sl + scrW, st + scrH, t)
+                    1 -> swirlScene(c, sl, st, sl + scrW, st + scrH, t)
+                    else -> raceScene(c, sl, st, sl + scrW, st + scrH, t)
+                }
+                fill.shader = null
+                fill.color = withAlpha(0xFF05070C.toInt(), 0.75f * (1f - act[i]))
+                c.drawRect(sl, st, sl + scrW, st + scrH, fill)
+            }
+            outline(c, sl - 3 * d, st - 3 * d, sl + scrW + 3 * d, st + scrH + 3 * d, 7 * d, withAlpha(mix(0xFF6B7280.toInt(), accent, act[i]), 0.9f), 1.4f * d)
         }
-        stroke.color = green
-        stroke.strokeWidth = 1.6f * d
-        c.drawPath(path, stroke)
-        fill.color = 0xFFFFFFFF.toInt()
-        val dotX = gl + (gr - gl) * ((t * 0.5f) % 1f)
-        c.drawCircle(dotX, gy, 2f * d, fill)
     }
+
+    // ---- Shelf: cases with coloured spines slide onto a shelf, flip to their covers, a favourite gets a heart ----
+
+    private fun spine(c: Canvas, l: Float, tp: Float, r: Float, b: Float, col: Int, idx: Int) {
+        val w = r - l
+        rrect(c, l, tp, r, b, w * 0.18f, 0xFF161B27.toInt())
+        rrect(c, l, tp, r, tp + (b - tp) * 0.14f, w * 0.18f, col)
+        for (k in 0 until 5) {
+            val yy = tp + (b - tp) * (0.26f + 0.12f * k)
+            val len = w * (0.4f + 0.45f * rnd(idx * 7 + k))
+            rrect(c, l + (w - len) / 2, yy, l + (w + len) / 2, yy + (b - tp) * 0.04f, w * 0.05f, withAlpha(col, 0.75f))
+        }
+        rrect(c, l + w * 0.2f, b - (b - tp) * 0.1f, r - w * 0.2f, b - (b - tp) * 0.05f, w * 0.05f, 0xFFD4A94A.toInt())
+    }
+
+    private fun cover(c: Canvas, l: Float, tp: Float, r: Float, b: Float, col: Int, idx: Int) {
+        val w = r - l
+        val hh = b - tp
+        rrect(c, l, tp, r, b, w * 0.06f, 0xFF10151F.toInt())
+        rrectGrad(c, l + w * 0.05f, tp + w * 0.05f, r - w * 0.05f, b - w * 0.05f, w * 0.04f, col, mix(col, 0xFF0A0F18.toInt(), 0.7f))
+        val cx = (l + r) / 2
+        when (idx % 3) {
+            0 -> { // sun over hills
+                fill.color = withAlpha(0xFFFFFFFF.toInt(), 0.85f)
+                c.drawCircle(cx, tp + hh * 0.38f, w * 0.2f, fill)
+                path.reset()
+                path.moveTo(l + w * 0.05f, b - w * 0.05f)
+                path.lineTo(l + w * 0.35f, tp + hh * 0.62f)
+                path.lineTo(l + w * 0.6f, b - w * 0.05f)
+                path.close()
+                fill.color = 0x66000000
+                c.drawPath(path, fill)
+            }
+            1 -> { // star
+                star(path, cx, tp + hh * 0.42f, w * 0.27f, w * 0.12f, 5, 0f)
+                fill.color = withAlpha(0xFFFFFFFF.toInt(), 0.9f)
+                c.drawPath(path, fill)
+            }
+            else -> { // diagonal stripes
+                stroke.shader = null
+                stroke.color = withAlpha(0xFFFFFFFF.toInt(), 0.6f)
+                stroke.strokeWidth = w * 0.07f
+                for (k in 0 until 3) c.drawLine(l + w * 0.2f, tp + hh * (0.3f + 0.13f * k), r - w * 0.2f, tp + hh * (0.2f + 0.13f * k), stroke)
+            }
+        }
+        rrect(c, l + w * 0.15f, b - hh * 0.2f, r - w * 0.15f, b - hh * 0.14f, w * 0.03f, withAlpha(0xFFFFFFFF.toInt(), 0.75f))
+        rrect(c, l + w * 0.25f, b - hh * 0.11f, r - w * 0.25f, b - hh * 0.07f, w * 0.03f, withAlpha(0xFFFFFFFF.toInt(), 0.4f))
+    }
+
+    private fun shelf(c: Canvas, w: Float, h: Float, t: Float, accent: Int) {
+        backdrop(c, w, h, accent)
+        val u = h
+        val period = 8f
+        val p = (t % period) / period
+        val cols = 7
+        val rows = 2
+        val cellW = 0.21f * u
+        val cellH = 0.4f * u
+        val gx = (w - cols * cellW) / 2
+        val gy = 0.1f * u
+        val caseH = 0.33f * u
+        val coverW = 0.18f * u
+        val spineW = 0.065f * u
+        val leave = ease(clamp01((p - 0.95f) / 0.05f))
+        val favIdx = 10
+        for (r in 0 until rows) {
+            val yb = gy + (r + 1) * cellH
+            rrect(c, gx - 0.02f * u, yb, gx + cols * cellW + 0.02f * u, yb + 0.03f * u, 0.01f * u, 0xFF1B2230.toInt())
+            rrect(c, gx - 0.02f * u, yb, gx + cols * cellW + 0.02f * u, yb + 0.007f * u, 0.005f * u, withAlpha(accent, 0.4f))
+        }
+        for (idx in 0 until cols * rows) {
+            val r = idx / cols
+            val cc = idx % cols
+            val start = 0.03f + idx * 0.025f
+            val arrive = ease(clamp01((p - start) / 0.12f))
+            val flipStart = 0.42f + cc * 0.025f + r * 0.08f
+            val flip = ease(clamp01((p - flipStart) / 0.12f)) * (1f - ease(clamp01((p - 0.86f - cc * 0.01f) / 0.08f)))
+            val vis = arrive * (1f - leave)
+            if (vis <= 0.01f) continue
+            val xc = gx + cc * cellW + cellW / 2 + (1f - arrive) * 1.1f * u
+            val yb = gy + (r + 1) * cellH
+            val isFav = idx == favIdx
+            val lf = if (isFav) ease(clamp01((p - 0.62f) / 0.08f)) * (1f - ease(clamp01((p - 0.82f) / 0.06f))) else 0f
+            val wd = (lerp(spineW, coverW, flip) * (0.6f + 0.4f * abs(2f * flip - 1f))) * (1f + 0.12f * lf)
+            val top = yb - caseH * (1f + 0.12f * lf) - lf * 0.04f * u
+            val bot = yb - lf * 0.04f * u
+            val col = coverColors[(idx * 3 + 2) % 8]
+            if (isFav) glowAt(c, xc, (top + bot) / 2, 0.22f * u, accent, 0.5f * lf)
+            c.save()
+            c.translate(0f, 0f)
+            if (flip < 0.5f) spine(c, xc - wd / 2, top, xc + wd / 2, bot, col, idx) else cover(c, xc - wd / 2, top, xc + wd / 2, bot, col, idx)
+            c.restore()
+            if (isFav && lf > 0f) {
+                val pop = clamp01((p - 0.66f) / 0.1f)
+                val hs = 0.03f * u * ease(pop) * (1f + 0.25f * sin(pop * PI.toFloat())) * (1f - leave)
+                heart(c, xc + coverW * 0.45f, top + 0.01f * u, hs, 0xFFF43F5E.toInt())
+            }
+        }
+    }
+
+    // ---- small drawing helpers ----
+
+    private fun rrect(c: Canvas, l: Float, t: Float, r: Float, b: Float, rad: Float, color: Int) {
+        rect.set(l, t, r, b)
+        fill.shader = null
+        fill.color = color
+        c.drawRoundRect(rect, rad, rad, fill)
+    }
+
+    private fun rrectGrad(c: Canvas, l: Float, t: Float, r: Float, b: Float, rad: Float, top: Int, bottom: Int) {
+        rect.set(l, t, r, b)
+        fill.color = 0xFF000000.toInt()
+        fill.shader = LinearGradient(0f, t, 0f, b, top, bottom, Shader.TileMode.CLAMP)
+        c.drawRoundRect(rect, rad, rad, fill)
+        fill.shader = null
+    }
+
+    private fun outline(c: Canvas, l: Float, t: Float, r: Float, b: Float, rad: Float, color: Int, width: Float) {
+        rect.set(l, t, r, b)
+        stroke.shader = null
+        stroke.color = color
+        stroke.strokeWidth = width
+        c.drawRoundRect(rect, rad, rad, stroke)
+    }
+
+    private fun glowAt(c: Canvas, x: Float, y: Float, r: Float, color: Int, alpha: Float) {
+        if (r <= 0f || alpha <= 0f) return
+        fill.color = 0xFF000000.toInt()
+        fill.shader = RadialGradient(x, y, r, withAlpha(color, alpha), 0, Shader.TileMode.CLAMP)
+        c.drawCircle(x, y, r, fill)
+        fill.shader = null
+    }
+
+    private fun rnd(i: Int): Float {
+        val x = sin(i * 12.9898f + 4.1f) * 43758.547f
+        return x - floor(x)
+    }
+
+    private fun lerp(a: Float, b: Float, f: Float) = a + (b - a) * f
+
+    private fun clamp01(x: Float) = x.coerceIn(0f, 1f)
 
     /** A point at [q] (0..1) along a polyline given as x,y pairs, measured by length. */
     private fun pointOn(tr: FloatArray, q: Float): FloatArray {
@@ -438,355 +725,25 @@ private class OnboardingSceneRenderer(private val scene: OnboardingScene) {
         return floatArrayOf(tr[tr.size - 2], tr[tr.size - 1])
     }
 
-    // ---- Library: covers flip in one by one, a favourite gets its heart, then they turn back ----
-
-    private val coverPalettes = intArrayOf(
-        0xFFF97316.toInt(), 0xFF7C2D12.toInt(),
-        0xFF22D3EE.toInt(), 0xFF0E3A5B.toInt(),
-        0xFFA3E635.toInt(), 0xFF1A3B1F.toInt(),
-        0xFFF43F5E.toInt(), 0xFF3B0A1A.toInt(),
-        0xFFFACC15.toInt(), 0xFF3D2A05.toInt(),
-        0xFF38BDF8.toInt(), 0xFF101C3A.toInt(),
-        0xFFE879F9.toInt(), 0xFF2A0F3A.toInt(),
-        0xFF2DD4BF.toInt(), 0xFF0B2E2B.toInt()
-    )
-
-    private fun library(c: Canvas, w: Float, h: Float, t: Float, accent: Int) {
-        backdrop(c, w, h, accent)
-        val period = 7f
-        val round = floor(t / period).toInt()
-        val p = (t % period) / period
-        val cols = 5
-        val rows = 2
-        val gap = w * 0.025f
-        val ch = (h - gap * 4) / rows
-        val cw = ch * 0.7f
-        val gridW = cols * cw + (cols - 1) * gap
-        val left = (w - gridW) / 2
-        val top = (h - (rows * ch + (rows - 1) * gap)) / 2
-        val fav = (round * 3 + 2) % (cols * rows)
-        for (r in 0 until rows) for (col in 0 until cols) {
-            val i = r * cols + col
-            val x = left + col * (cw + gap)
-            val y = top + r * (ch + gap)
-            val inAt = 0.03f + i * 0.035f
-            val outAt = 0.86f + i * 0.012f
-            val flipIn = ease(((p - inAt) / 0.08f).coerceIn(0f, 1f))
-            val flipOut = ease(((p - outAt) / 0.06f).coerceIn(0f, 1f))
-            val angle = flipIn * (1f - flipOut) // 0 = back, 1 = cover
-            val sx = abs(cos(angle * PI.toFloat()))
-            val lift = if (i == fav) ease(((p - 0.5f) / 0.08f).coerceIn(0f, 1f)) * (1f - flipOut) else 0f
-            c.save()
-            c.translate(x + cw / 2, y + ch / 2)
-            c.scale(sx * (1f + 0.08f * lift), 1f + 0.08f * lift)
-            c.translate(-cw / 2, -ch / 2)
-            if (angle < 0.5f) {
-                rect.set(0f, 0f, cw, ch)
-                fill.color = 0xFF000000.toInt()
-                fill.shader = LinearGradient(0f, 0f, cw, ch, mix(0xFF1A1F2B.toInt(), accent, 0.35f), 0xFF11141B.toInt(), Shader.TileMode.CLAMP)
-                c.drawRoundRect(rect, 6 * d, 6 * d, fill)
-                fill.shader = null
-                stroke.color = withAlpha(accent, 0.5f)
-                stroke.strokeWidth = 1.2f * d
-                c.drawCircle(cw / 2, ch / 2, cw * 0.22f, stroke)
-                c.drawCircle(cw / 2, ch / 2, cw * 0.08f, stroke)
-            } else {
-                coverArt(c, 0f, 0f, cw, ch, round * 7 + i * 3, t)
-            }
-            c.restore()
-            if (lift > 0f) {
-                stroke.color = withAlpha(accent, lift)
-                stroke.strokeWidth = 2f * d
-                rect.set(x - 3 * d - cw * 0.04f * lift, y - 3 * d - ch * 0.04f * lift, x + cw + 3 * d + cw * 0.04f * lift, y + ch + 3 * d + ch * 0.04f * lift)
-                c.drawRoundRect(rect, 8 * d, 8 * d, stroke)
-                val pop = ease(((p - 0.56f) / 0.07f).coerceIn(0f, 1f)) * (1f - flipOut)
-                if (pop > 0f) {
-                    val hx = x + cw - 2 * d
-                    val hy = y + 4 * d
-                    val hs = cw * 0.2f * pop * (1f + 0.25f * sin(pop * PI.toFloat()))
-                    heart(c, hx, hy, hs, 0xFFF43F5E.toInt())
-                    for (k in 0 until 5) {
-                        val a = k * 1.256f - 1.2f
-                        val rr = hs * (1.2f + pop * 0.8f)
-                        sparkle(c, hx + cos(a) * rr, hy + sin(a) * rr, 2.6f * d * pop, withAlpha(0xFFFFFFFF.toInt(), 1f - pop * 0.4f))
-                    }
-                }
-            }
-        }
-    }
-
     private fun heart(c: Canvas, x: Float, y: Float, s: Float, color: Int) {
         path.reset()
         path.moveTo(x, y + s * 0.9f)
         path.cubicTo(x - s * 1.4f, y - s * 0.1f, x - s * 0.6f, y - s * 1.1f, x, y - s * 0.35f)
         path.cubicTo(x + s * 0.6f, y - s * 1.1f, x + s * 1.4f, y - s * 0.1f, x, y + s * 0.9f)
         path.close()
+        fill.shader = null
         fill.color = color
         c.drawPath(path, fill)
+        stroke.shader = null
         stroke.color = 0xFFFFFFFF.toInt()
         stroke.strokeWidth = 1.4f * d
         c.drawPath(path, stroke)
     }
 
-    private fun coverArt(c: Canvas, x: Float, y: Float, cw: Float, ch: Float, seed: Int, t: Float) {
-        val i = ((seed % 8) + 8) % 8
-        val light = coverPalettes[i * 2]
-        val dark = coverPalettes[i * 2 + 1]
-        c.save()
-        rect.set(x, y, x + cw, y + ch)
-        path.reset()
-        path.addRoundRect(rect, 6 * d, 6 * d, Path.Direction.CW)
-        c.clipPath(path)
-        fill.color = 0xFF000000.toInt()
-        fill.shader = LinearGradient(x, y, x, y + ch, dark, mix(dark, light, 0.55f), Shader.TileMode.CLAMP)
-        c.drawRect(rect, fill)
-        fill.shader = null
-        val cx = x + cw / 2
-        when (((seed * 5 / 3) % 3 + 3) % 3) {
-            0 -> { // sun over hills
-                fill.color = light
-                c.drawCircle(cx, y + ch * 0.42f, cw * 0.24f, fill)
-                fill.color = withAlpha(dark, 0.95f)
-                path2.reset()
-                path2.moveTo(x, y + ch * 0.72f)
-                path2.lineTo(x + cw * 0.35f, y + ch * 0.5f)
-                path2.lineTo(x + cw * 0.6f, y + ch * 0.66f)
-                path2.lineTo(x + cw * 0.85f, y + ch * 0.52f)
-                path2.lineTo(x + cw, y + ch * 0.62f)
-                path2.lineTo(x + cw, y + ch)
-                path2.lineTo(x, y + ch)
-                path2.close()
-                c.drawPath(path2, fill)
-            }
-            1 -> { // speed stripes
-                stroke.color = withAlpha(light, 0.9f)
-                stroke.strokeWidth = ch * 0.035f
-                for (k in 0 until 4) {
-                    val yy = y + ch * (0.35f + k * 0.09f)
-                    c.drawLine(x - cw * 0.1f + k * cw * 0.08f, yy + cw * 0.2f, x + cw * 1.1f, yy - cw * 0.25f, stroke)
-                }
-            }
-            else -> { // emblem
-                fill.color = light
-                star(path2, cx, y + ch * 0.5f, cw * 0.28f, cw * 0.12f, 6, t * 0.4f)
-                c.drawPath(path2, fill)
-                stroke.color = withAlpha(light, 0.5f)
-                stroke.strokeWidth = 1.2f * d
-                c.drawCircle(cx, y + ch * 0.5f, cw * 0.36f, stroke)
-            }
-        }
-        // Header band and a title strip, like a boxed game.
-        fill.color = 0xE6101114.toInt()
-        c.drawRect(x, y, x + cw, y + ch * 0.1f, fill)
-        fill.color = 0x40FFFFFF
-        c.drawRect(x + cw * 0.08f, y + ch * 0.035f, x + cw * 0.36f, y + ch * 0.065f, fill)
-        fill.color = 0xD9FFFFFF.toInt()
-        rect.set(x + cw * 0.12f, y + ch * 0.8f, x + cw * 0.88f, y + ch * 0.86f)
-        c.drawRoundRect(rect, 2 * d, 2 * d, fill)
-        fill.color = 0x80FFFFFF.toInt()
-        rect.set(x + cw * 0.25f, y + ch * 0.89f, x + cw * 0.75f, y + ch * 0.92f)
-        c.drawRoundRect(rect, 2 * d, 2 * d, fill)
-        c.restore()
-    }
-
-    // ---- Cloud: saves fly from the device into the cloud, the ring fills, a tick lands ----
-
-    private fun cloud(c: Canvas, w: Float, h: Float, t: Float, accent: Int) {
-        backdrop(c, w, h, accent)
-        val period = 4.2f
-        val p = (t % period) / period
-        // Device.
-        val pw = h * 0.34f
-        val ph = h * 0.6f
-        val px = w * 0.2f
-        val py = h * 0.62f
-        rect.set(px - pw / 2, py - ph / 2, px + pw / 2, py + ph / 2)
-        fill.color = 0xFF1C2130.toInt()
-        c.drawRoundRect(rect, 10 * d, 10 * d, fill)
-        stroke.color = 0x66FFFFFF
-        stroke.strokeWidth = 1.5f * d
-        c.drawRoundRect(rect, 10 * d, 10 * d, stroke)
-        for (row in 0 until 3) for (col in 0 until 2) {
-            val cx = px - pw * 0.22f + col * pw * 0.44f
-            val cy = py - ph * 0.3f + row * ph * 0.28f
-            rect.set(cx - pw * 0.17f, cy - ph * 0.11f, cx + pw * 0.17f, cy + ph * 0.11f)
-            fill.color = withAlpha(coverPalettes[((row * 2 + col) % 8) * 2], 0.85f)
-            c.drawRoundRect(rect, 3 * d, 3 * d, fill)
-        }
-        // Cloud.
-        val cx = w * 0.72f
-        val cy = h * 0.4f
-        val s = h * 0.15f
-        path.reset()
-        path.addCircle(cx - s * 0.9f, cy + s * 0.2f, s * 0.7f, Path.Direction.CW)
-        path.addCircle(cx, cy - s * 0.2f, s, Path.Direction.CW)
-        path.addCircle(cx + s * 0.95f, cy + s * 0.25f, s * 0.65f, Path.Direction.CW)
-        rect.set(cx - s * 0.9f, cy + s * 0.1f, cx + s * 0.95f, cy + s * 0.9f)
-        path.addRect(rect, Path.Direction.CW)
-        fill.color = mix(0xFFFFFFFF.toInt(), accent, 0.25f)
-        c.drawPath(path, fill)
-        // Dotted route.
-        val sx = px
-        val sy = py - ph / 2 - 6 * d
-        val ex = cx - s * 0.2f
-        val ey = cy + s * 0.6f
-        val mx = (sx + ex) / 2
-        val my = min(sy, ey) - h * 0.22f
-        fill.color = 0x40FFFFFF
-        for (k in 1 until 14) {
-            val q = k / 14f
-            c.drawCircle(bez(sx, mx, ex, q), bez(sy, my, ey, q), 1.4f * d, fill)
-        }
-        // Packets.
-        for (k in 0 until 5) {
-            val start = k * 0.1f
-            val q = ((p - start) / 0.34f)
-            if (q !in 0f..1f) continue
-            val e = q * q * (3 - 2 * q)
-            val x = bez(sx, mx, ex, e)
-            val y = bez(sy, my, ey, e)
-            val sz = 5.5f * d * (1f - 0.35f * e)
-            rect.set(x - sz, y - sz, x + sz, y + sz)
-            fill.color = coverPalettes[(k % 8) * 2]
-            c.drawRoundRect(rect, 2 * d, 2 * d, fill)
-        }
-        // Progress ring under the cloud, then the tick.
-        val ringR = s * 0.55f
-        val rx = cx
-        val ry = cy + s * 0.32f
-        stroke.strokeWidth = 3f * d
-        stroke.color = withAlpha(accent, 0.25f)
-        c.drawCircle(rx, ry, ringR, stroke)
-        val fillP = min(1f, p / 0.78f)
-        stroke.color = accent
-        rect.set(rx - ringR, ry - ringR, rx + ringR, ry + ringR)
-        c.drawArc(rect, -90f, 360f * fillP, false, stroke)
-        if (p > 0.78f) {
-            val q = min(1f, (p - 0.78f) / 0.1f)
-            val pop = 1f + 0.25f * sin(q * PI.toFloat())
-            stroke.strokeWidth = 3.4f * d
-            c.save()
-            c.scale(pop, pop, rx, ry)
-            path2.reset()
-            path2.moveTo(rx - ringR * 0.45f, ry + ringR * 0.02f)
-            path2.lineTo(rx - ringR * 0.1f, ry + ringR * 0.36f)
-            path2.lineTo(rx + ringR * 0.5f, ry - ringR * 0.3f)
-            c.drawPath(path2, stroke)
-            c.restore()
-            for (k in 0 until 3) {
-                val a = k * 2.1f + 0.4f
-                sparkle(c, rx + cos(a) * ringR * (1.5f + q * 0.4f), ry + sin(a) * ringR * (1.5f + q * 0.4f), 4 * d * q, withAlpha(0xFFFFFFFF.toInt(), 1f - q * 0.5f))
-            }
-        }
-    }
-
-    private fun bez(a: Float, b: Float, c: Float, q: Float) = (1 - q) * (1 - q) * a + 2 * (1 - q) * q * b + q * q * c
-
-    // ---- Account: a profile card that fills in — ring, level bar, weekly play time, a trophy ----
-
-    private fun account(c: Canvas, w: Float, h: Float, t: Float, accent: Int, second: Int) {
-        backdrop(c, w, h, accent)
-        val period = 5f
-        val p = (t % period) / period
-        val cardL = w * 0.1f
-        val cardT = h * 0.13f
-        val cardR = w * 0.9f
-        val cardB = h * 0.87f
-        rect.set(cardL, cardT, cardR, cardB)
-        fill.color = 0xE61A1E29.toInt()
-        c.drawRoundRect(rect, 14 * d, 14 * d, fill)
-        stroke.color = 0x33FFFFFF
-        stroke.strokeWidth = 1f * d
-        c.drawRoundRect(rect, 14 * d, 14 * d, stroke)
-        // Avatar with a turning ring.
-        val ar = (cardB - cardT) * 0.17f
-        val ax = cardL + ar * 1.6f
-        val ay = cardT + ar * 1.5f
-        stroke.color = 0xFF000000.toInt()
-        stroke.shader = SweepGradient(ax, ay, intArrayOf(accent, second, accent), null)
-        stroke.strokeWidth = 3f * d
-        c.save()
-        c.rotate(t * 90f, ax, ay)
-        c.drawCircle(ax, ay, ar + 3 * d, stroke)
-        c.restore()
-        stroke.shader = null
-        fill.color = 0xFF2A3142.toInt()
-        c.drawCircle(ax, ay, ar, fill)
-        fill.color = 0xFFCBD5E1.toInt()
-        c.drawCircle(ax, ay - ar * 0.22f, ar * 0.36f, fill)
-        rect.set(ax - ar * 0.62f, ay + ar * 0.22f, ax + ar * 0.62f, ay + ar * 1.1f)
-        c.save()
-        path.reset()
-        path.addCircle(ax, ay, ar, Path.Direction.CW)
-        c.clipPath(path)
-        c.drawOval(rect, fill)
-        c.restore()
-        // Name and level bar.
-        val tx = ax + ar * 1.6f
-        rect.set(tx, ay - ar * 0.7f, tx + (cardR - tx) * 0.55f, ay - ar * 0.25f)
-        fill.color = 0xD9FFFFFF.toInt()
-        c.drawRoundRect(rect, 4 * d, 4 * d, fill)
-        val barL = tx
-        val barR = cardR - ar * 0.8f
-        rect.set(barL, ay + ar * 0.15f, barR, ay + ar * 0.45f)
-        fill.color = 0x26FFFFFF
-        c.drawRoundRect(rect, 4 * d, 4 * d, fill)
-        val xp = min(1f, p / 0.6f)
-        rect.set(barL, ay + ar * 0.15f, barL + (barR - barL) * (0.15f + 0.75f * ease(xp)), ay + ar * 0.45f)
-        fill.color = 0xFF000000.toInt()
-        fill.shader = LinearGradient(barL, 0f, barR, 0f, accent, second, Shader.TileMode.CLAMP)
-        c.drawRoundRect(rect, 4 * d, 4 * d, fill)
-        fill.shader = null
-        // Weekly play time.
-        val heights = floatArrayOf(0.35f, 0.6f, 0.45f, 0.9f, 0.55f, 1f, 0.7f)
-        val chartL = cardL + ar * 0.8f
-        val chartR = cardR - ar * 3.2f
-        val chartB = cardB - ar * 0.6f
-        val chartH = (cardB - cardT) * 0.36f
-        val bw = (chartR - chartL) / 7f
-        for (k in 0 until 7) {
-            val g = ease(((p - 0.08f * k) / 0.35f).coerceIn(0f, 1f))
-            val bh = chartH * heights[k] * g
-            rect.set(chartL + k * bw + bw * 0.18f, chartB - bh, chartL + (k + 1) * bw - bw * 0.18f, chartB)
-            fill.color = if (k == 5) accent else withAlpha(accent, 0.45f)
-            c.drawRoundRect(rect, 3 * d, 3 * d, fill)
-        }
-        // Trophy.
-        val q = ((p - 0.55f) / 0.15f).coerceIn(0f, 1f)
-        if (q > 0f) {
-            val tcx = cardR - ar * 1.7f
-            val tcy = chartB - chartH * 0.45f
-            val sc = ease(q) * (1f + 0.15f * sin(q * PI.toFloat()))
-            c.save()
-            c.scale(sc, sc, tcx, tcy)
-            val tr = ar * 0.85f
-            fill.color = 0xFFFFC94A.toInt()
-            path.reset()
-            path.moveTo(tcx - tr * 0.6f, tcy - tr * 0.7f)
-            path.lineTo(tcx + tr * 0.6f, tcy - tr * 0.7f)
-            path.quadTo(tcx + tr * 0.6f, tcy + tr * 0.2f, tcx, tcy + tr * 0.25f)
-            path.quadTo(tcx - tr * 0.6f, tcy + tr * 0.2f, tcx - tr * 0.6f, tcy - tr * 0.7f)
-            path.close()
-            c.drawPath(path, fill)
-            rect.set(tcx - tr * 0.1f, tcy + tr * 0.2f, tcx + tr * 0.1f, tcy + tr * 0.55f)
-            c.drawRect(rect, fill)
-            rect.set(tcx - tr * 0.4f, tcy + tr * 0.55f, tcx + tr * 0.4f, tcy + tr * 0.72f)
-            c.drawRoundRect(rect, 2 * d, 2 * d, fill)
-            stroke.color = 0xFFFFC94A.toInt()
-            stroke.strokeWidth = 2f * d
-            rect.set(tcx - tr * 0.95f, tcy - tr * 0.6f, tcx - tr * 0.35f, tcy - tr * 0.05f)
-            c.drawArc(rect, 90f, 180f, false, stroke)
-            rect.set(tcx + tr * 0.35f, tcy - tr * 0.6f, tcx + tr * 0.95f, tcy - tr * 0.05f)
-            c.drawArc(rect, -90f, 180f, false, stroke)
-            c.restore()
-            for (k in 0 until 4) {
-                val a = k * 1.57f + 0.6f + t
-                val rr = tr * (1.1f + 0.5f * q)
-                sparkle(c, tcx + cos(a) * rr, tcy - tr * 0.2f + sin(a) * rr, 3.2f * d, withAlpha(0xFFFFFFFF.toInt(), 0.9f * (1f - abs(sin(t * 3 + k)))))
-            }
-        }
-    }
-
+    private val coverColors = intArrayOf(
+        0xFFF97316.toInt(), 0xFF22D3EE.toInt(), 0xFFA3E635.toInt(), 0xFFF43F5E.toInt(),
+        0xFFFACC15.toInt(), 0xFF38BDF8.toInt(), 0xFF2DD4BF.toInt(), 0xFFEF4444.toInt()
+    )
     // ---- Pro: a golden star with turning rays, a shine sweeping over it and sparkles in orbit ----
 
     private fun pro(c: Canvas, w: Float, h: Float, t: Float, accent: Int) {
@@ -844,99 +801,6 @@ private class OnboardingSceneRenderer(private val scene: OnboardingScene) {
             val oy = cy + sin(a) * h * 0.36f
             val tw = 0.5f + 0.5f * sin(t * 3f + k * 1.3f)
             sparkle(c, ox, oy, (2.5f + 3.5f * tw) * d, withAlpha(if (k % 2 == 0) gold else 0xFFFFFFFF.toInt(), 0.5f + 0.5f * tw))
-        }
-    }
-
-    // ---- Arcade: a cabinet on a neon floor, its screen running the shooter ----
-
-    private fun arcade(c: Canvas, w: Float, h: Float, t: Float, accent: Int, second: Int) {
-        fill.color = 0xFF000000.toInt()
-        fill.shader = LinearGradient(0f, 0f, 0f, h, 0xFF0A0614.toInt(), 0xFF120A22.toInt(), Shader.TileMode.CLAMP)
-        c.drawRect(0f, 0f, w, h, fill)
-        fill.shader = null
-        // Neon floor grid.
-        val horizon = h * 0.62f
-        stroke.strokeWidth = 1f * d
-        for (k in 0 until 9) {
-            val q = ((k + (t * 0.8f) % 1f) / 9f)
-            val y = horizon + (h - horizon) * q * q
-            stroke.color = withAlpha(second, 0.15f + 0.45f * q)
-            c.drawLine(0f, y, w, y, stroke)
-        }
-        for (k in -8..8) {
-            stroke.color = withAlpha(second, 0.35f)
-            c.drawLine(w / 2 + k * w * 0.02f, horizon, w / 2 + k * w * 0.16f, h, stroke)
-        }
-        // Cabinet.
-        val cw = h * 0.5f
-        val cx = w / 2
-        val top = h * 0.08f
-        val bottom = h * 0.96f
-        path.reset()
-        path.moveTo(cx - cw / 2, top)
-        path.lineTo(cx + cw / 2, top)
-        path.lineTo(cx + cw / 2, h * 0.52f)
-        path.lineTo(cx + cw * 0.62f, h * 0.66f)
-        path.lineTo(cx + cw * 0.5f, bottom)
-        path.lineTo(cx - cw * 0.5f, bottom)
-        path.lineTo(cx - cw * 0.62f, h * 0.66f)
-        path.lineTo(cx - cw / 2, h * 0.52f)
-        path.close()
-        fill.color = 0xFF000000.toInt()
-        fill.shader = LinearGradient(cx - cw, 0f, cx + cw, 0f, 0xFF1E1530.toInt(), 0xFF2E2148.toInt(), Shader.TileMode.CLAMP)
-        c.drawPath(path, fill)
-        fill.shader = null
-        val glow = 0.6f + 0.4f * sin(t * 2.6f)
-        stroke.color = withAlpha(accent, glow)
-        stroke.strokeWidth = 2f * d
-        c.drawPath(path, stroke)
-        // Marquee with chasing lights.
-        rect.set(cx - cw * 0.44f, top + h * 0.03f, cx + cw * 0.44f, top + h * 0.12f)
-        fill.color = 0xFF000000.toInt()
-        fill.shader = LinearGradient(rect.left, 0f, rect.right, 0f, accent, second, Shader.TileMode.CLAMP)
-        c.drawRoundRect(rect, 4 * d, 4 * d, fill)
-        fill.shader = null
-        for (k in 0 until 8) {
-            val on = (floor(t * 6f).toInt() + k) % 3 == 0
-            fill.color = if (on) 0xFFFFFFFF.toInt() else 0x55FFFFFF
-            c.drawCircle(rect.left + (k + 0.5f) * rect.width() / 8f, rect.centerY(), 1.8f * d, fill)
-        }
-        // Screen.
-        rect.set(cx - cw * 0.4f, top + h * 0.15f, cx + cw * 0.4f, h * 0.5f)
-        c.save()
-        path2.reset()
-        path2.addRoundRect(rect, 5 * d, 5 * d, Path.Direction.CW)
-        c.clipPath(path2)
-        c.translate(rect.left, rect.top)
-        mini.style = SceneStyle.Shooter
-        mini.draw(c, rect.width(), rect.height(), t, SceneOptions())
-        c.restore()
-        stroke.color = 0x55FFFFFF
-        stroke.strokeWidth = 1f * d
-        c.drawRoundRect(rect, 5 * d, 5 * d, stroke)
-        // Control panel: joystick and buttons.
-        val panelY = h * 0.6f
-        val jx = cx - cw * 0.25f
-        val tilt = sin(t * 2.2f) * cw * 0.06f
-        stroke.color = 0xFFB8BCC8.toInt()
-        stroke.strokeWidth = 2.4f * d
-        c.drawLine(jx, panelY, jx + tilt, panelY - h * 0.06f, stroke)
-        fill.color = 0xFFEF4444.toInt()
-        c.drawCircle(jx + tilt, panelY - h * 0.06f, 4.5f * d, fill)
-        val colors = intArrayOf(0xFF22D3EE.toInt(), 0xFFFACC15.toInt(), 0xFF4ADE80.toInt())
-        val hit = floor(t * 3f).toInt() % 3
-        for (k in 0 until 3) {
-            val x = cx + cw * (0.05f + k * 0.13f)
-            fill.color = if (k == hit) colors[k] else withAlpha(colors[k], 0.45f)
-            c.drawCircle(x, panelY - h * 0.01f, (if (k == hit) 4f else 4.6f) * d, fill)
-        }
-        // Side light strips.
-        for (side in -1..1 step 2) {
-            val x = cx + side * cw * 0.56f
-            fill.color = 0xFF000000.toInt()
-            fill.shader = LinearGradient(0f, h * 0.2f, 0f, h * 0.9f, withAlpha(accent, glow), withAlpha(second, 0.1f), Shader.TileMode.CLAMP)
-            c.drawRect(x - 1.5f * d, h * 0.2f, x + 1.5f * d, h * 0.9f, fill)
-            fill.shader = null
         }
     }
 
