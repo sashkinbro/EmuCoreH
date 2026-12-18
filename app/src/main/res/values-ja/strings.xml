@@ -1895,8 +1895,10 @@ Sega 32X: 32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin</string>
     <string name="vmu_port_slot">ポート%1$s・スロット%2$s</string>
     <string name="vmu_system_memory">システムメモリー</string>
 
+    <string name="onboarding_pro_subtitle">CrimsonはEmuCoreHに暗い外観を与え、Proは開発の継続を支援します。</string>
     <string name="onboarding_pro_title">プロジェクトをサポート</string>
     <string name="pro_feature_support">ゴールドのランチャーアイコンを追加し、継続的な開発を支援します。</string>
+    <string name="pro_feature_theme">アプリ全体を暗めのCrimsonテーマに切り替えます。</string>
     <string name="pro_message_active">Proは有効です。</string>
     <string name="pro_message_already_active">Proは既に有効です。</string>
     <string name="pro_message_pending_confirmation">Proの購入は確認待ちです。</string>

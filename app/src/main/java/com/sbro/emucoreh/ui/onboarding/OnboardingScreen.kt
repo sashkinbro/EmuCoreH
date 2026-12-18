@@ -143,6 +143,8 @@ fun OnboardingScreen(
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
     val tvUiEnabled = LocalTvUiEnvironment.current.enabled
+    // Phones get the compact Pro page so the buy button is on screen without scrolling; tablets keep the full one.
+    val tabletLayout = LocalConfiguration.current.smallestScreenWidthDp >= 600
 
     val isLandscape = configuration.screenWidthDp > configuration.screenHeightDp && configuration.screenWidthDp >= 600
     var isCompleting by remember { mutableStateOf(false) }
@@ -439,7 +441,7 @@ fun OnboardingScreen(
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxSize()
-                                .verticalScroll(rememberScrollState())
+                                .fadingVerticalScroll(rememberScrollState())
                                 .statusBarsPadding()
                                 .displayCutoutPadding()
                                 // Same bottom reserve as the right column, so the hero and the text beside it share a centre line.
@@ -470,7 +472,7 @@ fun OnboardingScreen(
                                 Column(
                                     modifier = Modifier
                                         .fillMaxSize()
-                                        .fadingVerticalScroll(landscapeContentScrollState)
+                                        .fadingVerticalScroll(landscapeContentScrollState, edgeAlpha = 0f)
                                         .statusBarsPadding(),
                                     verticalArrangement = Arrangement.Center,
                                     horizontalAlignment = Alignment.CenterHorizontally
@@ -484,12 +486,13 @@ fun OnboardingScreen(
                                 Column(
                                     modifier = Modifier
                                         .fillMaxSize()
-                                        .fadingVerticalScroll(landscapeContentScrollState)
+                                        .fadingVerticalScroll(landscapeContentScrollState, edgeAlpha = 0f)
                                         .statusBarsPadding(),
                                     verticalArrangement = Arrangement.Center,
                                     horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
                                     OnboardingProContent(
+                                        compact = !tabletLayout,
                                         isProUnlocked = uiState.isProUnlocked,
                                         proPrice = uiState.proPrice,
                                         isProductLoading = uiState.isProProductLoading,
@@ -512,7 +515,7 @@ fun OnboardingScreen(
                                     Column(
                                         modifier = Modifier
                                             .fillMaxSize()
-                                            .fadingVerticalScroll(landscapeSetupScrollState)
+                                            .fadingVerticalScroll(landscapeSetupScrollState, edgeAlpha = 0f)
                                             .testTag("onboarding_setup_scroll"),
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                         verticalArrangement = Arrangement.Top
@@ -628,7 +631,7 @@ fun OnboardingScreen(
                                 .fillMaxSize()
                                 // The Pro page does not scroll: its picture gives way instead, so the buy button is
                                 // always on screen. Everyone else scrolls when it is longer than the screen.
-                                .then(if (page == 3) Modifier else Modifier.fadingVerticalScroll(rememberScrollState()))
+                                .then(if (page == 3 && !tabletLayout) Modifier else Modifier.fadingVerticalScroll(rememberScrollState(), edgeAlpha = 0f))
                                 .testTag(if (page == 4) "onboarding_setup_scroll" else "onboarding_page_scroll")
                                 .statusBarsPadding()
                                 .padding(
@@ -643,17 +646,24 @@ fun OnboardingScreen(
                             when (page) {
                                 0, 1, 2 -> OnboardingHero(page = page)
                                 3 -> {
-                                    // Not filling: the picture takes only the height it needs, so the whole page stays centred.
-                                    OnboardingProPicture(modifier = Modifier.weight(1f, fill = false))
-                                    Spacer(modifier = Modifier.height(16.dp))
-                                    Text(
-                                        text = stringResource(R.string.onboarding_pro_title),
-                                        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                                        color = MaterialTheme.colorScheme.onBackground,
-                                        textAlign = TextAlign.Center
-                                    )
-                                    Spacer(modifier = Modifier.height(16.dp))
+                                    if (tabletLayout) {
+                                        // Tablets have room for everything: their page stays as it always was.
+                                        OnboardingHeroPro()
+                                        Spacer(modifier = Modifier.height(32.dp))
+                                    } else {
+                                        // Not filling: the picture takes only the height it needs, so the whole page stays centred.
+                                        OnboardingProPicture(modifier = Modifier.weight(1f, fill = false))
+                                        Spacer(modifier = Modifier.height(16.dp))
+                                        Text(
+                                            text = stringResource(R.string.onboarding_pro_title),
+                                            style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+                                            color = MaterialTheme.colorScheme.onBackground,
+                                            textAlign = TextAlign.Center
+                                        )
+                                        Spacer(modifier = Modifier.height(16.dp))
+                                    }
                                     OnboardingProContent(
+                                        compact = !tabletLayout,
                                         isProUnlocked = uiState.isProUnlocked,
                                         proPrice = uiState.proPrice,
                                         isProductLoading = uiState.isProProductLoading,
@@ -860,6 +870,67 @@ private fun OnboardingLandscapeText(title: String, text: String) {
     }
 }
 
+/** The offer's text as tablets show it: name, both lines of why, then the price. */
+@Composable
+private fun OnboardingProDetails(isProUnlocked: Boolean, proPrice: String?, isProductLoading: Boolean) {
+    Text(
+        text = stringResource(R.string.pro_theme_name),
+        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+        color = MaterialTheme.colorScheme.onSurface
+    )
+    Text(
+        text = stringResource(R.string.pro_feature_theme),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+    Text(
+        text = stringResource(R.string.pro_feature_support),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+    Text(
+        text = when {
+            isProUnlocked -> stringResource(R.string.pro_status_active)
+            proPrice != null -> proPrice
+            isProductLoading -> stringResource(R.string.pro_price_loading)
+            else -> stringResource(R.string.pro_price_unavailable)
+        },
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.primary
+    )
+}
+
+/** The Pro page's hero on tablets: the picture, title and subtitle, unchanged from before the phone layout. */
+@Composable
+private fun OnboardingHeroPro(
+    modifier: Modifier = Modifier,
+    showSubtitle: Boolean = true
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier.widthIn(max = onboardingContentMaxWidth())
+    ) {
+        OnboardingSceneCard(scene = OnboardingScene.Pro, modifier = Modifier.fillMaxWidth())
+        Spacer(modifier = Modifier.height(28.dp))
+        Text(
+            text = stringResource(R.string.onboarding_pro_title),
+            style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 0.sp),
+            color = MaterialTheme.colorScheme.onBackground,
+            textAlign = TextAlign.Center
+        )
+        if (showSubtitle) {
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                text = stringResource(R.string.onboarding_pro_subtitle),
+                style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 24.sp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 8.dp)
+            )
+        }
+    }
+}
+
 /**
  * The Pro page's picture in portrait: it takes the height the title and the offer leave over, so the buy
  * button stays on screen on any phone, without scrolling.
@@ -879,6 +950,8 @@ private fun OnboardingProPicture(modifier: Modifier = Modifier) {
 
 @Composable
 private fun OnboardingProContent(
+    /** Phones: name and price on one line and one line of why, so the button fits without scrolling. */
+    compact: Boolean,
     isProUnlocked: Boolean,
     proPrice: String?,
     isProductLoading: Boolean,
@@ -911,8 +984,11 @@ private fun OnboardingProContent(
             modifier = Modifier.padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
+            if (!compact) {
+                OnboardingProDetails(isProUnlocked, proPrice, isProductLoading)
+            } else {
             // Kept short on purpose: name and price on one line, one line of why, then the button, so the button
-            // fits on screen in every orientation without scrolling.
+            // fits on a phone screen in every orientation without scrolling.
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = stringResource(R.string.pro_theme_name),
@@ -938,6 +1014,7 @@ private fun OnboardingProContent(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            }
             if (!isProUnlocked) {
                 Button(
                     shape = neonButtonShape(),
