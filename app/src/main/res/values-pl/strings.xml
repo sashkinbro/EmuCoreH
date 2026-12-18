@@ -2919,6 +2919,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="store_try_on">Przymierz</string>
     <string name="store_try_on_stop">Zakończ przymiarkę</string>
     <string name="store_try_on_hint">Motyw działa, gdy się rozglądasz; po opuszczeniu tej strony wraca Twój.</string>
+    <string name="store_update_all">Zaktualizuj wszystko (%1$d)</string>
     <string name="game_menu_motion">Animacja menu</string>
     <string name="game_menu_motion_help">Jak menu gry pojawia się i znika. Więcej animacji znajdziesz w Sklepie, na karcie Menu gry.</string>
     <string name="game_menu_motion_slide">Wysuń</string>

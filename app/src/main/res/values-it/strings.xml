@@ -2898,6 +2898,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="store_try_on">Prova</string>
     <string name="store_try_on_stop">Smetti di provare</string>
     <string name="store_try_on_hint">Il tema resta attivo mentre dai un’occhiata; uscendo da questa pagina torna il tuo.</string>
+    <string name="store_update_all">Aggiorna tutto (%1$d)</string>
     <string name="game_menu_motion">Animazione del menu</string>
     <string name="game_menu_motion_help">Come il menu di gioco appare e si nasconde. Altre animazioni sono nello Store, nella scheda Menu di gioco.</string>
     <string name="game_menu_motion_slide">Scorri</string>

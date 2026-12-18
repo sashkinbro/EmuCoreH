@@ -2899,6 +2899,7 @@ Sega 32X：32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin</string>
     <string name="store_try_on">试用</string>
     <string name="store_try_on_stop">停止试用</string>
     <string name="store_try_on_hint">浏览时主题保持生效；离开此页面后会恢复你的主题。</string>
+    <string name="store_update_all">全部更新 (%1$d)</string>
     <string name="game_menu_motion">菜单动画</string>
     <string name="game_menu_motion_help">游戏菜单的出现和隐藏方式。更多动画在商店的“游戏菜单”标签中。</string>
     <string name="game_menu_motion_slide">滑入</string>
