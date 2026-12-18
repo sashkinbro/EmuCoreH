@@ -90,6 +90,7 @@ import com.sbro.emucoreh.ui.settings.ToggleItem
 import com.sbro.emucoreh.ui.theme.ScreenHorizontalPadding
 import com.sbro.emucoreh.ui.theme.neon.neonShape
 import java.io.File
+import com.sbro.emucoreh.ui.common.FadingLazyColumn
 
 @Composable
 fun AchievementsScreen(
@@ -134,7 +135,7 @@ fun AchievementsScreen(
         return
     }
 
-    LazyColumn(
+    FadingLazyColumn(
         state = hubListState,
         modifier = Modifier
             .fillMaxSize()
@@ -157,12 +158,12 @@ fun AchievementsScreen(
 
         if (!ready) {
             item { AchievementsSkeleton() }
-            return@LazyColumn
+            return@FadingLazyColumn
         }
 
         if (!state.available) {
             item { NoticeCard(text = stringResource(R.string.achievements_unavailable)) }
-            return@LazyColumn
+            return@FadingLazyColumn
         }
 
         item {
@@ -222,12 +223,12 @@ fun AchievementsScreen(
 
         if (!state.enabled) {
             item { NoticeCard(text = stringResource(R.string.achievements_disabled)) }
-            return@LazyColumn
+            return@FadingLazyColumn
         }
 
         if (!state.loggedIn) {
             item { NoticeCard(text = stringResource(R.string.achievements_not_signed_in)) }
-            return@LazyColumn
+            return@FadingLazyColumn
         }
 
         item {
@@ -271,7 +272,7 @@ private fun GameAchievementsDetail(
     horizontalSystemBarPadding: PaddingValues,
     onBackClick: () -> Unit
 ) {
-    LazyColumn(
+    FadingLazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontalSystemBarPadding),
@@ -294,12 +295,12 @@ private fun GameAchievementsDetail(
 
         if (loading && data == null) {
             item { GameDetailSkeleton() }
-            return@LazyColumn
+            return@FadingLazyColumn
         }
 
         if (data == null) {
             item { NoticeCard(text = stringResource(R.string.achievements_game_unavailable), isError = true) }
-            return@LazyColumn
+            return@FadingLazyColumn
         }
 
         item {
@@ -325,7 +326,7 @@ private fun GameAchievementsDetail(
         val visibleAchievements = data.achievements.filterNot { it.isWarning }
         if (visibleAchievements.isEmpty()) {
             item { NoticeCard(text = stringResource(R.string.achievements_none)) }
-            return@LazyColumn
+            return@FadingLazyColumn
         }
 
         val unlocked = visibleAchievements.filter { it.unlocked }

@@ -61,6 +61,7 @@ import com.sbro.emucoreh.ui.theme.ScreenHorizontalPadding
 import kotlinx.coroutines.launch
 import java.io.File
 import com.sbro.emucoreh.ui.theme.neon.neonShape
+import com.sbro.emucoreh.ui.common.fadingVerticalScroll
 
 private enum class ConversionUiState {
     Idle,
@@ -163,7 +164,7 @@ fun SupportedFormatsScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .fadingVerticalScroll(rememberScrollState())
                 .padding(bottom = 24.dp + bottomInset),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {

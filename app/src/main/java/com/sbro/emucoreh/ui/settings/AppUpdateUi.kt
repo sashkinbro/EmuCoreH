@@ -62,6 +62,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import com.sbro.emucoreh.ui.theme.neon.neonShape
 import com.sbro.emucoreh.ui.theme.neon.neonButtonShape
+import com.sbro.emucoreh.ui.common.fadingVerticalScroll
 
 @Composable
 fun AppUpdateTab(
@@ -337,7 +338,7 @@ private fun ReleaseHistoryDialog(
             ) {
                 Column(
                     modifier = Modifier
-                        .verticalScroll(scrollState)
+                        .fadingVerticalScroll(scrollState)
                         .padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {

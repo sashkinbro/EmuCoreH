@@ -172,8 +172,6 @@ import com.sbro.emucoreh.ui.common.skipGamepadTextFieldFocus
 import com.sbro.emucoreh.ui.common.appScreenTopPadding
 import com.sbro.emucoreh.ui.customization.HomeBackgroundMedia
 import com.sbro.emucoreh.ui.dcshell.DreamcastShellScreen
-import com.sbro.emucoreh.ui.theme.GradientEnd
-import com.sbro.emucoreh.ui.theme.GradientStart
 import com.sbro.emucoreh.ui.theme.ScreenHorizontalPadding
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -184,6 +182,8 @@ import androidx.compose.foundation.lazy.itemsIndexed as rowItemsIndexed
 import com.sbro.emucoreh.ui.theme.neon.LocalNeonTheme
 import com.sbro.emucoreh.ui.theme.neon.neonButtonShape
 import com.sbro.emucoreh.ui.theme.neon.neonShape
+import com.sbro.emucoreh.ui.common.FadingLazyVerticalGrid
+import com.sbro.emucoreh.ui.common.fadingVerticalScroll
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @SuppressLint("ConfigurationScreenWidthHeight", "FrequentlyChangingValue")
@@ -533,7 +533,7 @@ fun HomeScreen(
                     .fillMaxSize()
                     .onSizeChanged { libraryAreaSizePx = it }
             ) {
-                LazyVerticalGrid(
+                FadingLazyVerticalGrid(
                     columns = columns,
                     state = gridState,
                     modifier = Modifier.fillMaxSize(),
@@ -1318,7 +1318,7 @@ private fun EmptyState(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(scrollState)
+            .fadingVerticalScroll(scrollState)
             .padding(
                 top = topInset,
                 start = ScreenHorizontalPadding,
@@ -1336,14 +1336,8 @@ private fun EmptyState(
                 modifier = Modifier
                     .size(100.dp)
                     .clip(neonShape(28.dp))
-                    .background(
-                        Brush.linearGradient(
-                            colors = listOf(
-                                GradientStart.copy(alpha = 0.15f),
-                                GradientEnd.copy(alpha = 0.15f)
-                            )
-                        )
-                    ),
+                    // The theme's own accent, not a fixed blue-to-violet blend.
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -1377,8 +1371,14 @@ private fun EmptyState(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                // Tonal buttons follow the theme's main accent; its secondary colour is often unrelated.
+                val setupButtonColors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                )
                 FilledTonalButton(
                     shape = neonButtonShape(),
+                    colors = setupButtonColors,
                     onClick = onFolderClick,
                     modifier = Modifier.weight(1f)
                 ) {

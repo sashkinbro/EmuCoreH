@@ -155,7 +155,7 @@ fun TvStoragePickerHost(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(max = 320.dp)
-                    .verticalScroll(rememberScrollState())
+                    .fadingVerticalScroll(rememberScrollState())
                     .padding(top = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {

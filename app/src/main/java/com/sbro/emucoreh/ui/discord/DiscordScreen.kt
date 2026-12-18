@@ -62,6 +62,7 @@ import com.sbro.emucoreh.ui.common.appScreenTopPadding
 import com.sbro.emucoreh.ui.theme.ScreenHorizontalPadding
 import coil3.compose.AsyncImage
 import com.sbro.emucoreh.ui.theme.neon.neonShape
+import com.sbro.emucoreh.ui.common.fadingVerticalScroll
 
 @Composable
 fun DiscordScreen(onBackClick: () -> Unit) {
@@ -88,7 +89,7 @@ fun DiscordScreen(onBackClick: () -> Unit) {
             modifier = Modifier
                 .widthIn(max = 920.dp)
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
+                .fadingVerticalScroll(rememberScrollState())
                 .padding(
                     start = ScreenHorizontalPadding,
                     end = ScreenHorizontalPadding,
