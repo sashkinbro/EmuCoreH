@@ -8,9 +8,11 @@ private val GAME_REGION_IN_TITLE = Regex(
 )
 private val GAME_DISC_IN_TITLE = Regex("(?i)\\b(?:disc|disk)\\s*\\d+(?:\\s*of\\s*\\d+)?\\b")
 
+private val TITLE_KEY_SEPARATORS = Regex("[^\\p{L}\\p{N}]+")
+
 internal fun String.contentCatalogTitleKey(): String =
     lowercase(Locale.US)
-        .replace(Regex("[^\\p{L}\\p{N}]+"), " ")
+        .replace(TITLE_KEY_SEPARATORS, " ")
         .trim()
 
 internal fun String.cheatCatalogGameTitleKey(): String =

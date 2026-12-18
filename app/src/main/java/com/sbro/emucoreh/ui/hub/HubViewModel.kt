@@ -255,9 +255,12 @@ class HubViewModel(application: Application) : AndroidViewModel(application) {
     }
 }
 
+// Compiled once: the search normalizes every item's text on each keystroke.
+private val SEARCH_SEPARATORS = Regex("[\\p{Punct}\\s]+")
+
 private fun String.normalizedSearchText(): String = Normalizer.normalize(this, Normalizer.Form.NFKC)
     .lowercase(Locale.ROOT)
-    .replace(Regex("[\\p{Punct}\\s]+"), " ")
+    .replace(SEARCH_SEPARATORS, " ")
     .trim()
 
 private fun HubItem.matchesProductFilter(filter: HubProductFilter): Boolean {

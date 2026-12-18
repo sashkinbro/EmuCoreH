@@ -95,9 +95,12 @@ internal fun StoreItem.statusFor(installed: InstalledStoreItem?, applied: Boolea
     else -> StoreItemStatus.INSTALLED
 }
 
+// Compiled once: the search normalizes every item's text on each keystroke.
+private val SEARCH_SEPARATORS = Regex("[\\p{Punct}\\s]+")
+
 private fun String.normalizedStoreText(): String = Normalizer.normalize(this, Normalizer.Form.NFKC)
     .lowercase(Locale.ROOT)
-    .replace(Regex("[\\p{Punct}\\s]+"), " ")
+    .replace(SEARCH_SEPARATORS, " ")
     .trim()
 
 /** Applies tab kind, access filter, category, search and sort. */

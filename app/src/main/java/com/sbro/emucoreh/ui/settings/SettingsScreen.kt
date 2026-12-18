@@ -4344,10 +4344,13 @@ private fun openUriInChrome(context: android.content.Context, url: String) {
     }
 }
 
+// Compiled once: the settings search normalizes every entry on each keystroke.
+private val SETTINGS_SEARCH_SEPARATORS = Regex("[^\\p{L}\\p{N}]+")
+
 private fun normalizeSettingsSearchToken(value: String): String {
     return value
         .lowercase()
-        .replace(Regex("[^\\p{L}\\p{N}]+"), " ")
+        .replace(SETTINGS_SEARCH_SEPARATORS, " ")
         .trim()
 }
 
