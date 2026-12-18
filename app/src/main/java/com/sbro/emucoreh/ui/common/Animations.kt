@@ -15,9 +15,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -44,6 +46,9 @@ import kotlin.math.sin
 fun Modifier.shimmer(
     showShimmer: Boolean = true
 ): Modifier = composed {
+    if (!showShimmer) return@composed this
+    // The infinite transition exists only while shimmering, so placeholders that
+    // stopped shimmering no longer keep an animation clock running.
     val infiniteTransition = rememberInfiniteTransition(label = "shimmer")
     val translateAnimation by infiniteTransition.animateFloat(
         initialValue = -800f,
@@ -54,24 +59,27 @@ fun Modifier.shimmer(
         ),
         label = "shimmerTranslate"
     )
-
-    if (showShimmer) {
-        val shimmerColors = listOf(
-            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.9f),
-            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+    val surfaceVariant = MaterialTheme.colorScheme.surfaceVariant
+    val baseColor = remember(surfaceVariant) { surfaceVariant.copy(alpha = 0.3f) }
+    val shimmerColors = remember(surfaceVariant) {
+        listOf(
+            surfaceVariant.copy(alpha = 0.5f),
+            surfaceVariant.copy(alpha = 0.9f),
+            surfaceVariant.copy(alpha = 0.5f),
         )
-
-        val brush = Brush.linearGradient(
-            colors = shimmerColors,
-            start = Offset(translateAnimation, translateAnimation),
-            end = Offset(translateAnimation + 400f, translateAnimation + 400f)
-        )
-        this.background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
-            .background(brush)
-    } else {
-        this
     }
+    this.background(baseColor)
+        .drawBehind {
+            // Read in the draw phase: the animation redraws only, no recomposition.
+            val t = translateAnimation
+            drawRect(
+                Brush.linearGradient(
+                    colors = shimmerColors,
+                    start = Offset(t, t),
+                    end = Offset(t + 400f, t + 400f)
+                )
+            )
+        }
 }
 
 /**
