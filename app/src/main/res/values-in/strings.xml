@@ -524,6 +524,9 @@
     <string name="onboarding_page_2_subtitle">Flycast / Supermodel dan jgenesis menyatukan konsol Sega dan sistem arkade yang didukung.</string>
     <string name="onboarding_page_3_title">Pustaka Game Anda</string>
     <string name="onboarding_page_3_subtitle">Bangun pustaka game pribadi Anda dengan sampul indah, informasi mendetail, dan akses cepat ke game favorit Anda.</string>
+    <string name="onboarding_page_1_short">Perpustakaan dan peluncur Sega Anda, siap di layar apa pun.</string>
+    <string name="onboarding_page_2_short">Grafis HD tajam, kontrol sendiri, permainan lancar.</string>
+    <string name="onboarding_page_3_short">Sampul, detail, dan favorit, semuanya di satu tempat.</string>
     <string name="onboarding_page_4_title">Siap Bermain</string>
     <string name="onboarding_page_4_subtitle">Pilih folder game dan lokasi data emulator untuk memulai.</string>
     <string name="settings_mediatek_notice_title">Kompatibilitas MediaTek</string>

@@ -41,6 +41,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -169,6 +170,10 @@ fun OnboardingScreen(
     val navigationReservedHeight = if (navigationHeightPx > 0) {
         with(density) { navigationHeightPx.toDp() }
     } else (if (isLandscape) 106.dp else 160.dp) + bottomInset
+    // The landscape column keeps a bottom reserve for the buttons; a picture without a title under it gets the
+    // same space on top, so it sits in the middle of the screen.
+    val landscapeHeroLift = (navigationReservedHeight - WindowInsets.statusBars.asPaddingValues().calculateTopPadding())
+        .coerceAtLeast(0.dp)
     val tvSafeHorizontal = if (tvUiEnabled) {
         TvUiMetrics.safeHorizontalDp().dp
     } else {
@@ -413,11 +418,11 @@ fun OnboardingScreen(
                 ) { page ->
                     Row(
                         modifier = Modifier.fillMaxSize(),
-                        horizontalArrangement = Arrangement.spacedBy(32.dp)
+                        horizontalArrangement = Arrangement.spacedBy(24.dp)
                     ) {
                         Box(
                             modifier = Modifier
-                                .weight(1f)
+                                .weight(if (page < 3) 1.25f else 1f)
                                 .fillMaxSize()
                                 .verticalScroll(rememberScrollState())
                                 .statusBarsPadding()
@@ -430,7 +435,8 @@ fun OnboardingScreen(
                                 page < 3 -> OnboardingHero(
                                     page = page,
                                     showSubtitle = false,
-                                    modifier = Modifier.padding(bottom = 8.dp)
+                                    showTitle = false,
+                                    modifier = Modifier.padding(top = landscapeHeroLift)
                                 )
                                 page == 3 -> OnboardingHeroPro(
                                     showSubtitle = false,
@@ -452,10 +458,9 @@ fun OnboardingScreen(
                         ) {
                             if (page < 3) {
                                 val subtitleRes = when (page) {
-                                    0 -> R.string.onboarding_page_1_subtitle
-                                    1 -> R.string.onboarding_page_2_subtitle
-                                    2 -> R.string.onboarding_page_3_subtitle
-                                    else -> R.string.onboarding_page_4_subtitle
+                                    0 -> R.string.onboarding_page_1_short
+                                    1 -> R.string.onboarding_page_2_short
+                                    else -> R.string.onboarding_page_3_short
                                 }
                                 Column(
                                     modifier = Modifier
@@ -465,19 +470,9 @@ fun OnboardingScreen(
                                     verticalArrangement = Arrangement.Center,
                                     horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
-                                    Text(
-                                        text = stringResource(subtitleRes),
-                                        style = MaterialTheme.typography.bodyLarge.copy(
-                                            lineHeight = 28.sp,
-                                            fontWeight = FontWeight.Normal,
-                                            letterSpacing = 0.sp
-                                        ),
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        textAlign = TextAlign.Center,
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(horizontal = 40.dp)
-                                            .padding(vertical = 24.dp)
+                                    OnboardingLandscapeText(
+                                        title = stringResource(when (page) { 0 -> R.string.onboarding_page_1_title; 1 -> R.string.onboarding_page_2_title; else -> R.string.onboarding_page_3_title }),
+                                        text = stringResource(subtitleRes)
                                     )
                                 }
                             } else if (page == 3) {
@@ -749,50 +744,22 @@ fun OnboardingScreen(
 private fun OnboardingHero(
     page: Int,
     modifier: Modifier = Modifier,
-    showSubtitle: Boolean = true
+    showSubtitle: Boolean = true,
+    showTitle: Boolean = true
 ) {
-    val (titleRes, subtitleRes, icon) = when (page) {
-        0 -> Triple(
-            R.string.onboarding_page_1_title,
-            R.string.onboarding_page_1_subtitle,
-            Icons.Rounded.Gamepad
-        )
-        1 -> Triple(
-            R.string.onboarding_page_2_title,
-            R.string.onboarding_page_2_subtitle,
-            Icons.Rounded.SmartDisplay
-        )
-        2 -> Triple(
-            R.string.onboarding_page_3_title,
-            R.string.onboarding_page_3_subtitle,
-            Icons.AutoMirrored.Rounded.LibraryBooks
-        )
-        else -> Triple(
-            R.string.onboarding_page_4_title,
-            R.string.onboarding_page_4_subtitle,
-            Icons.Rounded.CheckCircle
-        )
+    val (titleRes, subtitleRes, scene) = when (page) {
+        0 -> Triple(R.string.onboarding_page_1_title, R.string.onboarding_page_1_short, OnboardingScene.Welcome)
+        1 -> Triple(R.string.onboarding_page_2_title, R.string.onboarding_page_2_short, OnboardingScene.Emulation)
+        else -> Triple(R.string.onboarding_page_3_title, R.string.onboarding_page_3_short, OnboardingScene.Library)
     }
-
+    
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier.widthIn(max = 480.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .size(112.dp)
-                .clip(neonShape(32.dp))
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(56.dp)
-            )
-        }
-        Spacer(modifier = Modifier.height(36.dp))
+        OnboardingSceneCard(scene = scene, modifier = Modifier.fillMaxWidth())
+        if (showTitle) {
+        Spacer(modifier = Modifier.height(28.dp))
         Text(
             text = stringResource(titleRes),
             style = MaterialTheme.typography.displaySmall.copy(
@@ -802,6 +769,7 @@ private fun OnboardingHero(
             color = MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center
         )
+        }
         if (showSubtitle) {
             Spacer(modifier = Modifier.height(16.dp))
             Text(
@@ -815,6 +783,36 @@ private fun OnboardingHero(
     }
 }
 
+/** Title and text in the right column of a landscape page, beside its animated picture. */
+@Composable
+private fun OnboardingLandscapeText(title: String, text: String) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .padding(horizontal = 40.dp)
+            .padding(top = 24.dp)
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.headlineMedium.copy(
+                fontWeight = FontWeight.Bold,
+                letterSpacing = (-0.3).sp
+            ),
+            color = MaterialTheme.colorScheme.onBackground,
+            textAlign = TextAlign.Center
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 26.sp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
 @Composable
 private fun OnboardingHeroPro(
     modifier: Modifier = Modifier,
@@ -824,24 +822,11 @@ private fun OnboardingHeroPro(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier.widthIn(max = 480.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .size(112.dp)
-                .clip(neonShape(32.dp))
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.Star,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(56.dp)
-            )
-        }
+        OnboardingSceneCard(scene = OnboardingScene.Pro, compact = true, modifier = Modifier.fillMaxWidth())
         Spacer(modifier = Modifier.height(28.dp))
         Text(
             text = stringResource(R.string.onboarding_pro_title),
-            style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 0.sp),
+            style = (if (showSubtitle) MaterialTheme.typography.displaySmall else MaterialTheme.typography.headlineMedium).copy(fontWeight = FontWeight.Bold, letterSpacing = 0.sp),
             color = MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center
         )

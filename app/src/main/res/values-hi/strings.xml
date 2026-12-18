@@ -380,6 +380,9 @@
     <string name="onboarding_page_2_subtitle">Flycast / Supermodel और jgenesis समर्थित Sega कंसोल और आर्केड सिस्टम को एक साथ लाते हैं।</string>
     <string name="onboarding_page_3_title">आपकी गेम्स लाइब्रेरी</string>
     <string name="onboarding_page_3_subtitle">सुंदर कवर, विस्तृत जानकारी और अपने पसंदीदा गेम्स तक त्वरित पहुंच के साथ अपनी व्यक्तिगत गेम लाइब्रेरी बनाएं।</string>
+    <string name="onboarding_page_1_short">आपकी Sega लाइब्रेरी और लॉन्चर, हर स्क्रीन पर तैयार।</string>
+    <string name="onboarding_page_2_short">साफ़ HD ग्राफ़िक्स, अपने कंट्रोल, स्मूद गेमप्ले।</string>
+    <string name="onboarding_page_3_short">कवर, जानकारी और पसंदीदा, सब एक जगह।</string>
     <string name="onboarding_page_4_title">खेलने के लिए तैयार</string>
     <string name="onboarding_page_4_subtitle">शुरू करने के लिए गेम फ़ोल्डर और एमुलेटर डेटा का स्थान चुनें।</string>
     <string name="onboarding_title">खेलने के लिए तैयार हो जाएं</string>
