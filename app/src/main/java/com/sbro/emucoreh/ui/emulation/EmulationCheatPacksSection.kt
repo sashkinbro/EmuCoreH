@@ -248,7 +248,7 @@ internal fun EmulationCheatPacksSection(
 }
 
 private fun openSource(uriHandler: UriHandler, pack: RemoteCheatPack) {
-    runCatching { uriHandler.openUri(pack.sourceUrl) }
+    val _ = runCatching { uriHandler.openUri(pack.sourceUrl) }
 }
 
 @Composable

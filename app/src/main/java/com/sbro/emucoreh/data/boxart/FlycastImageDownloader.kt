@@ -52,13 +52,13 @@ internal class FlycastImageDownloader(private val directory: File, private val u
                 }
                 if (is3d) {
                     val urlFileName = if (isLight) "$key.light.url" else "$key.dark.url"
-                    runCatching { File(directory, urlFileName).writeText(url) }
-                    runCatching { File(directory, "$key.url").writeText(url) }
+                    val _ = runCatching { File(directory, urlFileName).writeText(url) }
+                    val _ = runCatching { File(directory, "$key.url").writeText(url) }
                 } else {
                     for (suffix in listOf("png", "jpg", "jpeg")) {
                         File(directory, "$key.$suffix").delete()
                     }
-                    runCatching { File(directory, "$key.url").writeText(url) }
+                    val _ = runCatching { File(directory, "$key.url").writeText(url) }
                 }
                 cache.missFile(key).delete()
                 target.absolutePath

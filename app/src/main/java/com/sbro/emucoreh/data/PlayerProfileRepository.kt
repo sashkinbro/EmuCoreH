@@ -598,7 +598,7 @@ class PlayerProfileRepository(context: Context) {
             }
         }.await()
         // Achievement sync is additive and must never make play-time persistence fail.
-        runCatching { EmuAchievementRepository(appContext).evaluateCurrentProfile() }
+        val _ = runCatching { EmuAchievementRepository(appContext).evaluateCurrentProfile() }
     }
 
     private suspend fun removeLegacyAutotestProfileEntries(uid: String) {

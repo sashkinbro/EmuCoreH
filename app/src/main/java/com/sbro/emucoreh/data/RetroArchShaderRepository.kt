@@ -31,7 +31,7 @@ object RetroArchShaderEffects {
         if (!file.isFile) return NONE
 
         val tokens = StringBuilder(presetPath.lowercase())
-        runCatching {
+        val _ = runCatching {
             var inspected = 0
             file.forEachLine { rawLine ->
                 if (inspected >= 64) return@forEachLine

@@ -86,7 +86,7 @@ class CoverArtRepository(context: Context) {
     private val fetchDirectory by lazy {
         // The old EmuCoreH cover server cache is no longer used: drop it so the
         // library switches to the Flycast artwork on the next scan.
-        runCatching {
+        val _ = runCatching {
             val legacy = File(coverCacheDirectory, "igdb-psp-v13")
             if (legacy.isDirectory) legacy.deleteRecursively()
         }
@@ -96,7 +96,7 @@ class CoverArtRepository(context: Context) {
             // the new tight-cropped 3D covers from EmuCoreH-Covers.
             val marker = File(this, ".tight_3d_v2.marker")
             if (!marker.exists()) {
-                runCatching {
+                val _ = runCatching {
                     listFiles()?.forEach { file ->
                         if (file.name.endsWith(".webp") || file.name.endsWith(".url") || file.name.endsWith(".miss")) {
                             file.delete()
@@ -526,7 +526,7 @@ class CoverArtRepository(context: Context) {
     /** Retain disc artwork for offline fallback after a style or theme change. */
     private fun acceptOnlineCover(previousCover: File?, downloadedPath: String): String {
         if (previousCover != null && cache.isOnline(previousCover) && previousCover.absolutePath != downloadedPath) {
-            runCatching { previousCover.delete() }
+            val _ = runCatching { previousCover.delete() }
         }
         return downloadedPath
     }
@@ -701,7 +701,7 @@ class CoverArtRepository(context: Context) {
                     }
                 } else if (entry.isDirectory) {
                     // Remove only now-empty cache subdirectories; the two cache roots remain available.
-                    runCatching { entry.delete() }
+                    val _ = runCatching { entry.delete() }
                 }
             }
         }

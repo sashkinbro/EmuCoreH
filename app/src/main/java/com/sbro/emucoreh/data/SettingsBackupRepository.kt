@@ -120,7 +120,7 @@ class SettingsBackupRepository(
                     "per-game-settings.json" -> perGameSettingsRepository.importJson(JSONObject(zip.readBytes().decodeToString()))
                     "cheats.json" -> cheatRepository.importJson(JSONObject(zip.readBytes().decodeToString()))
                     CustomFontRepository.BACKUP_ENTRY -> {
-                        customFontRepository.restoreFromBackup(zip).getOrThrow()
+                        val _ = customFontRepository.restoreFromBackup(zip).getOrThrow()
                         restoredCustomFont = true
                     }
                     else -> {

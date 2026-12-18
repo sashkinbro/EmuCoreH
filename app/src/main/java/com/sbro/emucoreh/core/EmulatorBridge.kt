@@ -436,7 +436,7 @@ object EmulatorBridge {
                 if (CoreRuntime.platform.coreId == 0 && !NativeApp.hasDiscMedia()) {
                     NativeApp.logCrashBreadcrumb("disc image failed to mount; aborting launch")
                     if (com.sbro.emucoreh.BuildConfig.DEBUG) Log.w(TAG, "Disc image could not be mounted; aborting $pathType launch")
-                    runCatching { NativeApp.shutdown() }
+                    val _ = runCatching { NativeApp.shutdown() }
                     result = false
                 }
             }
@@ -468,7 +468,7 @@ object EmulatorBridge {
         } else {
             File(path).name
         }
-        runCatching {
+        val _ = runCatching {
             LearnedSerialRepository.forContext(context).record(fileName, serial)
             if (com.sbro.emucoreh.BuildConfig.DEBUG) Log.i(TAG, "Learned serial $serial for $fileName")
         }
@@ -784,7 +784,7 @@ object EmulatorBridge {
         // the previous checkpoint's thumbnail attached to the new state.
         withContext(Dispatchers.IO) {
             val previous = File("$savePath.png")
-            runCatching { previous.delete() }
+            val _ = runCatching { previous.delete() }
             invalidateCoverImage(previous.path)
         }
         captureSaveStatePreview(savePath, softwareFrame)
@@ -857,8 +857,8 @@ object EmulatorBridge {
             try {
                 val success = NativeApp.loadStateFromSlot(slot)
                 if (success) {
-                    runCatching { rebindSurface() }
-                    runCatching { NativeApp.resume() }
+                    val _ = runCatching { rebindSurface() }
+                    val _ = runCatching { NativeApp.resume() }
                 }
                 success
             } catch (_: Exception) {
@@ -1122,7 +1122,7 @@ object EmulatorBridge {
             if (com.sbro.emucoreh.BuildConfig.DEBUG) NativeApp.setCrashContextString("emu_surface_state", "destroyed")
             NativeApp.logCrashBreadcrumb("surfaceDestroyed")
             // Reparenting the same SurfaceView keeps the user's pause state.
-            if (pauseSession) runCatching { NativeApp.pause() }
+            if (pauseSession) { val _ = runCatching { NativeApp.pause() } }
             // Android invalidates the BufferQueue as soon as this callback returns.
             // Detach the renderer synchronously while this callback still owns it.
             try {

@@ -350,7 +350,7 @@ object DiscGdtexExtractor {
         }
 
         override fun close() {
-            runCatching { handle?.close() }
+            val _ = runCatching { handle?.close() }
             handle = null
         }
     }
@@ -384,7 +384,7 @@ object DiscGdtexExtractor {
         }
 
         override fun close() {
-            runCatching { stream?.close() }
+            val _ = runCatching { stream?.close() }
             stream = null
         }
     }

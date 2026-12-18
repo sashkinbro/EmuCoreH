@@ -52,7 +52,7 @@ object DcImageLoader {
                 }
                 DcShellHost.onRequestRender()
             } catch (_: Throwable) {
-                runCatching { DcShellNative.nativeNotifyImageDecoded(path, 0, 0, null) }
+                val _ = runCatching { DcShellNative.nativeNotifyImageDecoded(path, 0, 0, null) }
             } finally {
                 synchronized(lock) {
                     inFlight.remove(path)

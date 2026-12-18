@@ -1229,7 +1229,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
         cancelPendingStart = false
         pausedForBackground = false
         if (pendingPlayTimeSyncMs > 0L) {
-            runCatching {
+            val _ = runCatching {
                 kotlinx.coroutines.runBlocking(Dispatchers.IO) {
                     cachePendingPlayTime()
                 }
@@ -1559,7 +1559,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
                 syncNativePerformanceOverlayState(_uiState.value)
                 GamepadManager.setPlatform(currentTouchPlatform)
                 // Button remaps follow the game: its own profile, or its console's.
-                runCatching {
+                val _ = runCatching {
                     com.sbro.emucoreh.data.InputRemapRepository(getApplication())
                         .activateGame(activePerGameKey(), currentTouchPlatform)
                 }
@@ -1926,7 +1926,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
                 return@launch
             }
 
-            runCatching {
+            val _ = runCatching {
                 context.contentResolver.takePersistableUriPermission(
                     uri,
                     Intent.FLAG_GRANT_READ_URI_PERMISSION
@@ -1947,7 +1947,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
 
             // The Flycast disc-control adapter restores the old image on failure.
             // Either way the tray cycle must continue, so close the menu and resume.
-            runCatching { EmulatorBridge.resume() }
+            val _ = runCatching { EmulatorBridge.resume() }
             pausedForBackground = false
             _uiState.value = _uiState.value.copy(
                 isPaused = false,
@@ -4572,7 +4572,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
         NativeApp.setPerformanceMetricsEnabled(visible = false, detailed = false)
         if (_uiState.value.isRunning) {
             EmulatorBridge.resetKeyStatus()
-            runCatching {
+            val _ = runCatching {
                 kotlinx.coroutines.runBlocking(Dispatchers.IO) {
                     EmulatorBridge.shutdown()
                 }

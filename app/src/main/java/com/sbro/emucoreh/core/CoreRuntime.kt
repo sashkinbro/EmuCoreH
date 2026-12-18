@@ -685,7 +685,7 @@ internal object CoreRuntime {
         hostPlayback.setForeground(foreground) {
             paused = true
             clearModel3TriggerPressure()
-            audioOutput?.let { output -> runCatching { output.pause() } }
+            audioOutput?.let { output -> val _ = runCatching { output.pause() } }
         }
     }
 
@@ -739,7 +739,7 @@ internal object CoreRuntime {
             padEdgeHoldMask[port] = 0
             padEdgeHoldFrames[port] = 0
         }
-        audioOutput?.let { output -> runCatching { output.pause() } }
+        audioOutput?.let { output -> val _ = runCatching { output.pause() } }
         activeWorker?.interrupt()
         var callerInterrupted = false
         try {
@@ -755,7 +755,7 @@ internal object CoreRuntime {
             worker = null
             // Drain any state task enqueued between runLoop's finally block and clearing `worker`.
             drainFrameTasks()
-            audioOutput?.let { output -> runCatching { output.release() } }
+            audioOutput?.let { output -> val _ = runCatching { output.release() } }
             audioOutput = null
             sessionLock.withLock {
                 if (session != 0L) {

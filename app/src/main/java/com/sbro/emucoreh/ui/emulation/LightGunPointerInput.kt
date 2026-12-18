@@ -59,7 +59,7 @@ internal fun Modifier.lightGunPointerInput(
                     } else if (change.pressed && !change.previousPressed) {
                         if (onAim(change.position)) touchPointers.add(id)
                     } else if (id in touchPointers) {
-                        onAim(change.position)
+                        val _ = onAim(change.position)
                         if (!change.pressed) touchPointers.remove(id)
                     }
                 }

@@ -51,7 +51,7 @@ class LearnedSerialRepository private constructor(private val file: File) {
     }.getOrDefault(emptyMap())
 
     private fun writeLocked(values: Map<String, String>) {
-        runCatching {
+        val _ = runCatching {
             val json = JSONObject()
             values.forEach { (name, serial) -> json.put(name, serial) }
             file.parentFile?.mkdirs()

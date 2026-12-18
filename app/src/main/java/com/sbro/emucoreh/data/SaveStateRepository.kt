@@ -416,7 +416,7 @@ class SaveStateRepository(private val context: Context) {
             File(entry.absolutePath).takeIf(File::exists)?.delete() == true
         }.getOrDefault(false)
         if (deleted) {
-            runCatching { File("${entry.absolutePath}.png").delete() }
+            val _ = runCatching { File("${entry.absolutePath}.png").delete() }
         }
         return deleted
     }
@@ -535,7 +535,7 @@ class SaveStateRepository(private val context: Context) {
                         }.isSuccess
                         if (success) {
                             imported++
-                            runCatching { candidate.sourceEntryName?.let { stateEntry ->
+                            val _ = runCatching { candidate.sourceEntryName?.let { stateEntry ->
                                 zip?.getEntry("$stateEntry.png")?.takeUnless(ZipEntry::isDirectory)?.let { preview ->
                                     if (preview.size in 1..MAX_SAVE_PREVIEW_BYTES) {
                                         zip.getInputStream(preview).use { input ->
@@ -563,7 +563,7 @@ class SaveStateRepository(private val context: Context) {
 
     fun discardImport(preview: SaveStateImportPreview?) {
         val path = preview?.stagedFilePath ?: return
-        runCatching {
+        val _ = runCatching {
             val file = File(path).canonicalFile
             if (file.parentFile == importCacheDir().canonicalFile) file.delete()
         }

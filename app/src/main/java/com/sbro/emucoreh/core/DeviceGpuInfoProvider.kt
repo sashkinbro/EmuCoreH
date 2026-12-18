@@ -92,7 +92,7 @@ object DeviceGpuInfoProvider {
         }
         cached = resolved
         _snapshot.value = resolved
-        runCatching { writeStored(context, resolved) }
+        val _ = runCatching { writeStored(context, resolved) }
         resolved
     }
 

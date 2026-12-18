@@ -968,7 +968,7 @@ private fun OnboardingProContent(
     LaunchedEffect(requestInitialFocus, isProUnlocked, isPurchaseInProgress, isProductLoading) {
         if (requestInitialFocus && !isProUnlocked && !isPurchaseInProgress && !isProductLoading) {
             delay(100.milliseconds)
-            runCatching { purchaseFocusRequester.requestFocus() }
+            val _ = runCatching { purchaseFocusRequester.requestFocus() }
         }
     }
     Surface(
@@ -1151,7 +1151,7 @@ private fun OnboardingNavigation(
         val introductionPage = currentPage < 3
         if (tvUiEnabled && introductionPage && primaryActionEnabled) {
             delay(80.milliseconds)
-            runCatching { primaryActionFocusRequester.requestFocus() }
+            val _ = runCatching { primaryActionFocusRequester.requestFocus() }
         }
     }
     FlowRow(
@@ -1166,7 +1166,7 @@ private fun OnboardingNavigation(
                 when (event.key) {
                     Key.DirectionLeft -> {
                         if (currentPage > 0) {
-                            runCatching { backActionFocusRequester.requestFocus() }
+                            val _ = runCatching { backActionFocusRequester.requestFocus() }
                             true
                         } else {
                             false
@@ -1175,7 +1175,7 @@ private fun OnboardingNavigation(
                     Key.DirectionRight -> {
                         val primaryActionEnabled = currentPage < totalPages - 1 || canContinue
                         if (primaryActionEnabled) {
-                            runCatching { primaryActionFocusRequester.requestFocus() }
+                            val _ = runCatching { primaryActionFocusRequester.requestFocus() }
                             true
                         } else {
                             false
@@ -1339,7 +1339,7 @@ private fun OnboardingSetupContent(
     LaunchedEffect(requestInitialFocus) {
         if (requestInitialFocus) {
             delay(100.milliseconds)
-            runCatching { firstSetupFocusRequester.requestFocus() }
+            val _ = runCatching { firstSetupFocusRequester.requestFocus() }
         }
     }
     val completionProgress = (if (gamePathValid) 1 else 0) + (if (biosValid) 1 else 0)

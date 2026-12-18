@@ -1046,7 +1046,7 @@ fun DreamcastShellScreen(
             addAction(ConnectivityManager.CONNECTIVITY_ACTION)
             addAction("android.media.VOLUME_CHANGED_ACTION")
         }
-        runCatching { context.registerReceiver(statusReceiver, filter) }
+        val _ = runCatching { context.registerReceiver(statusReceiver, filter) }
 
         DcShellHost.setGameLaunchListener { gamePath ->
             saveShellNavigationState()
@@ -1192,7 +1192,7 @@ fun DreamcastShellScreen(
             DcShellAudio.pauseAudio()
             UiSoundManager.setNativeShellActive(false)
             (context as? Activity)?.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            runCatching { context.unregisterReceiver(statusReceiver) }
+            val _ = runCatching { context.unregisterReceiver(statusReceiver) }
             lifecycleOwner.lifecycle.removeObserver(observer)
             DcShellHost.setGameLaunchListener(null)
             DcShellHost.setSaveLaunchListener(null)

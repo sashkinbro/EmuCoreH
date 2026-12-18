@@ -298,7 +298,7 @@ internal class FramePerformanceHint(
         val current = sink ?: return
         sink = null
         sessionTargetNanos = 0L
-        runCatching { current.close() }
+        val _ = runCatching { current.close() }
     }
 }
 
