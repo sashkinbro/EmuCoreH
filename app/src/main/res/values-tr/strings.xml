@@ -1896,10 +1896,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="vmu_port_slot">Bağlantı noktası %1$s · Yuva %2$s</string>
     <string name="vmu_system_memory">Sistem belleği</string>
 
-    <string name="onboarding_pro_subtitle">Crimson, EmuCoreH\'e daha koyu bir görünüm kazandırırken Pro, geliştirmenin devam etmesine yardımcı olur.</string>
     <string name="onboarding_pro_title">Projeyi destekleyin</string>
     <string name="pro_feature_support">Altın başlatıcı simgesini ekleyin ve sürekli geliştirmeyi destekleyin.</string>
-    <string name="pro_feature_theme">Tüm uygulamayı daha koyu olan Crimson temasına geçirin.</string>
     <string name="pro_message_active">Pro aktif.</string>
     <string name="pro_message_already_active">Pro zaten aktif.</string>
     <string name="pro_message_pending_confirmation">Pro satın alımı onay bekliyor.</string>

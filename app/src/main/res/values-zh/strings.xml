@@ -1897,10 +1897,8 @@ Sega 32X：32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin</string>
     <string name="vmu_port_slot">端口 %1$s · 插槽 %2$s</string>
     <string name="vmu_system_memory">系统内存</string>
 
-    <string name="onboarding_pro_subtitle">Crimson 为 EmuCoreH 带来更暗的视觉效果，而 Pro 帮助推动开发的持续进行。</string>
     <string name="onboarding_pro_title">支持本项目</string>
     <string name="pro_feature_support">添加金色启动器图标并支持持续开发。</string>
-    <string name="pro_feature_theme">将整个应用切换至更暗的 Crimson 主题。</string>
     <string name="pro_message_active">Pro 已激活。</string>
     <string name="pro_message_already_active">Pro 已激活。</string>
     <string name="pro_message_pending_confirmation">Pro 购买等待确认中。</string>
