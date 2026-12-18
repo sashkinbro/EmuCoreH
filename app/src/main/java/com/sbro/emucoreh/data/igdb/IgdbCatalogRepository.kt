@@ -302,6 +302,39 @@ class IgdbCatalogRepository(private val context: Context) {
         }
     }
 
+    /**
+     * How many of the given games belong to each catalog genre. A game is found on its own platform by
+     * serial or by its exact title or alias (never the fuzzy scan); when a title names a few entries,
+     * their genres are taken together, once for that game. An unknown game counts for nothing.
+     */
+    fun libraryGenreCounts(games: List<com.sbro.emucoreh.data.GameItem>): Map<String, Int> {
+        if (games.isEmpty() || !ensureDatabaseReady()) return emptyMap()
+        val db = getDatabase() ?: return emptyMap()
+        val genresById = HashMap<Long, List<String>>()
+        val counts = HashMap<String, Int>()
+        games.forEach { game ->
+            val genres = HashSet<String>()
+            genreCandidateIds(db, game).forEach { id ->
+                genres += genresById.getOrPut(id) {
+                    db.rawQuery("SELECT genre_name FROM game_genres WHERE igdb_id = ?", arrayOf(id.toString())).use { cursor ->
+                        buildList { while (cursor.moveToNext()) add(cursor.getString(0)) }
+                    }
+                }
+            }
+            genres.forEach { counts.merge(it, 1, Int::plus) }
+        }
+        return counts
+    }
+
+    private fun genreCandidateIds(db: SQLiteDatabase, game: com.sbro.emucoreh.data.GameItem): Set<Long> {
+        val platform = catalogPlatformName(game.platform ?: "Dreamcast")
+        val serials = listOfNotNull(game.serial).map { it.normalizeSerialForMatch() }.filter { it.isNotBlank() }
+        (findIdByDatabaseSerial(db, serials, platform) ?: findIdBySerialIndex(db, serials, platform))?.let { return setOf(it) }
+        val title = (if (platform == "Saturn") SaturnTitleIdentity.normalize(game.title) else normalizeIdentityTitle(game.title))
+            .takeIf { it.isNotBlank() } ?: return emptySet()
+        return findExactTitleIds(db, listOf(title), platform)
+    }
+
     fun getAvailableGenres(limit: Int = 18): List<String> {
         if (!ensureDatabaseReady()) return emptyList()
         val db = getDatabase() ?: return emptyList()

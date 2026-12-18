@@ -105,7 +105,9 @@ data class StoreItem(
      * whose buttons are not PlayStation symbols. This app draws its own labels on it.
      */
     val neutralPackageFile: StoreFile? = null,
-    val neutralSizeBytes: Long = 0
+    val neutralSizeBytes: Long = 0,
+    /** Game genres the item suits (IGDB names, as in the bundled catalog); drives "For your games". */
+    val genres: List<String> = emptyList()
 ) {
     fun displayName(locale: String): String = name.localizedValue(locale) ?: id
     fun displayDescription(locale: String): String = description.localizedValue(locale).orEmpty()

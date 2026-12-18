@@ -112,7 +112,7 @@ import com.sbro.emucoreh.core.LocalTvUiEnvironment
 import com.sbro.emucoreh.ui.common.GameCoverArt
 import com.sbro.emucoreh.ui.common.GameCoverAspectRatio
 import com.sbro.emucoreh.ui.common.isGenerated3dCover
-import com.sbro.emucoreh.ui.common.NavigationBackButton
+import com.sbro.emucoreh.ui.common.ScreenTopBar
 import com.sbro.emucoreh.ui.common.RequestFocusOnResume
 import com.sbro.emucoreh.ui.common.gamepadFocusableCard
 import com.sbro.emucoreh.ui.common.navigationBarsHorizontalPaddingValues
@@ -185,20 +185,17 @@ fun GameDetailScreen(
             .verticalScroll(rememberScrollState())
     ) {
         Spacer(modifier = Modifier.height(topInset))
-        Row(
+        // The same top bar as every other screen, carrying the game's name once it has loaded.
+        ScreenTopBar(
+            title = catalog?.name.orEmpty(),
+            onBackClick = debouncedBack,
+            backButtonModifier = Modifier.focusRequester(backFocusRequester),
             modifier = Modifier
                 .widthIn(max = contentMaxWidth)
                 .fillMaxWidth()
                 .align(Alignment.CenterHorizontally)
-                .padding(horizontal = horizontalInset, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            NavigationBackButton(
-                onClick = debouncedBack,
-                modifier = Modifier.focusRequester(backFocusRequester),
-                contentColor = MaterialTheme.colorScheme.onSurface
-            )
-        }
+                .padding(start = horizontalInset, end = horizontalInset, top = 12.dp, bottom = 12.dp)
+        )
 
         if (uiState.isLoading) {
             DetailSkeleton(

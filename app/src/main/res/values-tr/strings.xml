@@ -2712,6 +2712,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="store_search_hint">Ad veya etiket</string>
     <string name="store_featured">Öne çıkanlar</string>
     <string name="store_sort">Sırala</string>
+    <string name="store_shelf_for_games">Oyunların için</string>
+    <string name="store_similar">Benzerleri</string>
     <string name="store_shelf_new">Yeni</string>
     <string name="store_shelf_pro_picks">Pro seçkisi</string>
     <string name="store_filter">Filtrele</string>

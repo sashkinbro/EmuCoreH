@@ -2727,6 +2727,8 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="store_search_hint">نام یا برچسب</string>
     <string name="store_featured">ویژه</string>
     <string name="store_sort">مرتب‌سازی</string>
+    <string name="store_shelf_for_games">برای بازی‌های شما</string>
+    <string name="store_similar">مشابه</string>
     <string name="store_shelf_new">جدید</string>
     <string name="store_shelf_pro_picks">منتخب Pro</string>
     <string name="store_filter">فیلتر</string>
