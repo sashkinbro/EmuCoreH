@@ -2910,6 +2910,9 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="game_screenshot_failed">ذخیره عکس صفحه ممکن نشد</string>
     <string name="game_screenshot_saved">عکس صفحه در Pictures/EmuCoreH ذخیره شد</string>
     <string name="store_tab_game_menu">منوی بازی</string>
+    <string name="store_try_on">امتحان کن</string>
+    <string name="store_try_on_stop">پایان امتحان</string>
+    <string name="store_try_on_hint">پوسته تا وقتی نگاه می‌کنید فعال می‌ماند؛ با ترک این صفحه پوستهٔ خودتان برمی‌گردد.</string>
     <string name="game_menu_motion">انیمیشن منو</string>
     <string name="game_menu_motion_help">نحوه نمایش و پنهان شدن منوی بازی. انیمیشن‌های بیشتر در فروشگاه، زبانه منوی بازی هستند.</string>
     <string name="game_menu_motion_slide">لغزش</string>

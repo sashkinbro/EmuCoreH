@@ -2916,6 +2916,9 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="game_screenshot_failed">Nie udało się zapisać zrzutu</string>
     <string name="game_screenshot_saved">Zrzut zapisano w Pictures/EmuCoreH</string>
     <string name="store_tab_game_menu">Menu gry</string>
+    <string name="store_try_on">Przymierz</string>
+    <string name="store_try_on_stop">Zakończ przymiarkę</string>
+    <string name="store_try_on_hint">Motyw działa, gdy się rozglądasz; po opuszczeniu tej strony wraca Twój.</string>
     <string name="game_menu_motion">Animacja menu</string>
     <string name="game_menu_motion_help">Jak menu gry pojawia się i znika. Więcej animacji znajdziesz w Sklepie, na karcie Menu gry.</string>
     <string name="game_menu_motion_slide">Wysuń</string>

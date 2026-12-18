@@ -152,9 +152,16 @@ open class MainActivity : ComponentActivity() {
             val installedThemePackages by themePackageRepository.installed.collectAsState(
                 initial = themePackageRepository.installedSync()
             )
-            val themePackage = remember(themePackageId, installedThemePackages) {
+            // A Store "Try on" shows an installed package for a moment without saving it.
+            val tryOnPackageId by com.sbro.emucoreh.ui.store.ThemeTryOn.packageId.collectAsState()
+            val tryOnPackage = remember(tryOnPackageId, installedThemePackages) {
+                tryOnPackageId?.let { id -> installedThemePackages.firstOrNull { it.id == id } }
+            }
+            val savedThemePackage = remember(themePackageId, installedThemePackages) {
                 installedThemePackages.firstOrNull { it.id == themePackageId }
             }
+            val themePackage = tryOnPackage ?: savedThemePackage
+            val effectiveThemeMode = if (tryOnPackage != null) ThemeMode.PACKAGE else themeMode
             val fontChoice by preferences.appFontChoice.collectAsState(initial = AppFontChoice.SYSTEM)
             val appFontScale by preferences.appFontScale.collectAsState(initial = 1f)
             val customFontRevision by preferences.customFontRevision.collectAsState(initial = 0)
@@ -168,7 +175,7 @@ open class MainActivity : ComponentActivity() {
             }
             var isEmulationActive by remember { mutableStateOf(false) }
             val systemDarkTheme = isSystemInDarkTheme()
-            val darkTheme = themeMode.isDark(systemDarkTheme, customTheme, themePackage)
+            val darkTheme = effectiveThemeMode.isDark(systemDarkTheme, customTheme, themePackage)
 
             SideEffect {
                 appliedDarkTheme = darkTheme
@@ -191,7 +198,7 @@ open class MainActivity : ComponentActivity() {
                 com.sbro.emucoreh.ui.common.LocalGameCoverAspectRatio provides 1f
             ) {
                 EmuCoreHTheme(
-                    themeMode = themeMode,
+                    themeMode = effectiveThemeMode,
                     customTheme = customTheme,
                     themePackage = themePackage,
                     fontChoice = fontChoice,

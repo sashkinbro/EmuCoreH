@@ -2894,6 +2894,9 @@ Sega 32X: 32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin</string>
     <string name="game_screenshot_failed">スクリーンショットを保存できませんでした</string>
     <string name="game_screenshot_saved">スクリーンショットを Pictures/EmuCoreH に保存しました</string>
     <string name="store_tab_game_menu">ゲームメニュー</string>
+    <string name="store_try_on">試す</string>
+    <string name="store_try_on_stop">試用をやめる</string>
+    <string name="store_try_on_hint">見て回る間はテーマが適用されたままです。このページを離れると元のテーマに戻ります。</string>
     <string name="game_menu_motion">メニューのアニメーション</string>
     <string name="game_menu_motion_help">ゲームメニューの表示と非表示の動き。ほかのアニメーションはストアの「ゲームメニュー」タブにあります。</string>
     <string name="game_menu_motion_slide">スライド</string>

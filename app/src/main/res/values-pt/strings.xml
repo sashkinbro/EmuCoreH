@@ -2897,6 +2897,9 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="game_screenshot_failed">Não foi possível salvar a captura</string>
     <string name="game_screenshot_saved">Captura salva em Pictures/EmuCoreH</string>
     <string name="store_tab_game_menu">Menu do jogo</string>
+    <string name="store_try_on">Experimentar</string>
+    <string name="store_try_on_stop">Parar de experimentar</string>
+    <string name="store_try_on_hint">O tema fica ativo enquanto você olha; ao sair desta página, o seu volta.</string>
     <string name="game_menu_motion">Animação do menu</string>
     <string name="game_menu_motion_help">Como o menu do jogo aparece e se oculta. Há mais animações na Loja, na aba Menu do jogo.</string>
     <string name="game_menu_motion_slide">Deslizar</string>

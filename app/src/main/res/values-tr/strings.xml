@@ -2895,6 +2895,9 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="game_screenshot_failed">Ekran görüntüsü kaydedilemedi</string>
     <string name="game_screenshot_saved">Ekran görüntüsü Pictures/EmuCoreH klasörüne kaydedildi</string>
     <string name="store_tab_game_menu">Oyun menüsü</string>
+    <string name="store_try_on">Dene</string>
+    <string name="store_try_on_stop">Denemeyi bitir</string>
+    <string name="store_try_on_hint">Siz göz atarken tema açık kalır; bu sayfadan çıkınca sizinki geri gelir.</string>
     <string name="game_menu_motion">Menü animasyonu</string>
     <string name="game_menu_motion_help">Oyun menüsünün nasıl açılıp kapandığı. Daha fazla animasyon Mağaza\'daki Oyun menüsü sekmesinde.</string>
     <string name="game_menu_motion_slide">Kaydır</string>
