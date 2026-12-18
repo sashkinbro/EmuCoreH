@@ -372,7 +372,7 @@ fun rememberAppliedControlSkin(): ControlSkinBitmaps? {
                 val pressedImages = HashMap<String, ImageBitmap>()
                 for (controlId in pack.images.keys + pack.pressed.keys) {
                     val isAnalog = controlId == "analog_base" || controlId == "analog_stick"
-                    if (!isAnalog && controlId !in SkinControlIds) continue
+                    if (!isAnalog && controlId !in SkinControlIds && !controlId.startsWith(SkinBlankPrefix)) continue
                     val targetPx = if (isAnalog) analogPx else controlPx
                     val normal = pack.images[controlId]?.let { decodeSkinBitmap(it, targetPx) }
                     val pressed = pack.pressed[controlId]?.let { decodeSkinBitmap(it, targetPx) }
