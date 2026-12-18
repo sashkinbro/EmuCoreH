@@ -78,6 +78,13 @@ import java.util.Locale
 import kotlin.math.abs
 
 private class DcGlSurfaceView(context: Context) : GLSurfaceView(context) {
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        // Rotating a tablet moves this view to another layout and drops its focus; without it
+        // the system swallows the next D-pad press.
+        post { requestFocus() }
+    }
+
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         if (w > 0 && h > 0 && (w != oldw || h != oldh)) {
@@ -838,6 +845,7 @@ fun DreamcastShellScreen(
         var multiTouchHandled = false
         var longPressTriggered = false
         var longPressRunnable: Runnable? = null
+        var introDone = false
 
         val view = DcGlSurfaceView(context)
         surfaceRef = view
@@ -882,12 +890,14 @@ fun DreamcastShellScreen(
                     vmuCardIndex = safeCardIdx,
                     saveIndex = shellPrefs.getInt("save_index", 0),
                 )
-                if (DcShellSessionCache.returnedFromGame) {
+                // The surface is made again when a tablet is rotated: no second intro then.
+                if (DcShellSessionCache.returnedFromGame || introDone) {
                     DcShellSessionCache.returnedFromGame = false
                     DcShellNative.nativeTriggerTransition(1)
                 } else {
                     DcShellNative.nativeTriggerTransition(0)
                 }
+                introDone = true
             },
         ).also { it.motionMode = shellPrefs.getInt("motion_mode", 0) }
 

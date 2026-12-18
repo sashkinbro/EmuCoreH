@@ -862,11 +862,15 @@ bool DcRenderer::Draw() {
     }
 
     if (exiting_shell_) {
+        const bool wasFading = exit_t_ < 1.0f;
         exit_t_ += dt * 4.5f;
-        if (exit_t_ >= 1.0f) {
-            exiting_shell_ = false;
+        if (wasFading && exit_t_ >= 1.0f) {
             HostNotifyExitRequested();
+        } else if (exit_t_ > 9.0f) {
+            exiting_shell_ = false;
         }
+        // Stays faded out until the host closes the shell: cleared right away, the menu flashed
+        // back for a few frames. The limit (about 2 s) only matters if the host never closes it.
     }
 
     // Spring-follow hub orbital angle (shortest arc modulo 4)
