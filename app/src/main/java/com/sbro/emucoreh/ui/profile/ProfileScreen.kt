@@ -708,7 +708,8 @@ private fun AuthContent(
                         singleLine = true,
                         shape = neonShape(20.dp),
                         label = { Text(stringResource(R.string.profile_password)) },
-                        visualTransformation = PasswordVisualTransformation(),
+                        // Deprecated mask kept: SecureTextField is not a verified drop-in for this field's state handling.
+                        visualTransformation = @Suppress("DEPRECATION") PasswordVisualTransformation(),
                         leadingIcon = { Icon(Icons.AutoMirrored.Rounded.Login, contentDescription = null) }
                     )
                     Button(

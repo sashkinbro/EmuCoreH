@@ -148,6 +148,8 @@ internal fun DriveBackupPanel(viewModel: DriveBackupViewModel = sharedDriveViewM
             }
             if (settings.lastBackupMs > 0) {
                 Surface(shape = neonShape(18.dp), border = profileCardBorder()) {
+                // Deprecated overload kept: the trailing-content overload is not a verified drop-in for these slots.
+                @Suppress("DEPRECATION")
                 ListItem(headlineContent = { Text(stringResource(R.string.drive_last_backup)) },
                     supportingContent = { Text("${date(settings.lastBackupMs)} · ${Formatter.formatFileSize(context, settings.lastSize)}") },
                     leadingContent = { Icon(Icons.Default.CloudDone, null) })

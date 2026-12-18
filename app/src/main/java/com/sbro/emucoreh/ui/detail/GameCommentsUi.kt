@@ -34,7 +34,7 @@ import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.StarHalf
+import androidx.compose.material.icons.automirrored.rounded.StarHalf
 import androidx.compose.material.icons.rounded.StarOutline
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -428,7 +428,7 @@ private fun StarRow(value: Double, starSize: androidx.compose.ui.unit.Dp) {
             val fill = value - index
             val icon: ImageVector = when {
                 fill >= 0.75 -> Icons.Rounded.Star
-                fill >= 0.25 -> Icons.Rounded.StarHalf
+                fill >= 0.25 -> Icons.AutoMirrored.Rounded.StarHalf
                 else -> Icons.Rounded.StarOutline
             }
             Icon(

@@ -438,7 +438,8 @@ private fun AccountSection(
                     leadingIcon = { Icon(Icons.Rounded.Lock, contentDescription = null) },
                     singleLine = true,
                     shape = neonShape(18.dp),
-                    visualTransformation = PasswordVisualTransformation(),
+                    // Deprecated mask kept: SecureTextField is not a verified drop-in for this field's state handling.
+                    visualTransformation = @Suppress("DEPRECATION") PasswordVisualTransformation(),
                     modifier = Modifier.fillMaxWidth()
                 )
                 Button(

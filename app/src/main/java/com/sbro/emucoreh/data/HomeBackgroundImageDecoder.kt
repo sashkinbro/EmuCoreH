@@ -22,7 +22,8 @@ internal object HomeBackgroundImageDecoder {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             decodeModern(file)
         } else if (type == HomeBackgroundType.GIF) {
-            Movie.decodeFile(file.absolutePath)?.let(::MovieDrawable)
+            // android.graphics.Movie is deprecated but is the only animated GIF decoder before Android 9.
+            @Suppress("DEPRECATION") Movie.decodeFile(file.absolutePath)?.let(::MovieDrawable)
         } else {
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeFile(file.absolutePath, bounds)
@@ -47,6 +48,8 @@ internal object HomeBackgroundImageDecoder {
     }
 }
 
+// Wraps the deprecated android.graphics.Movie, used only on Android 8 and below where ImageDecoder is missing.
+@Suppress("DEPRECATION")
 private class MovieDrawable(private val movie: Movie) : Drawable(), Animatable {
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
     private var running = false

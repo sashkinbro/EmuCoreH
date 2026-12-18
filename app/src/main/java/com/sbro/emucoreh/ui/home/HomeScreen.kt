@@ -268,6 +268,8 @@ fun HomeScreen(
     }
     val isListView = uiState.libraryViewMode == HomeLibraryViewMode.LIST
     val standardViewMode = if (isShelfView) uiState.lastStandardLibraryViewMode else uiState.libraryViewMode
+    // Deprecated overload kept: moving the cache window to the grid composable is not a verified drop-in here.
+    @Suppress("DEPRECATION")
     val gridState = rememberLazyGridState(cacheWindow = homeLibraryCacheWindow)
     val scope = rememberCoroutineScope()
     val showScrollToTop by remember {
@@ -605,6 +607,8 @@ fun HomeScreen(
                                 if (uiState.recentGames.isNotEmpty()) {
                                     item(key = "recent", contentType = "recent", span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
                                         val recentFocusRequester = libraryFocusRegistry.rememberRowRequester("recent")
+                                        // Deprecated overload kept: moving the cache window to the list composable is not a verified drop-in here.
+                                        @Suppress("DEPRECATION")
                                         val recentRowState = rememberLazyListState(cacheWindow = homeLibraryCacheWindow)
                                         val recentFocusIndex by remember(recentRowState) {
                                             derivedStateOf { recentRowState.firstVisibleItemIndex }
