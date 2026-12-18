@@ -543,9 +543,6 @@
     <string name="onboarding_page_2_subtitle">Flycast / Supermodel i jgenesis łączą obsługiwane konsole Sega oraz systemy arcade.</string>
     <string name="onboarding_page_3_title">Buduj okładki i Twoją Bibliotekę Gier (Biblioteka)</string>
     <string name="onboarding_page_3_subtitle">Zbuduj własną bibliotekę gier z pięknymi okładkami, szczegółowymi informacjami i szybkim dostępem do ulubionych.</string>
-    <string name="onboarding_page_1_short">Twoja biblioteka i launcher Sega – gotowe na każdym ekranie.</string>
-    <string name="onboarding_page_2_short">Ostra grafika HD, własne sterowanie, płynna gra.</string>
-    <string name="onboarding_page_3_short">Okładki, szczegóły i ulubione – wszystko w jednym miejscu.</string>
     <string name="onboarding_page_4_title">Gotowy?</string>
     <string name="onboarding_page_4_subtitle">Wybierz foldery z grami oraz miejsce przechowywania danych emulatora, aby rozpocząć.</string>
     <string name="settings_mediatek_notice_title">Adnotacja do układów po stronie wspierania we wstecznym emulowaniu platform opartych sprzętowo z procesorem dla smartfona w obrębie u MediaTeka (Ostrzeżenie przy urządzeniach SoC / MediaTek w EmuCoreH) na ten czas kompatybilności urządzeń z renderowania.</string>

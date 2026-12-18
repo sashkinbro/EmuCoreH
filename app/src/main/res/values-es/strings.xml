@@ -270,9 +270,6 @@
     <string name="onboarding_page_2_subtitle">Flycast / Supermodel y jgenesis reúnen las consolas Sega y los sistemas arcade compatibles.</string>
     <string name="onboarding_page_3_title">Tu biblioteca de juegos</string>
     <string name="onboarding_page_3_subtitle">Crea tu biblioteca de juegos personal con hermosas portadas, información detallada y acceso rápido a tus favoritos.</string>
-    <string name="onboarding_page_1_short">Tu biblioteca y lanzador de Sega, listos en cualquier pantalla.</string>
-    <string name="onboarding_page_2_short">Gráficos HD nítidos, tus propios controles y juego fluido.</string>
-    <string name="onboarding_page_3_short">Portadas, detalles y favoritos, todo en un solo lugar.</string>
     <string name="onboarding_page_4_title">Listo para jugar</string>
     <string name="onboarding_page_4_subtitle">Elige tus carpetas de juegos y dónde se guardan los datos del emulador para empezar.</string>
     <string name="onboarding_title">Prepárate para jugar</string>

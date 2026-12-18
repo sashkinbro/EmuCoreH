@@ -524,9 +524,6 @@
     <string name="onboarding_page_2_subtitle">Flycast / Supermodel و jgenesis کنسول‌های Sega و دستگاه‌های آرکید پشتیبانی‌شده را کنار هم می‌آورند.</string>
     <string name="onboarding_page_3_title">کتابخانه بازی‌های شما</string>
     <string name="onboarding_page_3_subtitle">کتابخانه بازی شخصی خود را با کاورهای زیبا، اطلاعات دقیق و دسترسی سریع به موارد دلخواه خود بسازید.</string>
-    <string name="onboarding_page_1_short">کتابخانه و لانچر Sega شما، آماده روی هر صفحه‌ای.</string>
-    <string name="onboarding_page_2_short">گرافیک HD واضح، کنترل‌های شخصی، بازی روان.</string>
-    <string name="onboarding_page_3_short">کاورها، جزئیات و علاقه‌مندی‌ها، همه در یک جا.</string>
     <string name="onboarding_page_4_title">آماده بازی</string>
     <string name="onboarding_page_4_subtitle">برای شروع، پوشه بازی‌ها و محل ذخیره داده‌های شبیه‌ساز را انتخاب کنید.</string>
     <string name="settings_mediatek_notice_title">سازگاری MediaTek</string>

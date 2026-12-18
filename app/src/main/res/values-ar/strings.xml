@@ -420,9 +420,6 @@
     <string name="onboarding_page_2_subtitle">يجمع Flycast / Supermodel وjgenesis أجهزة Sega المنزلية وأجهزة الآركيد المدعومة.</string>
     <string name="onboarding_page_3_title">مكتبة ألعابك</string>
     <string name="onboarding_page_3_subtitle">قم ببناء مكتبة ألعابك الشخصية مع أغلفة جميلة، ومعلومات مفصلة، ووصول سريع إلى ألعابك المفضلة.</string>
-    <string name="onboarding_page_1_short">مكتبة ومشغّل ألعاب Sega الخاص بك، جاهزان على أي شاشة.</string>
-    <string name="onboarding_page_2_short">رسومات HD واضحة، وتحكم خاص بك، ولعب سلس.</string>
-    <string name="onboarding_page_3_short">الأغلفة والتفاصيل والمفضلة، كلها في مكان واحد.</string>
     <string name="onboarding_page_4_title">جاهز للعب</string>
     <string name="onboarding_page_4_subtitle">اختر مجلد الألعاب ومكان تخزين بيانات المحاكي للبدء.</string>
     <string name="onboarding_title">استعد للعب</string>

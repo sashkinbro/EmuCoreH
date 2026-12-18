@@ -462,9 +462,10 @@ fun OnboardingScreen(
                         ) {
                             if (page < 3) {
                                 val subtitleRes = when (page) {
-                                    0 -> R.string.onboarding_page_1_short
-                                    1 -> R.string.onboarding_page_2_short
-                                    else -> R.string.onboarding_page_3_short
+                                    0 -> R.string.onboarding_page_1_subtitle
+                                    1 -> R.string.onboarding_page_2_subtitle
+                                    2 -> R.string.onboarding_page_3_subtitle
+                                    else -> R.string.onboarding_page_4_subtitle
                                 }
                                 Column(
                                     modifier = Modifier
@@ -752,9 +753,9 @@ private fun OnboardingHero(
     showTitle: Boolean = true
 ) {
     val (titleRes, subtitleRes, scene) = when (page) {
-        0 -> Triple(R.string.onboarding_page_1_title, R.string.onboarding_page_1_short, OnboardingScene.Welcome)
-        1 -> Triple(R.string.onboarding_page_2_title, R.string.onboarding_page_2_short, OnboardingScene.Emulation)
-        else -> Triple(R.string.onboarding_page_3_title, R.string.onboarding_page_3_short, OnboardingScene.Library)
+        0 -> Triple(R.string.onboarding_page_1_title, R.string.onboarding_page_1_subtitle, OnboardingScene.Welcome)
+        1 -> Triple(R.string.onboarding_page_2_title, R.string.onboarding_page_2_subtitle, OnboardingScene.Emulation)
+        else -> Triple(R.string.onboarding_page_3_title, R.string.onboarding_page_3_subtitle, OnboardingScene.Library)
     }
     
     Column(
