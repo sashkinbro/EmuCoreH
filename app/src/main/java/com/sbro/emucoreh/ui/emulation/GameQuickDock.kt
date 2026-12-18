@@ -45,6 +45,7 @@ import com.sbro.emucoreh.R
 import com.sbro.emucoreh.data.QuickDockActionId
 import com.sbro.emucoreh.ui.theme.neon.neonShape
 import com.sbro.emucoreh.ui.theme.style.Surface
+import com.sbro.emucoreh.ui.theme.style.themePattern
 
 /** One button of the quick-actions dock. */
 internal data class QuickDockAction(
@@ -63,6 +64,7 @@ internal data class QuickDockAction(
 internal fun GameQuickDock(actions: List<QuickDockAction>, onInteraction: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Surface(
+        modifier = Modifier.themePattern(neonShape(22.dp)),
         shape = neonShape(22.dp),
         color = scheme.surface.copy(alpha = 0.92f),
         border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.55f)),
