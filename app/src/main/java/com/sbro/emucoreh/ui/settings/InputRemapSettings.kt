@@ -39,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.sbro.emucoreh.R
 import com.sbro.emucoreh.core.EmulationPlatform
+import com.sbro.emucoreh.ui.common.TitleWithHelp
 import com.sbro.emucoreh.ui.common.gamepadActionLabel
 import com.sbro.emucoreh.data.AppPreferences
 import com.sbro.emucoreh.data.ControlFeelOverride
@@ -46,7 +47,6 @@ import com.sbro.emucoreh.data.InputRemapProfile
 import com.sbro.emucoreh.data.InputRemapRepository
 import com.sbro.emucoreh.data.PadKeys
 import com.sbro.emucoreh.ui.common.AppAlertDialog
-import com.sbro.emucoreh.ui.common.SettingHelpButton
 import com.sbro.emucoreh.ui.theme.neon.neonShape
 import com.sbro.emucoreh.ui.theme.style.FilterChip
 import com.sbro.emucoreh.ui.common.premiumFilterChipColors
@@ -538,17 +538,17 @@ private fun Set<Int>.toggle(key: Int): Set<Int> = if (key in this) this - key el
 @Composable
 private fun RemapGroupTitle(text: String, helpText: String? = null) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(start = ItemInset, end = if (helpText != null) 4.dp else ItemInset, top = 6.dp),
+        modifier = Modifier.fillMaxWidth().padding(start = ItemInset, end = ItemInset, top = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
+        TitleWithHelp(
             text,
+            helpText,
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.weight(1f)
         )
-        if (helpText != null) SettingHelpButton(title = text, description = helpText)
     }
 }
 

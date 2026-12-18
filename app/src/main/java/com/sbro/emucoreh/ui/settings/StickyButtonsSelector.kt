@@ -1,5 +1,6 @@
 package com.sbro.emucoreh.ui.settings
 
+import com.sbro.emucoreh.ui.common.TitleWithHelp
 import com.sbro.emucoreh.ui.common.FadingLazyRow
 import android.widget.Toast
 import androidx.compose.foundation.combinedClickable
@@ -32,7 +33,6 @@ import com.sbro.emucoreh.core.LocalTvUiEnvironment
 import com.sbro.emucoreh.core.EmulationPlatform
 import com.sbro.emucoreh.core.SegaControlProfiles
 import com.sbro.emucoreh.ui.common.gamepadActionLabel
-import com.sbro.emucoreh.ui.common.SettingHelpButton
 import com.sbro.emucoreh.ui.common.premiumFilterChipColors
 import com.sbro.emucoreh.ui.common.tvFocusGroup
 import com.sbro.emucoreh.ui.common.tvGamepadFocusableCard
@@ -117,8 +117,11 @@ internal fun StickyButtonsSelector(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                Text(
+                TitleWithHelp(
                     text = stringResource(R.string.settings_sticky_buttons),
+                    helpText = helpText,
+                    focusRequester = helpFocusRequester,
+                    returnFocusRequester = titleFocusRequester,
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -126,14 +129,6 @@ internal fun StickyButtonsSelector(
                     text = stringResource(R.string.settings_sticky_buttons_desc),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            helpText?.let {
-                SettingHelpButton(
-                    title = stringResource(R.string.settings_sticky_buttons),
-                    description = it,
-                    focusRequester = helpFocusRequester,
-                    returnFocusRequester = titleFocusRequester
                 )
             }
         }

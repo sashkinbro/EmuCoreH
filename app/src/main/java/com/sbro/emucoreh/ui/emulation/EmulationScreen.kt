@@ -216,7 +216,7 @@ import com.sbro.emucoreh.ui.common.isGenerated3dCover
 import com.sbro.emucoreh.ui.common.ProvideGamepadMenuAction
 import com.sbro.emucoreh.ui.common.ProvideGamepadShoulderActions
 import com.sbro.emucoreh.ui.common.ProvideGamepadUiNavigation
-import com.sbro.emucoreh.ui.common.SettingHelpButton
+import com.sbro.emucoreh.ui.common.TitleWithHelp
 import com.sbro.emucoreh.ui.common.SettingsStyledDialog
 import com.sbro.emucoreh.ui.common.LocalDialogContentHorizontalPadding
 import com.sbro.emucoreh.ui.common.OverlayDpadDirection
@@ -3966,8 +3966,9 @@ private fun EmulationSidebarMenu(
                                             .aspectRatio(16f / 9f)
                                     )
                                     Column(modifier = Modifier.weight(1f)) {
-                                        Text(
+                                        TitleWithHelp(
                                             text = stringResource(R.string.emulation_auto_save_title),
+                                            helpText = stringResource(R.string.emulation_help_auto_save),
                                             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
@@ -3983,10 +3984,6 @@ private fun EmulationSidebarMenu(
                                             overflow = TextOverflow.Ellipsis
                                         )
                                     }
-                                    SettingHelpButton(
-                                        title = stringResource(R.string.emulation_auto_save_title),
-                                        description = stringResource(R.string.emulation_help_auto_save)
-                                    )
                                     Switch(
                                         checked = uiState.autoSaveEnabled,
                                         onCheckedChange = onSetAutoSaveEnabled,
@@ -4000,14 +3997,11 @@ private fun EmulationSidebarMenu(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                                     ) {
-                                        Text(
+                                        TitleWithHelp(
                                             text = stringResource(R.string.emulation_auto_save_interval_label),
+                                            helpText = stringResource(R.string.emulation_help_auto_save_interval),
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                        SettingHelpButton(
-                                            title = stringResource(R.string.emulation_auto_save_interval_label),
-                                            description = stringResource(R.string.emulation_help_auto_save_interval)
                                         )
                                         OutlinedTextField(
                                             value = autoSaveIntervalText,
@@ -5619,15 +5613,13 @@ private fun SettingsToggle(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text(
+                TitleWithHelp(
                     text = title,
+                    helpText = helpText,
                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                    modifier = Modifier.weight(1f, fill = false),
+                    modifier = Modifier.weight(1f),
                     color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                helpText?.let {
-                    SettingHelpButton(title = title, description = it)
-                }
             }
             Switch(
                 checked = checked,
@@ -5692,15 +5684,13 @@ private fun LiveSelectionRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text(
+            TitleWithHelp(
                 text = title,
+                helpText = helpText,
                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f)
             )
-            helpText?.let {
-                SettingHelpButton(title = title, description = it)
-            }
         }
         FadingLazyRow(
             modifier = Modifier
@@ -6370,15 +6360,13 @@ private fun LiveBitmaskChoiceRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text(
+            TitleWithHelp(
                 text = title,
+                helpText = helpText,
                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f)
             )
-            helpText?.let {
-                SettingHelpButton(title = title, description = it)
-            }
         }
         FadingLazyRow(
             modifier = Modifier
@@ -6466,19 +6454,17 @@ private fun LiveSliderRow(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text(
+                TitleWithHelp(
                     text = title,
+                    helpText = helpText,
                     style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                     color = if (enabled) {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     } else {
                         MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.48f)
                     },
-                    modifier = Modifier.weight(1f, fill = false)
+                    modifier = Modifier.weight(1f)
                 )
-                helpText?.let {
-                    SettingHelpButton(title = title, description = it)
-                }
             }
             Text(
                 text = valueLabelResId?.let { stringResource(it, displayValue) }
