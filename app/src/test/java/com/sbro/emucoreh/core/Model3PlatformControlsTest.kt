@@ -20,8 +20,6 @@ class Model3PlatformControlsTest {
         assertEquals(107, SegaTouchLayouts.keyCode(platform, "r3"))
         assertEquals("A", SegaTouchLayouts.label(platform, "a"))
         assertEquals("L", SegaTouchLayouts.label(platform, "l1"))
-        assertEquals(106, SegaControlProfiles.defaults(platform)["l3"])
-        assertEquals(104, SegaControlProfiles.defaults(platform)["l2"])
-        assertEquals(105, SegaControlProfiles.defaults(platform)["r2"])
+        for (action in listOf("l2", "r2", "l3", "r3")) assertTrue(action, SegaControlProfiles.supports(platform, action))
     }
 }

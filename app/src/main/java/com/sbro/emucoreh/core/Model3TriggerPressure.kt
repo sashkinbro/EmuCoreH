@@ -7,10 +7,6 @@ internal class Model3TriggerPressure {
     companion object {
         // Touch/key buttons pass range=0; hardware axes pass their 1..255 pressure.
         fun digitalPress(range: Int, pressed: Boolean): Boolean = pressed && range <= 0
-
-        fun suppressAxisKey(model3: Boolean, physicalKey: Int, mappedKey: Int,
-            axisMappedKey: Int?, hasAxis: Boolean): Boolean = model3 &&
-            physicalKey in 104..105 && mappedKey in 104..105 && mappedKey == axisMappedKey && hasAxis
     }
     private val sources = AtomicIntegerArray(3)
     fun update(source: Int, right: Boolean, range: Int, pressed: Boolean) {

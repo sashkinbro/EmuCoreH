@@ -46,28 +46,4 @@ class Model3TriggerPressureTest {
         pedals.update(100, true, 200, true)
         assertEquals(255 shl 8, pedals.packed())
     }
-
-    @Test fun duplicateHardwareKeyEdgesCannotOverridePressureInEitherEventOrder() {
-        for (keyFirst in listOf(false, true)) {
-            val pedals = Model3TriggerPressure()
-            fun key(pressed: Boolean) {
-                if (!Model3TriggerPressure.suppressAxisKey(true, 105, 105, 105, true))
-                    pedals.update(0, true, 0, pressed)
-            }
-            if (keyFirst) key(true)
-            pedals.update(0, true, 64, true)
-            if (!keyFirst) key(true)
-            assertEquals(64 shl 8, pedals.packed())
-            if (keyFirst) key(false)
-            pedals.update(0, true, 0, false)
-            if (!keyFirst) key(false)
-            assertEquals(0, pedals.packed())
-        }
-        assertFalse(Model3TriggerPressure.suppressAxisKey(false, 105, 105, 105, true))
-        assertFalse(Model3TriggerPressure.suppressAxisKey(true, 105, 105, 105, false))
-        assertFalse(Model3TriggerPressure.suppressAxisKey(true, 96, 105, 105, true))
-        assertFalse(Model3TriggerPressure.suppressAxisKey(true, 105, 96, 96, true))
-        assertFalse(Model3TriggerPressure.suppressAxisKey(true, 105, 105, null, true))
-        assertFalse(Model3TriggerPressure.suppressAxisKey(true, 105, 105, 104, true))
-    }
 }

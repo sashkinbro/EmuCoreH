@@ -2377,7 +2377,7 @@ fun EmulationScreen(
         val activeGamepadBindingsByPad =
             if (platform.usesPlatformTouchLayouts) {
                 com.sbro.emucoreh.data.GamepadBindingRules.merge(
-                    com.sbro.emucoreh.core.SegaControlProfiles.resolve(platform, com.sbro.emucoreh.core.SegaControlProfiles.load(context, platform)),
+                    com.sbro.emucoreh.core.SegaControlProfiles.load(context, platform),
                     uiState.gamepadBindingsByPad)
             } else if (uiState.gameSettingsProfileActive && uiState.gamepadBindingsByPad.isNotEmpty()) {
                 uiState.gamepadBindingsByPad
@@ -2451,15 +2451,11 @@ fun EmulationScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 visibleGamepadActions.filter { gamepadActionSupported(it.id, platform) }.forEach { action ->
-                    val assignedKeyCode = GamepadManager.resolveBindingForAction(
-                        actionId = action.id,
-                        customBindings = selectedBindings
-                    )
                     val isCustomBinding = if (platform.usesPlatformTouchLayouts) uiState.gamepadBindingsByPad[selectedGamepadPadIndex].orEmpty().containsKey(action.id)
                         else selectedBindings.containsKey(action.id)
                     EmulationGamepadBindingRow(
                         title = gamepadActionLabel(action.id, arcade = arcadeInputMode > 0, platform = platform),
-                        value = assignedKeyCode?.let(GamepadManager::keyCodeLabel)
+                        value = GamepadManager.bindingLabel(selectedGamepadPadIndex, action.id, selectedBindings)
                             ?: stringResource(R.string.settings_not_set),
                         autoLabel = if (isCustomBinding || action.defaultKeyCodes.isEmpty()) {
                             null

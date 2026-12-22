@@ -2425,8 +2425,7 @@ private fun PerGameGamepadMappingSection(
     if (showMappingDialog) {
         PerGameGamepadMappingDialog(
             platform = platform,
-            globalBindingsByPad = if (platform.usesPlatformTouchLayouts) com.sbro.emucoreh.core.SegaControlProfiles.resolve(platform,
-                com.sbro.emucoreh.core.SegaControlProfiles.load(context, platform)) else globalBindingsByPad,
+            globalBindingsByPad = if (platform.usesPlatformTouchLayouts) com.sbro.emucoreh.core.SegaControlProfiles.load(context, platform) else globalBindingsByPad,
             bindingsByPad = bindingsByPad,
             onBindingsChange = onBindingsChange,
             onDismiss = { showMappingDialog = false }
@@ -2520,14 +2519,10 @@ internal fun PerGameGamepadMappingDialog(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             gamepadActions.filter { gamepadActionSupported(it.id, platform) }.forEach { action ->
-                val assignedKeyCode = GamepadManager.resolveBindingForAction(
-                    actionId = action.id,
-                    customBindings = selectedBindings
-                )
                 val isOverride = overrides.containsKey(action.id)
                 ManagerGamepadBindingRow(
                     title = gamepadActionLabel(action.id, platform = platform),
-                    value = assignedKeyCode?.let(GamepadManager::keyCodeLabel)
+                    value = GamepadManager.bindingLabel(selectedPadIndex, action.id, selectedBindings)
                         ?: stringResource(R.string.settings_not_set),
                     autoLabel = if (isOverride || action.defaultKeyCodes.isEmpty()) {
                         null

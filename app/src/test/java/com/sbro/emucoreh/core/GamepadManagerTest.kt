@@ -1,6 +1,7 @@
 package com.sbro.emucoreh.core
 
 import android.view.KeyEvent
+import android.view.MotionEvent
 import com.sbro.emucoreh.data.GamepadBindingRules
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -225,5 +226,35 @@ class GamepadManagerTest {
             "right_stick_right",
             GamepadManager.resolveMappedActionIdForKeyCode(KeyEvent.KEYCODE_BUTTON_X, bindings)
         )
+    }
+
+    @Test
+    fun buttonsAndroidDoesNotKnowAreToldApartByTheirScanCode() {
+        val scan = GamepadManager.physicalKeyCode(KeyEvent.KEYCODE_UNKNOWN, 0x2c4)
+        assertEquals(-(0x10000 or 0x2c4), scan)
+        assertEquals("Key #708", GamepadManager.keyCodeLabel(scan))
+        assertEquals(KeyEvent.KEYCODE_BUTTON_A, GamepadManager.physicalKeyCode(KeyEvent.KEYCODE_BUTTON_A, 0x130))
+        assertEquals(KeyEvent.KEYCODE_UNKNOWN, GamepadManager.physicalKeyCode(KeyEvent.KEYCODE_UNKNOWN, 0))
+        val axis = GamepadManager.axisButtonCode(MotionEvent.AXIS_GENERIC_1)
+        assertEquals(listOf(true, false, false), listOf(axis, KeyEvent.KEYCODE_BUTTON_16, scan).map(GamepadManager::isAxisButtonCode))
+        val bindings = mapOf("cross" to scan, GamepadManager.ACTION_FAST_FORWARD to axis)
+        assertEquals("cross", GamepadManager.resolveMappedActionIdForKeyCode(scan, bindings))
+        assertEquals(GamepadManager.ACTION_FAST_FORWARD, GamepadManager.resolveMappedActionIdForKeyCode(axis, bindings))
+    }
+
+    @Test
+    fun anAxisIsAButtonOnlyIfItLeavesItsRest() {
+        assertEquals(listOf(true, true, false, false), listOf(
+            GamepadManager.axisButtonPressed(0f, 1f), GamepadManager.axisButtonPressed(-1f, 0.7f),
+            GamepadManager.axisButtonPressed(0f, 0.6f), GamepadManager.axisButtonPressed(0.9f, 1f)
+        ))
+    }
+
+    @Test
+    fun systemKeysAreNeverBound() {
+        for (key in listOf(KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_HOME, KeyEvent.KEYCODE_POWER, KeyEvent.KEYCODE_VOLUME_UP)) {
+            assertEquals(true, GamepadManager.isReservedSystemKey(key))
+        }
+        assertEquals(false, GamepadManager.isReservedSystemKey(KeyEvent.KEYCODE_BUTTON_MODE))
     }
 }

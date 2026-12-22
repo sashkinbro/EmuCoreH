@@ -424,17 +424,25 @@ open class MainActivity : ComponentActivity() {
 
     @SuppressLint("RestrictedApi", "GestureBackNavigation")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (DcShellHost.handleKeyEvent(event)) return true
+        val fromController = GamepadManager.isGameController(event.device)
+        // The app's own screens know buttons by what is printed on them; the game mapping keeps the raw codes.
+        val uiEvent = if (fromController) event.withStandardKeyCode() else event
+        if (DcShellHost.handleKeyEvent(uiEvent)) return true
         if (KeyboardMouseManager.handleKeyBindingCapture(event)) return true
 
-        if (GamepadManager.isGameController(event.device)) {
+        if (!fromController && GamepadManager.isExtraControllerKey(event)) {
+            if (GamepadManager.handleBindingCapture(event)) return true
+            if (GamepadManager.handleKeyEvent(event)) return true
+        }
+
+        if (fromController) {
             if (GamepadManager.handleBindingCapture(event)) return true
             if (GamepadManager.isEmulationInputEnabled()) {
-                if (GamepadUiInputRouter.handleEmulationOverlayKeyEvent(event)) return true
+                if (GamepadUiInputRouter.handleEmulationOverlayKeyEvent(uiEvent)) return true
                 if (GamepadManager.handleKeyEvent(event)) return true
             } else {
-                if (GamepadUiInputRouter.handleKeyEvent(event)) return true
-                if (GamepadUiInputRouter.shouldMapToPrimaryClick(event)) {
+                if (GamepadUiInputRouter.handleKeyEvent(uiEvent)) return true
+                if (GamepadUiInputRouter.shouldMapToPrimaryClick(uiEvent)) {
                     return super.dispatchKeyEvent(event.withKeyCode(KeyEvent.KEYCODE_DPAD_CENTER))
                 }
             }
@@ -545,6 +553,9 @@ open class MainActivity : ComponentActivity() {
             else -> false
         }
     }
+
+    private fun KeyEvent.withStandardKeyCode(): KeyEvent =
+        GamepadManager.standardKeyCode(this).let { if (it == keyCode) this else withKeyCode(it) }
 
     private fun KeyEvent.withKeyCode(keyCode: Int): KeyEvent {
         return KeyEvent(

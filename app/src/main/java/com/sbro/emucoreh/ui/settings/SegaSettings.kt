@@ -151,7 +151,7 @@ internal fun SegaGlobalGamepadSettings(platform: EmulationPlatform) {
         )
     }
     if (showMapping) PerGameGamepadMappingDialog(platform = platform,
-        globalBindingsByPad = com.sbro.emucoreh.core.SegaControlProfiles.resolve(platform, emptyMap()),
+        globalBindingsByPad = emptyMap(),
         bindingsByPad = overrides,
         onBindingsChange = { updated ->
             overrides = updated

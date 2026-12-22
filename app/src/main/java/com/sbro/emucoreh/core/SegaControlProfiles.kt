@@ -1,34 +1,32 @@
 package com.sbro.emucoreh.core
 
 import android.content.Context
-import com.sbro.emucoreh.data.GamepadBindingRules
+import android.view.KeyEvent
 import org.json.JSONObject
 
 object SegaControlProfiles {
-    fun supports(platform: EmulationPlatform, action: String): Boolean {
-        if (platform.isModel3) return action in setOf("cross", "circle", "square", "triangle", "l1", "r1", "l2", "r2", "l3", "r3", "select", "start", "dpad_up", "dpad_down", "dpad_left", "dpad_right", "quick_save", "quick_load", "fast_forward",
-            "left_stick_up", "left_stick_down", "left_stick_left", "left_stick_right",
-            "right_stick_up", "right_stick_down", "right_stick_left", "right_stick_right", "walk")
-        if (platform.isSaturn) return action in setOf("cross", "circle", "square", "triangle", "l1", "r1", "l2", "r2", "start", "dpad_up", "dpad_down", "dpad_left", "dpad_right", "quick_save", "quick_load", "fast_forward")
-        if (!platform.usesPlatformTouchLayouts) return true
-        if (action in setOf("cross", "circle", "dpad_up", "dpad_down", "dpad_left", "dpad_right", "quick_save", "quick_load", "fast_forward")) return true
-        if (action == "start") return platform != EmulationPlatform.SG_1000
-        return platform in setOf(EmulationPlatform.GENESIS, EmulationPlatform.SEGA_CD, EmulationPlatform.SEGA_32X) &&
-            action in setOf("square", "triangle", "l1", "r1", "select")
+    private val MODEL_3_ACTIONS = setOf("cross", "circle", "square", "triangle", "l1", "r1", "l2", "r2", "l3", "r3", "select", "start", "dpad_up", "dpad_down", "dpad_left", "dpad_right", "quick_save", "quick_load", "fast_forward",
+        "left_stick_up", "left_stick_down", "left_stick_left", "left_stick_right",
+        "right_stick_up", "right_stick_down", "right_stick_left", "right_stick_right", "walk")
+    private val SATURN_ACTIONS = setOf("cross", "circle", "square", "triangle", "l1", "r1", "l2", "r2", "start", "dpad_up", "dpad_down", "dpad_left", "dpad_right", "quick_save", "quick_load", "fast_forward")
+    private val EVERY_SEGA_PAD = setOf("cross", "circle", "dpad_up", "dpad_down", "dpad_left", "dpad_right", "quick_save", "quick_load", "fast_forward")
+    private val SIX_BUTTON_PAD = setOf("square", "triangle", "l1", "r1", "select")
+
+    fun supports(platform: EmulationPlatform, action: String): Boolean = when {
+        platform.isModel3 -> action in MODEL_3_ACTIONS
+        platform.isSaturn -> action in SATURN_ACTIONS
+        !platform.usesPlatformTouchLayouts || action in EVERY_SEGA_PAD -> true
+        action == "start" -> platform != EmulationPlatform.SG_1000
+        else -> action in SIX_BUTTON_PAD &&
+            (platform == EmulationPlatform.GENESIS || platform == EmulationPlatform.SEGA_CD || platform == EmulationPlatform.SEGA_32X)
     }
 
-    /** Independent defaults for every hardware profile, using Android physical button codes. */
-    fun defaults(platform: EmulationPlatform): Map<String, Int> = if (!platform.usesPlatformTouchLayouts) emptyMap() else
-        linkedMapOf("cross" to 96, "circle" to 97, "square" to 99, "triangle" to 100,
-            "l1" to 102, "r1" to 103, "l2" to 104, "r2" to 105, "l3" to 106, "r3" to 107, "select" to 109, "start" to 108,
-            "dpad_up" to 19, "dpad_down" to 20, "dpad_left" to 21, "dpad_right" to 22)
-            .filterKeys { supports(platform, it) }
-
-    fun resolve(platform: EmulationPlatform, overrides: Map<Int, Map<String, Int>>): Map<Int, Map<String, Int>> =
-        GamepadBindingRules.merge((0..3).associateWith { defaults(platform) },
-            overrides.mapValues { (_, bindings) -> bindings.filterKeys { supports(platform, it) } })
-
     private fun preferences(context: Context) = context.applicationContext.getSharedPreferences("sega_gamepad_profiles", Context.MODE_PRIVATE)
+
+    /**
+     * Only what the player has changed. A binding holds the code one pad sends, a default the button it
+     * is printed on, so the defaults stay with [GamepadManager.mappableButtonActions].
+     */
     fun load(context: Context, platform: EmulationPlatform): Map<Int, Map<String, Int>> = runCatching {
         val json = JSONObject(preferences(context).getString(platform.name, "{}") ?: "{}")
         json.keys().asSequence().mapNotNull { index ->
@@ -53,10 +51,11 @@ object SegaControlProfiles {
 }
 
 
-// Android D-pad key codes; merge the hat and processed left stick before emitting releases.
-internal fun segaDpadDirections(leftX: Float, leftY: Float, hatX: Float, hatY: Float): Set<Int> = buildSet {
-    if (leftX < -0.5f || hatX < -0.5f) add(21)
-    if (leftX > 0.5f || hatX > 0.5f) add(22)
-    if (leftY < -0.5f || hatY < -0.5f) add(19)
-    if (leftY > 0.5f || hatY > 0.5f) add(20)
+/** True if the vector points in the direction of [key], one of the d-pad's key codes. */
+internal fun pointsTo(key: Int, x: Float, y: Float): Boolean = when (key) {
+    KeyEvent.KEYCODE_DPAD_LEFT -> x < -0.5f
+    KeyEvent.KEYCODE_DPAD_RIGHT -> x > 0.5f
+    KeyEvent.KEYCODE_DPAD_UP -> y < -0.5f
+    KeyEvent.KEYCODE_DPAD_DOWN -> y > 0.5f
+    else -> false
 }
