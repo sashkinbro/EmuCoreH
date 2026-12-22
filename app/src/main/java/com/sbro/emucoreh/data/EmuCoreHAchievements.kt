@@ -170,53 +170,45 @@ class EmuAchievementRepository(context: Context) {
         val unlockDocuments = runCatching {
             firestore.collection(UNLOCKS).whereEqualTo("uid", uid).get().await().documents
         }.onFailure { if (com.sbro.emucoreh.BuildConfig.DEBUG) Log.w(TAG, "Unable to load achievement unlocks; using local progress", it) }
-            .getOrDefault(emptyList())
-        val unlocks = unlockDocuments.associate { it.getString("achievementId").orEmpty() to it.unlockedAtMs() }
+            .getOrNull()
+        val unlocks = unlockDocuments.orEmpty().associate { it.getString("achievementId").orEmpty() to it.unlockedAtMs() }
         val candidates = EmuCoreHAchievementCatalog.definitions.filter { definition ->
             unlocks[definition.id] == null && snapshot.progressFor(definition) >= definition.target
         }
 
-        val newlyUnlocked = if (candidates.isEmpty()) emptyList() else runCatching { firestore.runTransaction { transaction ->
-            // Firestore transactions require every read to happen before the first write.
-            val unreadUnlocks = candidates.map { definition ->
-                val unlockReference = firestore.collection(UNLOCKS).document("${uid}_${definition.id}")
-                val eventReference = firestore.collection(PUBLIC_PROFILES).document(uid)
-                    .collection(FEED).document("achievement_${definition.id}")
-                AchievementSyncCandidate(
-                    definition = definition,
-                    unlockReference = unlockReference,
-                    unlockExists = transaction.get(unlockReference).exists(),
-                    eventReference = eventReference,
-                    eventExists = transaction.get(eventReference).exists()
-                )
-            }
-            unreadUnlocks.filterNot(AchievementSyncCandidate::unlockExists).map { candidate ->
-                val definition = candidate.definition
-                val progress = snapshot.progressFor(definition)
-                transaction.set(candidate.unlockReference, mapOf(
+        // Missing unlocks are created without reading them first: the read rules look into the document,
+        // so asking for one that does not exist is refused, and the refusal undid the whole sync.
+        val batch = firestore.batch()
+        candidates.forEach { definition ->
+            batch.set(firestore.collection(UNLOCKS).document("${uid}_${definition.id}"), mapOf(
+                "uid" to uid,
+                "achievementId" to definition.id,
+                "unlockedAt" to FieldValue.serverTimestamp(),
+                "progress" to snapshot.progressFor(definition).coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
+                "target" to definition.target.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
+                "catalogVersion" to EmuCoreHAchievementCatalog.VERSION,
+                "sourceGameSerial" to snapshot.lastSerial.orEmpty().take(32),
+                "visibility" to "public"
+            ))
+        }
+        val created = candidates.isNotEmpty() && unlockDocuments != null && runCatching { batch.commit().await() }
+            .onFailure { if (com.sbro.emucoreh.BuildConfig.DEBUG) Log.w(TAG, "Unable to sync achievement unlocks", it) }
+            .isSuccess
+        val newlyUnlocked = if (created) candidates else emptyList()
+        newlyUnlocked.forEach { definition ->
+            // One by one: an event that is already there is refused and must not take the others along.
+            val eventId = "achievement_${definition.id}"
+            val _ = runCatching {
+                firestore.collection(PUBLIC_PROFILES).document(uid).collection(FEED).document(eventId).set(mapOf(
                     "uid" to uid,
+                    "eventId" to eventId,
+                    "type" to "achievement_unlocked",
                     "achievementId" to definition.id,
-                    "unlockedAt" to FieldValue.serverTimestamp(),
-                    "progress" to progress.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
-                    "target" to definition.target.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
-                    "catalogVersion" to EmuCoreHAchievementCatalog.VERSION,
-                    "sourceGameSerial" to snapshot.lastSerial.orEmpty().take(32),
-                    "visibility" to "public"
-                ))
-                if (!candidate.eventExists) {
-                    val eventId = "achievement_${definition.id}"
-                    transaction.set(candidate.eventReference, mapOf(
-                        "uid" to uid,
-                        "eventId" to eventId,
-                        "type" to "achievement_unlocked",
-                        "achievementId" to definition.id,
-                        "visibility" to "public",
-                        "createdAt" to FieldValue.serverTimestamp()
-                    ))
-                }
-                definition
+                    "visibility" to "public",
+                    "createdAt" to FieldValue.serverTimestamp()
+                )).await()
             }
-        }.await() }.onFailure { if (com.sbro.emucoreh.BuildConfig.DEBUG) Log.w(TAG, "Unable to sync achievement unlocks", it) }.getOrDefault(emptyList())
+        }
 
         if (newlyUnlocked.size <= 3) {
             newlyUnlocked.forEach(::notifyUnlocked)
@@ -350,14 +342,6 @@ class EmuAchievementRepository(context: Context) {
         val totalPlayTimeMs: Long,
         val sessions: Long,
         val arcade: Boolean
-    )
-
-    private data class AchievementSyncCandidate(
-        val definition: EmuAchievementDefinition,
-        val unlockReference: com.google.firebase.firestore.DocumentReference,
-        val unlockExists: Boolean,
-        val eventReference: com.google.firebase.firestore.DocumentReference,
-        val eventExists: Boolean
     )
 
     private fun PlayerProfile.toAchievementSnapshot() = AchievementSnapshot(
