@@ -2836,13 +2836,19 @@ private fun OnScreenControls(
     var touchL2Pressed by remember { mutableStateOf(false) }
     var touchR2Pressed by remember { mutableStateOf(false) }
 
+    // References to a local function are equal whatever it has captured, so a button may keep the
+    // first one: made before the settings are read, it would stay silent for the whole game.
+    val currentTouchHaptics by rememberUpdatedState(touchHaptics)
+    val currentTouchHapticsStrength by rememberUpdatedState(touchHapticsStrength)
+    val currentTouchHapticsPreset by rememberUpdatedState(touchHapticsPreset)
+
     fun performTouchHaptic(phase: ButtonPhase) {
-        if (touchHaptics) {
+        if (currentTouchHaptics) {
             AndroidTouchHaptics.playButton(
                 context = context,
                 view = hapticView,
-                strengthPercent = touchHapticsStrength,
-                preset = touchHapticsPreset,
+                strengthPercent = currentTouchHapticsStrength,
+                preset = currentTouchHapticsPreset,
                 phase = phase
             )
         }

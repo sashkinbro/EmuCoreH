@@ -8,6 +8,7 @@ import android.os.Vibrator
 import android.os.VibratorManager
 import android.view.HapticFeedbackConstants
 import android.view.View
+import java.util.concurrent.Executors
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
@@ -51,14 +52,28 @@ object AndroidTouchHaptics {
         preset: Int,
         phase: ButtonPhase
     ) {
-        val vibrator = findVibrator(context)
-        val played = vibrator != null && runCatching {
-            vibrate(vibrator, createButtonEffect(vibrator, strengthPercent, preset, phase))
-        }.isSuccess
-        if (!played) {
-            performViewHaptic(view, phase)
+        // Finding the motor and starting it are calls to a system service: a touch does not wait for them.
+        val appContext = context.applicationContext
+        worker.execute {
+            val vibrator = buttonVibrator ?: findVibrator(appContext)?.also { buttonVibrator = it }
+            val played = vibrator != null && runCatching {
+                val key = (strengthPercent.coerceIn(10, 100) shl 3) or (preset.coerceIn(0, 3) shl 1) or phase.ordinal
+                vibrate(vibrator, buttonEffects.getOrPut(key) {
+                    createButtonEffect(vibrator, strengthPercent, preset, phase)
+                })
+            }.isSuccess
+            if (!played) {
+                view?.post { performViewHaptic(view, phase) }
+            }
         }
     }
+
+    /** One thread, so a release never overtakes its press. The two fields below are used only on it. */
+    private val worker by lazy {
+        Executors.newSingleThreadExecutor { task -> Thread(task, "touch-haptics").apply { isDaemon = true } }
+    }
+    private var buttonVibrator: Vibrator? = null
+    private val buttonEffects = HashMap<Int, VibrationEffect>()
 
     @Suppress("DEPRECATION")
     private fun performViewHaptic(view: View?, phase: ButtonPhase) {

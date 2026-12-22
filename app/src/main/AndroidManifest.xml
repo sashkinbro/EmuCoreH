@@ -69,6 +69,8 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.EmuCoreH"
         tools:ignore="UnusedAttribute">
+        <!-- Lets a computer connected with adb measure the release build. Other apps get nothing. -->
+        <profileable android:shell="true" tools:targetApi="q" />
         <meta-data
             android:name="google_analytics_adid_collection_enabled"
             android:value="false" />
