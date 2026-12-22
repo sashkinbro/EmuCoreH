@@ -81,6 +81,12 @@ class CoreOracleInstrumentedTest {
         try {
             repeat(runs) { run ->
                 val save = File(work, "save-$run").apply { mkdirs() }
+                if (coreId == 3) {
+                    // A set console clock (1993-12-31 23:59:59), as in tools/oracle/host_sat.sh. Without
+                    // it the BIOS stops at the language screen and no game is measured.
+                    File(save, "${game.nameWithoutExtension}.smpc").writeBytes(
+                        byteArrayOf(1, 0x19, 0x93.toByte(), 0x5C, 0x31, 0x23, 0x59, 0x59, 0, 0, 0, 0))
+                }
                 val assets = File(work, "assets-$run").apply { mkdirs() }
                 val checkpoints = JSONArray()
                 val digests = mutableListOf<String>()

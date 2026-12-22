@@ -343,9 +343,16 @@ void SMPC_SetInput(unsigned port, const char* type, uint8* ptr)
 
 void SMPC_LoadNV(Stream* s)
 {
- RTC.Valid = s->get_u8();
- s->read(RTC.raw, sizeof(RTC.raw));
- s->read(SaveMem, sizeof(SaveMem));
+ // EmuCoreH: a missing or short file keeps the clock set by SMPC_Init. Reading it
+ // field by field took RTC.Valid from an uninitialized byte.
+ uint8 nv[1 + sizeof(RTC.raw) + sizeof(SaveMem)];
+
+ if(s->read(nv, sizeof(nv)) != sizeof(nv))
+  return;
+
+ RTC.Valid = (nv[0] != 0);
+ memcpy(RTC.raw, &nv[1], sizeof(RTC.raw));
+ memcpy(SaveMem, &nv[1 + sizeof(RTC.raw)], sizeof(SaveMem));
 }
 
 void SMPC_SaveNV(Stream* s)
