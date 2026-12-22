@@ -64,7 +64,7 @@ EmuCoreH is available on [Google Play](https://play.google.com/store/apps/detail
 - CMake `3.30.5`
 - Rust `1.98.1` and the `aarch64-linux-android` target
 - On Windows, the Rust GNU toolchain and MSYS2 UCRT64 GCC (default path `C:/msys64/ucrt64/bin`)
-- Your own local Firebase configuration when building with the Google Services plugin
+- Your own Firebase configuration in `app/google-services.json` for account, cloud and community features. A debug APK also builds without it; a release build requires it
 
 ### Rust Setup
 

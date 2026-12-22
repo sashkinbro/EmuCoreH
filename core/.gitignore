@@ -15,7 +15,11 @@ cmake-build-*/
 
 # Dependencies from .gitmodules
 core/deps/breakpad/
-core/deps/glslang/
+# glslang is compiled into the core; its tests are not needed
+core/deps/glslang/Test/
+core/deps/glslang/gtests/
+core/deps/glslang/kokoro/
+core/deps/glslang/ndk_test/
 .cache/
 compile_commands.json
 CMakeUserPresets.json

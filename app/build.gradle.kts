@@ -11,6 +11,23 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+// The Firebase configuration is not in git. Only an explicit debug build may go on without it;
+// everything else, including a plain "assemble" or "build", still fails.
+val requestedTasks = gradle.startParameter.taskNames
+if (requestedTasks.any { it.contains("debug", ignoreCase = true) } &&
+    requestedTasks.none { it.contains("release", ignoreCase = true) || it.contains("bundle", ignoreCase = true) }
+) {
+    googleServices {
+        missingGoogleServicesStrategy =
+            com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy.WARN
+    }
+    // The plugin generates this from the configuration; empty means "Google sign-in not configured".
+    if (!file("google-services.json").exists()) {
+        android.buildFeatures.resValues = true
+        android.defaultConfig.resValue("string", "default_web_client_id", "")
+    }
+}
+
 val localProperties = Properties().apply {
     val propertiesFile = rootProject.file("local.properties")
     if (propertiesFile.isFile) {

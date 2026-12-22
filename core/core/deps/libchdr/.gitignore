@@ -1,3 +1,8 @@
 *.o
 *.d
 build/
+# not a build output: the CMake project of zstd
+!deps/zstd-1.5.6/build/
+deps/zstd-1.5.6/build/*
+!deps/zstd-1.5.6/build/LICENSE
+!deps/zstd-1.5.6/build/cmake/
