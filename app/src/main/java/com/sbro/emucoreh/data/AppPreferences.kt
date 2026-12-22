@@ -11,7 +11,11 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStore
+import androidx.datastore.preferences.preferencesDataStoreFile
+import java.io.File
 import com.sbro.emucoreh.core.AudioDefaults
 import com.sbro.emucoreh.core.EmulatorBridge
 import com.sbro.emucoreh.core.KeyboardMouseBindings
@@ -198,7 +202,31 @@ data class OverlayControlLayout(
     val secondaryActionId: String? = null
 )
 
-private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
+private const val SETTINGS_STORE = "settings"
+
+private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
+    name = SETTINGS_STORE,
+    // Without this a file that cannot be read would stop the app at every start.
+    corruptionHandler = ReplaceFileCorruptionHandler { error ->
+        setAsideDamagedSettings(error)
+        emptyPreferences()
+    },
+    // There is nothing to migrate: this is where the store hands out the context, before it reads the file.
+    produceMigrations = { context ->
+        settingsContext = context
+        emptyList()
+    }
+)
+
+/** Keeps the unreadable file next to the new one. */
+private fun setAsideDamagedSettings(error: Throwable) {
+    val context = settingsContext ?: return
+    val file = context.preferencesDataStoreFile(SETTINGS_STORE)
+    val _ = runCatching { file.copyTo(File(file.parentFile, "${file.name}.corrupt"), overwrite = true) }
+    com.sbro.emucoreh.core.CrashLogger.logError("AppPreferences", "The settings file was damaged, default settings are used", error)
+}
+
+@Volatile private var settingsContext: Context? = null
 
 internal enum class CompanionDisplayMode(val storageValue: Int) {
     Dashboard(0), Info(1), Off(2), Gamepad(3), Touchpad(4), Saves(5), Monitor(6), Ambient(7);
