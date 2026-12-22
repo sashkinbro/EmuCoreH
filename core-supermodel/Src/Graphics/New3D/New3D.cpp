@@ -18,13 +18,8 @@
 #include <stdexcept>
 #endif
 
-#ifdef __ANDROID__
 #define MAX_RAM_VERTS 150000
 #define MAX_ROM_VERTS 500000
-#else
-#define MAX_RAM_VERTS 300000
-#define MAX_ROM_VERTS 1500000
-#endif
 
 #define BYTE_TO_FLOAT(B)	((2.0f * (B) + 1.0f) * (float)(1.0/255.0))
 
@@ -57,12 +52,6 @@ CNew3D::CNew3D(const Util::Config::Node &config, const std::string& gameName, Sc
 	m_primType		= GL_TRIANGLES;
 	m_cullingStack.reserve(64);
 
-#ifndef __ANDROID__
-	if (config["QuadRendering"].ValueAs<bool>()) {
-		m_numPolyVerts	= 4;
-		m_primType		= GL_LINES_ADJACENCY;
-	}
-#endif
 }
 
 CNew3D::~CNew3D()
@@ -114,13 +103,6 @@ bool CNew3D::Init(unsigned xOffset, unsigned yOffset, unsigned xRes, unsigned yR
 	if (m_sceneConsumer) return OKAY;
 
 	m_r3dShader.LoadShader();
-#ifndef __ANDROID__
-	if (!m_r3dFrameBuffers)
-		m_r3dFrameBuffers = std::make_unique<R3DFrameBuffers>();
-	if (!m_r3dScrollFog)
-		m_r3dScrollFog = std::make_unique<R3DScrollFog>(m_config);
-	m_r3dFrameBuffers->CreateFBO((int)totalXResParam, (int)totalYResParam);
-#else
 	if (m_new3dAccurate) {
 		if (!m_r3dFrameBuffers)
 			m_r3dFrameBuffers = std::make_unique<R3DFrameBuffers>();
@@ -132,7 +114,6 @@ bool CNew3D::Init(unsigned xOffset, unsigned yOffset, unsigned xRes, unsigned yR
 			m_new3dAccurate = false;
 		}
 	}
-#endif
 
 	glUseProgram(0);
 
@@ -168,11 +149,9 @@ void CNew3D::UploadTextures(unsigned level, unsigned x, unsigned y, unsigned wid
 
 void CNew3D::DrawScrollFog()
 {
-#ifdef __ANDROID__
 	if (!m_new3dAccurate) {
 		return;
 	}
-#endif
 	// this is my best guess at the logic based upon what games are doing
 	//
 	// ocean hunter		- every viewport has scroll fog values set. Must start with lowest priority layers as the higher ones sometimes are garbage
@@ -441,7 +420,6 @@ void CNew3D::RenderFrame(void)
 		std::copy(los.begin(),los.end(),m_losBack->value);
 		return;
 	}
-#ifdef __ANDROID__
 	if (!m_new3dAccurate) {
 		// Android/GLES: basic mesh path (no multi-pass transparency compositing yet).
 		for (int i = 0; i < 4; i++) {
@@ -465,7 +443,6 @@ void CNew3D::RenderFrame(void)
 	RenderViewport(0x800000);
 
 	m_vbo.Bind(true);
-#ifdef __ANDROID__
 	const bool clampRamVerts = m_config["AndroidClampRamVerts"].ValueAsDefault<bool>(true);
 	if (clampRamVerts && m_polyBufferRam.size() > MAX_RAM_VERTS) {
 		if (!m_warnedRamOverflow) {
@@ -474,7 +451,6 @@ void CNew3D::RenderFrame(void)
 		}
 		m_polyBufferRam.resize(MAX_RAM_VERTS);
 	}
-#endif
 	m_vbo.BufferSubData(MAX_ROM_VERTS*sizeof(FVertex), m_polyBufferRam.size()*sizeof(FVertex), m_polyBufferRam.data());
 
 	if (!m_polyBufferRom.empty()) {
@@ -546,7 +522,6 @@ void CNew3D::RenderFrame(void)
 	}
 		return;
 	}
-#endif
 	for (int i = 0; i < 4; i++) {
 		m_nfPairs[i].zNear = -std::numeric_limits<float>::max();
 		m_nfPairs[i].zFar  =  std::numeric_limits<float>::max();
@@ -570,7 +545,6 @@ void CNew3D::RenderFrame(void)
 	DrawScrollFog();								// fog layer if applicable must be drawn here
 	
 	m_vbo.Bind(true);
-#ifdef __ANDROID__
 	{
 		const bool clampRamVerts = m_config["AndroidClampRamVerts"].ValueAsDefault<bool>(true);
 		if (clampRamVerts && m_polyBufferRam.size() > MAX_RAM_VERTS) {
@@ -581,7 +555,6 @@ void CNew3D::RenderFrame(void)
 			m_polyBufferRam.resize(MAX_RAM_VERTS);
 		}
 	}
-#endif
 	m_vbo.BufferSubData(MAX_ROM_VERTS*sizeof(FVertex), m_polyBufferRam.size()*sizeof(FVertex), m_polyBufferRam.data());	// upload all the dynamic data to GPU in one go
 
 	if (!m_polyBufferRom.empty()) {

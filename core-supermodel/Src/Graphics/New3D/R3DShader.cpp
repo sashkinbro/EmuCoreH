@@ -1,8 +1,5 @@
 #include "Util/ReleaseDiagnostics.h"
 #include "R3DShader.h"
-#ifndef __ANDROID__
-#include "R3DShaderQuads.h"
-#endif
 #include "R3DShaderTriangles.h"
 
 // having 2 sets of shaders to maintain is really less than ideal
@@ -66,29 +63,18 @@ void R3DShader::Start()
 bool R3DShader::LoadShader(const char* vertexShader, const char* fragmentShader)
 {
 	bool quads = m_config["QuadRendering"].ValueAs<bool>();
-#ifdef __ANDROID__
 	// GLES 3.0: no geometry shaders / adjacency in the baseline path.
 	quads = false;
-#endif
 
 	const char* vShader = vertexShaderR3D;
 	const char* gShader = "";
 	const char* fShader = fragmentShaderR3D;
 
-#ifdef __ANDROID__
 	if (m_config["AndroidSimpleShader"].ValueAsDefault<bool>(false)) {
 		vShader = vertexShaderR3DSimple;
 		fShader = fragmentShaderR3DSimple;
 	}
-#endif
 
-#ifndef __ANDROID__
-	if (quads) {
-		vShader = vertexShaderR3DQuads;
-		gShader = geometryShaderR3DQuads;
-		fShader = fragmentShaderR3DQuads;
-	}
-#endif
 
 	m_shaderProgram		= glCreateProgram();
 	m_vertexShader		= glCreateShader(GL_VERTEX_SHADER);
@@ -100,15 +86,6 @@ bool R3DShader::LoadShader(const char* vertexShader, const char* fragmentShader)
 	glCompileShader(m_vertexShader);
 	glCompileShader(m_fragmentShader);
 
-#ifndef __ANDROID__
-	if (quads) {
-		m_geoShader = glCreateShader(GL_GEOMETRY_SHADER);
-		glShaderSource(m_geoShader, 1, (const GLchar **)&gShader, NULL);
-		glCompileShader(m_geoShader);
-		glAttachShader(m_shaderProgram, m_geoShader);
-		PrintShaderResult(m_geoShader);
-	}
-#endif
 
 	PrintShaderResult(m_vertexShader);
 	PrintShaderResult(m_fragmentShader);

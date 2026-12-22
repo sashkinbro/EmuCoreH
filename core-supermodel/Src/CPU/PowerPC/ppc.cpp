@@ -40,10 +40,6 @@ typedef unsigned int	UINT;
 // Model 3 context provides read/write handlers
 static class IBus	*Bus = NULL;	// pointer to Model 3 bus object (for access handlers)
 
-#ifdef SUPERMODEL_DEBUGGER
-// Pointer to current PPC debugger (if any)
-static class Debugger::CPPCDebug *PPCDebug = NULL;
-#endif
 
 void ppc603_exception(int exception);
 static void ppc603_check_interrupts(void);
@@ -959,11 +955,7 @@ void ppc_attach_bus(IBus *BusPtr)
 void ppc_set_fast_ram(UINT8 *ramPtr)
 {
 	ppc_saved_fast_ram = ramPtr;
-#ifdef SUPERMODEL_DEBUGGER
-	ppc_fast_ram = (PPCDebug == NULL) ? ramPtr : nullptr;
-#else
 	ppc_fast_ram = ramPtr;
-#endif
 }
 
 void ppc_save_state(CBlockFile *SaveState)
@@ -1157,36 +1149,10 @@ UINT32 ppc_read_sr(unsigned num)
  Debugger Interface
 ******************************************************************************/
 
-#ifdef SUPERMODEL_DEBUGGER
-void ppc_attach_debugger(Debugger::CPPCDebug *PPCDebugPtr)
-{
-	if (PPCDebug != NULL)
-		ppc_detach_debugger();
-	PPCDebug = PPCDebugPtr;
-	ppc_fast_ram = nullptr;
-	Bus = PPCDebug->AttachBus(Bus);
-}
-
-void ppc_detach_debugger()
-{
-	if (PPCDebug == NULL)
-		return;
-	Bus = PPCDebug->DetachBus(); 
-	PPCDebug = NULL;
-	ppc_fast_ram = ppc_saved_fast_ram;
-}
-
-void ppc_break()
-{
-	if (PPCDebug != NULL)
-		PPCDebug->ForceBreak(true);
-}
-#else  // SUPERMODEL_DEBUGGER
 void ppc_break()
 {	
 	//
 }
-#endif // SUPERMODEL_DEBUGGER
 
 void ppc_set_pc(UINT32 pc)
 {

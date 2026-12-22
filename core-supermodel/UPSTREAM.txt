@@ -51,7 +51,14 @@ dedication are recorded in libretro/tests/fixtures/README.md.
 
 Runtime dependencies are Android system EGL/GLESv3/zlib/log/android/m/dl/libc.
 The C++ runtime is linked statically by the Android NDK. No SDL or SDL_net
-library is used by this port. Desktop OSD/network/GLEW sources are excluded.
+library is used by this port.
+
+Removed from the vendored tree because this port is Android-only: Src/Debugger,
+Src/OSD/SDL, Src/OSD/Windows, Src/OSD/Logger.cpp, Src/Graphics/Legacy3D, the
+desktop OpenGL Render2D/Shader/R3DShaderQuads sources, GLEW, ManyMouse, Turbo68K
+(x86 only), Model3GraphicsState.h, and the SUPERMODEL_DEBUGGER and non-Android
+GL branches of the remaining files. The SDL_net based Src/Network board (all but
+StandaloneNetBoard) is kept in the tree but is not compiled.
 
 MiniZip license supplement source:
 https://github.com/madler/zlib/blob/v1.2.8/contrib/minizip/MiniZip64_info.txt

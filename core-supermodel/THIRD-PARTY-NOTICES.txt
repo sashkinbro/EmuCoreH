@@ -46,5 +46,5 @@ and that code is not compiled or used by this library.
 libretro.h: Copyright (C) 2010-2020 The RetroArch team. MIT license, fully
 reproduced at the top of libretro/libretro.h; preserve that notice.
 
-Unused desktop sources retain their individual licenses in the vendored
-source tree, but are not compiled into this Android ARM64 library.
+The SDL/Windows frontends, the console debugger, the desktop OpenGL renderers,
+GLEW, ManyMouse and the x86 Turbo68K core of the upstream tree are not vendored.

@@ -170,40 +170,30 @@ void R3DFrameBuffers::SetFBO(Layer layer)
 	case Layer::trans2:
 	{
 		glBindFramebuffer(GL_FRAMEBUFFER, m_frameBufferID);
-#ifdef __ANDROID__
 		// GLES requires drawBuffers[i] to name attachment i. Select the
 		// texture physically instead of the desktop output-to-attachment remap.
 		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_TEXTURE_2D, 0, 0);
 		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT2, GL_TEXTURE_2D, 0, 0);
 		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_texIDs[(int)layer], 0);
 		GLenum buffers[] = { GL_COLOR_ATTACHMENT0 };
-#else
-		GLenum buffers[] = { GL_COLOR_ATTACHMENT0 + (GLenum)layer };
-#endif
 		glDrawBuffers(countof(buffers), buffers);
 		break;
 	}
 	case Layer::trans12:
 	{
 		glBindFramebuffer(GL_FRAMEBUFFER, m_frameBufferID);
-#ifdef __ANDROID__
 		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT2, GL_TEXTURE_2D, 0, 0);
 		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_texIDs[1], 0);
 		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_TEXTURE_2D, m_texIDs[2], 0);
 		GLenum buffers[] = { GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1 };
-#else
-		GLenum buffers[] = { GL_COLOR_ATTACHMENT1, GL_COLOR_ATTACHMENT2 };
-#endif
 		glDrawBuffers(countof(buffers), buffers);
 		break;
 	}
 	case Layer::all:
 	{
 		glBindFramebuffer(GL_FRAMEBUFFER, m_frameBufferID);
-#ifdef __ANDROID__
 		for (unsigned i = 0; i < 3; ++i)
 			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0 + i, GL_TEXTURE_2D, m_texIDs[i], 0);
-#endif
 		GLenum buffers[] = { GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1, GL_COLOR_ATTACHMENT2 };
 		glDrawBuffers(countof(buffers), buffers);
 		break;
@@ -211,12 +201,8 @@ void R3DFrameBuffers::SetFBO(Layer layer)
 	case Layer::none:
 	{
 		glBindFramebuffer(GL_FRAMEBUFFER, SupermodelFrontendFramebuffer());
-#ifdef __ANDROID__
 		GLenum buffers[] = { static_cast<GLenum>(SupermodelFrontendFramebuffer() ? GL_COLOR_ATTACHMENT0 : GL_BACK) };
 		glDrawBuffers(countof(buffers), buffers);
-#else
-		glDrawBuffer(GL_BACK);
-#endif
 		break;
 	}
 	}
@@ -226,7 +212,6 @@ void R3DFrameBuffers::SetFBO(Layer layer)
 
 void R3DFrameBuffers::AllocShaderBase()
 {
-#ifdef __ANDROID__
 	const char *vertexShader = R"glsl(#version 300 es
 	precision highp float;
 
@@ -258,43 +243,6 @@ void R3DFrameBuffers::AllocShaderBase()
 	}
 
 	)glsl";
-#else
-	const char *vertexShader = R"glsl(
-
-	#version 120
-
-	// inputs
-	attribute vec3 inVertex; 
-	attribute vec2 inTexCoord;
-
-	// outputs
-	varying vec2 fsTexCoord;
-
-	void main(void)
-	{
-		fsTexCoord = inTexCoord;
-		gl_Position = vec4(inVertex,1.0);
-	}
-
-	)glsl";
-
-	const char *fragmentShader = R"glsl(
-
-	#version 120
-
-	uniform sampler2D tex1;			// base tex
-
-	varying vec2 fsTexCoord;
-
-	void main()
-	{
-		vec4 colBase = texture2D( tex1, fsTexCoord);
-		if(colBase.a < 1.0) discard;
-		gl_FragColor = colBase;
-	}
-
-	)glsl";
-#endif
 
 	m_shaderBase.LoadShaders(vertexShader, fragmentShader);
 	m_shaderBase.uniformLoc[0] = m_shaderBase.GetUniformLocation("tex1");
@@ -304,7 +252,6 @@ void R3DFrameBuffers::AllocShaderBase()
 
 void R3DFrameBuffers::AllocShaderTrans()
 {
-#ifdef __ANDROID__
 	const char *vertexShader = R"glsl(#version 300 es
 	precision highp float;
 
@@ -345,53 +292,6 @@ void R3DFrameBuffers::AllocShaderTrans()
 	}
 
 	)glsl";
-#else
-	const char *vertexShader = R"glsl(
-
-	#version 120
-
-	// inputs
-	attribute vec3 inVertex; 
-	attribute vec2 inTexCoord;
-
-	// outputs
-	varying vec2 fsTexCoord;
-
-	void main(void)
-	{
-		fsTexCoord = inTexCoord;
-		gl_Position = vec4(inVertex,1.0);
-	}
-
-	)glsl";
-
-	const char *fragmentShader = R"glsl(
-
-	#version 120
-
-	uniform sampler2D tex1;			// trans layer 1
-	uniform sampler2D tex2;			// trans layer 2
-
-	varying vec2 fsTexCoord;
-
-	void main()
-	{
-		vec4 colTrans1 = texture2D( tex1, fsTexCoord);
-		vec4 colTrans2 = texture2D( tex2, fsTexCoord);
-
-		if(colTrans1.a+colTrans2.a > 0.0) {
-			vec3 col1 = colTrans1.rgb * colTrans1.a;
-			vec3 col2 = colTrans2.rgb * colTrans2.a;
-
-			colTrans1 = vec4((col1+col2) / (colTrans1.a + colTrans2.a), // this is my best guess at the blending between the layers
-							 colTrans1.a+colTrans2.a);
-		}
-		
-		gl_FragColor = colTrans1;
-	}
-
-	)glsl";
-#endif
 
 	m_shaderTrans.LoadShaders(vertexShader, fragmentShader);
 
@@ -404,7 +304,6 @@ void R3DFrameBuffers::AllocShaderTrans()
 
 void R3DFrameBuffers::AllocShaderWipe()
 {
-#ifdef __ANDROID__
 	const char *vertexShader = R"glsl(#version 300 es
 	precision highp float;
 
@@ -441,47 +340,6 @@ void R3DFrameBuffers::AllocShaderWipe()
 	}
 
 	)glsl";
-#else
-	const char *vertexShader = R"glsl(
-
-	#version 120
-
-	// inputs
-	attribute vec3 inVertex; 
-	attribute vec2 inTexCoord;
-
-	// outputs
-	varying vec2 fsTexCoord;
-
-	void main(void)
-	{
-		fsTexCoord = inTexCoord;
-		gl_Position = vec4(inVertex,1.0);
-	}
-
-	)glsl";
-
-	const char *fragmentShader = R"glsl(
-
-	#version 120
-
-	uniform sampler2D texColor;				// base colour layer
-	varying vec2 fsTexCoord;
-
-	void main()
-	{
-		vec4 colBase = texture2D( texColor, fsTexCoord);
-
-		if(colBase.a == 0.0) {
-			discard;						// no colour pixels have been written
-		}
-
-		gl_FragData[0] = vec4(0.0);			// wipe these parts of the alpha buffer
-		gl_FragData[1] = vec4(0.0);			// since they have been overwritten by the next priority layer
-	}
-
-	)glsl";
-#endif
 
 	m_shaderWipe.LoadShaders(vertexShader, fragmentShader);
 

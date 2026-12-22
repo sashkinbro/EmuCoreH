@@ -30,7 +30,6 @@
 
 #include "BlockFile.h"
 #include "Types.h"
-#include "Debugger/CPU/PPCDebug.h"
 
 /******************************************************************************
  Definitions
@@ -372,11 +371,6 @@ extern UINT32 ppc_get_lr(void);
 extern UINT32 ppc_read_spr(unsigned spr);
 extern UINT32 ppc_read_sr(unsigned num);
 
-#ifdef SUPERMODEL_DEBUGGER
-// These have been added to support the Supermodel debugger
-extern void ppc_attach_debugger(class Debugger::CPPCDebug *PPCDebugPtr);
-extern void ppc_detach_debugger();
-#endif  // SUPERMODEL_DEBUGGER
 extern void ppc_break();
 extern void ppc_set_pc(UINT32 pc);
 extern UINT8 ppc_get_cr(unsigned num);

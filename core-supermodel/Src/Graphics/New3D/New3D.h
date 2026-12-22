@@ -29,11 +29,7 @@
 #ifndef INCLUDED_NEW3D_H
 #define INCLUDED_NEW3D_H
 
-#ifdef __ANDROID__
 #include <GLES3/gl3.h>
-#else
-#include <GL/glew.h>
-#endif
 #include "Types.h"
 #include "TextureSheet.h"
 #include "Graphics/IRender3D.h"

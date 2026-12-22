@@ -45,11 +45,6 @@
 	#define FASTCALL
 //#endif
 
-#ifdef SUPERMODEL_DEBUGGER
-namespace Debugger {
-	class CMusashi68KDebug;
-}
-#endif // SUPERMODEL_DEBUGGER
 
 /******************************************************************************
  Definitions 
@@ -77,18 +72,12 @@ public:
 	m68ki_cpu_core	musashiCtx;		// CPU context
 	IBus			*Bus;			// memory handlers
 	int				(*IRQAck)(int);	// IRQ acknowledge callback
-#ifdef SUPERMODEL_DEBUGGER
-	Debugger::CMusashi68KDebug *Debug;        // holds debugger (if attached)
-#endif // SUPERMODEL_DEBUGGER
 
 	SM68KCtx(void)
 	{
 		Bus = NULL;
 		IRQAck = NULL;
 		memset(&musashiCtx, 0, sizeof(musashiCtx));	// very important! garbage in context at reset can cause very strange bugs
-#ifdef SUPERMODEL_DEBUGGER
-		Debug = NULL;
-#endif // SUPERMODEL_DEBUGGER
 	}
 	
 	~SM68KCtx(void)
@@ -262,52 +251,6 @@ extern void M68KGetContext(M68KCtx *Dest);
  */
 extern void M68KSetContext(M68KCtx *Src);
 
-#ifdef SUPERMODEL_DEBUGGER
-#define DBG68K_REG_PC 0
-#define DBG68K_REG_SR 1
-#define DBG68K_REG_SP 2
-#define DBG68K_REG_D0 3
-#define DBG68K_REG_D1 4
-#define DBG68K_REG_D2 5
-#define DBG68K_REG_D3 6
-#define DBG68K_REG_D4 7
-#define DBG68K_REG_D5 8
-#define DBG68K_REG_D6 9
-#define DBG68K_REG_D7 10
-#define DBG68K_REG_A0 11
-#define DBG68K_REG_A1 12
-#define DBG68K_REG_A2 13
-#define DBG68K_REG_A3 14
-#define DBG68K_REG_A4 15
-#define DBG68K_REG_A5 16
-#define DBG68K_REG_A6 17
-#define DBG68K_REG_A7 18
-
-/*
- * M68KGetRegister(ctx, reg):
- *
- * Parameters:
- *		ctx		Musashi 68K context.
- *		reg		Register (use DBG68K_REG_* macros).
- *
- * Returns:
- *		Register value.
- */
-UINT32 M68KGetRegister(SM68KCtx *ctx, unsigned reg);
-
-/*
- * M68KSetRegister(ctx, reg, value):
- *
- * Parameters:
- *		ctx		Musashi 68K context.
- *		reg		Register (use DBG68K_REG_* macros).
- *		value	Vale to write.
- *
- * Returns:
- *		True if successful, false if register does not exist.
- */
-UINT32 M68KSetRegister(SM68KCtx *ctx, unsigned reg, UINT32 val);
-#endif // SUPERMODEL_DEBUGGER
 
 /******************************************************************************
  68K Handlers
@@ -318,9 +261,6 @@ UINT32 M68KSetRegister(SM68KCtx *ctx, unsigned reg, UINT32 val);
 
 extern "C" {
 
-#ifdef SUPERMODEL_DEBUGGER
-extern void M68KDebugCallback();
-#endif // SUPERMODEL_DEBUGGER
 	
 /*
  * M68KIRQCallback(nIRQ):

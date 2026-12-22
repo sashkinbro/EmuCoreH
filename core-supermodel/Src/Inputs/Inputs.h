@@ -102,9 +102,6 @@ public:
   CSwitchInput  *uiDumpInpState;
   CSwitchInput  *uiDumpTimings;
   CSwitchInput  *uiScreenshot;
-#ifdef SUPERMODEL_DEBUGGER
-  CSwitchInput  *uiEnterDebugger;
-#endif
 
   // Common controls between all games
   CSwitchInput  *coin[2];

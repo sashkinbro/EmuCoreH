@@ -27,10 +27,6 @@
 
 void ppc603_exception(int exception)
 {
-#ifdef SUPERMODEL_DEBUGGER
-		if (PPCDebug != NULL)
-			PPCDebug->CPUException(exception);
-#endif
 
 	switch( exception )
 	{
@@ -284,10 +280,6 @@ int ppc_execute(int cycles)
 
 	ppc603_check_interrupts();
 
-#ifdef SUPERMODEL_DEBUGGER
-	if (PPCDebug != NULL)
-		PPCDebug->CPUActive();
-#endif // SUPERMODEL_DEBUGGER
 
 	while( ppc.icount > 0 && __builtin_expect(!ppc.fatalError, 1))
 	{
@@ -305,13 +297,6 @@ int ppc_execute(int cycles)
 		opcode = *ppc.op++;	// Supermodel byte reverses each aligned word (converting them to little endian) so they can be fetched directly
 		ppc.npc = ppc.pc + 4;
 
-#ifdef SUPERMODEL_DEBUGGER
-		if (PPCDebug != NULL)
-		{
-			while (PPCDebug->CPUExecute(ppc.pc, opcode, (PPCDebug->instrCount > 0 ? 1 : 0)))
-				opcode = *ppc.op++;
-		}
-#endif // SUPERMODEL_DEBUGGER
 
 		switch(opcode >> 26)
 		{
@@ -470,10 +455,6 @@ int ppc_execute(int cycles)
 		//ppc603_check_interrupts();
 	}
 
-#ifdef SUPERMODEL_DEBUGGER
-	if (PPCDebug != NULL)
-		PPCDebug->CPUInactive();
-#endif // SUPERMODEL_DEBUGGER
 
 	// Update timebase and decrementer.  Both are updated at same rate as specified by timer_ratio.
 	ppc.timer_frac = ((ppc.tb_base_icount - ppc.icount) % ppc.timer_ratio);

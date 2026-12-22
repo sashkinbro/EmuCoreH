@@ -6,11 +6,7 @@
 
 namespace New3D {
 
-#ifndef __ANDROID__
-#include "Graphics/Shader.h"
-#endif
 
-#ifdef __ANDROID__
 namespace {
 static void LogShaderError(GLuint shader, const char* label)
 {
@@ -88,9 +84,7 @@ static bool CompileShaderProgram(GLuint* programOut, GLuint* vsOut, GLuint* fsOu
 	return true;
 }
 } // namespace
-#endif
 
-#ifdef __ANDROID__
 static const char *vertexShaderFog = R"glsl(#version 300 es
 precision highp float;
 
@@ -148,66 +142,6 @@ void main()
 }
 
 )glsl";
-#else
-static const char *vertexShaderFog = R"glsl(
-
-#version 120
-
-uniform mat4 mvp;
-attribute vec3 inVertex; 
-
-void main(void)
-{
-	gl_Position = mvp * vec4(inVertex,1.0);
-}
-
-)glsl";
-
-static const char *fragmentShaderFog = R"glsl(
-
-#version 120
-
-uniform float	fogAttenuation;
-uniform float	fogAmbient;
-uniform vec4	fogColour;
-uniform vec3	spotFogColor;
-uniform vec4	spotEllipse;
-
-// Spotlight on fog
-float	ellipse;
-vec2	position, size;
-vec3	lSpotFogColor;
-
-// Scroll fog
-float	lfogAttenuation;
-vec3	lFogColor;
-vec4	scrollFog;
-
-void main()
-{
-	// Scroll fog base color
-	lFogColor = fogColour.rgb * fogAmbient;
-
-	// Spotlight on fog (area) 
-	position = spotEllipse.xy;
-	size = spotEllipse.zw;
-	ellipse = length((gl_FragCoord.xy - position) / size);
-	ellipse = ellipse * ellipse;			// decay rate = square of distance from center
-	ellipse = 1.0 - ellipse;				// invert
-	ellipse = max(0.0, ellipse);			// clamp
-
-	// Spotlight on fog (color)
-	lSpotFogColor = mix(spotFogColor * ellipse * fogColour.rgb, vec3(0.0), fogAttenuation);
-
-	// Scroll fog density
-	scrollFog = vec4(lFogColor + lSpotFogColor, fogColour.a);
-
-	// Final Color
-	gl_FragColor = scrollFog;
-}
-
-)glsl";
-#endif
 
 
 R3DScrollFog::R3DScrollFog(const Util::Config::Node &config)
@@ -272,20 +206,7 @@ void R3DScrollFog::DrawScrollFog(float rgba[4], float attenuation, float ambient
 
 void R3DScrollFog::AllocResources()
 {
-#ifdef __ANDROID__
 	bool success = CompileShaderProgram(&m_shaderProgram, &m_vertexShader, &m_fragmentShader, vertexShaderFog, fragmentShaderFog);
-#else
-	bool success =
-		LoadShaderProgram(
-			&m_shaderProgram,
-			&m_vertexShader,
-			&m_fragmentShader,
-			m_config["VertexShaderFog"].ValueAsDefault<std::string>(""),
-			m_config["FragmentShaderFog"].ValueAsDefault<std::string>(""),
-			vertexShaderFog,
-			fragmentShaderFog
-		);
-#endif
 	if (!success) {
 		m_shaderProgram = 0;
 		m_vertexShader = 0;
@@ -308,16 +229,12 @@ void R3DScrollFog::AllocResources()
 void R3DScrollFog::DeallocResources()
 {
 	if (m_shaderProgram) {
-#ifdef __ANDROID__
 		glUseProgram(0);
 		glDetachShader(m_shaderProgram, m_vertexShader);
 		glDetachShader(m_shaderProgram, m_fragmentShader);
 		glDeleteShader(m_vertexShader);
 		glDeleteShader(m_fragmentShader);
 		glDeleteProgram(m_shaderProgram);
-#else
-		DestroyShaderProgram(m_shaderProgram, m_vertexShader, m_fragmentShader);
-#endif
 	}
 
 	m_shaderProgram		= 0;

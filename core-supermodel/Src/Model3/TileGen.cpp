@@ -144,7 +144,6 @@ void CTileGen::EndVBlank(void)
 	//
 }
 
-#ifdef __ANDROID__
 void CTileGen::BeginScanlineFrame()
 {
   if (!Render2D)
@@ -169,7 +168,6 @@ void CTileGen::DrawLine(unsigned line)
   }
   Render2D->DrawScanline(line);
 }
-#endif
 
 void CTileGen::RecomputePalettes(void)
 {
