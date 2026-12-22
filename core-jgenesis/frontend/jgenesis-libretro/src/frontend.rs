@@ -8,6 +8,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::thread::JoinHandle;
+use std::time::{Duration, Instant};
 
 fn bincode_config() -> impl bincode::config::Config {
     bincode::config::standard()
@@ -125,8 +126,15 @@ struct SaveQueue {
     pending: HashMap<PathBuf, Arc<Vec<u8>>>,
     in_flight: Option<(PathBuf, Arc<Vec<u8>>)>,
     last_error: Option<String>,
+    /// When each file was last written, to space out the writes of games that keep changing it.
+    written: HashMap<PathBuf, Instant>,
+    /// Write everything that is pending without waiting for the interval.
+    urgent: bool,
     shutdown: bool,
 }
+
+/// Some games use battery RAM as work RAM and change it every frame; each write costs an fsync.
+const SAVE_INTERVAL: Duration = Duration::from_secs(3);
 
 type SharedSaveQueue = Arc<(Mutex<SaveQueue>, Condvar)>;
 
@@ -139,19 +147,40 @@ fn save_writer_thread(shared: SharedSaveQueue) {
     let (queue, condvar) = &*shared;
     let mut state = lock_queue(queue);
     loop {
-        let Some(path) = state.pending.keys().next().cloned() else {
+        let hurry = state.urgent || state.shutdown;
+        let due = state
+            .pending
+            .keys()
+            .map(|path| {
+                let wait = state.written.get(path).filter(|_| !hurry).map_or(Duration::ZERO, |at| {
+                    SAVE_INTERVAL.saturating_sub(at.elapsed())
+                });
+                (wait, path)
+            })
+            .min()
+            .map(|(wait, path)| (wait, path.clone()));
+        let Some((wait, path)) = due else {
+            state.urgent = false;
             if state.shutdown {
                 return;
             }
             state = condvar.wait(state).unwrap_or_else(|poisoned| poisoned.into_inner());
             continue;
         };
+        if !wait.is_zero() {
+            state = condvar
+                .wait_timeout(state, wait)
+                .unwrap_or_else(|poisoned| poisoned.into_inner())
+                .0;
+            continue;
+        }
         let bytes = state.pending.remove(&path).expect("pending path was just listed");
         state.in_flight = Some((path.clone(), Arc::clone(&bytes)));
         drop(state);
         let result = write_atomic(&path, &bytes);
         state = lock_queue(queue);
         state.in_flight = None;
+        state.written.insert(path, Instant::now());
         if let Err(error) = result {
             crate::diagnostics::report_unrecoverable_error(&error);
             state.last_error = Some(error);
@@ -185,8 +214,16 @@ impl FsSaveWriter {
         self.directory.join(format!("{}.{}", self.base_name, extension))
     }
 
+    /// Writes the queued saves now instead of at the next interval. Does not wait for the disk.
+    pub fn hurry(&self) {
+        let (queue, condvar) = &*self.shared;
+        lock_queue(queue).urgent = true;
+        condvar.notify_all();
+    }
+
     /// Blocks until every queued save is on disk; returns the last background write error, if any.
     pub fn flush(&self) -> Result<(), String> {
+        self.hurry();
         let (queue, condvar) = &*self.shared;
         let mut state = lock_queue(queue);
         while !state.pending.is_empty() || state.in_flight.is_some() {
@@ -263,6 +300,33 @@ mod tests {
         writer.flush().unwrap();
         assert_eq!(std::fs::read(directory.join("battery.sav")).unwrap(), [4, 5]);
         assert!(!directory.join("battery.sav.tmp").exists());
+        std::fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[test]
+    fn a_save_that_keeps_changing_is_written_at_intervals_and_on_demand() {
+        let directory =
+            std::env::temp_dir().join(format!("jgenesis-save-interval-{}", std::process::id()));
+        let path = directory.join("battery.sav");
+        let wait_for = |bytes: &[u8]| {
+            let start = Instant::now();
+            while std::fs::read(&path).ok().as_deref() != Some(bytes) {
+                assert!(start.elapsed() < Duration::from_secs(2), "{bytes:?} was not written");
+                std::thread::sleep(Duration::from_millis(5));
+            }
+        };
+        let mut writer = FsSaveWriter::new(directory.clone(), "battery".into());
+        writer.persist_bytes("sav", &[1]).unwrap();
+        wait_for(&[1]);
+        writer.persist_bytes("sav", &[2]).unwrap();
+        std::thread::sleep(Duration::from_millis(300));
+        assert_eq!(std::fs::read(&path).unwrap(), [1]);
+        assert_eq!(writer.load_bytes("sav").unwrap(), [2]);
+        writer.hurry();
+        wait_for(&[2]);
+        writer.persist_bytes("sav", &[3]).unwrap();
+        drop(writer);
+        assert_eq!(std::fs::read(&path).unwrap(), [3]);
         std::fs::remove_dir_all(directory).unwrap();
     }
 }

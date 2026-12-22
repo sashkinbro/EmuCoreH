@@ -64,6 +64,13 @@ pub fn set_jit_enabled(enabled: bool) {
     ENABLED.store(enabled, Ordering::Relaxed);
 }
 
+/// Frees the compiled code (up to 16 MiB). Call only while no SH-2 is running, e.g. after a game
+/// was closed; a CPU that is created or resumed later compiles again.
+pub fn release_jit_code() {
+    #[cfg(any(test, feature = "jit-arm64"))]
+    arena::pool::pool_release();
+}
+
 #[inline(always)]
 pub(crate) fn jit_enabled() -> bool {
     ENABLED.load(Ordering::Relaxed)

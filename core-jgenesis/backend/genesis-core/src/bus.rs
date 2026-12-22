@@ -473,6 +473,10 @@ impl GenesisBus {
         self.sega_cd.is_some() || self.cartridge().is_some_and(Cartridge::is_ram_persistent)
     }
 
+    pub fn no_32x_work_pending(&self) -> bool {
+        self.pending_32x_mclk.0 == 0 && self.pwm_buffer.events.is_empty()
+    }
+
     pub fn get_and_clear_persistent_ram_dirty(&mut self) -> bool {
         let mut dirty = self.sega_cd.as_mut().is_some_and(SegaCd::take_backup_ram_dirty);
 

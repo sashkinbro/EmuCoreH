@@ -174,6 +174,22 @@ struct Core {
     bios_region: Option<GenesisRegion>,
 }
 
+impl Core {
+    fn queue_saves(&mut self) -> Result<(), String> {
+        match &mut self.emulator {
+            Emulator::Genesis(emulator) => emulator.persist_save_files(&mut self.save_writer),
+            Emulator::SmsGg(emulator) => emulator.persist_save_files(&mut self.save_writer),
+        }
+    }
+
+    fn persist_saves(&mut self) {
+        if let Err(error) = self.queue_saves() {
+            diagnostics::report_unrecoverable_error(&error);
+        }
+        self.save_writer.hurry();
+    }
+}
+
 enum Inputs {
     Genesis(GenesisInputs),
     SmsGg(SmsGgInputs),
@@ -208,10 +224,7 @@ impl<Inputs> InputPoller<Inputs> for FrameInputPoller<'_, Inputs> {
 
 impl Drop for Core {
     fn drop(&mut self) {
-        let result = match &mut self.emulator {
-            Emulator::Genesis(emulator) => emulator.persist_save_files(&mut self.save_writer),
-            Emulator::SmsGg(emulator) => emulator.persist_save_files(&mut self.save_writer),
-        };
+        let result = self.queue_saves();
         if let Err(error) = result.and_then(|()| self.save_writer.flush()) {
             set_boot_error(format!("Unable to flush battery saves: {error}"));
         }
@@ -792,6 +805,31 @@ fn current_av_info() -> retro_system_av_info {
     )
 }
 
+/// A panic must not leave an `extern "C"` function: that aborts the whole app. The machine it
+/// happened in is dropped (which still writes the battery save) and the frontend gets the reason.
+fn guarded<T>(fallback: T, stop_frontend: bool, body: impl FnOnce() -> T) -> T {
+    let payload = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(body)) {
+        Ok(value) => return value,
+        Err(payload) => payload,
+    };
+    let reason = payload
+        .downcast_ref::<String>()
+        .map(String::as_str)
+        .or_else(|| payload.downcast_ref::<&str>().copied())
+        .unwrap_or("unknown reason");
+    let message = format!("Internal emulator error: {reason}");
+    let core = lock(core_slot()).take();
+    let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || drop(core)));
+    set_fatal_boot_error(message);
+    let frontend = lock(environment()).frontend;
+    if stop_frontend && let Some(callback) = frontend {
+        unsafe {
+            callback(RETRO_ENVIRONMENT_SHUTDOWN, std::ptr::null_mut());
+        }
+    }
+    fallback
+}
+
 #[unsafe(no_mangle)]
 pub extern "C" fn retro_api_version() -> u32 {
     RETRO_API_VERSION
@@ -850,6 +888,10 @@ pub extern "C" fn retro_init() {
 
 #[unsafe(no_mangle)]
 pub extern "C" fn retro_deinit() {
+    guarded((), false, deinit_inner);
+}
+
+fn deinit_inner() {
     #[cfg(feature = "jit-runtime")]
     jgenesis_common::jit::reset();
     *lock(core_slot()) = None;
@@ -900,6 +942,10 @@ pub extern "C" fn retro_load_game_special(
 
 #[unsafe(no_mangle)]
 pub extern "C" fn retro_load_game(info: *const retro_game_info) -> bool {
+    guarded(false, false, || load_game_inner(info))
+}
+
+fn load_game_inner(info: *const retro_game_info) -> bool {
     clear_boot_error();
     #[cfg(feature = "jit-runtime")]
     jgenesis_common::jit::reset();
@@ -936,9 +982,14 @@ pub extern "C" fn retro_load_game(info: *const retro_game_info) -> bool {
 
 #[unsafe(no_mangle)]
 pub extern "C" fn retro_unload_game() {
+    guarded((), false, unload_game_inner);
+}
+
+fn unload_game_inner() {
     #[cfg(feature = "jit-runtime")]
     jgenesis_common::jit::reset();
     *lock(core_slot()) = None;
+    s32x_core::release_sh2_jit_code();
     #[cfg(feature = "pgo-generate")]
     write_pgo_profile();
 }
@@ -955,6 +1006,10 @@ fn write_pgo_profile() {
 
 #[unsafe(no_mangle)]
 pub extern "C" fn retro_reset() {
+    guarded((), true, reset_inner);
+}
+
+fn reset_inner() {
     #[cfg(feature = "jit-runtime")]
     jgenesis_common::jit::invalidate();
     let core = core_slot();
@@ -966,6 +1021,10 @@ pub extern "C" fn retro_reset() {
 
 #[unsafe(no_mangle)]
 pub extern "C" fn retro_run() {
+    guarded((), true, run_inner);
+}
+
+fn run_inner() {
     #[cfg(feature = "jit-runtime")]
     jgenesis_common::jit::set_enabled(options::jit_backend_native());
     let options_changed = options::changed();
@@ -1080,6 +1139,10 @@ pub extern "C" fn retro_run() {
 
 #[unsafe(no_mangle)]
 pub extern "C" fn retro_serialize_size() -> usize {
+    guarded(0, true, serialize_size_inner)
+}
+
+fn serialize_size_inner() -> usize {
     let core = core_slot();
     let mut guard = lock(core);
     let Some(core) = guard.as_mut() else {
@@ -1096,6 +1159,10 @@ pub extern "C" fn retro_serialize_size() -> usize {
 
 #[unsafe(no_mangle)]
 pub extern "C" fn retro_serialize(data: *mut c_void, size: usize) -> bool {
+    guarded(false, true, || serialize_inner(data, size))
+}
+
+fn serialize_inner(data: *mut c_void, size: usize) -> bool {
     if data.is_null() {
         return false;
     }
@@ -1119,6 +1186,10 @@ pub extern "C" fn retro_serialize(data: *mut c_void, size: usize) -> bool {
 
 #[unsafe(no_mangle)]
 pub extern "C" fn retro_unserialize(data: *const c_void, size: usize) -> bool {
+    guarded(false, true, || unserialize_inner(data, size))
+}
+
+fn unserialize_inner(data: *const c_void, size: usize) -> bool {
     #[cfg(feature = "jit-runtime")]
     jgenesis_common::jit::invalidate();
     if data.is_null() || size == 0 {
@@ -1138,6 +1209,10 @@ pub extern "C" fn retro_set_controller_port_device(_port: u32, _device: u32) {}
 
 #[unsafe(no_mangle)]
 pub extern "C" fn retro_cheat_reset() {
+    guarded((), true, cheat_reset_inner);
+}
+
+fn cheat_reset_inner() {
     if let Some(core) = lock(core_slot()).as_mut() {
         core.cheats.clear();
         core.apply_cheats();
@@ -1146,6 +1221,10 @@ pub extern "C" fn retro_cheat_reset() {
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn retro_cheat_set(index: u32, enabled: bool, code: *const c_char) {
+    guarded((), true, || unsafe { cheat_set_inner(index, enabled, code) });
+}
+
+unsafe fn cheat_set_inner(index: u32, enabled: bool, code: *const c_char) {
     if code.is_null() {
         return;
     }
@@ -1153,6 +1232,16 @@ pub unsafe extern "C" fn retro_cheat_set(index: u32, enabled: bool, code: *const
     if let Some(core) = lock(core_slot()).as_mut() {
         core.set_cheat(index, enabled, &code);
     }
+}
+
+/// The app calls this when it goes to the background, where Android may kill it without notice.
+#[unsafe(no_mangle)]
+pub extern "C" fn emucoreh_flush_saves() {
+    guarded((), false, || {
+        if let Some(core) = lock(core_slot()).as_mut() {
+            core.persist_saves();
+        }
+    });
 }
 
 #[unsafe(no_mangle)]

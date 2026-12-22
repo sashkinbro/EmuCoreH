@@ -782,3 +782,10 @@ fn sega_cd_keeps_the_region_of_its_only_bios_when_options_reload() {
     drop(core);
     std::fs::remove_dir_all(directory).unwrap();
 }
+
+#[test]
+fn a_panic_is_reported_instead_of_leaving_the_exported_function() {
+    assert_eq!(guarded(7, false, || 5), 5);
+    let reported = guarded(false, false, || panic!("broken opcode {}", 42));
+    assert!(!reported);
+}

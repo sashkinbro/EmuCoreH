@@ -407,6 +407,12 @@ pub(crate) mod pool {
             }
         }
 
+        pub(crate) fn pool_release() {
+            POOL.with_borrow_mut(|p| *p = SharedPool::default());
+            POOL_GEN.set(POOL_GEN.get().wrapping_add(1));
+            POOL_ENTER.set(0);
+        }
+
         pub(crate) fn pool_lookup(pc: u32, hash: u64, ops: &[Uop]) -> Option<(usize, PoolMeta)> {
             let meta = pool_meta();
             let entry = POOL.with_borrow(|p| cache_hit(&p.code_cache, pc, hash, ops))?;
@@ -469,6 +475,16 @@ pub(crate) mod pool {
             }
         }
 
+        pub(crate) fn pool_release() {
+            let Some(pool) = POOL.get() else {
+                return;
+            };
+            let mut p = pool.lock().unwrap_or_else(|e| e.into_inner());
+            *p = SharedPool::default();
+            POOL_GEN.fetch_add(1, Ordering::AcqRel);
+            POOL_ENTER.store(0, Ordering::Release);
+        }
+
         pub(crate) fn pool_lookup(pc: u32, hash: u64, ops: &[Uop]) -> Option<(usize, PoolMeta)> {
             let pool = POOL.get()?;
             let guard = pool.lock().unwrap_or_else(|e| e.into_inner());
@@ -520,5 +536,5 @@ pub(crate) mod pool {
         }
     }
 
-    pub(crate) use imp::{pool_compile_or_get, pool_lookup, pool_meta};
+    pub(crate) use imp::{pool_compile_or_get, pool_lookup, pool_meta, pool_release};
 }

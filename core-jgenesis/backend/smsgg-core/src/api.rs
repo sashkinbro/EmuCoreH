@@ -131,7 +131,7 @@ impl SmsGgEmulator {
     /// # Errors
     /// Propagates save writer errors.
     pub fn persist_save_files<S: SaveWriter>(&mut self, save_writer: &mut S) -> Result<(), S::Err> {
-        if self.memory.cartridge_has_battery() {
+        if self.memory.cartridge_has_battery() && self.memory.cartridge_ram_dirty() {
             save_writer.persist_bytes("sav", self.memory.cartridge_ram())?;
             self.memory.clear_cartridge_ram_dirty();
         }

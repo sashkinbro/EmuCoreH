@@ -270,8 +270,9 @@ impl SegaCdBus {
             0x600000..=0x6FFFFF => {
                 // RAM cartridge data
                 if self.ram_cartridge_writes_enabled {
-                    self.ram_cartridge[((address & 0x3FFFF) >> 1) as usize] = value;
-                    self.backup_ram_dirty = true;
+                    let byte = &mut self.ram_cartridge[((address & 0x3FFFF) >> 1) as usize];
+                    self.backup_ram_dirty |= *byte != value;
+                    *byte = value;
                 }
             }
             0x700000..=0x7FFFFF => {
@@ -769,8 +770,9 @@ impl SegaCdBus {
                 // Canonically located at $E0000-$E3FFF, mirrored up to $EFFFF
                 if WORD || address.bit(0) {
                     let backup_ram_addr = (address & 0x3FFF) >> 1;
-                    self.backup_ram[backup_ram_addr as usize] = value as u8;
-                    self.backup_ram_dirty = true;
+                    let byte = &mut self.backup_ram[backup_ram_addr as usize];
+                    self.backup_ram_dirty |= *byte != value as u8;
+                    *byte = value as u8;
                 }
             }
             0xF0000..=0xF7FFF => {

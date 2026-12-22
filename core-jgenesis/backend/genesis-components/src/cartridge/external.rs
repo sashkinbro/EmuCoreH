@@ -146,11 +146,17 @@ impl Ram {
         self.map_address(address).map(|address| self.ram[address as usize])
     }
 
+    /// Some games rewrite the same bytes all the time: that is no reason to write the file.
+    fn store(&mut self, address: u32, value: u8) {
+        let byte = &mut self.ram[address as usize];
+        self.dirty |= *byte != value;
+        *byte = value;
+    }
+
     fn write_byte(&mut self, address: u32, value: u8) {
         match self.map_address(address) {
             Some(address) => {
-                self.ram[address as usize] = value;
-                self.dirty = true;
+                self.store(address, value);
             }
             None => {
                 log::debug!("Write to invalid address: {address:06X} {value:02X}");
@@ -175,12 +181,10 @@ impl Ram {
 
         let [msb, lsb] = value.to_be_bytes();
         if let Some(msb_address) = msb_address {
-            self.ram[msb_address as usize] = msb;
-            self.dirty = true;
+            self.store(msb_address, msb);
         }
         if let Some(lsb_address) = lsb_address {
-            self.ram[lsb_address as usize] = lsb;
-            self.dirty = true;
+            self.store(lsb_address, lsb);
         }
 
         if msb_address.is_none() && lsb_address.is_none() {

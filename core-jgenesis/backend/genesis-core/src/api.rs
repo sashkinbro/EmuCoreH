@@ -773,6 +773,8 @@ impl EmulatorTrait for GenesisEmulator {
     }
 
     fn to_save_state(&self) -> Self::SaveState {
+        // Batched 32X time and PWM events are not part of a state; every frame ends with them flushed.
+        debug_assert!(self.bus.no_32x_work_pending());
         self.partial_clone()
     }
 

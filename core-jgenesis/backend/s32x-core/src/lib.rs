@@ -7,6 +7,7 @@ mod registers;
 mod vdp;
 
 pub use bootrom::BootRoms;
+pub use sh2_emu::release_jit_code as release_sh2_jit_code;
 pub use sh2_emu::set_jit_enabled as set_sh2_jit;
 pub use sh2_emu::set_predecode_enabled as set_sh2_predecode;
 
