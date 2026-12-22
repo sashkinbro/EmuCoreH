@@ -49,6 +49,25 @@ void main() {
 }
 )";
 
+// Scales the backdrop up; the dither hides steps in its smooth gradients.
+inline constexpr const char* kBlitFragmentShader = R"(#version 300 es
+precision highp float;
+
+in vec2 v_uv;
+uniform sampler2D u_texture;
+out vec4 o_color;
+
+float hash21(vec2 p) {
+    p = fract(mod(p, 64.0) * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+}
+
+void main() {
+    o_color = vec4(texture(u_texture, v_uv).rgb + (hash21(gl_FragCoord.xy) - 0.5) / 255.0, 1.0);
+}
+)";
+
 // Dreamcast BIOS Luminous Atmospheric Backdrop + Floating Refractive Glass Orbs
 inline constexpr const char* kDcBgFragmentShader = R"(#version 300 es
 precision highp float;

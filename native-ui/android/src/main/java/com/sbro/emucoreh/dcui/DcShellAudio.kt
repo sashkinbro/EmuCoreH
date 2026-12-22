@@ -5,9 +5,11 @@ import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
 import android.media.SoundPool
+import android.os.SystemClock
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
 import kotlin.math.PI
 import kotlin.math.exp
@@ -48,18 +50,34 @@ object DcShellAudio {
             syncAmbientPlayback()
         }
 
+    @Volatile
     private var initialized = false
+    private var loading = false
+    @Volatile
     private var pool: SoundPool? = null
     private val soundIds = IntArray(7)
     private val readyIds = HashSet<Int>()
 
-    private var ambientThread: Thread? = null
-    @Volatile
-    private var ambientStopRequested = false
+    /** The running pad's own stop flag; null while none plays. */
+    private var ambientStop: AtomicBoolean? = null
 
+    private const val BOOT_SOUND_LATE_MS = 500L
+    private var bootSoundWantedAtMs = 0L
+
+    /** Makes and loads the sounds on a thread of its own: the first time that takes longer than many frames. */
     fun initialize(context: Context) {
         synchronized(lock) {
-            if (initialized) return
+            if (initialized || loading) return
+            loading = true
+        }
+        val _ = thread(isDaemon = true, name = "DcShellSounds") {
+            val _ = runCatching { load(context.applicationContext) }
+            synchronized(lock) { loading = false }
+        }
+    }
+
+    private fun load(context: Context) {
+        run {
             val sfxDir = File(context.cacheDir, "dcui_sfx_v1").apply { mkdirs() }
             val attrs = AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_GAME)
@@ -71,9 +89,14 @@ object DcShellAudio {
                 .build()
             sp.setOnLoadCompleteListener { _, sampleId, status ->
                 if (status == 0) {
-                    synchronized(lock) {
+                    val playBootSound = synchronized(lock) {
                         readyIds.add(sampleId)
+                        val wanted = sampleId == soundIds[SFX_BOOT_INTRO] &&
+                            SystemClock.uptimeMillis() - bootSoundWantedAtMs < BOOT_SOUND_LATE_MS
+                        if (wanted) bootSoundWantedAtMs = 0L
+                        wanted
                     }
+                    if (playBootSound && hostVisible) playSfx(SFX_BOOT_INTRO)
                 }
             }
             pool = sp
@@ -94,7 +117,8 @@ object DcShellAudio {
                     val _ = runCatching { writeWav(wavFile, gen()) }
                 }
                 if (wavFile.isFile) {
-                    soundIds[index] = sp.load(wavFile.absolutePath, 1)
+                    // Under the lock: the listener compares the id it gets with this one.
+                    synchronized(lock) { soundIds[index] = sp.load(wavFile.absolutePath, 1) }
                 }
             }
             initialized = true
@@ -106,11 +130,14 @@ object DcShellAudio {
     fun playSfx(kind: Int) {
         if (!keyToneEnabled) return
         if (kind !in soundIds.indices) return
-        val sp = pool ?: return
+        val sp = pool
         val id = soundIds[kind]
-        if (id == 0) return
-        val isReady = synchronized(lock) { readyIds.contains(id) }
-        if (!isReady) return
+        val isReady = synchronized(lock) {
+            val ready = sp != null && id != 0 && readyIds.contains(id)
+            if (!ready && kind == SFX_BOOT_INTRO) bootSoundWantedAtMs = SystemClock.uptimeMillis()
+            ready
+        }
+        if (!isReady || sp == null) return
         val vol = when (kind) {
             SFX_MOVE -> 0.42f
             SFX_CONFIRM -> 0.52f
@@ -154,28 +181,22 @@ object DcShellAudio {
 
     private fun startAmbientThread() {
         synchronized(lock) {
-            if (ambientThread?.isAlive == true) return
-            ambientStopRequested = false
-            ambientThread = thread(start = true, isDaemon = true, name = "DcAmbientSpace") {
-                runAmbientLoop()
-            }
+            if (ambientStop != null) return
+            val stop = AtomicBoolean(false)
+            ambientStop = stop
+            val _ = thread(isDaemon = true, name = "DcAmbientSpace") { runAmbientLoop(stop) }
         }
     }
 
+    /** Only asks: the callers are on the main thread, and the pad may sit in a write for a while. */
     private fun stopAmbientThread() {
-        ambientStopRequested = true
-        val t = synchronized(lock) { ambientThread }
-        if (t != null && t !== Thread.currentThread()) {
-            val _ = runCatching { t.join(250) }
-        }
         synchronized(lock) {
-            if (ambientThread === t) {
-                ambientThread = null
-            }
+            ambientStop?.set(true)
+            ambientStop = null
         }
     }
 
-    private fun runAmbientLoop() {
+    private fun runAmbientLoop(stop: AtomicBoolean) {
         val minBuf = AudioTrack.getMinBufferSize(
             SAMPLE_RATE,
             AudioFormat.CHANNEL_OUT_MONO,
@@ -210,7 +231,7 @@ object DcShellAudio {
 
         try {
             track.play()
-            while (!ambientStopRequested) {
+            while (!stop.get()) {
                 for (i in chunk.indices) {
                     val t = sampleIdx.toDouble() / SAMPLE_RATE.toDouble()
                     val lfo1 = 0.68 + 0.32 * sin(2.0 * PI * 0.09 * t)

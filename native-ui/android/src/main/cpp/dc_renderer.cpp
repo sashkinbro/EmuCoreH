@@ -23,6 +23,8 @@ namespace {
 
 constexpr size_t kMaxTextCache = 320;
 constexpr size_t kMaxImageCache = 64;
+constexpr size_t kVboVertices = 24576;
+constexpr int kBackdropHeight = 720;
 
 std::string MakeTextCacheKey(
     const std::string& text,
@@ -61,7 +63,8 @@ bool DcRenderer::Init() {
     glGenBuffers(1, &vbo_);
     glBindVertexArray(vao_);
     glBindBuffer(GL_ARRAY_BUFFER, vbo_);
-    glBufferData(GL_ARRAY_BUFFER, 4096 * sizeof(Vertex), nullptr, GL_STREAM_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, kVboVertices * sizeof(Vertex), nullptr, GL_STREAM_DRAW);
+    vbo_used_ = 0;
     glEnableVertexAttribArray(0);
     glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), reinterpret_cast<void*>(0));
     glEnableVertexAttribArray(1);
@@ -101,6 +104,7 @@ bool DcRenderer::Init() {
     overlay_fade_t_ = 1.0f;
     exiting_shell_ = false;
     exit_t_ = 0.0f;
+    fling_target_ = 0;
     gl_ready_ = true;
     LOGI("Dreamcast BIOS GLES3 renderer initialized");
     return true;
@@ -117,6 +121,15 @@ void DcRenderer::Shutdown() {
         glDeleteTextures(1, &white_tex_);
         white_tex_ = 0;
     }
+    if (bg_fbo_) {
+        glDeleteFramebuffers(1, &bg_fbo_);
+        bg_fbo_ = 0;
+    }
+    if (bg_tex_) {
+        glDeleteTextures(1, &bg_tex_);
+        bg_tex_ = 0;
+    }
+    bg_w_ = bg_h_ = 0;
     if (vbo_) {
         glDeleteBuffers(1, &vbo_);
         vbo_ = 0;
@@ -145,6 +158,7 @@ void DcRenderer::Shutdown() {
     delProg(prog_panel_);
     delProg(prog_icon_);
     delProg(prog_scan_);
+    delProg(prog_blit_);
     gl_ready_ = false;
 }
 
@@ -199,10 +213,13 @@ bool DcRenderer::CompileShaders() {
     prog_icon_ = CompileProgram(kRectVertexShader, kDcIconFragmentShader);
     prog_scan_ = CompileProgram(kFullQuadVertexShader, kDcScanlineFragmentShader);
 
-    if (!prog_quad_ || !prog_bg_ || !prog_swirl_ || !prog_panel_ || !prog_icon_ || !prog_scan_) {
+    prog_blit_ = CompileProgram(kFullQuadVertexShader, kBlitFragmentShader);
+
+    if (!prog_blit_ || !prog_quad_ || !prog_bg_ || !prog_swirl_ || !prog_panel_ || !prog_icon_ || !prog_scan_) {
         return false;
     }
 
+    blit_u_texture_ = glGetUniformLocation(prog_blit_, "u_texture");
     quad_u_screen_ = glGetUniformLocation(prog_quad_, "u_screen");
     quad_u_texture_ = glGetUniformLocation(prog_quad_, "u_texture");
 
@@ -355,7 +372,8 @@ void DcRenderer::NotifyImageDecoded(
     int height,
     std::vector<uint8_t> rgba) {
     std::lock_guard<std::mutex> lock(decoded_mutex_);
-    if (pending_decoded_.size() >= 48) {
+    // More than the cache can hold: only then may one be lost, its entry is long evicted.
+    if (pending_decoded_.size() >= kMaxImageCache * 2) {
         pending_decoded_.pop_front();
     }
     pending_decoded_.push_back(PendingDecodedImage{path, width, height, std::move(rgba)});
@@ -561,9 +579,15 @@ void DcRenderer::FlushQuadBatch() {
     glBindTexture(GL_TEXTURE_2D, batch_tex_);
     glBindVertexArray(vao_);
     glBindBuffer(GL_ARRAY_BUFFER, vbo_);
-    const size_t byteSize = batch_verts_.size() * sizeof(Vertex);
-    glBufferSubData(GL_ARRAY_BUFFER, 0, static_cast<GLsizeiptr>(byteSize), batch_verts_.data());
-    glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(batch_verts_.size()));
+    // Each batch goes after the last one: writing over data the GPU has yet to draw makes the driver wait.
+    if (vbo_used_ + batch_verts_.size() > kVboVertices) {
+        glBufferData(GL_ARRAY_BUFFER, kVboVertices * sizeof(Vertex), nullptr, GL_STREAM_DRAW);
+        vbo_used_ = 0;
+    }
+    glBufferSubData(GL_ARRAY_BUFFER, static_cast<GLintptr>(vbo_used_ * sizeof(Vertex)),
+                    static_cast<GLsizeiptr>(batch_verts_.size() * sizeof(Vertex)), batch_verts_.data());
+    glDrawArrays(GL_TRIANGLES, static_cast<GLint>(vbo_used_), static_cast<GLsizei>(batch_verts_.size()));
+    vbo_used_ += batch_verts_.size();
     batch_verts_.clear();
 }
 
@@ -817,6 +841,61 @@ RgbaColor DcRenderer::SecondaryTextColor(float alpha) const {
     return {0.72f, 0.82f, 0.94f, alpha};
 }
 
+// Returns false when the backdrop has to be drawn straight to the screen.
+bool DcRenderer::PrepareBackdropTarget() {
+    if (view_height_ <= kBackdropHeight) return false;
+    const int h = kBackdropHeight;
+    const int w = std::max(1, static_cast<int>(static_cast<int64_t>(view_width_) * h / view_height_));
+    if (!bg_fbo_) glGenFramebuffers(1, &bg_fbo_);
+    if (!bg_tex_ || w != bg_w_ || h != bg_h_) {
+        if (bg_tex_) glDeleteTextures(1, &bg_tex_);
+        glGenTextures(1, &bg_tex_);
+        glBindTexture(GL_TEXTURE_2D, bg_tex_);
+        glTexStorage2D(GL_TEXTURE_2D, 1, GL_RGBA8, w, h);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        bg_w_ = w;
+        bg_h_ = h;
+    }
+    glBindFramebuffer(GL_FRAMEBUFFER, bg_fbo_);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, bg_tex_, 0);
+    if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        return false;
+    }
+    const GLenum attachment = GL_COLOR_ATTACHMENT0;
+    glInvalidateFramebuffer(GL_FRAMEBUFFER, 1, &attachment);
+    glViewport(0, 0, w, h);
+    return true;
+}
+
+float* DcRenderer::ScrollTargetForDrag(int target) {
+    switch (target) {
+        case 1: return &game_scroll_target_y_;
+        case 2: return &settings_scroll_target_y_;
+        case 3: return &tab_scroll_target_x_;
+        case 5: return &vmu_files_scroll_y_;
+        default: return nullptr;
+    }
+}
+
+void DcRenderer::UpdateFling(float dt) {
+    float* target = ScrollTargetForDrag(fling_target_);
+    if (!target || overlay_ != OVERLAY_NONE || launching_ || exiting_shell_) {
+        fling_target_ = 0;
+        return;
+    }
+    // The list clamps its position while it is drawn, so an end of the list needs no check here.
+    *target += fling_velocity_ * dt;
+    if (fling_target_ == 1) game_scroll_y_ = *target;
+    else if (fling_target_ == 2) settings_scroll_y_ = *target;
+    else if (fling_target_ == 3) tab_scroll_x_ = *target;
+    fling_velocity_ *= std::exp(-dt * 3.4f);
+    if (std::fabs(fling_velocity_) < 14.0f) fling_target_ = 0;
+}
+
 bool DcRenderer::Draw() {
     if (!gl_ready_) return false;
     UpdateViewport();
@@ -893,6 +972,7 @@ bool DcRenderer::Draw() {
     game_scroll_y_ += (game_scroll_target_y_ - game_scroll_y_) * scrollLerp;
     tab_scroll_x_ += (tab_scroll_target_x_ - tab_scroll_x_) * scrollLerp;
     settings_scroll_y_ += (settings_scroll_target_y_ - settings_scroll_y_) * scrollLerp;
+    if (fling_target_ != 0) UpdateFling(dt);
 
     if (boot_active_) {
         if (!boot_sfx_played_ && boot_t_ > 0.01f) {
@@ -907,6 +987,11 @@ bool DcRenderer::Draw() {
         }
     }
 
+    if (touch_guide_pending_ && !boot_active_ && !launching_ && overlay_ == OVERLAY_NONE) {
+        touch_guide_pending_ = false;
+        overlay_ = OVERLAY_TOUCH_GUIDE;
+    }
+
     if (launching_) {
         launch_t_ += dt * 2.15f;
         if (launch_t_ >= 1.0f && !launch_dispatched_) {
@@ -917,19 +1002,20 @@ bool DcRenderer::Draw() {
                 HostNotifyGameLaunch(launch_path_);
             }
         }
-        if (launch_t_ > 2.5f) {
+        // Only for a game that never opens (about 3 s); cleared early, the menu came back under a slow start.
+        if (launch_t_ > 6.5f) {
             launching_ = false;
         }
     }
 
     // Clear full letterbox surface black, then render inside active aspect viewport
     glDisable(GL_DEPTH_TEST);
-    glViewport(0, 0, surface_width_, surface_height_);
-    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
-    glClear(GL_COLOR_BUFFER_BIT);
-
-    glViewport(view_x_, view_y_, view_width_, view_height_);
-    glEnable(GL_BLEND);
+    const auto clearScreen = [this] {
+        glViewport(0, 0, surface_width_, surface_height_);
+        glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+        glClear(GL_COLOR_BUFFER_BIT);
+        glViewport(view_x_, view_y_, view_width_, view_height_);
+    };
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
     // 1. Background shader + 6 floating translucent Dreamcast crystal spheres
@@ -973,6 +1059,10 @@ bool DcRenderer::Draw() {
             sx5, sy5, r5, 1.0f / std::max(1.0f, r5),
         };
 
+        // The small target goes first: leaving a started screen for it costs a tile-based GPU a round trip.
+        const bool scaled = PrepareBackdropTarget();
+        if (!scaled) clearScreen();
+        glDisable(GL_BLEND);
         glUseProgram(prog_bg_);
         glUniform2f(bg_u_screen_, w, h);
         glUniform1i(bg_u_theme_, settings_.theme);
@@ -980,6 +1070,16 @@ bool DcRenderer::Draw() {
         glUniform4fv(bg_u_spheres_, 6, spheres);
         glBindVertexArray(fs_vao_);
         glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+        if (scaled) {
+            glBindFramebuffer(GL_FRAMEBUFFER, 0);
+            clearScreen();
+            glUseProgram(prog_blit_);
+            glUniform1i(blit_u_texture_, 0);
+            glActiveTexture(GL_TEXTURE0);
+            glBindTexture(GL_TEXTURE_2D, bg_tex_);
+            glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+        }
+        glEnable(GL_BLEND);
     }
 
     hit_targets_.clear();
@@ -1054,6 +1154,7 @@ bool DcRenderer::Draw() {
         overlay_fade_t_ < 0.995f ||
         pendingImages ||
         hasActiveFades ||
+        fling_target_ != 0 ||
         std::fabs(game_scroll_y_ - game_scroll_target_y_) > 0.25f ||
         std::fabs(tab_scroll_x_ - tab_scroll_target_x_) > 0.25f ||
         std::fabs(settings_scroll_y_ - settings_scroll_target_y_) > 0.25f ||
@@ -1236,8 +1337,20 @@ void DcRenderer::RebuildDisplayTabs(bool forceSelectRecentIfPresent) {
     ClampSelectionIndices();
 }
 
+void DcRenderer::SelectRecentTab() {
+    tab_index_ = 0;
+    game_index_ = 0;
+    game_scroll_y_ = 0.0f;
+    game_scroll_target_y_ = 0.0f;
+    tab_scroll_x_ = 0.0f;
+    tab_scroll_target_x_ = 0.0f;
+}
+
 void DcRenderer::SwitchScreen(int nextScreen) {
     if (nextScreen == screen_) return;
+    restore_tab_ = -1;
+    const int fromScreen = screen_;
+    fling_target_ = 0;
     if (settings_.motionMode == 3) {
         prev_screen_ = -1;
         screen_ = nextScreen;
@@ -1249,15 +1362,9 @@ void DcRenderer::SwitchScreen(int nextScreen) {
     }
     static_idle_frames_ = 0;
 
-    if (nextScreen == SCREEN_GAMES) {
-        if (has_recent_tab_) {
-            tab_index_ = 0;
-            game_index_ = 0;
-            game_scroll_y_ = 0.0f;
-            game_scroll_target_y_ = 0.0f;
-            tab_scroll_x_ = 0.0f;
-            tab_scroll_target_x_ = 0.0f;
-        }
+    // Coming back from a game's saves keeps that game selected.
+    if (nextScreen == SCREEN_GAMES && fromScreen == SCREEN_MAIN_MENU && has_recent_tab_) {
+        SelectRecentTab();
     }
     ClampSelectionIndices();
 }
@@ -1276,7 +1383,7 @@ int DcRenderer::ActiveTabAbsGameIndex(int rowIdx) const {
 
 std::vector<int> DcRenderer::FilteredSaveIndices() const {
     std::vector<int> out;
-    if (file_tab_ != 1 || file_filter_game_path_.empty()) {
+    if (file_tab_ != 1 || file_filter_game_paths_.empty()) {
         out.reserve(saves_.size());
         for (int i = 0; i < static_cast<int>(saves_.size()); ++i) {
             out.push_back(i);
@@ -1284,7 +1391,9 @@ std::vector<int> DcRenderer::FilteredSaveIndices() const {
         return out;
     }
     for (int i = 0; i < static_cast<int>(saves_.size()); ++i) {
-        if (saves_[i].gamePath == file_filter_game_path_) {
+        const bool sameDisc = std::find(file_filter_game_paths_.begin(), file_filter_game_paths_.end(),
+                                        saves_[i].gamePath) != file_filter_game_paths_.end();
+        if (sameDisc || (!file_filter_serial_.empty() && saves_[i].serial == file_filter_serial_)) {
             out.push_back(i);
         }
     }
@@ -1388,7 +1497,15 @@ void DcRenderer::SetConsoleTabs(std::vector<ConsoleTabInfo> tabs) {
 void DcRenderer::SetGames(std::vector<GameEntry> games) {
     const bool hadRecent = has_recent_tab_;
     games_ = std::move(games);
-    RebuildDisplayTabs(!hadRecent);
+    if (restore_tab_ >= 0 && !games_.empty()) {
+        RebuildDisplayTabs(false);
+        tab_index_ = restore_tab_;
+        game_index_ = restore_game_;
+        restore_tab_ = -1;
+        ClampSelectionIndices();
+    } else {
+        RebuildDisplayTabs(!hadRecent || (follow_recent_ && screen_ == SCREEN_GAMES));
+    }
     static_idle_frames_ = 0;
 }
 
@@ -1415,10 +1532,15 @@ void DcRenderer::SetVmuCards(std::vector<VmuCardEntry> cards) {
 }
 
 void DcRenderer::SetVmuFiles(int cardIndex, std::vector<VmuFileEntry> files) {
-    if (cardIndex == vmu_card_index_ || loaded_vmu_card_index_ < 0 || vmu_cards_.empty()) {
+    if (cardIndex == vmu_card_index_ || loaded_vmu_card_index_ == -1 || vmu_cards_.empty()) {
         loaded_vmu_card_index_ = cardIndex;
         for (const auto& f : files) {
-            if (!f.iconPath.empty()) {
+            if (f.iconPath.empty()) continue;
+            // Only a changed icon is read again: every reload made all of them blink.
+            const std::string version = f.fileName + '|' + f.dateStr + '|' + f.description + '|' + std::to_string(f.blocks);
+            std::string& known = vmu_icon_versions_[f.iconPath];
+            if (known != version) {
+                known = version;
                 dirty_image_paths_.insert(f.iconPath);
             }
         }
@@ -1450,9 +1572,7 @@ void DcRenderer::SetSystemStatus(const SystemStatus& status) {
 
 void DcRenderer::SetTouchMode(bool active, bool showTutorial) {
     touch_mode_active_ = active;
-    if (showTutorial && overlay_ == OVERLAY_NONE && !boot_active_) {
-        overlay_ = OVERLAY_TOUCH_GUIDE;
-    }
+    if (showTutorial) touch_guide_pending_ = true; // shown once the intro is over
     static_idle_frames_ = 0;
 }
 
@@ -1475,16 +1595,13 @@ void DcRenderer::TriggerTransition(int kind) {
     exit_t_ = 0.0f;
     static_idle_frames_ = 0;
 
-    if (kind == 1 || settings_.bootAnimMode == 2) {
+    // 0 = app opened, 1 = a game was closed, 2 = back from another screen of the app
+    follow_recent_ = (kind == 1);
+    if (kind != 0 || settings_.bootAnimMode == 2) {
         boot_active_ = false;
         screen_fade_t_ = 1.0f;
-        if (screen_ == SCREEN_GAMES && has_recent_tab_) {
-            tab_index_ = 0;
-            game_index_ = 0;
-            game_scroll_y_ = 0.0f;
-            game_scroll_target_y_ = 0.0f;
-            tab_scroll_x_ = 0.0f;
-            tab_scroll_target_x_ = 0.0f;
+        if (kind != 2 && screen_ == SCREEN_GAMES && has_recent_tab_) {
+            SelectRecentTab();
         }
     } else {
         boot_active_ = true;
@@ -1514,6 +1631,8 @@ void DcRenderer::SetState(
     file_tab_ = std::clamp(fileTab, 0, 2);
     vmu_card_index_ = std::max(0, vmuCardIndex);
     save_slot_index_ = std::max(0, saveIndex);
+    restore_tab_ = games_.empty() ? tab_index_ : -1;
+    restore_game_ = game_index_;
     ClampSelectionIndices();
     static_idle_frames_ = 0;
 }

@@ -25,11 +25,11 @@ object DcShellNative {
 
     external fun nativeKey(key: Int)
 
-    external fun nativeTouchDown(normX: Float, normY: Float)
+    external fun nativeTouchDown(normX: Float, normY: Float, timeMs: Long)
 
-    external fun nativeTouchMove(normX: Float, normY: Float)
+    external fun nativeTouchMove(normX: Float, normY: Float, timeMs: Long)
 
-    external fun nativeTouchUp(normX: Float, normY: Float)
+    external fun nativeTouchUp(normX: Float, normY: Float, timeMs: Long)
 
     external fun nativeTouchCancel()
 
@@ -56,6 +56,7 @@ object DcShellNative {
         platformLabels: Array<String>,
         saveCounts: IntArray,
         latestSaveSlots: IntArray,
+        latestSavePaths: Array<String>,
         discCounts: IntArray,
         discLabelsPacked: Array<String>,
         discPathsPacked: Array<String>,

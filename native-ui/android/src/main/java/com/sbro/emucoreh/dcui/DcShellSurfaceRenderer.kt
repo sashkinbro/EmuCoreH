@@ -34,6 +34,8 @@ class DcShellSurfaceRenderer(
             lastFrameStartMs = SystemClock.elapsedRealtime()
             if (!initialized) {
                 Log.e(TAG, "Dreamcast native UI failed to initialize")
+                // Back to the ordinary library rather than a black screen.
+                DcShellHost.onExitRequested()
             } else {
                 onReady?.invoke()
                 if (lastWidth > 0 && lastHeight > 0) {

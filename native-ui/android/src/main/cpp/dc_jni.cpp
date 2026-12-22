@@ -209,23 +209,31 @@ void HostNotifySaveLaunch(const std::string& gamePath, int slot) {
     env->DeleteLocalRef(jpath);
 }
 
-void HostNotifyDeleteSave(int saveIndex) {
+void HostNotifyDeleteSave(const std::string& savePath) {
     JNIEnv* env = GetEnv();
     if (!env || !g_host_cls || !g_on_delete_save) return;
-    env->CallStaticVoidMethod(g_host_cls, g_on_delete_save, static_cast<jint>(saveIndex));
+    jstring jpath = Utf8ToJstring(env, savePath);
+    env->CallStaticVoidMethod(g_host_cls, g_on_delete_save, jpath);
+    env->DeleteLocalRef(jpath);
 }
 
-void HostNotifyVmuAction(int action, int cardIndex, int fileIndex) {
+void HostNotifyVmuAction(int action, int cardIndex, const std::string& cardFile, const std::string& fileName) {
     JNIEnv* env = GetEnv();
     if (!env || !g_host_cls || !g_on_vmu_action) return;
+    jstring jcard = Utf8ToJstring(env, cardFile);
+    jstring jfile = Utf8ToJstring(env, fileName);
     env->CallStaticVoidMethod(g_host_cls, g_on_vmu_action,
-                              static_cast<jint>(action), static_cast<jint>(cardIndex), static_cast<jint>(fileIndex));
+                              static_cast<jint>(action), static_cast<jint>(cardIndex), jcard, jfile);
+    env->DeleteLocalRef(jcard);
+    env->DeleteLocalRef(jfile);
 }
 
-void HostNotifyOpenGameSettings(int gameIndex) {
+void HostNotifyOpenGameSettings(const std::string& gamePath) {
     JNIEnv* env = GetEnv();
     if (!env || !g_host_cls || !g_on_open_game_settings) return;
-    env->CallStaticVoidMethod(g_host_cls, g_on_open_game_settings, static_cast<jint>(gameIndex));
+    jstring jpath = Utf8ToJstring(env, gamePath);
+    env->CallStaticVoidMethod(g_host_cls, g_on_open_game_settings, jpath);
+    env->DeleteLocalRef(jpath);
 }
 
 void HostNotifySettingsChanged(const int32_t* values, int count) {
@@ -339,9 +347,9 @@ JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void* /*reserved*/) {
     if (g_host_cls) {
         g_on_game_launch = env->GetStaticMethodID(g_host_cls, "onGameLaunch", "(Ljava/lang/String;)V");
         g_on_save_launch = env->GetStaticMethodID(g_host_cls, "onSaveLaunch", "(Ljava/lang/String;I)V");
-        g_on_delete_save = env->GetStaticMethodID(g_host_cls, "onDeleteSave", "(I)V");
-        g_on_vmu_action = env->GetStaticMethodID(g_host_cls, "onVmuAction", "(III)V");
-        g_on_open_game_settings = env->GetStaticMethodID(g_host_cls, "onOpenGameSettings", "(I)V");
+        g_on_delete_save = env->GetStaticMethodID(g_host_cls, "onDeleteSave", "(Ljava/lang/String;)V");
+        g_on_vmu_action = env->GetStaticMethodID(g_host_cls, "onVmuAction", "(IILjava/lang/String;Ljava/lang/String;)V");
+        g_on_open_game_settings = env->GetStaticMethodID(g_host_cls, "onOpenGameSettings", "(Ljava/lang/String;)V");
         g_on_settings_changed = env->GetStaticMethodID(g_host_cls, "onSettingsChanged", "([I)V");
         g_on_exit_requested = env->GetStaticMethodID(g_host_cls, "onExitRequested", "()V");
     }
@@ -403,20 +411,20 @@ Java_com_sbro_emucoreh_dcui_DcShellNative_nativeKey(JNIEnv* /*env*/, jobject /*t
 
 JNIEXPORT void JNICALL
 Java_com_sbro_emucoreh_dcui_DcShellNative_nativeTouchDown(
-    JNIEnv* /*env*/, jobject /*thiz*/, jfloat normX, jfloat normY) {
-    if (g_renderer) g_renderer->OnTouchDown(normX, normY);
+    JNIEnv* /*env*/, jobject /*thiz*/, jfloat normX, jfloat normY, jlong timeMs) {
+    if (g_renderer) g_renderer->OnTouchDown(normX, normY, timeMs);
 }
 
 JNIEXPORT void JNICALL
 Java_com_sbro_emucoreh_dcui_DcShellNative_nativeTouchMove(
-    JNIEnv* /*env*/, jobject /*thiz*/, jfloat normX, jfloat normY) {
-    if (g_renderer) g_renderer->OnTouchMove(normX, normY);
+    JNIEnv* /*env*/, jobject /*thiz*/, jfloat normX, jfloat normY, jlong timeMs) {
+    if (g_renderer) g_renderer->OnTouchMove(normX, normY, timeMs);
 }
 
 JNIEXPORT void JNICALL
 Java_com_sbro_emucoreh_dcui_DcShellNative_nativeTouchUp(
-    JNIEnv* /*env*/, jobject /*thiz*/, jfloat normX, jfloat normY) {
-    if (g_renderer) g_renderer->OnTouchUp(normX, normY);
+    JNIEnv* /*env*/, jobject /*thiz*/, jfloat normX, jfloat normY, jlong timeMs) {
+    if (g_renderer) g_renderer->OnTouchUp(normX, normY, timeMs);
 }
 
 JNIEXPORT void JNICALL
@@ -484,6 +492,7 @@ Java_com_sbro_emucoreh_dcui_DcShellNative_nativeSetGames(
     jobjectArray platformLabels,
     jintArray saveCounts,
     jintArray latestSaveSlots,
+    jobjectArray latestSavePaths,
     jintArray discCounts,
     jobjectArray discLabelsPacked,
     jobjectArray discPathsPacked,
@@ -497,6 +506,7 @@ Java_com_sbro_emucoreh_dcui_DcShellNative_nativeSetGames(
     auto dt = ReadStringArray(env, dates);
     auto pids = ReadStringArray(env, platformIds);
     auto plbls = ReadStringArray(env, platformLabels);
+    auto lp = ReadStringArray(env, latestSavePaths);
     auto dl = ReadStringArray(env, discLabelsPacked);
     auto dp = ReadStringArray(env, discPathsPacked);
     auto sc = ReadIntArray(env, saveCounts);
@@ -519,6 +529,7 @@ Java_com_sbro_emucoreh_dcui_DcShellNative_nativeSetGames(
         if (i < plbls.size()) g.platformLabel = plbls[i];
         if (i < sc.size()) g.saveCount = sc[i];
         if (i < ls.size()) g.latestSaveSlot = ls[i];
+        g.latestSavePath = (i < lp.size() && !lp[i].empty()) ? lp[i] : g.path;
         if (i < dc.size()) g.discCount = std::max(1, dc[i]);
         if (i < rr.size()) g.recentRank = rr[i];
         if (i < dl.size() && !dl[i].empty()) g.discLabels = SplitLines(dl[i]);

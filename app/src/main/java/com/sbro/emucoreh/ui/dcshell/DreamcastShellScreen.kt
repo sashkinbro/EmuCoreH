@@ -8,6 +8,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.net.ConnectivityManager
@@ -20,22 +22,29 @@ import android.os.StatFs
 import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -45,12 +54,15 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.sbro.emucoreh.BuildConfig
 import com.sbro.emucoreh.R
+import com.sbro.emucoreh.TvActivity
 import com.sbro.emucoreh.core.DreamcastBios
 import com.sbro.emucoreh.core.EmulatorStorage
 import com.sbro.emucoreh.core.SaturnBios
 import com.sbro.emucoreh.core.Sega32XBios
+import com.sbro.emucoreh.core.ScreenOrientation
 import com.sbro.emucoreh.core.SegaCdBios
 import com.sbro.emucoreh.core.UiSoundManager
+import com.sbro.emucoreh.data.AppPreferences
 import com.sbro.emucoreh.data.CoverArtRepository
 import com.sbro.emucoreh.data.CustomGameCoverRepository
 import com.sbro.emucoreh.data.GameItem
@@ -68,6 +80,7 @@ import com.sbro.emucoreh.dcui.DcShellHost
 import com.sbro.emucoreh.dcui.DcShellNative
 import com.sbro.emucoreh.dcui.DcShellSurfaceRenderer
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -89,11 +102,8 @@ private class DcGlSurfaceView(context: Context) : GLSurfaceView(context) {
         super.onSizeChanged(w, h, oldw, oldh)
         if (w > 0 && h > 0 && (w != oldw || h != oldh)) {
             holder.setSizeFromLayout()
-            post {
-                requestLayout()
-                queueEvent { DcShellNative.nativeResize(w, h) }
-                requestRender()
-            }
+            // The renderer learns the new size with the new surface, never before it.
+            post { requestLayout() }
         }
     }
 }
@@ -109,6 +119,7 @@ private data class DcResolvedGame(
     val platformLabel: String,
     val saveCount: Int,
     val latestSaveSlot: Int,
+    val latestSavePath: String,
     val discCount: Int,
     val discLabelsPacked: String,
     val discPathsPacked: String,
@@ -135,6 +146,15 @@ private data class DcSystemSnapshot(
     val biosTotalCount: Int = 5,
 )
 
+private const val TRANSITION_FIRST = 0
+private const val TRANSITION_FROM_GAME = 1
+private const val TRANSITION_FROM_SCREEN = 2
+
+private const val STATUS_REFRESH_DELAY_MS = 200L
+
+/** Longest wait for the display to turn; a split screen or a fixed display never does. */
+private const val ROTATION_WAIT_MS = 900L
+
 private object DcShellSessionCache {
     @Volatile
     var lastSaves: List<DcResolvedSave> = emptyList()
@@ -149,7 +169,11 @@ private object DcShellSessionCache {
     var hasLoadedVmus: Boolean = false
 
     @Volatile
-    var returnedFromGame: Boolean = false
+    var lastGames: List<DcResolvedGame> = emptyList()
+
+    /** What the shell comes back from, see nativeTriggerTransition. */
+    @Volatile
+    var returnKind: Int = TRANSITION_FIRST
 
     @Volatile
     var lastSystemSnapshot: DcSystemSnapshot = DcSystemSnapshot()
@@ -384,7 +408,7 @@ private fun readSystemSnapshot(context: Context): DcSystemSnapshot {
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
         val net = cm?.activeNetwork
         val caps = if (net != null) cm.getNetworkCapabilities(net) else null
-        caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+        caps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
     }.getOrDefault(false)
 
     val btEnabled = runCatching {
@@ -475,6 +499,7 @@ private fun pushGamesToNative(games: List<DcResolvedGame>) {
         platformLabels = games.map { it.platformLabel }.toTypedArray(),
         saveCounts = games.map { it.saveCount }.toIntArray(),
         latestSaveSlots = games.map { it.latestSaveSlot }.toIntArray(),
+        latestSavePaths = games.map { it.latestSavePath }.toTypedArray(),
         discCounts = games.map { it.discCount }.toIntArray(),
         discLabelsPacked = games.map { it.discLabelsPacked }.toTypedArray(),
         discPathsPacked = games.map { it.discPathsPacked }.toTypedArray(),
@@ -570,8 +595,8 @@ private fun inferSavePlatformLabel(
 
 /**
  * Full-screen native GLES 3.0 Sega Dreamcast BIOS shell replacing EmuCoreH's 3D shelf carousel.
+ * It is a console screen, so it lies on its side unless the user fixed another orientation.
  */
-@SuppressLint("ClickableViewAccessibility")
 @Composable
 fun DreamcastShellScreen(
     games: List<GameItem>,
@@ -583,6 +608,67 @@ fun DreamcastShellScreen(
     onManageGame: (GameItem) -> Unit,
     onExitShell: () -> Unit,
     modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val activity = context as? Activity
+    val preferences = remember(context) { AppPreferences(context) }
+    val orientationLock by preferences.orientationLock.collectAsState(initial = null)
+    val landscapeNow = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    var shown by remember { mutableStateOf(false) }
+
+    val lock = orientationLock
+    if (lock != null) {
+        val turns = lock == AppPreferences.ORIENTATION_LOCK_AUTO && activity !is TvActivity
+        if (turns) {
+            DisposableEffect(activity) {
+                ScreenOrientation.request(
+                    activity,
+                    ScreenOrientation.Owner.SHELL,
+                    ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                )
+                onDispose {
+                    // A game comes back here: without this the display would turn twice in between.
+                    if (DcShellSessionCache.returnKind != TRANSITION_FROM_GAME) {
+                        ScreenOrientation.release(activity, ScreenOrientation.Owner.SHELL)
+                    }
+                }
+            }
+        }
+        LaunchedEffect(turns, landscapeNow) {
+            if (turns && !landscapeNow) delay(ROTATION_WAIT_MS)
+            shown = true
+        }
+    }
+
+    if (shown) {
+        DreamcastShellContent(
+            games = games,
+            recentGames = recentGames,
+            isLoadingGames = isLoadingGames,
+            isCoverArtDisabled = isCoverArtDisabled,
+            onGamePathSelected = onGamePathSelected,
+            onSaveSelected = onSaveSelected,
+            onManageGame = onManageGame,
+            onExitShell = onExitShell,
+            modifier = modifier,
+        )
+    } else {
+        Box(modifier.background(Color.Black))
+    }
+}
+
+@SuppressLint("ClickableViewAccessibility")
+@Composable
+private fun DreamcastShellContent(
+    games: List<GameItem>,
+    recentGames: List<GameItem>,
+    isLoadingGames: Boolean,
+    isCoverArtDisabled: Boolean,
+    onGamePathSelected: (String) -> Unit,
+    onSaveSelected: (gamePath: String, slot: Int) -> Unit,
+    onManageGame: (GameItem) -> Unit,
+    onExitShell: () -> Unit,
+    modifier: Modifier,
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -630,15 +716,21 @@ fun DreamcastShellScreen(
         val resolved = withContext(Dispatchers.IO) {
             val raw = runCatching { saveRepo.listEntries() }.getOrDefault(emptyList())
             val firstPass = runCatching { saveRepo.enrichGlobalEntries(raw) }.getOrDefault(raw)
-            val byPath = games.associateBy { it.path }
+            val byPath = HashMap<String, GameItem>(games.size * 2)
+            games.forEach { game ->
+                byPath[game.path] = game
+                game.discs.forEach { disc -> byPath.putIfAbsent(disc.path, game) }
+            }
             val bySerial = games.mapNotNull { g -> normalizeSerialKey(g.serial)?.let { it to g } }.toMap()
 
             firstPass.map { entry ->
                 val match = entry.gamePath?.let { byPath[it] }
                     ?: normalizeSerialKey(entry.serial)?.let { bySerial[it] }
-                val base = if (match != null && (entry.gamePath.isNullOrBlank() || entry.coverArtPath.isNullOrBlank())) {
+                // A game that was moved is found by its serial; its old path would not start.
+                val gamePath = entry.gamePath?.takeIf { match == null || it in byPath } ?: match?.path
+                val base = if (match != null && (gamePath != entry.gamePath || entry.coverArtPath.isNullOrBlank())) {
                     entry.copy(
-                        gamePath = entry.gamePath ?: match.path,
+                        gamePath = gamePath,
                         gameTitle = entry.gameTitle.ifBlank { match.title },
                         coverArtPath = match.coverArtPath ?: entry.coverArtPath,
                     )
@@ -668,7 +760,7 @@ fun DreamcastShellScreen(
     val currentSaves = rememberUpdatedState(saveStates)
 
     val resolvedGames by produceState<List<DcResolvedGame>>(
-        initialValue = emptyList(),
+        initialValue = DcShellSessionCache.lastGames,
         games,
         recentGames,
         saveStates,
@@ -676,7 +768,9 @@ fun DreamcastShellScreen(
         localeTag,
         context,
     ) {
-        value = withContext(Dispatchers.IO) {
+        // Before the library is read there is nothing to resolve: the last known list stays.
+        if (games.isEmpty() && currentLoadingGames.value) return@produceState
+        val resolved = withContext(Dispatchers.IO) {
             val coverSettings = coverArtRepo.displayCoverSettingsAsync()
             val customIndex = customCoverRepo.customCoverIndex()
             val recentRankByPath = HashMap<String, Int>(recentGames.size)
@@ -719,7 +813,7 @@ fun DreamcastShellScreen(
                     discPaths.forEach { dp -> addAll(savesByGamePath[dp].orEmpty()) }
                     normalizeSerialKey(game.serial)?.let { ser -> addAll(savesBySerial[ser].orEmpty()) }
                 }.distinctBy { it.info.absolutePath }
-                val latestSlot = matchingSaves.maxByOrNull { it.info.lastModified }?.info?.slot ?: -1
+                val latestSave = matchingSaves.maxByOrNull { it.info.lastModified }?.info
 
                 val recentRank = recentRankByPath[game.path]
                     ?: discPaths.mapNotNull { recentRankByPath[it] }.minOrNull()
@@ -735,7 +829,8 @@ fun DreamcastShellScreen(
                     platformId = plat.name,
                     platformLabel = platLabel,
                     saveCount = matchingSaves.size,
-                    latestSaveSlot = latestSlot,
+                    latestSaveSlot = latestSave?.slot ?: -1,
+                    latestSavePath = latestSave?.gamePath ?: game.path,
                     discCount = discPaths.size.coerceAtLeast(1),
                     discLabelsPacked = discLabels.joinToString("\n"),
                     discPathsPacked = discPaths.joinToString("\n"),
@@ -743,8 +838,14 @@ fun DreamcastShellScreen(
                 )
             }
         }
+        DcShellSessionCache.lastGames = resolved
+        value = resolved
     }
     val currentResolvedGames = rememberUpdatedState(resolvedGames)
+
+    /** Also while the covers of a library that is already read are looked up: that is not "no games". */
+    fun isGamesListPending(): Boolean = currentResolvedGames.value.isEmpty() &&
+        (currentLoadingGames.value || currentGames.value.isNotEmpty())
 
     val vmuCards by produceState<List<VmuCardSummary>>(
         initialValue = DcShellSessionCache.lastVmuCards,
@@ -814,6 +915,7 @@ fun DreamcastShellScreen(
         val touchEnabled = shellPrefs.getBoolean("touch_controls", true)
         val touchActive = touchEnabled && !hasPhysicalGamepadConnected()
         val tutorialShown = shellPrefs.getBoolean("touch_tutorial_shown", false)
+        // Native keeps the request until the intro is over.
         val showGuide = touchActive && !tutorialShown
         if (showGuide) {
             shellPrefs.edit().putBoolean("touch_tutorial_shown", true).apply()
@@ -836,6 +938,12 @@ fun DreamcastShellScreen(
         }
     }
 
+    /** The app may be closed inside the game; the next start finds that game first in "Recent". */
+    fun saveStateForLaunch() {
+        saveShellNavigationState()
+        shellPrefs.edit().putInt("tab_index", 0).putInt("game_index", 0).apply()
+    }
+
     lateinit var surfaceRef: DcGlSurfaceView
     lateinit var rendererRef: DcShellSurfaceRenderer
 
@@ -847,6 +955,7 @@ fun DreamcastShellScreen(
         var longPressRunnable: Runnable? = null
         var introDone = false
 
+        val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
         val view = DcGlSurfaceView(context)
         surfaceRef = view
         rendererRef = DcShellSurfaceRenderer(
@@ -871,7 +980,7 @@ fun DreamcastShellScreen(
                 val savesSnap = currentSaves.value
                 val cardsSnap = currentVmuCards.value
                 DcShellNative.nativeSetLoading(
-                    gamesLoading = currentLoadingGames.value && gamesSnap.isEmpty(),
+                    gamesLoading = isGamesListPending(),
                     savesLoading = !DcShellSessionCache.hasLoadedSaves && savesSnap.isEmpty(),
                     vmuLoading = !DcShellSessionCache.hasLoadedVmus && cardsSnap.isEmpty(),
                 )
@@ -881,21 +990,22 @@ fun DreamcastShellScreen(
                 val safeCardIdx = selectedVmuCardIdx.coerceIn(0, (cardsSnap.size - 1).coerceAtLeast(0))
                 pushVmuFilesToNative(safeCardIdx, cardsSnap)
 
-                DcShellNative.nativeSetState(
-                    screen = shellPrefs.getInt("screen", 0),
-                    mainIndex = shellPrefs.getInt("main_index", 0),
-                    tabIndex = shellPrefs.getInt("tab_index", 0),
-                    gameIndex = shellPrefs.getInt("game_index", 0),
-                    fileTab = shellPrefs.getInt("file_tab", 0),
-                    vmuCardIndex = safeCardIdx,
-                    saveIndex = shellPrefs.getInt("save_index", 0),
-                )
-                // The surface is made again when a tablet is rotated: no second intro then.
-                if (DcShellSessionCache.returnedFromGame || introDone) {
-                    DcShellSessionCache.returnedFromGame = false
-                    DcShellNative.nativeTriggerTransition(1)
+                // The surface is made again when a tablet is rotated: no second intro then, and the
+                // native side still knows where the user is better than the stored state does.
+                if (introDone) {
+                    DcShellNative.nativeTriggerTransition(TRANSITION_FROM_SCREEN)
                 } else {
-                    DcShellNative.nativeTriggerTransition(0)
+                    DcShellNative.nativeSetState(
+                        screen = shellPrefs.getInt("screen", 0),
+                        mainIndex = shellPrefs.getInt("main_index", 0),
+                        tabIndex = shellPrefs.getInt("tab_index", 0),
+                        gameIndex = shellPrefs.getInt("game_index", 0),
+                        fileTab = shellPrefs.getInt("file_tab", 0),
+                        vmuCardIndex = safeCardIdx,
+                        saveIndex = shellPrefs.getInt("save_index", 0),
+                    )
+                    DcShellNative.nativeTriggerTransition(DcShellSessionCache.returnKind)
+                    DcShellSessionCache.returnKind = TRANSITION_FIRST
                 }
                 introDone = true
             },
@@ -924,6 +1034,7 @@ fun DreamcastShellScreen(
                 }
                 val w = v.width.coerceAtLeast(1).toFloat()
                 val h = v.height.coerceAtLeast(1).toFloat()
+                val time = event.eventTime
                 when (event.actionMasked) {
                     MotionEvent.ACTION_DOWN -> {
                         downX = event.x
@@ -942,7 +1053,7 @@ fun DreamcastShellScreen(
                         }
                         longPressRunnable = lp
                         v.postDelayed(lp, 440L)
-                        queueEvent { DcShellNative.nativeTouchDown(nx, ny) }
+                        queueEvent { DcShellNative.nativeTouchDown(nx, ny, time) }
                         requestRender()
                         true
                     }
@@ -956,13 +1067,13 @@ fun DreamcastShellScreen(
                         true
                     }
                     MotionEvent.ACTION_MOVE -> {
-                        if (abs(event.x - downX) > 28f || abs(event.y - downY) > 28f) {
+                        if (abs(event.x - downX) > touchSlop || abs(event.y - downY) > touchSlop) {
                             longPressRunnable?.let(v::removeCallbacks)
                         }
                         if (!multiTouchHandled && !longPressTriggered) {
                             val nx = event.x / w
                             val ny = event.y / h
-                            queueEvent { DcShellNative.nativeTouchMove(nx, ny) }
+                            queueEvent { DcShellNative.nativeTouchMove(nx, ny, time) }
                             requestRender()
                         }
                         true
@@ -972,7 +1083,7 @@ fun DreamcastShellScreen(
                         if (!multiTouchHandled && !longPressTriggered) {
                             val nx = event.x / w
                             val ny = event.y / h
-                            queueEvent { DcShellNative.nativeTouchUp(nx, ny) }
+                            queueEvent { DcShellNative.nativeTouchUp(nx, ny, time) }
                             requestRender()
                         } else {
                             queueEvent { DcShellNative.nativeTouchCancel() }
@@ -998,9 +1109,15 @@ fun DreamcastShellScreen(
         surface.requestRender()
     }
 
+    val statusRefresh = remember { arrayOfNulls<Job>(1) }
+
+    /** Broadcasts come in bursts (a held volume key), so only the last of them is read. */
     fun refreshSystemStatusAsync() {
-        coroutineScope.launch(Dispatchers.IO) {
-            val snap = readSystemSnapshot(context)
+        statusRefresh[0]?.cancel()
+        statusRefresh[0] = coroutineScope.launch {
+            delay(STATUS_REFRESH_DELAY_MS)
+            val snap = withContext(Dispatchers.IO) { readSystemSnapshot(context) }
+            if (snap == DcShellSessionCache.lastSystemSnapshot) return@launch
             DcShellSessionCache.lastSystemSnapshot = snap
             dispatchGl { pushSystemSnapshotToNative(snap) }
         }
@@ -1038,6 +1155,9 @@ fun DreamcastShellScreen(
 
     DisposableEffect(surface, lifecycleOwner) {
         UiSoundManager.setNativeShellActive(true)
+        var exited = false
+        // The lists are read when the shell opens; only a later return needs them again.
+        var wasPaused = false
         DcShellAudio.resumeAudio()
         DcShellHost.setRequestRenderListener { surface.requestRender() }
 
@@ -1059,21 +1179,21 @@ fun DreamcastShellScreen(
         val _ = runCatching { context.registerReceiver(statusReceiver, filter) }
 
         DcShellHost.setGameLaunchListener { gamePath ->
-            saveShellNavigationState()
-            DcShellSessionCache.returnedFromGame = true
+            saveStateForLaunch()
+            DcShellSessionCache.returnKind = TRANSITION_FROM_GAME
             DcShellAudio.pauseAudio()
             currentGameLaunch.value(gamePath)
         }
 
         DcShellHost.setSaveLaunchListener { gamePath, slot ->
-            saveShellNavigationState()
-            DcShellSessionCache.returnedFromGame = true
+            saveStateForLaunch()
+            DcShellSessionCache.returnKind = TRANSITION_FROM_GAME
             DcShellAudio.pauseAudio()
             currentSaveLaunch.value(gamePath, slot)
         }
 
-        DcShellHost.setDeleteSaveListener { index ->
-            val entry = currentSaves.value.getOrNull(index)
+        DcShellHost.setDeleteSaveListener { savePath ->
+            val entry = currentSaves.value.firstOrNull { it.info.absolutePath == savePath }
             if (entry != null) {
                 coroutineScope.launch(Dispatchers.IO) {
                     saveRepo.deleteEntry(entry.info)
@@ -1087,7 +1207,7 @@ fun DreamcastShellScreen(
             }
         }
 
-        DcShellHost.setVmuActionListener { action, cardIndex, fileIndex ->
+        DcShellHost.setVmuActionListener { action, cardIndex, cardFile, fileName ->
             when (action) {
                 DcShellHost.VMU_ACTION_SELECT_CARD -> {
                     selectedVmuCardIdx = cardIndex
@@ -1101,30 +1221,34 @@ fun DreamcastShellScreen(
                     }
                 }
                 DcShellHost.VMU_ACTION_DELETE_FILE -> {
-                    val card = currentVmuCards.value.getOrNull(cardIndex) ?: return@setVmuActionListener
-                    val item = card.files.getOrNull(fileIndex) ?: return@setVmuActionListener
+                    val card = currentVmuCards.value.firstOrNull { it.fileName == cardFile }
+                        ?: return@setVmuActionListener
                     coroutineScope.launch(Dispatchers.IO) {
-                        VmuFilesystem.deleteFile(File(card.filePath), item)
+                        // Read again: a file's place on the card may have changed since it was listed.
+                        val image = File(card.filePath)
+                        val item = VmuFilesystem.inspectCard(image, null).files.firstOrNull { it.fileName == fileName }
+                        if (item != null) {
+                            val _ = VmuFilesystem.deleteFile(image, item)
+                        }
                         withContext(Dispatchers.Main) { vmuRevision++ }
                     }
                 }
                 DcShellHost.VMU_ACTION_FORMAT_CARD -> {
-                    val card = currentVmuCards.value.getOrNull(cardIndex) ?: return@setVmuActionListener
+                    val card = currentVmuCards.value.firstOrNull { it.fileName == cardFile }
+                        ?: return@setVmuActionListener
                     coroutineScope.launch(Dispatchers.IO) {
-                        VmuFilesystem.formatCard(File(card.filePath))
+                        val _ = VmuFilesystem.formatCard(File(card.filePath))
                         withContext(Dispatchers.Main) { vmuRevision++ }
                     }
                 }
             }
         }
 
-        DcShellHost.setOpenGameSettingsListener { index ->
-            val resolved = currentResolvedGames.value.getOrNull(index)
-            val game = resolved?.let { rg -> currentGames.value.firstOrNull { it.path == rg.path } }
-                ?: currentGames.value.getOrNull(index)
+        DcShellHost.setOpenGameSettingsListener { gamePath ->
+            val game = currentGames.value.firstOrNull { it.path == gamePath }
             if (game != null) {
                 saveShellNavigationState()
-                DcShellSessionCache.returnedFromGame = true
+                DcShellSessionCache.returnKind = TRANSITION_FROM_SCREEN
                 DcShellAudio.pauseAudio()
                 currentManageGame.value(game)
             }
@@ -1161,6 +1285,8 @@ fun DreamcastShellScreen(
         }
 
         DcShellHost.setExitListener {
+            exited = true
+            DcShellSessionCache.returnKind = TRANSITION_FIRST
             saveShellNavigationState()
             DcShellAudio.pauseAudio()
             UiSoundManager.setNativeShellActive(false)
@@ -1179,15 +1305,20 @@ fun DreamcastShellScreen(
                     surface.onResume()
                     surface.requestFocus()
                     DcShellAudio.resumeAudio()
-                    savesRevision++
-                    vmuRevision++
+                    if (wasPaused) {
+                        wasPaused = false
+                        savesRevision++
+                        vmuRevision++
+                    }
                     refreshSystemStatusAsync()
                     dispatchGl {
                         syncTouchModeOnGlThread()
                     }
                 }
                 Lifecycle.Event.ON_PAUSE -> {
-                    saveShellNavigationState()
+                    wasPaused = true
+                    DcShellHost.releaseAxis()
+                    if (DcShellSessionCache.returnKind != TRANSITION_FROM_GAME) saveShellNavigationState()
                     DcShellAudio.pauseAudio()
                     surface.onPause()
                 }
@@ -1197,7 +1328,10 @@ fun DreamcastShellScreen(
         lifecycleOwner.lifecycle.addObserver(observer)
 
         onDispose {
-            saveShellNavigationState()
+            if (!exited && DcShellSessionCache.returnKind == TRANSITION_FIRST) {
+                DcShellSessionCache.returnKind = TRANSITION_FROM_SCREEN
+            }
+            if (DcShellSessionCache.returnKind != TRANSITION_FROM_GAME) saveShellNavigationState()
             DcImageLoader.cancelPending()
             DcShellAudio.pauseAudio()
             UiSoundManager.setNativeShellActive(false)
@@ -1228,7 +1362,7 @@ fun DreamcastShellScreen(
 
     LaunchedEffect(isLoadingGames, resolvedGames) {
         val snap = resolvedGames
-        val loading = isLoadingGames && snap.isEmpty()
+        val loading = isGamesListPending()
         dispatchGl {
             DcShellNative.nativeSetLoading(
                 gamesLoading = loading,
@@ -1243,7 +1377,7 @@ fun DreamcastShellScreen(
         val saves = saveStates
         dispatchGl {
             DcShellNative.nativeSetLoading(
-                gamesLoading = currentLoadingGames.value && currentResolvedGames.value.isEmpty(),
+                gamesLoading = isGamesListPending(),
                 savesLoading = !DcShellSessionCache.hasLoadedSaves && saves.isEmpty(),
                 vmuLoading = !DcShellSessionCache.hasLoadedVmus && currentVmuCards.value.isEmpty(),
             )
@@ -1256,7 +1390,7 @@ fun DreamcastShellScreen(
         val safeIdx = selectedVmuCardIdx.coerceIn(0, (cards.size - 1).coerceAtLeast(0))
         dispatchGl {
             DcShellNative.nativeSetLoading(
-                gamesLoading = currentLoadingGames.value && currentResolvedGames.value.isEmpty(),
+                gamesLoading = isGamesListPending(),
                 savesLoading = !DcShellSessionCache.hasLoadedSaves && currentSaves.value.isEmpty(),
                 vmuLoading = !DcShellSessionCache.hasLoadedVmus && cards.isEmpty(),
             )
@@ -1272,6 +1406,7 @@ fun DreamcastShellScreen(
                 view.holder.setSizeFromLayout()
             }
         },
-        modifier = modifier,
+        // Seen until the first native frame, instead of the light theme.
+        modifier = modifier.background(Color.Black),
     )
 }

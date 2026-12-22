@@ -1,6 +1,7 @@
 
 package com.sbro.emucoreh.ui.emulation
 
+import com.sbro.emucoreh.core.ScreenOrientation
 import com.sbro.emucoreh.ui.common.showNoDocumentPickerMessage
 import com.sbro.emucoreh.ui.common.safeLaunch
 import com.sbro.emucoreh.ui.common.fadingHorizontalScroll
@@ -416,12 +417,9 @@ fun EmulationScreen(
     val presentationSurfaceGeneration by EmulatorBridge.presentationSurfaceGeneration.collectAsState()
     val context = LocalContext.current
     val activity = context as? android.app.Activity
-    val originalRequestedOrientation = remember(activity) {
-        activity?.requestedOrientation ?: ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-    }
-    val restoreHostUi = remember(activity, originalRequestedOrientation) {
+    val restoreHostUi = remember(activity) {
         {
-            activity?.requestedOrientation = originalRequestedOrientation
+            ScreenOrientation.release(activity, ScreenOrientation.Owner.GAME)
             activity?.window?.let { window ->
                 val controller = WindowCompat.getInsetsController(window, window.decorView)
                 controller.show(WindowInsetsCompat.Type.navigationBars())
@@ -994,8 +992,8 @@ fun EmulationScreen(
     }
 
     if (emulationOrientation != null) {
-        DisposableEffect(activity, originalRequestedOrientation, emulationOrientation) {
-            activity?.requestedOrientation = emulationOrientation
+        DisposableEffect(activity, emulationOrientation) {
+            ScreenOrientation.request(activity, ScreenOrientation.Owner.GAME, emulationOrientation)
             activity?.window?.let { window ->
                 val controller = WindowCompat.getInsetsController(window, window.decorView)
                 controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE

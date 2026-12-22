@@ -35,6 +35,7 @@ import com.sbro.emucoreh.core.AppLocaleManager
 import com.sbro.emucoreh.core.GamepadManager
 import com.sbro.emucoreh.core.KeyboardMouseManager
 import com.sbro.emucoreh.core.NativeApp
+import com.sbro.emucoreh.core.ScreenOrientation
 import com.sbro.emucoreh.core.PlayInAppReviewManager
 import com.sbro.emucoreh.core.LocalTvUiEnvironment
 import com.sbro.emucoreh.core.TvInterfaceMode
@@ -77,11 +78,12 @@ open class MainActivity : ComponentActivity() {
     }
 
     private fun applyOrientationLock(lock: Int) {
-        requestedOrientation = when (lock) {
+        val orientation = when (lock) {
             AppPreferences.ORIENTATION_LOCK_PORTRAIT -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
             AppPreferences.ORIENTATION_LOCK_LANDSCAPE -> ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
             else -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         }
+        ScreenOrientation.setBase(this, orientation)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

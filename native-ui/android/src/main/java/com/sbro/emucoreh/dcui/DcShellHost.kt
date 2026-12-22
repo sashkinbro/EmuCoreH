@@ -7,6 +7,7 @@ import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
 import kotlin.math.abs
+import kotlin.math.max
 
 /**
  * Host callbacks and hardware gamepad/keyboard router for the Dreamcast BIOS native shell.
@@ -31,8 +32,10 @@ object DcShellHost {
     const val VMU_ACTION_FORMAT_CARD = 3
 
     private const val KEY_REPEAT_INTERVAL_MS = 120L
-    private const val AXIS_REPEAT_INTERVAL_MS = 160L
-    private const val AXIS_DEADZONE = 0.55f
+    private const val AXIS_REPEAT_DELAY_MS = 380L
+    private const val AXIS_REPEAT_INTERVAL_MS = 110L
+    private const val AXIS_PRESS = 0.55f
+    private const val AXIS_RELEASE = 0.35f
 
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -43,13 +46,13 @@ object DcShellHost {
     private var saveLaunchListener: ((String, Int) -> Unit)? = null
 
     @Volatile
-    private var deleteSaveListener: ((Int) -> Unit)? = null
+    private var deleteSaveListener: ((String) -> Unit)? = null
 
     @Volatile
-    private var vmuActionListener: ((action: Int, cardIndex: Int, fileIndex: Int) -> Unit)? = null
+    private var vmuActionListener: ((action: Int, cardIndex: Int, cardFile: String, fileName: String) -> Unit)? = null
 
     @Volatile
-    private var openGameSettingsListener: ((Int) -> Unit)? = null
+    private var openGameSettingsListener: ((String) -> Unit)? = null
 
     @Volatile
     private var settingsListener: ((IntArray) -> Unit)? = null
@@ -69,7 +72,22 @@ object DcShellHost {
     private var lastKeyRepeatTimeMs = 0L
     private var lastRepeatedKeyCode = -1
     private var activeAxisDirection = -1
-    private var lastAxisRepeatTimeMs = 0L
+
+    /** A stick held still sends no more events, so the repeat has its own clock. */
+    private val axisRepeat = object : Runnable {
+        override fun run() {
+            val listener = keyListener ?: return
+            if (activeAxisDirection < 0) return
+            listener(activeAxisDirection)
+            mainHandler.postDelayed(this, AXIS_REPEAT_INTERVAL_MS)
+        }
+    }
+
+    /** Also for a screen that loses focus: the event that centres the stick goes elsewhere then. */
+    fun releaseAxis() {
+        activeAxisDirection = -1
+        mainHandler.removeCallbacks(axisRepeat)
+    }
 
     fun setGameLaunchListener(listener: ((String) -> Unit)?) {
         gameLaunchListener = listener
@@ -79,15 +97,17 @@ object DcShellHost {
         saveLaunchListener = listener
     }
 
-    fun setDeleteSaveListener(listener: ((Int) -> Unit)?) {
+    fun setDeleteSaveListener(listener: ((String) -> Unit)?) {
         deleteSaveListener = listener
     }
 
-    fun setVmuActionListener(listener: ((action: Int, cardIndex: Int, fileIndex: Int) -> Unit)?) {
+    fun setVmuActionListener(
+        listener: ((action: Int, cardIndex: Int, cardFile: String, fileName: String) -> Unit)?
+    ) {
         vmuActionListener = listener
     }
 
-    fun setOpenGameSettingsListener(listener: ((Int) -> Unit)?) {
+    fun setOpenGameSettingsListener(listener: ((String) -> Unit)?) {
         openGameSettingsListener = listener
     }
 
@@ -102,7 +122,7 @@ object DcShellHost {
     fun setKeyListener(listener: ((Int) -> Unit)?) {
         keyListener = listener
         if (listener == null) {
-            activeAxisDirection = -1
+            releaseAxis()
             lastRepeatedKeyCode = -1
         }
     }
@@ -122,18 +142,18 @@ object DcShellHost {
     }
 
     @JvmStatic
-    fun onDeleteSave(index: Int) {
-        mainHandler.post { deleteSaveListener?.invoke(index) }
+    fun onDeleteSave(savePath: String) {
+        mainHandler.post { deleteSaveListener?.invoke(savePath) }
     }
 
     @JvmStatic
-    fun onVmuAction(action: Int, cardIndex: Int, fileIndex: Int) {
-        mainHandler.post { vmuActionListener?.invoke(action, cardIndex, fileIndex) }
+    fun onVmuAction(action: Int, cardIndex: Int, cardFile: String, fileName: String) {
+        mainHandler.post { vmuActionListener?.invoke(action, cardIndex, cardFile, fileName) }
     }
 
     @JvmStatic
-    fun onOpenGameSettings(index: Int) {
-        mainHandler.post { openGameSettingsListener?.invoke(index) }
+    fun onOpenGameSettings(gamePath: String) {
+        mainHandler.post { openGameSettingsListener?.invoke(gamePath) }
     }
 
     @JvmStatic
@@ -192,22 +212,21 @@ object DcShellHost {
         val ax = if (abs(hatX) > abs(stickX)) hatX else stickX
         val ay = if (abs(hatY) > abs(stickY)) hatY else stickY
 
+        val strongest = max(abs(ax), abs(ay))
         val dir = when {
-            ay < -AXIS_DEADZONE && abs(ay) >= abs(ax) -> KEY_UP
-            ay > AXIS_DEADZONE && abs(ay) >= abs(ax) -> KEY_DOWN
-            ax < -AXIS_DEADZONE && abs(ax) > abs(ay) -> KEY_LEFT
-            ax > AXIS_DEADZONE && abs(ax) > abs(ay) -> KEY_RIGHT
-            else -> -1
+            strongest < AXIS_RELEASE -> -1
+            // Between the two limits the direction stays: a stick at the edge must not flicker.
+            strongest < AXIS_PRESS -> activeAxisDirection
+            abs(ay) >= abs(ax) -> if (ay < 0f) KEY_UP else KEY_DOWN
+            else -> if (ax < 0f) KEY_LEFT else KEY_RIGHT
         }
-        if (dir < 0) {
-            activeAxisDirection = -1
-            return false
-        }
-        val now = SystemClock.uptimeMillis()
-        if (dir != activeAxisDirection || (now - lastAxisRepeatTimeMs) >= AXIS_REPEAT_INTERVAL_MS) {
-            activeAxisDirection = dir
-            lastAxisRepeatTimeMs = now
-            listener(dir)
+        if (dir != activeAxisDirection) {
+            releaseAxis()
+            if (dir >= 0) {
+                activeAxisDirection = dir
+                listener(dir)
+                mainHandler.postDelayed(axisRepeat, AXIS_REPEAT_DELAY_MS)
+            }
         }
         return true
     }

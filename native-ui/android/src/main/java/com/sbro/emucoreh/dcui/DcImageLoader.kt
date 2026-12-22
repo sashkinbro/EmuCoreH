@@ -3,7 +3,9 @@ package com.sbro.emucoreh.dcui
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import java.io.File
-import java.util.concurrent.Executors
+import java.util.concurrent.LinkedBlockingDeque
+import java.util.concurrent.ThreadPoolExecutor
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -20,7 +22,12 @@ object DcImageLoader {
     private val inFlight = HashSet<String>()
     private val generation = AtomicInteger(0)
 
-    private val executor = Executors.newFixedThreadPool(2) { runnable ->
+    /** Newest first: after a fast scroll the covers on screen load before those already gone. */
+    private val queue = object : LinkedBlockingDeque<Runnable>() {
+        override fun offer(e: Runnable): Boolean = offerFirst(e)
+    }
+
+    private val executor = ThreadPoolExecutor(2, 2, 0L, TimeUnit.MILLISECONDS, queue) { runnable ->
         Thread(runnable, "DcUiImageLoader").apply {
             isDaemon = true
             priority = Thread.NORM_PRIORITY - 1

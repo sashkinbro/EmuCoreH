@@ -1,5 +1,6 @@
 package com.sbro.emucoreh.ui.settings
 
+import com.sbro.emucoreh.core.ScreenOrientation
 import com.sbro.emucoreh.ui.common.fadingHorizontalScroll
 
 import android.annotation.SuppressLint
@@ -714,9 +715,6 @@ private fun ControlsEditorScreenContent(
     val editorColorScheme = MaterialTheme.colorScheme
     fun editorAppearance(kind: ControlShapeKind): ControlAppearance =
         editorControlAppearance(state.touchControlVisualStyle, kind, editorColorScheme)
-    val originalOrientation = remember(activity) {
-        activity?.requestedOrientation ?: ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-    }
 
     LaunchedEffect(state.controlLayouts) {
         editorControlLayouts = state.controlLayouts
@@ -1053,12 +1051,14 @@ private fun ControlsEditorScreenContent(
                 controller?.show(WindowInsetsCompat.Type.navigationBars())
             }
         }
-        LaunchedEffect(activity) {
-            activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-        }
         DisposableEffect(activity) {
+            ScreenOrientation.request(
+                activity,
+                ScreenOrientation.Owner.CONTROLS_EDITOR,
+                ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            )
             onDispose {
-                activity?.requestedOrientation = originalOrientation
+                ScreenOrientation.release(activity, ScreenOrientation.Owner.CONTROLS_EDITOR)
             }
         }
     }

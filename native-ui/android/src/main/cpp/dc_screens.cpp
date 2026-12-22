@@ -591,6 +591,14 @@ void DcRenderer::EnsureGameVisible(int count, float listH, float rowStep) {
     game_scroll_target_y_ = std::clamp(game_scroll_target_y_, 0.0f, maxScroll);
 }
 
+void DcRenderer::EnsureVmuFileVisible() {
+    if (vmu_list_h_ <= 0.0f) return;
+    const float top = static_cast<float>(vmu_file_index_) * 62.0f;
+    const float bot = top + 56.0f;
+    if (top < vmu_files_scroll_y_) vmu_files_scroll_y_ = top;
+    else if (bot > vmu_files_scroll_y_ + vmu_list_h_) vmu_files_scroll_y_ = bot - vmu_list_h_;
+}
+
 void DcRenderer::EnsureSettingVisible(float viewH) {
     const float rowStep = 55.0f;
     const float maxScroll = std::max(0.0f, static_cast<float>(kSettingsCount) * rowStep - viewH + 8.0f);
@@ -1435,6 +1443,7 @@ void DcRenderer::DrawVmuCardsTab(const LayoutMetrics& m, float topY, float botY,
 
     const float fRowH = 56.0f;
     const float fStep = 62.0f;
+    vmu_list_h_ = innerH;
     const int numFiles = static_cast<int>(vmu_files_.size());
     const float maxFScroll = std::max(0.0f, static_cast<float>(numFiles) * fStep - innerH + 4.0f);
     vmu_files_scroll_y_ = std::clamp(vmu_files_scroll_y_, 0.0f, maxFScroll);
@@ -1669,12 +1678,12 @@ void DcRenderer::DrawLaunchStage() {
     const float cx = screen_width_ * 0.5f;
     const float cy = screen_height_ * 0.44f;
     const float zoom = EaseOutCubic(t);
-    const float fadeOut = (t > 0.78f) ? (1.0f - SmoothStep(0.78f, 1.0f, t)) : 1.0f;
-    const float a = SmoothStep(0.0f, 0.16f, t) * fadeOut;
+    // Stays until the game's own screen replaces it: a big game takes a while to open.
+    const float a = SmoothStep(0.0f, 0.16f, t);
 
     const float artSize = 150.0f + zoom * 38.0f;
     const RgbaColor ac = SwirlAccentColor(1.0f);
-    DrawSwirl(cx, cy, artSize * 0.85f, 1.0f, -t * 3.8f, a * 0.42f, ac);
+    DrawSwirl(cx, cy, artSize * 0.85f, 1.0f, -launch_t_ * 3.8f, a * 0.42f, ac);
 
     const auto& img = GetOrCreateImage(launch_cover_, 320);
     if (img.tex) {

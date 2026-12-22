@@ -79,7 +79,7 @@
         <activity
             android:name=".MainActivity"
             android:launchMode="singleTask"
-            android:configChanges="orientation|screenSize|keyboard|keyboardHidden|navigation"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
             android:exported="true"
             android:theme="@style/Theme.EmuCoreH.Splash">
             <intent-filter>
@@ -147,7 +147,7 @@
         <activity
             android:name=".TvActivity"
             android:banner="@drawable/tv_banner"
-            android:configChanges="orientation|screenSize|keyboard|keyboardHidden|navigation"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
             android:exported="true"
             android:screenOrientation="landscape"
             android:theme="@style/Theme.EmuCoreH.Splash"

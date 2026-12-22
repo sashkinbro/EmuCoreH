@@ -144,6 +144,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sbro.emucoreh.R
 import com.sbro.emucoreh.core.GamepadManager
 import com.sbro.emucoreh.core.LocalTvUiEnvironment
+import com.sbro.emucoreh.core.ScreenOrientation
 import com.sbro.emucoreh.core.TvUiMetrics
 import com.sbro.emucoreh.core.availableProSupportOffers
 import com.sbro.emucoreh.data.CustomGameCoverRepository
@@ -353,6 +354,8 @@ fun HomeScreen(
         }
     }
     LaunchedEffect(isShelfView) {
+        // The console shell keeps the display on its side while its games run.
+        if (!isShelfView) ScreenOrientation.release(context as? Activity, ScreenOrientation.Owner.SHELL)
         onShelfModeChanged(isShelfView)
     }
 

@@ -17,9 +17,10 @@ namespace dcui {
 // Host bridge callbacks implemented in dc_jni.cpp
 void HostNotifyGameLaunch(const std::string& gamePath);
 void HostNotifySaveLaunch(const std::string& gamePath, int slot);
-void HostNotifyDeleteSave(int saveIndex);
-void HostNotifyVmuAction(int action, int cardIndex, int fileIndex);
-void HostNotifyOpenGameSettings(int gameIndex);
+// Items are named, not numbered: the host's list may have changed since this one was drawn.
+void HostNotifyDeleteSave(const std::string& savePath);
+void HostNotifyVmuAction(int action, int cardIndex, const std::string& cardFile = {}, const std::string& fileName = {});
+void HostNotifyOpenGameSettings(const std::string& gamePath);
 void HostNotifySettingsChanged(const int32_t* values, int count);
 void HostNotifyExitRequested();
 void HostPlaySfx(int kind);
@@ -70,6 +71,7 @@ struct GameEntry {
     std::string platformLabel;
     int saveCount = 0;
     int latestSaveSlot = -1;
+    std::string latestSavePath; // the disc that save belongs to
     int discCount = 1;
     int recentRank = -1; // >= 0 if launched recently (0 = most recent), -1 otherwise
     std::vector<std::string> discLabels;
@@ -221,9 +223,10 @@ public:
     bool Draw();
 
     void OnKey(int key);
-    void OnTouchDown(float normX, float normY);
-    void OnTouchMove(float normX, float normY);
-    void OnTouchUp(float normX, float normY);
+    // timeMs is the time of the touch itself: several of them are handled together, once per frame.
+    void OnTouchDown(float normX, float normY, int64_t timeMs);
+    void OnTouchMove(float normX, float normY, int64_t timeMs);
+    void OnTouchUp(float normX, float normY, int64_t timeMs);
     void OnTouchCancel();
     void OnTouchTwoFingerBack();
     void OnTouchLongPress(float normX, float normY);
@@ -457,6 +460,13 @@ private:
     void EnsureGameVisible(int count, float listH, float rowStep);
     void EnsureTabVisible(float stripW);
     void EnsureSettingVisible(float viewH);
+    void EnsureVmuFileVisible();
+    void SelectVmuCard(int index);
+    void AskDeleteVmuFile(int fileIndex);
+    void AskDeleteSave(int saveIndex);
+    void SelectRecentTab();
+    void UpdateFling(float dt);
+    float* ScrollTargetForDrag(int target);
     void CycleSetting(int row, int delta);
     void PushSettingsToHost();
     std::vector<int> FilteredSaveIndices() const;
@@ -484,6 +494,16 @@ private:
     GLuint fs_vao_ = 0;
     GLuint fs_vbo_ = 0;
     GLuint white_tex_ = 0;
+    size_t vbo_used_ = 0;
+
+    // The backdrop is smooth, so it is drawn at a fixed height and scaled up.
+    GLuint bg_fbo_ = 0;
+    GLuint bg_tex_ = 0;
+    int bg_w_ = 0;
+    int bg_h_ = 0;
+    GLuint prog_blit_ = 0;
+    GLint blit_u_texture_ = -1;
+    bool PrepareBackdropTarget();
 
     GLuint prog_quad_ = 0;
     GLint quad_u_screen_ = -1;
@@ -604,7 +624,8 @@ private:
     int vmu_card_index_ = 0;
     int vmu_file_index_ = 0;
     float vmu_files_scroll_y_ = 0.0f;
-    std::string file_filter_game_path_;
+    std::vector<std::string> file_filter_game_paths_; // every disc of the game
+    std::string file_filter_serial_;
     std::string file_filter_game_title_;
 
     int settings_index_ = 0;
@@ -614,9 +635,14 @@ private:
     int dialog_btn_ = 1; // safe default = NO
     int options_index_ = 0;
     int disc_picker_index_ = 0;
-    int pending_delete_save_idx_ = -1;
+    std::string pending_delete_save_path_;
     int pending_vmu_card_idx_ = -1;
-    int pending_vmu_file_idx_ = -1;
+    std::string pending_vmu_card_file_;
+    std::string pending_vmu_file_name_;
+    float vmu_list_h_ = 0.0f;
+    // Set when a game was closed, until the player does something: the new "recent" order may
+    // arrive later than the screen, and the game just played should stay selected.
+    bool follow_recent_ = false;
 
     // Touch Tracking
     bool touch_mode_active_ = false;
@@ -626,6 +652,9 @@ private:
     float touch_down_vy_ = 0.0f;
     float touch_last_vx_ = 0.0f;
     float touch_last_vy_ = 0.0f;
+    float fling_velocity_ = 0.0f; // virtual px per second
+    int fling_target_ = 0;
+    int64_t touch_last_move_ms_ = 0;
     int touch_drag_target_ = 0; // 1=games list, 2=settings list, 3=tabs, 4=hub swipe, 5=vmu files
     std::vector<HitTarget> hit_targets_;
 
@@ -638,7 +667,12 @@ private:
 
     std::vector<SaveEntry> saves_;
     std::vector<VmuCardEntry> vmu_cards_;
-    int loaded_vmu_card_index_ = -1;
+    int loaded_vmu_card_index_ = -1; // -1 = nothing loaded yet, -2 = waiting for the card just chosen
+    std::unordered_map<std::string, std::string> vmu_icon_versions_; // icon path -> the file it was drawn from
+    // Restored before the library was known; applied with its first list.
+    int restore_tab_ = -1;
+    int restore_game_ = 0;
+    bool touch_guide_pending_ = false;
     std::vector<VmuFileEntry> vmu_files_;
 
     ShellSettings settings_;

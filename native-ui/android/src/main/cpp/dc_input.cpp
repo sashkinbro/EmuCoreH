@@ -187,8 +187,41 @@ void DcRenderer::CycleSetting(int row, int delta) {
     }
 }
 
+void DcRenderer::SelectVmuCard(int index) {
+    if (index != vmu_card_index_) {
+        vmu_card_index_ = index;
+        vmu_file_index_ = 0;
+        vmu_files_scroll_y_ = 0.0f;
+        // The files of the other card must not be shown, or deleted, as this card's.
+        vmu_files_.clear();
+        loaded_vmu_card_index_ = -2;
+    }
+    HostNotifyVmuAction(VMU_ACTION_SELECT_CARD, vmu_card_index_);
+}
+
+void DcRenderer::AskDeleteVmuFile(int fileIndex) {
+    if (vmu_card_index_ >= static_cast<int>(vmu_cards_.size()) ||
+        fileIndex < 0 || fileIndex >= static_cast<int>(vmu_files_.size())) return;
+    pending_vmu_card_idx_ = vmu_card_index_;
+    pending_vmu_card_file_ = vmu_cards_[vmu_card_index_].fileName;
+    pending_vmu_file_name_ = vmu_files_[fileIndex].fileName;
+    dialog_btn_ = 1;
+    overlay_ = OVERLAY_DELETE_VMU_FILE_CONFIRM;
+    HostPlaySfx(SFX_CONFIRM);
+}
+
+void DcRenderer::AskDeleteSave(int saveIndex) {
+    if (saveIndex < 0 || saveIndex >= static_cast<int>(saves_.size())) return;
+    pending_delete_save_path_ = saves_[saveIndex].savePath;
+    dialog_btn_ = 1;
+    overlay_ = OVERLAY_DELETE_SAVE_CONFIRM;
+    HostPlaySfx(SFX_CONFIRM);
+}
+
 void DcRenderer::OnKey(int key) {
     static_idle_frames_ = 0;
+    fling_target_ = 0;
+    follow_recent_ = false;
     if (launching_ || exiting_shell_) return;
 
     if (boot_active_) {
@@ -225,26 +258,17 @@ void DcRenderer::OnKey(int key) {
                             exit_t_ = 0.0f;
                         }
                     } else if (overlay_ == OVERLAY_DELETE_SAVE_CONFIRM) {
-                        const int delIdx = pending_delete_save_idx_;
                         overlay_ = OVERLAY_NONE;
-                        if (delIdx >= 0) {
-                            HostNotifyDeleteSave(delIdx);
-                        }
+                        HostNotifyDeleteSave(pending_delete_save_path_);
                         HostPlaySfx(SFX_CONFIRM);
                     } else if (overlay_ == OVERLAY_DELETE_VMU_FILE_CONFIRM) {
-                        const int cIdx = pending_vmu_card_idx_;
-                        const int fIdx = pending_vmu_file_idx_;
                         overlay_ = OVERLAY_NONE;
-                        if (cIdx >= 0 && fIdx >= 0) {
-                            HostNotifyVmuAction(VMU_ACTION_DELETE_FILE, cIdx, fIdx);
-                        }
+                        HostNotifyVmuAction(VMU_ACTION_DELETE_FILE, pending_vmu_card_idx_,
+                                            pending_vmu_card_file_, pending_vmu_file_name_);
                         HostPlaySfx(SFX_CONFIRM);
                     } else if (overlay_ == OVERLAY_FORMAT_VMU_CONFIRM) {
-                        const int cIdx = pending_vmu_card_idx_;
                         overlay_ = OVERLAY_NONE;
-                        if (cIdx >= 0) {
-                            HostNotifyVmuAction(VMU_ACTION_FORMAT_CARD, cIdx, 0);
-                        }
+                        HostNotifyVmuAction(VMU_ACTION_FORMAT_CARD, pending_vmu_card_idx_, pending_vmu_card_file_);
                         HostPlaySfx(SFX_CONFIRM);
                     } else if (overlay_ == OVERLAY_RESTORE_CONFIRM) {
                         overlay_ = OVERLAY_NONE;
@@ -285,13 +309,15 @@ void DcRenderer::OnKey(int key) {
                 } else if (options_index_ == 1) {
                     overlay_ = OVERLAY_NONE;
                     if (g.latestSaveSlot >= 0) {
-                        StartLaunchQuickSave(g.path, g.latestSaveSlot, g.title, g.serial, g.coverPath, g.platformId);
+                        StartLaunchQuickSave(g.latestSavePath, g.latestSaveSlot, g.title, g.serial, g.coverPath, g.platformId);
                     } else {
                         HostPlaySfx(SFX_ERROR);
                     }
                 } else if (options_index_ == 2) {
                     overlay_ = OVERLAY_NONE;
-                    file_filter_game_path_ = g.path;
+                    file_filter_game_paths_ = g.discPaths;
+                    file_filter_game_paths_.push_back(g.path);
+                    file_filter_serial_ = g.serial;
                     file_filter_game_title_ = g.title;
                     file_tab_ = 1;
                     save_page_ = 0;
@@ -306,7 +332,7 @@ void DcRenderer::OnKey(int key) {
                 } else if (options_index_ == 4) {
                     overlay_ = OVERLAY_NONE;
                     HostPlaySfx(SFX_CONFIRM);
-                    HostNotifyOpenGameSettings(absIdx);
+                    HostNotifyOpenGameSettings(g.path);
                 }
             }
             return;
@@ -367,7 +393,7 @@ void DcRenderer::OnKey(int key) {
                 file_tab_ = 2;
                 file_focus_pane_ = 0;
                 if (!vmu_cards_.empty()) {
-                    HostNotifyVmuAction(VMU_ACTION_SELECT_CARD, vmu_card_index_, 0);
+                    SelectVmuCard(vmu_card_index_);
                 }
                 SwitchScreen(SCREEN_FILE);
             } else if (main_index_ == 2) {
@@ -375,7 +401,8 @@ void DcRenderer::OnKey(int key) {
                 file_focus_pane_ = 0;
                 save_page_ = 0;
                 save_slot_index_ = 0;
-                file_filter_game_path_.clear();
+                file_filter_game_paths_.clear();
+                file_filter_serial_.clear();
                 file_filter_game_title_.clear();
                 SwitchScreen(SCREEN_FILE);
             } else {
@@ -423,7 +450,7 @@ void DcRenderer::OnKey(int key) {
             const int absIdx = ActiveTabAbsGameIndex(game_index_);
             if (absIdx >= 0 && absIdx < static_cast<int>(games_.size()) && games_[absIdx].latestSaveSlot >= 0) {
                 const GameEntry& g = games_[absIdx];
-                StartLaunchQuickSave(g.path, g.latestSaveSlot, g.title, g.serial, g.coverPath, g.platformId);
+                StartLaunchQuickSave(g.latestSavePath, g.latestSaveSlot, g.title, g.serial, g.coverPath, g.platformId);
             } else {
                 HostPlaySfx(SFX_ERROR);
             }
@@ -448,7 +475,7 @@ void DcRenderer::OnKey(int key) {
             file_focus_pane_ = 0;
             save_page_ = 0;
             if (file_tab_ == 2 && !vmu_cards_.empty()) {
-                HostNotifyVmuAction(VMU_ACTION_SELECT_CARD, vmu_card_index_, 0);
+                SelectVmuCard(vmu_card_index_);
             }
             HostPlaySfx(SFX_TAB);
             return;
@@ -457,39 +484,32 @@ void DcRenderer::OnKey(int key) {
             if (vmu_cards_.empty()) {
                 if (key == KEY_CONFIRM || key == KEY_START) {
                     HostPlaySfx(SFX_CONFIRM);
-                    HostNotifyVmuAction(VMU_ACTION_CREATE_DEFAULTS, 0, 0);
+                    HostNotifyVmuAction(VMU_ACTION_CREATE_DEFAULTS, 0);
                 }
                 return;
             }
             const int numCards = static_cast<int>(vmu_cards_.size());
             if (key == KEY_LEFT) {
-                vmu_card_index_ = (vmu_card_index_ - 1 + numCards) % numCards;
-                vmu_file_index_ = 0;
-                vmu_files_scroll_y_ = 0.0f;
-                HostNotifyVmuAction(VMU_ACTION_SELECT_CARD, vmu_card_index_, 0);
+                SelectVmuCard((vmu_card_index_ - 1 + numCards) % numCards);
                 HostPlaySfx(SFX_MOVE);
             } else if (key == KEY_RIGHT) {
-                vmu_card_index_ = (vmu_card_index_ + 1) % numCards;
-                vmu_file_index_ = 0;
-                vmu_files_scroll_y_ = 0.0f;
-                HostNotifyVmuAction(VMU_ACTION_SELECT_CARD, vmu_card_index_, 0);
+                SelectVmuCard((vmu_card_index_ + 1) % numCards);
                 HostPlaySfx(SFX_MOVE);
             } else if (key == KEY_UP && !vmu_files_.empty()) {
                 const int nf = static_cast<int>(vmu_files_.size());
                 vmu_file_index_ = (vmu_file_index_ - 1 + nf) % nf;
+                EnsureVmuFileVisible();
                 HostPlaySfx(SFX_MOVE);
             } else if (key == KEY_DOWN && !vmu_files_.empty()) {
                 const int nf = static_cast<int>(vmu_files_.size());
                 vmu_file_index_ = (vmu_file_index_ + 1) % nf;
+                EnsureVmuFileVisible();
                 HostPlaySfx(SFX_MOVE);
             } else if ((key == KEY_SECONDARY || key == KEY_CONFIRM) && !vmu_files_.empty()) {
-                pending_vmu_card_idx_ = vmu_card_index_;
-                pending_vmu_file_idx_ = vmu_file_index_;
-                dialog_btn_ = 1;
-                overlay_ = OVERLAY_DELETE_VMU_FILE_CONFIRM;
-                HostPlaySfx(SFX_CONFIRM);
+                AskDeleteVmuFile(vmu_file_index_);
             } else if (key == KEY_OPTIONS) {
                 pending_vmu_card_idx_ = vmu_card_index_;
+                pending_vmu_card_file_ = vmu_cards_[vmu_card_index_].fileName;
                 dialog_btn_ = 1;
                 overlay_ = OVERLAY_FORMAT_VMU_CONFIRM;
                 HostPlaySfx(SFX_CONFIRM);
@@ -534,10 +554,18 @@ void DcRenderer::OnKey(int key) {
                 if (save_slot_index_ >= cols) {
                     save_slot_index_ -= cols;
                     HostPlaySfx(SFX_MOVE);
+                } else if (save_page_ > 0) {
+                    save_page_--;
+                    save_slot_index_ += perPage - cols;
+                    HostPlaySfx(SFX_MOVE);
                 }
             } else if (key == KEY_DOWN) {
                 if (save_slot_index_ + cols < perPage) {
                     save_slot_index_ += cols;
+                    HostPlaySfx(SFX_MOVE);
+                } else if (save_page_ < totalPages - 1) {
+                    save_page_++;
+                    save_slot_index_ = col;
                     HostPlaySfx(SFX_MOVE);
                 }
             } else if (key == KEY_CONFIRM || key == KEY_START) {
@@ -553,10 +581,7 @@ void DcRenderer::OnKey(int key) {
                     HostPlaySfx(SFX_ERROR);
                 }
             } else if (key == KEY_SECONDARY && hasSave) {
-                pending_delete_save_idx_ = filtered[curPos];
-                dialog_btn_ = 1;
-                overlay_ = OVERLAY_DELETE_SAVE_CONFIRM;
-                HostPlaySfx(SFX_CONFIRM);
+                AskDeleteSave(filtered[curPos]);
             }
         } else {
             if (key == KEY_LEFT) {
@@ -579,10 +604,7 @@ void DcRenderer::OnKey(int key) {
                 if (file_action_idx_ == 0 && hasSave) {
                     StartLaunchSave(curPos);
                 } else if (file_action_idx_ == 1 && hasSave) {
-                    pending_delete_save_idx_ = filtered[curPos];
-                    dialog_btn_ = 1;
-                    overlay_ = OVERLAY_DELETE_SAVE_CONFIRM;
-                    HostPlaySfx(SFX_CONFIRM);
+                    AskDeleteSave(filtered[curPos]);
                 } else if (file_action_idx_ == 2) {
                     SwitchScreen(return_screen_);
                     HostPlaySfx(SFX_CANCEL);
@@ -618,7 +640,7 @@ void DcRenderer::OnKey(int key) {
     }
 }
 
-void DcRenderer::OnTouchDown(float normX, float normY) {
+void DcRenderer::OnTouchDown(float normX, float normY, int64_t timeMs) {
     static_idle_frames_ = 0;
     float vx = 0.0f, vy = 0.0f;
     SurfaceNormToVirtual(normX, normY, vx, vy);
@@ -626,7 +648,12 @@ void DcRenderer::OnTouchDown(float normX, float normY) {
     touch_down_vy_ = vy;
     touch_last_vx_ = vx;
     touch_last_vy_ = vy;
-    touch_moved_ = false;
+    // A touch on a list that still moves only stops it.
+    touch_moved_ = fling_target_ != 0 && std::fabs(fling_velocity_) > 90.0f;
+    fling_target_ = 0;
+    fling_velocity_ = 0.0f;
+    touch_last_move_ms_ = timeMs;
+    follow_recent_ = false;
     touch_dragging_ = false;
     touch_drag_target_ = 0;
 
@@ -648,7 +675,7 @@ void DcRenderer::OnTouchDown(float normX, float normY) {
     }
 }
 
-void DcRenderer::OnTouchMove(float normX, float normY) {
+void DcRenderer::OnTouchMove(float normX, float normY, int64_t timeMs) {
     static_idle_frames_ = 0;
     float vx = 0.0f, vy = 0.0f;
     SurfaceNormToVirtual(normX, normY, vx, vy);
@@ -684,13 +711,32 @@ void DcRenderer::OnTouchMove(float normX, float normY) {
         HostPlaySfx(SFX_MOVE);
     }
 
+    const float moveDt = static_cast<float>(timeMs - touch_last_move_ms_) * 0.001f;
+    if (moveDt > 0.0f) {
+        const float moved = (touch_drag_target_ == 3) ? touch_last_vx_ - vx : touch_last_vy_ - vy;
+        fling_velocity_ += (moved / moveDt - fling_velocity_) * std::min(1.0f, moveDt * 28.0f);
+        touch_last_move_ms_ = timeMs;
+    }
+
     touch_last_vx_ = vx;
     touch_last_vy_ = vy;
 }
 
-void DcRenderer::OnTouchUp(float normX, float normY) {
+void DcRenderer::OnTouchUp(float normX, float normY, int64_t timeMs) {
     static_idle_frames_ = 0;
+    float upX = 0.0f, upY = 0.0f;
+    SurfaceNormToVirtual(normX, normY, upX, upY);
+    // A quick flick may end with a move that came in no event of its own.
+    if (std::fabs(upX - touch_last_vx_) > 0.5f || std::fabs(upY - touch_last_vy_) > 0.5f) {
+        OnTouchMove(normX, normY, timeMs);
+    }
     const bool wasDragging = touch_moved_ || touch_dragging_;
+    const float sinceMove = static_cast<float>(timeMs - touch_last_move_ms_) * 0.001f;
+    if (touch_dragging_ && ScrollTargetForDrag(touch_drag_target_) != nullptr &&
+        sinceMove < 0.07f && std::fabs(fling_velocity_) > 90.0f) {
+        fling_velocity_ = std::clamp(fling_velocity_, -4200.0f, 4200.0f);
+        fling_target_ = touch_drag_target_;
+    }
     touch_dragging_ = false;
     touch_moved_ = false;
     touch_drag_target_ = 0;
@@ -782,7 +828,7 @@ void DcRenderer::OnTouchUp(float normX, float normY) {
             if (hit->index >= 0 && hit->index < static_cast<int>(games_.size())) {
                 const GameEntry& g = games_[hit->index];
                 if (g.latestSaveSlot >= 0) {
-                    StartLaunchQuickSave(g.path, g.latestSaveSlot, g.title, g.serial, g.coverPath, g.platformId);
+                    StartLaunchQuickSave(g.latestSavePath, g.latestSaveSlot, g.title, g.serial, g.coverPath, g.platformId);
                 }
             }
             break;
@@ -798,7 +844,7 @@ void DcRenderer::OnTouchUp(float normX, float normY) {
             file_focus_pane_ = 0;
             save_page_ = 0;
             if (file_tab_ == 2 && !vmu_cards_.empty()) {
-                HostNotifyVmuAction(VMU_ACTION_SELECT_CARD, vmu_card_index_, 0);
+                SelectVmuCard(vmu_card_index_);
             }
             HostPlaySfx(SFX_TAB);
             break;
@@ -833,10 +879,7 @@ void DcRenderer::OnTouchUp(float normX, float normY) {
             if (hit->index == 0 && filteredPos < static_cast<int>(filtered.size())) {
                 StartLaunchSave(filteredPos);
             } else if (hit->index == 1 && filteredPos < static_cast<int>(filtered.size())) {
-                pending_delete_save_idx_ = filtered[filteredPos];
-                dialog_btn_ = 1;
-                overlay_ = OVERLAY_DELETE_SAVE_CONFIRM;
-                HostPlaySfx(SFX_CONFIRM);
+                AskDeleteSave(filtered[filteredPos]);
             } else if (hit->index == 2) {
                 SwitchScreen(return_screen_);
                 HostPlaySfx(SFX_CANCEL);
@@ -864,10 +907,7 @@ void DcRenderer::OnTouchUp(float normX, float normY) {
 
         case HIT_VMU_CARD:
             if (hit->index >= 0 && hit->index < static_cast<int>(vmu_cards_.size())) {
-                vmu_card_index_ = hit->index;
-                vmu_file_index_ = 0;
-                vmu_files_scroll_y_ = 0.0f;
-                HostNotifyVmuAction(VMU_ACTION_SELECT_CARD, vmu_card_index_, 0);
+                SelectVmuCard(hit->index);
                 HostPlaySfx(SFX_MOVE);
             }
             break;
@@ -880,9 +920,10 @@ void DcRenderer::OnTouchUp(float normX, float normY) {
         case HIT_VMU_ACTION:
             if (hit->index == 0) {
                 HostPlaySfx(SFX_CONFIRM);
-                HostNotifyVmuAction(VMU_ACTION_CREATE_DEFAULTS, 0, 0);
+                HostNotifyVmuAction(VMU_ACTION_CREATE_DEFAULTS, 0);
             } else if (hit->index == 1 && !vmu_cards_.empty()) {
                 pending_vmu_card_idx_ = vmu_card_index_;
+                pending_vmu_card_file_ = vmu_cards_[vmu_card_index_].fileName;
                 dialog_btn_ = 1;
                 overlay_ = OVERLAY_FORMAT_VMU_CONFIRM;
                 HostPlaySfx(SFX_CONFIRM);
@@ -890,11 +931,7 @@ void DcRenderer::OnTouchUp(float normX, float normY) {
                 const int fIdx = hit->index - 100;
                 if (fIdx >= 0 && fIdx < static_cast<int>(vmu_files_.size())) {
                     vmu_file_index_ = fIdx;
-                    pending_vmu_card_idx_ = vmu_card_index_;
-                    pending_vmu_file_idx_ = fIdx;
-                    dialog_btn_ = 1;
-                    overlay_ = OVERLAY_DELETE_VMU_FILE_CONFIRM;
-                    HostPlaySfx(SFX_CONFIRM);
+                    AskDeleteVmuFile(fIdx);
                 }
             }
             break;
@@ -945,19 +982,12 @@ void DcRenderer::OnTouchLongPress(float normX, float normY) {
         const int filteredPos = save_page_ * perPage + hit->index;
         if (filteredPos < static_cast<int>(filtered.size())) {
             save_slot_index_ = hit->index;
-            pending_delete_save_idx_ = filtered[filteredPos];
-            dialog_btn_ = 1;
-            overlay_ = OVERLAY_DELETE_SAVE_CONFIRM;
-            HostPlaySfx(SFX_CONFIRM);
+            AskDeleteSave(filtered[filteredPos]);
         }
     } else if (hit->kind == HIT_VMU_FILE) {
         if (hit->index >= 0 && hit->index < static_cast<int>(vmu_files_.size())) {
             vmu_file_index_ = hit->index;
-            pending_vmu_card_idx_ = vmu_card_index_;
-            pending_vmu_file_idx_ = hit->index;
-            dialog_btn_ = 1;
-            overlay_ = OVERLAY_DELETE_VMU_FILE_CONFIRM;
-            HostPlaySfx(SFX_CONFIRM);
+            AskDeleteVmuFile(hit->index);
         }
     }
 }
