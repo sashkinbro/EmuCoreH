@@ -26,6 +26,7 @@
 #include "rend/transform_matrix.h"
 #include "texture.h"
 #include <cstring>
+#include <unistd.h>
 #include <set>
 
 #if VULKAN_HPP_DISPATCH_LOADER_DYNAMIC == 1
@@ -421,6 +422,7 @@ bool VulkanContext::init(retro_hw_render_interface_vulkan *retro_render_if)
 		{
 			try {
 				pipelineCache = device.createPipelineCacheUnique(vk::PipelineCacheCreateInfo(vk::PipelineCacheCreateFlags(), cacheData.size(), cacheData.data()));
+				(void)device.getPipelineCacheData(*pipelineCache, &storedPipelineCacheSize, nullptr);
 				INFO_LOG(RENDERER, "Vulkan pipeline cache loaded from %s: %zd bytes", cachePath.c_str(), cacheData.size());
 			} catch (const vk::SystemError& err) {
 				WARN_LOG(RENDERER, "Error loading pipeline cache: %s", err.what());
@@ -600,32 +602,43 @@ void VulkanContext::endFrame(vk::Image barrierImage)
 	commandPool.EndFrame();
 }
 
+void VulkanContext::SavePipelineCache()
+{
+	if (!device || !pipelineCache)
+		return;
+	// Pipelines are only ever added, so the same size means there is nothing new to store.
+	size_t size = 0;
+	if (device.getPipelineCacheData(*pipelineCache, &size, nullptr) != vk::Result::eSuccess
+			|| size == 0 || size == storedPipelineCacheSize)
+		return;
+	std::vector<u8> cacheData(size);
+	if (device.getPipelineCacheData(*pipelineCache, &size, cacheData.data()) != vk::Result::eSuccess)
+		return;
+
+	// Write through a temporary file, so that neither a killed process nor a full disk can
+	// leave a truncated cache behind: partial blobs crash some Android drivers on the next launch.
+	const std::string cachePath = hostfs::getShaderCachePath("vulkan_pipeline.cache");
+	const std::string tempPath = cachePath + ".tmp";
+	FILE *f = fopen(tempPath.c_str(), "wb");
+	if (f == nullptr)
+		return;
+	bool written = fwrite(cacheData.data(), 1, size, f) == size && fflush(f) == 0 && fsync(fileno(f)) == 0;
+	written = fclose(f) == 0 && written;
+	if (written && rename(tempPath.c_str(), cachePath.c_str()) == 0)
+		storedPipelineCacheSize = size;
+	else
+	{
+		WARN_LOG(RENDERER, "Unable to store the Vulkan pipeline cache %s", cachePath.c_str());
+		remove(tempPath.c_str());
+	}
+}
+
 void VulkanContext::term()
 {
 	if (device)
 	{
 		device.waitIdle();
-		if (pipelineCache)
-		{
-			std::vector<u8> cacheData = device.getPipelineCacheData(*pipelineCache);
-			if (!cacheData.empty())
-			{
-				std::string cachePath = hostfs::getShaderCachePath("vulkan_pipeline.cache");
-				// Write through a temporary file so a process killed mid-write
-				// can never leave a truncated cache behind: partial blobs crash
-				// some Android drivers on the next launch.
-				std::string tempPath = cachePath + ".tmp";
-				FILE *f = fopen(tempPath.c_str(), "wb");
-				if (f != nullptr)
-				{
-					(void)fwrite(&cacheData[0], 1, cacheData.size(), f);
-					fclose(f);
-					remove(cachePath.c_str());
-					if (rename(tempPath.c_str(), cachePath.c_str()) != 0)
-						remove(tempPath.c_str());
-				}
-			}
-		}
+		SavePipelineCache();
 	}
 	overlay.reset();
 	framebuffers.clear();

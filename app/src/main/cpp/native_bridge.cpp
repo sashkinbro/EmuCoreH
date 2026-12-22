@@ -344,7 +344,7 @@ bool LoadCoreLocked() {
     g_core.set_lightgun_cursor_visible = reinterpret_cast<void (*)(bool)>(resolve("flycast_set_lightgun_cursor_visible"));
     g_core.set_cabinet_buttons = reinterpret_cast<void (*)(unsigned, unsigned)>(resolve("flycast_set_cabinet_buttons"));
     g_core.get_memory_data = reinterpret_cast<void* (*)(unsigned)>(resolve("retro_get_memory_data"));
-    g_core.boot_error = reinterpret_cast<const char* (*)()>(resolve(core_id == 3 ? "saturn_boot_error" : core_id == 2 ? "supermodel_boot_error" : core_id == 1 ? "jgenesis_boot_error" : "emucorea_boot_error"));
+    g_core.boot_error = reinterpret_cast<const char* (*)()>(resolve(core_id == 3 ? "saturn_boot_error" : core_id == 2 ? "supermodel_boot_error" : core_id == 1 ? "jgenesis_boot_error" : "flycast_boot_error"));
     g_core.scrape_disc = reinterpret_cast<int (*)(const char*, const char*, char*, int, char*, int)>(
         resolve("emucoreh_scrape_disc"));
     g_core.get_memory_size = reinterpret_cast<size_t (*)(unsigned)>(resolve("retro_get_memory_size"));

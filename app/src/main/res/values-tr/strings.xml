@@ -1589,8 +1589,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="flycast_opt_texture_filtering_info">Kullanılacak doku filtreleme modu. Tüm dokularda belirli bir modu zorlayarak varsayılandan daha keskin (veya daha yumuşak) bir görünüm elde edebilirsiniz. Varsayılan dışındaki değerler çeşitli oluşturma sorunlarına yol açabilir. Değişiklikler yalnızca yeniden başlatmadan sonra uygulanır.</string>
     <string name="flycast_opt_texture_filtering_choice_v1">En yakın komşuyu zorla</string>
     <string name="flycast_opt_texture_filtering_choice_v2">Doğrusalı zorla</string>
-    <string name="flycast_opt_delay_frame_swapping_label">Kare Değişimini Geciktir</string>
-    <string name="flycast_opt_delay_frame_swapping_info">Ekran titremesini ve bozuk videoları önlemeye yardımcı olur. Yavaş cihazlarda önerilmez.</string>
     <string name="flycast_opt_detect_vsync_swap_interval_label">Kare Hızı Değişikliklerini Algıla</string>
     <string name="flycast_opt_detect_vsync_swap_interval_info">İç kare hızı değiştiğinde (örn. 60 fps\'den 30 fps\'ye) arayüze bildirir. 30 veya 20 fps\'ye sabitlenmiş oyunlarda kare düzenini iyileştirir, ancak kare hızı kararsız olan oyunlarda (örn. Ecco the Dolphin, Unreal Tournament) devre dışı bırakılmalıdır. Not: \'Otomatik Kare Atlama\' etkinken kullanılamaz.</string>
     <string name="flycast_opt_pvr2_filtering_label">PowerVR2 Son İşleme Filtresi</string>
@@ -2522,6 +2520,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="sega_timing_help">Yenileme hızını ve oyun hızını etkileyen NTSC veya PAL görüntü zamanlamasını seçer. Uygulamak için yeniden başlatın.</string>
     <string name="sega_sprite_limit_help">Satır başına sprite sınırını kaldırarak çok sayıda sprite olduğunda titremeyi azaltır. Görüntü orijinalden farklı olabilir.</string>
     <string name="sega_low_pass_help">Mega Drive sesindeki yüksek frekansları azaltarak daha yumuşak ve konsola yakın ses sağlar.</string>
+    <string name="sega_sh2_clock">32X işlemci hızı</string>
+    <string name="sega_sh2_clock_help">Daha düşük hız, 32X oyunlarını yavaş cihazlar için hafifletir. Birçok oyun aynı hızda çalışır, ancak bazıları yavaşlar veya farklı davranır. %100, özgün konsolla aynıdır.</string>
     <string name="sega_fm_audio_help">Master System FM ses birimini emüle eder. Destekleyen oyunlar FM müzik ve efektleri çalabilir.</string>
     <string name="sega_crop_border_help">Master System görüntüsünün üst ve alt kenarlıklarını gizleyerek görünen alanı değiştirir.</string>
     <string name="sega_gg_resolution_help">Game Gear görüntüsünü normal LCD alanının dışında da gösterir. Bazı oyunlarda tamamlanmamış grafikler görünebilir.</string>

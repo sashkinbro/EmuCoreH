@@ -769,6 +769,30 @@ extern "C" RETRO_API void flycast_set_lightgun_cursor_visible(bool visible)
 	emucoreh_lightgun_cursor_visible.store(visible);
 }
 
+// Why the core stopped. The host shows it to the player.
+static std::string bootError;
+
+static void reportFatalError(const char *message)
+{
+	bootError = message;
+	os_notify(message, 5000);
+}
+
+extern "C" RETRO_API const char *flycast_boot_error()
+{
+	return bootError.c_str();
+}
+
+// Called by the host while emulation is paused, because Android may end a background
+// process without closing the game.
+extern "C" RETRO_API void emucoreh_flush_saves()
+{
+#ifdef HAVE_VULKAN
+	if (isVulkan(config::RendererType) && VulkanContext::Instance() != nullptr)
+		VulkanContext::Instance()->SavePipelineCache();
+#endif
+}
+
 extern "C" RETRO_API double flycast_get_refresh_rate()
 {
 	double fps = fps_spg.load();
@@ -1366,10 +1390,10 @@ void retro_run()
 		rend_rethrow_deferred_exception();
 	} catch (const std::exception& e) {
 		ERROR_LOG(COMMON, "%s", e.what());
-		os_notify(e.what(), 5000);
+		reportFatalError(e.what());
 		environ_cb(RETRO_ENVIRONMENT_SHUTDOWN, NULL);
 	} catch (...) {
-		os_notify("Renderer failed", 5000);
+		reportFatalError("Renderer failed");
 		environ_cb(RETRO_ENVIRONMENT_SHUTDOWN, NULL);
 	}
 
@@ -1407,10 +1431,10 @@ void retro_run()
 			rend_rethrow_deferred_exception();
 		} catch (const std::exception& e) {
 			ERROR_LOG(COMMON, "%s", e.what());
-			os_notify(e.what(), 5000);
+			reportFatalError(e.what());
 			environ_cb(RETRO_ENVIRONMENT_SHUTDOWN, NULL);
 		} catch (...) {
-			os_notify("Renderer failed", 5000);
+			reportFatalError("Renderer failed");
 			environ_cb(RETRO_ENVIRONMENT_SHUTDOWN, NULL);
 		}
 #if defined(HAVE_OPENGL) || defined(HAVE_OPENGLES)
@@ -1433,7 +1457,7 @@ static bool loadGame()
 		emu.loadGame(game_data.c_str());
 	} catch (const FlycastException& e) {
 		ERROR_LOG(BOOT, "%s", e.what());
-		os_notify(e.what(), 5000);
+		reportFatalError(e.what());
         retro_unload_game();
 		return false;
 	}
@@ -2294,6 +2318,7 @@ static void ReapplyLibretroCheats();
 
 bool retro_load_game(const struct retro_game_info *game)
 {
+	bootError.clear();
 	frontend_input_mode = -1;
 	for (unsigned port = 0; port < 4; port++) {
 		frontend_cabinet_buttons[port] = 0;

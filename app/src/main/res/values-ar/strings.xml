@@ -1597,8 +1597,6 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="flycast_opt_texture_filtering_info">وضع تصفية الخامات. يمكن فرض وضع معيّن على جميع الخامات للحصول على مظهر أكثر حِدّة (أو نعومة) من الافتراضي. قد تسبب القيم غير الافتراضية مشكلات عرض متنوعة. تُطبَّق التغييرات بعد إعادة التشغيل.</string>
     <string name="flycast_opt_texture_filtering_choice_v1">فرض أقرب جار (Nearest)</string>
     <string name="flycast_opt_texture_filtering_choice_v2">فرض التصفية الخطية (Linear)</string>
-    <string name="flycast_opt_delay_frame_swapping_label">تأخير تبديل الإطارات</string>
-    <string name="flycast_opt_delay_frame_swapping_info">مفيد لتجنّب وميض الشاشة أو تشويش الفيديو. غير مُوصى به على الأجهزة البطيئة.</string>
     <string name="flycast_opt_detect_vsync_swap_interval_label">اكتشاف تغيّرات معدل الإطارات</string>
     <string name="flycast_opt_detect_vsync_swap_interval_info">إشعار الواجهة عندما يتغيّر معدل الإطارات الداخلي (مثلًا من 60 إلى 30 إطارًا في الثانية). يحسّن انتظام الإطارات في الألعاب الثابتة عند 30 أو 20 إطارًا، لكن يُعطَّل في الألعاب ذات المعدل غير المستقر (مثل Ecco the Dolphin وUnreal Tournament). ملاحظة: غير متاح عند تفعيل «التخطي التلقائي للإطارات».</string>
     <string name="flycast_opt_pvr2_filtering_label">مرشّح المعالجة اللاحقة لـ PowerVR2</string>
@@ -2530,6 +2528,8 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="sega_timing_help">يحدد توقيت الفيديو NTSC أو PAL، مما يؤثر في معدل التحديث وسرعة اللعبة. أعد التشغيل لتطبيق التغيير.</string>
     <string name="sega_sprite_limit_help">يزيل حد عدد العناصر المتحركة في السطر لتقليل الوميض عند ازدحامها. قد تختلف الصورة عن الجهاز الأصلي.</string>
     <string name="sega_low_pass_help">يخفف الترددات العالية في صوت Mega Drive ليصبح أنعم وأقرب إلى صوت الجهاز.</string>
+    <string name="sega_sh2_clock">سرعة معالجات 32X</string>
+    <string name="sega_sh2_clock_help">السرعة الأقل تخفّف ألعاب 32X على الأجهزة البطيئة. تعمل ألعاب كثيرة بالسرعة نفسها، لكن بعضها يتباطأ أو يتصرف بشكل مختلف. 100% تطابق الجهاز الأصلي.</string>
     <string name="sega_fm_audio_help">يحاكي وحدة الصوت FM في Master System. يمكن للألعاب الداعمة تشغيل موسيقى ومؤثرات FM.</string>
     <string name="sega_crop_border_help">يخفي الحدين العلوي والسفلي لصورة Master System، فيغير المساحة الظاهرة.</string>
     <string name="sega_gg_resolution_help">يعرض صورة Game Gear أوسع من مساحة شاشة LCD المعتادة. قد تظهر رسومات غير مكتملة في بعض الألعاب.</string>

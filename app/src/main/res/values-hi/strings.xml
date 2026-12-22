@@ -1589,8 +1589,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="flycast_opt_texture_filtering_info">इस्तेमाल होने वाला टेक्सचर फ़िल्टरिंग मोड। सभी टेक्सचर पर एक तय मोड लागू करके डिफ़ॉल्ट से ज़्यादा स्पष्ट (या चिकना) रूप पाया जा सकता है। डिफ़ॉल्ट के अलावा दूसरे मान रेंडरिंग समस्याएँ पैदा कर सकते हैं। बदलाव पुनः आरंभ के बाद लागू होते हैं।</string>
     <string name="flycast_opt_texture_filtering_choice_v1">निकटतम पड़ोसी पर बाध्य करें</string>
     <string name="flycast_opt_texture_filtering_choice_v2">लीनियर पर बाध्य करें</string>
-    <string name="flycast_opt_delay_frame_swapping_label">फ़्रेम स्वैपिंग में देरी</string>
-    <string name="flycast_opt_delay_frame_swapping_info">स्क्रीन के चमकने या ख़राब वीडियो से बचने में मदद करता है। धीमे प्लेटफ़ॉर्म पर अनुशंसित नहीं।</string>
     <string name="flycast_opt_detect_vsync_swap_interval_label">फ़्रेम दर परिवर्तन का पता लगाएँ</string>
     <string name="flycast_opt_detect_vsync_swap_interval_info">आंतरिक फ़्रेम दर बदलने पर (जैसे 60 से 30 fps) फ़्रंटएंड को सूचित करें। यह लॉक 30 या 20 fps वाले गेम्स में फ़्रेम पेसिंग सुधारता है, लेकिन अस्थिर फ़्रेम दर वाले गेम्स (जैसे Ecco the Dolphin, Unreal Tournament) के लिए इसे बंद रखें। नोट: \'स्वतः फ़्रेम स्किप\' चालू होने पर उपलब्ध नहीं।</string>
     <string name="flycast_opt_pvr2_filtering_label">PowerVR2 पोस्ट-प्रोसेसिंग फ़िल्टर</string>
@@ -2522,6 +2520,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="sega_timing_help">NTSC या PAL वीडियो टाइमिंग चुनता है, जो रिफ्रेश दर और गेम की गति को प्रभावित करती है। लागू करने के लिए दोबारा शुरू करें।</string>
     <string name="sega_sprite_limit_help">एक पंक्ति में स्प्राइट की सीमा हटाकर अधिक स्प्राइट होने पर झिलमिलाहट कम करता है। चित्र मूल कंसोल से अलग हो सकता है।</string>
     <string name="sega_low_pass_help">Mega Drive ऑडियो की ऊँची आवृत्तियाँ कम करता है, जिससे आवाज़ नरम और मूल कंसोल के करीब होती है।</string>
+    <string name="sega_sh2_clock">32X प्रोसेसर की गति</string>
+    <string name="sega_sh2_clock_help">कम गति धीमे डिवाइस पर 32X गेम को हल्का बनाती है। कई गेम उतनी ही तेज़ी से चलते हैं, लेकिन कुछ धीमे हो जाते हैं या अलग तरह से चलते हैं। 100% मूल कंसोल के बराबर है।</string>
     <string name="sega_fm_audio_help">Master System की FM ध्वनि इकाई का अनुकरण करता है। समर्थित गेम FM संगीत और प्रभाव चला सकते हैं।</string>
     <string name="sega_crop_border_help">Master System चित्र के ऊपर और नीचे के बॉर्डर छिपाता है और दिखने वाला क्षेत्र बदलता है।</string>
     <string name="sega_gg_resolution_help">Game Gear की सामान्य LCD सीमा से बाहर का चौड़ा चित्र दिखाता है। कुछ गेम में अधूरे ग्राफ़िक्स दिख सकते हैं।</string>

@@ -1,5 +1,6 @@
 use super::*;
 use jgenesis_common::frontend::TimingMode;
+use std::num::NonZeroU64;
 
 const OPTIONS: &[(&CStr, &CStr)] = &[
     #[cfg(feature = "jit-runtime")]
@@ -99,6 +100,13 @@ pub fn genesis() -> GenesisEmulatorConfig {
     };
     config.remove_sprite_limits = enabled(c"jgenesis_remove_sprite_limit", false);
     config.genesis_lpf_enabled = enabled(c"jgenesis_genesis_lpf", true);
+    // The SH-2s run at three times the 68000 clock; 2 and 1 underclock them for slow devices.
+    config.sega_32x.sh2_clock_multiplier = match value(c"jgenesis_32x_sh2_clock").as_deref() {
+        Some("67") => NonZeroU64::new(2),
+        Some("33") => NonZeroU64::new(1),
+        _ => None,
+    }
+    .unwrap_or(config.sega_32x.sh2_clock_multiplier);
     config
 }
 

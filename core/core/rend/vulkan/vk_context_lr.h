@@ -51,6 +51,8 @@ public:
 	int GetCurrentImageIndex() const { return retro_render_if->get_sync_index(retro_render_if->handle); }
 
 	void WaitIdle() const { queue.waitIdle(); }
+	// Stores the pipelines compiled since the last call, if any.
+	void SavePipelineCache();
 	void SubmitCommandBuffers(const std::vector<vk::CommandBuffer> &buffers, vk::Fence fence) {
 		retro_render_if->lock_queue(retro_render_if->handle);
 		queue.submit(vk::SubmitInfo(nullptr, nullptr, buffers, nullptr), fence);
@@ -146,6 +148,7 @@ private:
 	vk::Format depthFormat = vk::Format::eUndefined;
 
 	vk::UniquePipelineCache pipelineCache;
+	size_t storedPipelineCacheSize = 0;
 
 	retro_hw_render_interface_vulkan *retro_render_if = nullptr;
 	vk::Instance instance;

@@ -1603,8 +1603,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="flycast_opt_texture_filtering_info">Mode penyaringan tekstur yang digunakan. Dapat memaksa mode penyaringan tertentu pada semua tekstur agar tampil lebih tajam (atau lebih halus) daripada Bawaan. Nilai selain Bawaan dapat menyebabkan berbagai masalah rendering. Perubahan hanya berlaku setelah memulai ulang.</string>
     <string name="flycast_opt_texture_filtering_choice_v1">Paksa Nearest-Neighbor</string>
     <string name="flycast_opt_texture_filtering_choice_v2">Paksa Linear</string>
-    <string name="flycast_opt_delay_frame_swapping_label">Tunda Penukaran Frame</string>
-    <string name="flycast_opt_delay_frame_swapping_info">Berguna untuk menghindari layar berkedip atau video bermasalah. Tidak disarankan pada perangkat lambat.</string>
     <string name="flycast_opt_detect_vsync_swap_interval_label">Deteksi Perubahan Frame Rate</string>
     <string name="flycast_opt_detect_vsync_swap_interval_info">Beri tahu frontend saat frame rate internal berubah (misalnya dari 60 fps ke 30 fps). Memperbaiki irama frame pada game yang terkunci di 30 fps atau 20 fps, tetapi sebaiknya dinonaktifkan untuk game dengan frame rate tidak stabil (misalnya Ecco the Dolphin, Unreal Tournament). Catatan: Tidak tersedia saat \'Lewati Frame Otomatis\' aktif.</string>
     <string name="flycast_opt_pvr2_filtering_label">Filter Pasca-pemrosesan PowerVR2</string>
@@ -2536,6 +2534,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="sega_timing_help">Memilih waktu video NTSC atau PAL yang memengaruhi laju penyegaran dan kecepatan game. Mulai ulang untuk menerapkan.</string>
     <string name="sega_sprite_limit_help">Menghapus batas sprite per baris untuk mengurangi kedipan saat banyak sprite muncul. Gambar dapat berbeda dari aslinya.</string>
     <string name="sega_low_pass_help">Meredam frekuensi tinggi pada audio Mega Drive agar terdengar lebih lembut dan menyerupai konsol.</string>
+    <string name="sega_sh2_clock">Kecepatan prosesor 32X</string>
+    <string name="sega_sh2_clock_help">Kecepatan yang lebih rendah meringankan game 32X di perangkat lambat. Banyak game tetap sama cepatnya, tetapi sebagian melambat atau berperilaku berbeda. 100% sama dengan konsol aslinya.</string>
     <string name="sega_fm_audio_help">Mengemulasikan unit suara FM Master System. Game yang mendukung dapat memutar musik dan efek FM.</string>
     <string name="sega_crop_border_help">Menyembunyikan batas atas dan bawah gambar Master System sehingga area yang terlihat berubah.</string>
     <string name="sega_gg_resolution_help">Menampilkan gambar Game Gear yang lebih lebar di luar area LCD normal. Bagian grafis yang belum selesai mungkin terlihat.</string>

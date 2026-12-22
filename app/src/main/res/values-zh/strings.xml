@@ -1590,8 +1590,6 @@ Sega 32X：32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin</string>
     <string name="flycast_opt_texture_filtering_info">要使用的材质过滤模式。可强制所有材质使用特定过滤模式，以获得比“默认”更锐利（或更平滑）的外观。非默认值可能导致各种渲染问题。此设置需重新启动后才会生效。</string>
     <string name="flycast_opt_texture_filtering_choice_v1">强制 Nearest-Neighbor（最近邻）</string>
     <string name="flycast_opt_texture_filtering_choice_v2">强制 Linear（线性）</string>
-    <string name="flycast_opt_delay_frame_swapping_label">延迟影格交换</string>
-    <string name="flycast_opt_delay_frame_swapping_info">可避免画面闪烁或视频异常。不建议在性能较低的平台上使用。</string>
     <string name="flycast_opt_detect_vsync_swap_interval_label">侦测影格率变化</string>
     <string name="flycast_opt_detect_vsync_swap_interval_info">当内部影格率改变时通知前端（例如从 60 fps 变为 30 fps）。可改善锁定 30 fps 或 20 fps 游戏的影格稳定度，但影格率未锁定（不稳定）的游戏应停用（例如 Ecco the Dolphin、Unreal Tournament）。注意：启用“自动跳帧”时无法使用。</string>
     <string name="flycast_opt_pvr2_filtering_label">PowerVR2 后处理滤镜</string>
@@ -2523,6 +2521,8 @@ Sega 32X：32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin</string>
     <string name="sega_timing_help">选择 NTSC 或 PAL 视频时序，会影响刷新率和游戏速度。重新启动游戏后生效。</string>
     <string name="sega_sprite_limit_help">移除每行精灵数量限制，减少多个精灵重叠时的闪烁。画面可能与原机不同。</string>
     <string name="sega_low_pass_help">降低 Mega Drive 音频中的高频，使声音更柔和、更接近原机。</string>
+    <string name="sega_sh2_clock">32X 处理器速度</string>
+    <string name="sega_sh2_clock_help">降低速度可减轻低性能设备运行 32X 游戏的负担。许多游戏速度不变，但有些会变慢或表现不同。100% 与原机一致。</string>
     <string name="sega_fm_audio_help">模拟 Master System 的 FM 音源。支持的游戏可播放 FM 音乐和音效。</string>
     <string name="sega_crop_border_help">隐藏 Master System 画面的上下边框，改变可见画面范围。</string>
     <string name="sega_gg_resolution_help">显示 Game Gear 正常 LCD 区域以外的更宽画面，某些游戏可能露出未完成的图像。</string>

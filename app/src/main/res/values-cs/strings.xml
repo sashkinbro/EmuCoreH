@@ -1611,8 +1611,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="flycast_opt_texture_filtering_info">Režim filtrování textur. Můžete vynutit určitý režim pro všechny textury a získat ostřejší (nebo hladší) vzhled než výchozí. Jiné hodnoty než výchozí mohou způsobit chyby vykreslování. Změny se projeví po restartu.</string>
     <string name="flycast_opt_texture_filtering_choice_v1">Vynutit nearest-neighbor</string>
     <string name="flycast_opt_texture_filtering_choice_v2">Vynutit lineární</string>
-    <string name="flycast_opt_delay_frame_swapping_label">Zpozdit výměnu snímků</string>
-    <string name="flycast_opt_delay_frame_swapping_info">Pomáhá předcházet blikání obrazovky a chybám videa. Nedoporučeno na pomalých zařízeních.</string>
     <string name="flycast_opt_detect_vsync_swap_interval_label">Detekovat změny snímkové frekvence</string>
     <string name="flycast_opt_detect_vsync_swap_interval_info">Upozorní frontend, když se změní vnitřní snímková frekvence (např. z 60 na 30 fps). Zlepšuje plynulost her se zamčenými 30 nebo 20 fps, ale u her s nestabilní snímkovou frekvencí (např. Ecco the Dolphin, Unreal Tournament) ji vypněte. Poznámka: není dostupné, když je zapnuto \'Automatické přeskakování snímků\'.</string>
     <string name="flycast_opt_pvr2_filtering_label">Post-processingový filtr PowerVR2</string>
@@ -2544,6 +2542,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="sega_timing_help">Vybere časování obrazu NTSC nebo PAL, které ovlivňuje obnovovací frekvenci a rychlost hry. Změna se projeví po restartu.</string>
     <string name="sega_sprite_limit_help">Odstraní limit spritů na řádek a omezí blikání. Obraz se může lišit od původní konzole.</string>
     <string name="sega_low_pass_help">Tlumí vysoké frekvence zvuku Mega Drive a vytváří jemnější zvuk bližší konzoli.</string>
+    <string name="sega_sh2_clock">Rychlost procesorů 32X</string>
+    <string name="sega_sh2_clock_help">Nižší rychlost ulehčí pomalému zařízení u her pro 32X. Mnoho her běží stejně rychle, některé se ale zpomalí nebo se chovají jinak. 100% odpovídá původní konzoli.</string>
     <string name="sega_fm_audio_help">Emuluje zvukovou jednotku FM konzole Master System. Podporované hry mohou přehrávat FM hudbu a efekty.</string>
     <string name="sega_crop_border_help">Skryje horní a dolní okraj obrazu Master System a změní viditelnou oblast.</string>
     <string name="sega_gg_resolution_help">Zobrazí širší obraz Game Gear mimo běžnou oblast LCD. Mohou být vidět nedokončené části grafiky.</string>

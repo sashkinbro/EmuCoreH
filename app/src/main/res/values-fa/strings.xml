@@ -1604,8 +1604,6 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="flycast_opt_texture_filtering_info">حالت فیلترینگ بافت. می‌توانید حالت خاصی را برای همهٔ بافت‌ها اجباری کنید تا ظاهری واضح‌تر (یا نرم‌تر) از پیش‌فرض بگیرید. مقادیر غیر از پیش‌فرض ممکن است مشکلات رندر ایجاد کنند. تغییرات فقط پس از راه‌اندازی مجدد اعمال می‌شود.</string>
     <string name="flycast_opt_texture_filtering_choice_v1">اجبار نزدیک‌ترین همسایه (Nearest)</string>
     <string name="flycast_opt_texture_filtering_choice_v2">اجبار خطی (Linear)</string>
-    <string name="flycast_opt_delay_frame_swapping_label">تأخیر در تعویض فریم</string>
-    <string name="flycast_opt_delay_frame_swapping_info">برای جلوگیری از چشمک‌زدن صفحه یا ویدیوهای خراب مفید است. برای سیستم‌های کند توصیه نمی‌شود.</string>
     <string name="flycast_opt_detect_vsync_swap_interval_label">تشخیص تغییرات نرخ فریم</string>
     <string name="flycast_opt_detect_vsync_swap_interval_info">وقتی نرخ فریم داخلی تغییر می‌کند (مثلاً از 60 به 30 فریم در ثانیه) به رابط اطلاع می‌دهد. برای بازی‌هایی که با 30 یا 20 فریم ثابت اجرا می‌شوند مفید است، اما برای بازی‌های با نرخ فریم ناپایدار (مثل Ecco the Dolphin و Unreal Tournament) باید غیرفعال باشد. توجه: با فعال‌بودن «پرش خودکار فریم» در دسترس نیست.</string>
     <string name="flycast_opt_pvr2_filtering_label">فیلتر پس‌پردازش PowerVR2</string>
@@ -2537,6 +2535,8 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="sega_timing_help">زمان‌بندی تصویر NTSC یا PAL را انتخاب می‌کند که بر نرخ تازه‌سازی و سرعت بازی اثر دارد. برای اعمال دوباره اجرا کنید.</string>
     <string name="sega_sprite_limit_help">محدودیت تعداد اسپرایت در هر خط را برمی‌دارد و سوسوزدن را کاهش می‌دهد. تصویر ممکن است با کنسول اصلی تفاوت داشته باشد.</string>
     <string name="sega_low_pass_help">فرکانس‌های بالای صدای Mega Drive را کاهش می‌دهد تا صدا نرم‌تر و به کنسول نزدیک‌تر شود.</string>
+    <string name="sega_sh2_clock">سرعت پردازنده‌های 32X</string>
+    <string name="sega_sh2_clock_help">سرعت کمتر، بازی‌های 32X را برای دستگاه‌های کند سبک‌تر می‌کند. بسیاری از بازی‌ها با همان سرعت اجرا می‌شوند، اما برخی کندتر می‌شوند یا رفتار متفاوتی دارند. 100% برابر با کنسول اصلی است.</string>
     <string name="sega_fm_audio_help">واحد صدای FM در Master System را شبیه‌سازی می‌کند. بازی‌های سازگار می‌توانند موسیقی و افکت‌های FM پخش کنند.</string>
     <string name="sega_crop_border_help">حاشیه‌های بالا و پایین تصویر Master System را پنهان می‌کند و محدودهٔ قابل مشاهده را تغییر می‌دهد.</string>
     <string name="sega_gg_resolution_help">تصویر گسترده‌تری از Game Gear خارج از محدودهٔ معمول LCD نشان می‌دهد. ممکن است بخش‌های ناتمام گرافیک دیده شوند.</string>

@@ -1588,8 +1588,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="flycast_opt_texture_filtering_info">사용할 텍스처 필터링 모드입니다. 모든 텍스처에 특정 필터링 모드를 강제로 적용하여 기본값보다 더 선명하거나 부드럽게 보이게 할 수 있습니다. 기본값 이외의 값은 다양한 렌더링 문제를 일으킬 수 있습니다. 이 설정의 변경 사항은 재시작 후에만 적용됩니다.</string>
     <string name="flycast_opt_texture_filtering_choice_v1">니어레스트 네이버 강제</string>
     <string name="flycast_opt_texture_filtering_choice_v2">리니어 강제</string>
-    <string name="flycast_opt_delay_frame_swapping_label">프레임 스왑 지연</string>
-    <string name="flycast_opt_delay_frame_swapping_info">화면 깜빡임이나 영상 오류를 방지하는 데 유용합니다. 느린 기기에서는 권장되지 않습니다.</string>
     <string name="flycast_opt_detect_vsync_swap_interval_label">프레임 레이트 변화 감지</string>
     <string name="flycast_opt_detect_vsync_swap_interval_info">내부 프레임 레이트가 바뀔 때(예: 60fps에서 30fps로) 프런트엔드에 알립니다. 30fps 또는 20fps로 고정 실행되는 게임의 프레임 페이싱을 개선하지만, 프레임 레이트가 고정되지 않은(불안정한) 게임(예: Ecco the Dolphin, Unreal Tournament)에서는 비활성화해야 합니다. 참고: \'자동 프레임 스킵\'이 활성화된 경우 사용할 수 없습니다.</string>
     <string name="flycast_opt_pvr2_filtering_label">PowerVR2 후처리 필터</string>
@@ -2521,6 +2519,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="sega_timing_help">화면 주사율과 게임 속도에 영향을 주는 NTSC 또는 PAL 영상 타이밍을 선택합니다. 다시 시작해야 적용됩니다.</string>
     <string name="sega_sprite_limit_help">한 줄의 스프라이트 제한을 해제해 여러 스프라이트가 겹칠 때 깜빡임을 줄입니다. 원래 화면과 달라질 수 있습니다.</string>
     <string name="sega_low_pass_help">Mega Drive 오디오의 고주파를 줄여 실제 콘솔에 가까운 부드러운 소리를 냅니다.</string>
+    <string name="sega_sh2_clock">32X 프로세서 속도</string>
+    <string name="sega_sh2_clock_help">속도를 낮추면 느린 기기에서 32X 게임의 부담이 줄어듭니다. 많은 게임이 같은 속도로 실행되지만 일부는 느려지거나 다르게 동작합니다. 100%는 실제 콘솔과 같습니다.</string>
     <string name="sega_fm_audio_help">Master System의 FM 사운드 장치를 에뮬레이션합니다. 지원 게임에서 FM 음악과 효과음을 재생할 수 있습니다.</string>
     <string name="sega_crop_border_help">Master System 화면의 위아래 테두리를 숨겨 보이는 영역을 변경합니다.</string>
     <string name="sega_gg_resolution_help">Game Gear의 일반 LCD 영역 밖까지 더 넓게 표시합니다. 완성되지 않은 그래픽이 보일 수 있습니다.</string>

@@ -1593,8 +1593,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="flycast_opt_texture_filtering_info">Режим фильтрации текстур. Позволяет принудительно задать его для всех текстур, чтобы получить более чёткий (или гладкий) вид, чем «По умолчанию». Другие значения могут вызывать артефакты рендеринга. Изменения применяются после перезапуска.</string>
     <string name="flycast_opt_texture_filtering_choice_v1">Принудительно «ближайший сосед»</string>
     <string name="flycast_opt_texture_filtering_choice_v2">Принудительно линейная</string>
-    <string name="flycast_opt_delay_frame_swapping_label">Задержка смены кадров</string>
-    <string name="flycast_opt_delay_frame_swapping_info">Помогает избежать мигания экрана и глючного видео. Не рекомендуется на медленных устройствах.</string>
     <string name="flycast_opt_detect_vsync_swap_interval_label">Определять изменение частоты кадров</string>
     <string name="flycast_opt_detect_vsync_swap_interval_info">Сообщает фронтенду об изменении внутренней частоты кадров (например, с 60 на 30 к/с). Улучшает плавность в играх с фиксированными 30 или 20 к/с, но отключите для игр с нестабильной частотой кадров (например, Ecco the Dolphin, Unreal Tournament). Примечание: недоступно при включённом «Автопропуске кадров».</string>
     <string name="flycast_opt_pvr2_filtering_label">Постобработка PowerVR2</string>
@@ -2526,6 +2524,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="sega_timing_help">Выбирает видеостандарт NTSC или PAL, влияющий на частоту обновления и скорость игры. Изменение действует после перезапуска.</string>
     <string name="sega_sprite_limit_help">Убирает ограничение спрайтов в строке и уменьшает мерцание при их большом количестве. Изображение может отличаться от оригинала.</string>
     <string name="sega_low_pass_help">Приглушает высокие частоты звука Mega Drive, делая звучание мягче и ближе к консоли.</string>
+    <string name="sega_sh2_clock">Скорость процессоров 32X</string>
+    <string name="sega_sh2_clock_help">Меньшая скорость облегчает игры 32X для слабого устройства. Многие игры идут так же быстро, но некоторые замедляются или ведут себя иначе. 100% соответствует настоящей консоли.</string>
     <string name="sega_fm_audio_help">Эмулирует FM-звуковой модуль Master System. Совместимые игры могут воспроизводить FM-музыку и эффекты.</string>
     <string name="sega_crop_border_help">Убирает верхние и нижние поля изображения Master System, изменяя видимую область кадра.</string>
     <string name="sega_gg_resolution_help">Показывает более широкое изображение Game Gear за пределами обычного экрана. В некоторых играх могут быть видны незавершённые области.</string>

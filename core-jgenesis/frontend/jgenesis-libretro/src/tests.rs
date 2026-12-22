@@ -751,3 +751,34 @@ fn qa_backend_runs_real_genesis_cpu_and_reports_executed_opcodes() {
     assert_eq!(interpreter, native);
     jgenesis_common::jit::set_enabled(false);
 }
+
+#[test]
+fn sega_cd_keeps_the_region_of_its_only_bios_when_options_reload() {
+    let directory = std::env::temp_dir().join(format!("jgenesis-cd-region-{}", std::process::id()));
+    std::fs::create_dir_all(&directory).unwrap();
+    let cue = directory.join("disc.cue");
+    std::fs::write(&cue, "FILE \"disc.bin\" BINARY\n TRACK 01 MODE1/2048\n INDEX 01 00:00:00\n")
+        .unwrap();
+    let mut sectors = vec![0; 2048 * 16];
+    sectors[..14].copy_from_slice(b"SEGADISCSYSTEM");
+    sectors[0x120..0x128].copy_from_slice(b"DOMESTIC");
+    sectors[0x150..0x158].copy_from_slice(b"OVERSEAS");
+    sectors[0x1f0..0x1f2].copy_from_slice(b"JU");
+    std::fs::write(directory.join("disc.bin"), sectors).unwrap();
+    let mut bios = genesis_rom();
+    bios.resize(128 * 1024, 0);
+    bios[0x120..0x12d].copy_from_slice(b"CD2 BOOT ROM ");
+    bios[0x1f0] = b'J';
+    std::fs::write(directory.join("bios_CD_J.bin"), &bios).unwrap();
+
+    let writer = FsSaveWriter::new(directory.clone(), "cd".into());
+    let mut core = load_sega_cd(&cue, directory.clone(), writer).unwrap();
+    assert_eq!(core.bios_region, Some(GenesisRegion::Japan));
+    core.apply_cheats();
+    // The title of an inserted disc is read for the console's current region.
+    let Emulator::Genesis(emulator) = &mut core.emulator else { unreachable!() };
+    emulator.change_disc(CdRom::open(&cue, CdRomFileFormat::CueBin).unwrap()).unwrap();
+    assert_eq!(emulator.game_title().as_deref(), Some("DOMESTIC"));
+    drop(core);
+    std::fs::remove_dir_all(directory).unwrap();
+}

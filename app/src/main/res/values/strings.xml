@@ -1626,8 +1626,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="flycast_opt_texture_filtering_info">The texture filtering mode to use. This can be used to force a certain texture filtering mode on all textures to get a crisper (or smoother) appearance than Default. Values other than Default may cause various rendering issues. Changes to this setting only apply after restarting.</string>
     <string name="flycast_opt_texture_filtering_choice_v1">Force Nearest-Neighbor</string>
     <string name="flycast_opt_texture_filtering_choice_v2">Force Linear</string>
-    <string name="flycast_opt_delay_frame_swapping_label">Delay Frame Swapping</string>
-    <string name="flycast_opt_delay_frame_swapping_info">Useful to avoid flashing screens or glitchy videos. Not recommended on slow platforms.</string>
     <string name="flycast_opt_detect_vsync_swap_interval_label">Detect Frame Rate Changes</string>
     <string name="flycast_opt_detect_vsync_swap_interval_info">Notify frontend when internal frame rate changes (e.g. from 60 fps to 30 fps). Improves frame pacing in games that run at a locked 30 fps or 20 fps, but should be disabled for games with unlocked (unstable) frame rates (e.g. Ecco the Dolphin, Unreal Tournament). Note: Unavailable when \'Auto Skip Frame\' is enabled.</string>
     <string name="flycast_opt_pvr2_filtering_label">PowerVR2 Post-processing Filter</string>
@@ -2553,6 +2551,11 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="sega_timing_help">Selects NTSC or PAL video timing, affecting refresh rate and game speed. Restart the game to apply it.</string>
     <string name="sega_sprite_limit_help">Removes the per-line sprite limit to reduce flicker when many sprites overlap. This can change the original picture.</string>
     <string name="sega_low_pass_help">Filters high frequencies in Mega Drive audio to give it a softer, more console-like sound.</string>
+    <string name="sega_sh2_clock">32X processor speed</string>
+    <string name="sega_sh2_clock_help">A lower speed makes 32X games easier for a slow device. Many games run just as fast, but some slow down or behave differently. 100% matches the original console.</string>
+    <string name="sega_sh2_clock_100" translatable="false" formatted="false">100%</string>
+    <string name="sega_sh2_clock_67" translatable="false" formatted="false">67%</string>
+    <string name="sega_sh2_clock_33" translatable="false" formatted="false">33%</string>
     <string name="sega_fm_audio_help">Emulates the Master System FM sound unit. Games that support it can play FM music and effects.</string>
     <string name="sega_crop_border_help">Hides the upper and lower border of the Master System picture, changing the visible frame.</string>
     <string name="sega_gg_resolution_help">Shows the wider Game Gear image outside the normal LCD area. Some games may reveal unfinished graphics.</string>

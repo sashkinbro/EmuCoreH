@@ -283,25 +283,6 @@ internal val fcBleedDrawer = PreviewDrawer { c, w, h, t, fixed, _, _ ->
     }
 }
 
-/** Delay frame swapping: without it half-finished frames flash on screen between the good ones. */
-internal val fcDelaySwapDrawer = PreviewDrawer { c, w, h, t, on, scene, _ ->
-    val u = h / 100f
-    scene.draw(c, w, h, t, PLAIN)
-    if (!on) {
-        val frame = floor(t * 18f).toInt()
-        if (hash(frame / 2 * 11 + 3) > 0.72f) {
-            fill.style = Paint.Style.FILL
-            fill.color = alpha(0xFF05080C.toInt(), 0.88f)
-            c.drawRect(0f, 0f, w, h, fill)
-            fill.color = alpha(0xFFFFFFFF.toInt(), 0.35f)
-            val tear = h * (0.2f + 0.6f * hash(frame))
-            c.drawRect(0f, tear, w, tear + u * 1.4f, fill)
-        }
-    } else {
-        EmuKit.readout(c, w * 0.5f, u * 12f, "+1", "frame", GREEN, u, 7f)
-    }
-}
-
 /** Texture dumping: each new texture the game uses is saved as a PNG file in a folder; replaced ones too when asked. */
 private fun dumpDrawer(replaced: Boolean) = PreviewDrawer { c, w, h, t, on, _, _ ->
     val u = h / 100f
@@ -611,7 +592,6 @@ internal val flycastExtraPreviews: List<Pair<Int, CustomPreview>> by lazy {
         R.string.flycast_opt_enable_rttb_info to fcDiagram(fcRttDrawer),
         R.string.flycast_opt_native_depth_interpolation_info to fcScene(fcDepthDrawer),
         R.string.flycast_opt_fix_upscale_bleeding_edge_info to fcDiagram(fcBleedDrawer),
-        R.string.flycast_opt_delay_frame_swapping_info to fcScene(fcDelaySwapDrawer),
         R.string.flycast_opt_dump_textures_info to fcDiagram(fcDumpTexturesDrawer),
         R.string.flycast_opt_dump_replaced_textures_info to fcDiagram(fcDumpReplacedDrawer),
         R.string.flycast_opt_texupscale_max_filtered_texture_size_info to CustomPreview(

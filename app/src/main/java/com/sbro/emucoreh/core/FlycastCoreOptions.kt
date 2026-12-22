@@ -408,24 +408,6 @@ object FlycastCoreOptions {
             defaultValue = "0",
         ),
         // video
-        // Not honoured by this build: the lockstep threaded renderer stops the
-        // emulation thread when a frame is queued for presentation (like the
-        // single-threaded renderer), so the present can't be delayed until the
-        // game swaps its framebuffer. Delaying it made arcade titles advance an
-        // unpredictable number of vblanks per frontend frame (~40 FPS, stuttery
-        // audio). The core ignores the option.
-        Option(
-            key = "reicast_delay_frame_swapping",
-            labelRes = R.string.flycast_opt_delay_frame_swapping_label,
-            descriptionRes = R.string.flycast_opt_delay_frame_swapping_info,
-            category = "video",
-            choices = listOf(
-                Choice("disabled", R.string.flycast_choice_disabled),
-                Choice("enabled", R.string.flycast_choice_enabled),
-            ),
-            defaultValue = "disabled",
-        ),
-        // video
         Option(
             key = "reicast_detect_vsync_swap_interval",
             labelRes = R.string.flycast_opt_detect_vsync_swap_interval_label,

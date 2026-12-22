@@ -170,6 +170,8 @@ struct Core {
     disc_paths: Vec<Option<PathBuf>>,
     disc_index: u32,
     cheats: std::collections::BTreeMap<u32, String>,
+    /// Region of the only BIOS found for a multi-region Sega CD disc. Reloading the options must keep it.
+    bios_region: Option<GenesisRegion>,
 }
 
 enum Inputs {
@@ -278,6 +280,7 @@ impl Core {
             disc_paths,
             disc_index: 0,
             cheats: Default::default(),
+            bios_region: None,
         }
     }
 
@@ -285,6 +288,7 @@ impl Core {
         match &mut self.emulator {
             Emulator::Genesis(emulator) => {
                 let mut config = options::genesis();
+                config.forced_region = config.forced_region.or(self.bios_region);
                 config.cheat_codes = cheats::genesis_codes(self.cheats.values());
                 emulator.reload_config(&config);
             }
@@ -697,6 +701,7 @@ fn load_sega_cd(
         .map_err(|error| format!("Unable to open Sega CD image {}: {error}", path.display()))?;
 
     let mut config = options::genesis();
+    let mut bios_region = None;
     let primary_region = config.forced_region.unwrap_or_else(|| {
         segacd_core::parse_disc_region(&mut disc).unwrap_or(GenesisRegion::Americas)
     });
@@ -711,6 +716,7 @@ fn load_sega_cd(
                 && let Some(path) = sega_cd_bios_path(&system_dir, candidate)
             {
                 config.forced_region = Some(candidate);
+                bios_region = Some(candidate);
                 fallback = Some((candidate, path));
                 break;
             }
@@ -763,7 +769,9 @@ fn load_sega_cd(
         bios_path.display()
     );
 
-    Ok(Core::new(Emulator::Genesis(emulator), save_writer, console, path.to_path_buf()))
+    let mut core = Core::new(Emulator::Genesis(emulator), save_writer, console, path.to_path_buf());
+    core.bios_region = bios_region;
+    Ok(core)
 }
 
 fn current_av_info() -> retro_system_av_info {

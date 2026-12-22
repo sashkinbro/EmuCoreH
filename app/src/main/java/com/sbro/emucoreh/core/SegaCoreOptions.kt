@@ -24,6 +24,12 @@ object SegaCoreOptions {
             FlycastCoreOptions.Choice("ntsc", R.string.sega_ntsc),
             FlycastCoreOptions.Choice("pal", R.string.sega_pal)
         ), "auto")
+    private val sh2Clock = FlycastCoreOptions.Option("jgenesis_32x_sh2_clock", R.string.sega_sh2_clock,
+        R.string.sega_sh2_clock_help, "system", listOf(
+            FlycastCoreOptions.Choice("100", R.string.sega_sh2_clock_100),
+            FlycastCoreOptions.Choice("67", R.string.sega_sh2_clock_67),
+            FlycastCoreOptions.Choice("33", R.string.sega_sh2_clock_33)
+        ), "100")
 
     fun options(platform: EmulationPlatform, liveOnly: Boolean = false): List<FlycastCoreOptions.Option> {
         if (!platform.isSega) return emptyList()
@@ -32,6 +38,7 @@ object SegaCoreOptions {
                 if (platform != EmulationPlatform.SG_1000) add(region)
                 if (platform != EmulationPlatform.GAME_GEAR) add(timing)
             }
+            if (platform == EmulationPlatform.SEGA_32X) add(sh2Clock)
             if (platform != EmulationPlatform.SG_1000) add(toggle("jgenesis_remove_sprite_limit", R.string.sega_remove_sprite_limit, R.string.sega_sprite_limit_help))
             if (platform in setOf(EmulationPlatform.GENESIS, EmulationPlatform.SEGA_CD, EmulationPlatform.SEGA_32X))
                 add(toggle("jgenesis_genesis_lpf", R.string.sega_low_pass_filter, R.string.sega_low_pass_help, "enabled"))
