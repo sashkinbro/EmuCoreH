@@ -2,14 +2,19 @@
 
 import android.content.Context
 import com.sbro.emucoreh.core.AudioDefaults
+import com.sbro.emucoreh.core.CrashLogger
 import com.sbro.emucoreh.core.EmulatorBridge
 import com.sbro.emucoreh.core.EmulatorStorage
 import com.sbro.emucoreh.core.RendererDefaults
 import com.sbro.emucoreh.core.UPSCALE_DEFAULT
 import com.sbro.emucoreh.core.normalizeUpscale
 import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
 import java.io.File
+import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 
 data class PerGameSettings(
     val gameKey: String,
@@ -118,72 +123,98 @@ data class TouchControlsLayoutProfile(
     val controlLayouts: Map<String, OverlayControlLayout> = AppPreferences.defaultOverlayControlLayouts()
 )
 
-class PerGameSettingsRepository(context: Context) {
-    private val file = File(EmulatorStorage.appStateDir(context), "per-game-settings.json")
+/**
+ * All profiles live in one file and several screens hold their own repository, so every
+ * read-modify-write runs under one process-wide lock and is published with an atomic replace.
+ * Plain reads need no lock: they see either the previous complete file or the next one.
+ */
+class PerGameSettingsRepository internal constructor(
+    private val file: File,
+    private val logFailure: (String, Exception) -> Unit = { message, error -> CrashLogger.logError(TAG, message, error) }
+) {
+    constructor(context: Context) : this(File(EmulatorStorage.appStateDir(context), FILE_NAME))
 
-    fun get(gameKey: String): PerGameSettings? = loadAll().firstOrNull { it.gameKey == gameKey }
+    fun get(gameKey: String): PerGameSettings? = getAll().firstOrNull { it.gameKey == gameKey }
 
-    fun getAll(): List<PerGameSettings> = loadAll()
+    fun getAll(): List<PerGameSettings> = try {
+        readProfiles()
+    } catch (error: IOException) {
+        logFailure("Unable to read the per-game profiles", error)
+        emptyList()
+    } catch (error: JSONException) {
+        logFailure("The per-game profiles are damaged", error)
+        emptyList()
+    }
 
-    fun save(settings: PerGameSettings) {
-        val items = loadAll()
-            .filterNot { it.gameKey == settings.gameKey } +
+    fun save(settings: PerGameSettings) = update { items ->
+        items.filterNot { it.gameKey == settings.gameKey } +
             settings.copy(updatedAt = System.currentTimeMillis())
-        writeAll(items.sortedBy { it.gameTitle.lowercase() })
     }
 
-    fun delete(gameKey: String) {
-        writeAll(loadAll().filterNot { it.gameKey == gameKey })
-    }
+    fun delete(gameKey: String) = update { items -> items.filterNot { it.gameKey == gameKey } }
 
-    fun deleteAll() {
-        writeAll(emptyList())
-    }
+    fun deleteAll() = synchronized(storeLock) { writeAll(emptyList()) }
 
-    fun exportJson(): JSONObject {
-        return JSONObject().put(
-            "profiles",
-            JSONArray().apply {
-                loadAll().forEach { put(it.toJson()) }
-            }
-        )
-    }
+    /** Throws when the stored profiles cannot be read, so a backup never silently becomes empty. */
+    fun exportJson(): JSONObject = readProfiles().toProfilesJson()
+
+    /** For the rollback image of a restore, which must stay possible over a damaged file. */
+    fun exportReadableJson(): JSONObject = getAll().toProfilesJson()
 
     fun importJson(json: JSONObject) {
-        val profiles = json.optJSONArray("profiles") ?: JSONArray()
-        val items = buildList {
-            for (index in 0 until profiles.length()) {
-                val item = profiles.optJSONObject(index) ?: continue
-                add(item.toPerGameSettings())
-            }
-        }
-        writeAll(items.sortedBy { it.gameTitle.lowercase() })
+        val items = json.toProfiles()
+        synchronized(storeLock) { writeAll(items) }
     }
 
-    private fun loadAll(): List<PerGameSettings> {
-        if (!file.exists()) return emptyList()
-        return runCatching {
-            val root = JSONObject(file.readText())
-            val profiles = root.optJSONArray("profiles") ?: JSONArray()
-            buildList {
-                for (index in 0 until profiles.length()) {
-                    val item = profiles.optJSONObject(index) ?: continue
-                    add(item.toPerGameSettings())
-                }
+    /** A failed read or write keeps the stored profiles of every other game untouched. */
+    private fun update(change: (List<PerGameSettings>) -> List<PerGameSettings>) {
+        synchronized(storeLock) {
+            try {
+                writeAll(change(readForUpdate()))
+            } catch (error: IOException) {
+                logFailure("Unable to save the per-game profiles", error)
             }
-        }.getOrDefault(emptyList())
+        }
+    }
+
+    private fun readForUpdate(): List<PerGameSettings> = try {
+        readProfiles()
+    } catch (error: JSONException) {
+        // Keep the damaged file for recovery instead of overwriting it with a single profile.
+        val damaged = File(file.parentFile, "${file.name}.corrupt")
+        val _ = Files.move(file.toPath(), damaged.toPath(), REPLACE_EXISTING)
+        logFailure("The per-game profiles are damaged and were moved to ${damaged.name}", error)
+        emptyList()
+    }
+
+    private fun readProfiles(): List<PerGameSettings> {
+        val text = try {
+            file.readText()
+        } catch (error: IOException) {
+            if (!file.exists()) return emptyList()
+            throw error
+        }
+        return JSONObject(text).toProfiles()
     }
 
     private fun writeAll(items: List<PerGameSettings>) {
         file.parentFile?.mkdirs()
-        file.writeText(
-            JSONObject().put(
-                "profiles",
-                JSONArray().apply {
-                    items.forEach { put(it.toJson()) }
-                }
-            ).toString(2)
-        )
+        val bytes = items.sortedBy { it.gameTitle.lowercase() }.toProfilesJson().toString(2).toByteArray()
+        file.replaceAtomically { it.write(bytes) }
+    }
+
+    private fun JSONObject.toProfiles(): List<PerGameSettings> {
+        val profiles = optJSONArray("profiles") ?: return emptyList()
+        return (0 until profiles.length()).mapNotNull { profiles.optJSONObject(it)?.toPerGameSettings() }
+    }
+
+    private fun List<PerGameSettings>.toProfilesJson(): JSONObject =
+        JSONObject().put("profiles", JSONArray().apply { this@toProfilesJson.forEach { put(it.toJson()) } })
+
+    private companion object {
+        const val TAG = "PerGameSettings"
+        const val FILE_NAME = "per-game-settings.json"
+        val storeLock = Any()
     }
 }
 

@@ -237,7 +237,7 @@ class DriveBackupArchive(private val context: Context) {
         // Finish the complete rollback image before publishing a journal or changing any target.
         val oldSettings = exportSettings()
         writeAtomic(File(transaction, "settings.json"), oldSettings)
-        writeAtomic(File(transaction, "per-game.json"), perGame.exportJson())
+        writeAtomic(File(transaction, "per-game.json"), perGame.exportReadableJson())
         writeAtomic(File(transaction, "cheats.json"), cheats.exportJson())
         for (i in 0 until changes.length()) {
             val change = changes.getJSONObject(i)
