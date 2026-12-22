@@ -101,6 +101,7 @@
     <string name="emulation_bios_missing">먼저 BIOS 파일을 추가하세요.</string>
     <string name="emulation_launch_failed">이 게임을 열 수 없습니다.</string>
     <string name="emulation_launch_path_error">이 파일을 열 수 없습니다.</string>
+    <string name="emulation_model3_parent_missing">이 게임은 같은 폴더에 %1$s 파일도 필요합니다.</string>
     <string name="emulation_session_restored_unavailable">이전 에뮬레이션 세션이 백그라운드에서 종료되었습니다. 라이브러리에서 게임을 다시 실행하세요.</string>
     <string name="emulation_show_controls">컨트롤 표시</string>
     <string name="emulation_hide_controls">컨트롤 숨기기</string>

@@ -93,6 +93,7 @@
     <string name="emulation_bios_missing">Aggiungi prima un file BIOS.</string>
     <string name="emulation_launch_failed">Impossibile aprire questo gioco.</string>
     <string name="emulation_launch_path_error">Impossibile aprire questo file.</string>
+    <string name="emulation_model3_parent_missing">Questo gioco richiede anche %1$s nella stessa cartella.</string>
     <string name="emulation_session_restored_unavailable">La precedente sessione di emulazione è stata chiusa in background. Avvia nuovamente il gioco dalla tua libreria.</string>
     <string name="emulation_show_controls">Mostra controlli</string>
     <string name="emulation_hide_controls">Nascondi controlli</string>

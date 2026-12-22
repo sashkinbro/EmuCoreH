@@ -79,6 +79,7 @@
     <string name="emulation_bios_missing">Ajoutez d\'abord un fichier BIOS.</string>
     <string name="emulation_launch_failed">Impossible d\'ouvrir ce jeu.</string>
     <string name="emulation_launch_path_error">Impossible d\'ouvrir ce fichier.</string>
+    <string name="emulation_model3_parent_missing">Ce jeu nécessite aussi %1$s dans le même dossier.</string>
     <string name="emulation_show_controls">Afficher les contrôles</string>
     <string name="emulation_hide_controls">Masquer les contrôles</string>
     <string name="emulation_status_preparing">Préparation…</string>

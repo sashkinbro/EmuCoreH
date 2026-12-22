@@ -12,6 +12,10 @@ import java.nio.file.SimpleFileVisitor
 import java.nio.file.attribute.BasicFileAttributes
 import java.util.UUID
 
+/** The set is a clone: it lacks the ROMs of [archive], which was not found next to it. */
+internal class Model3ParentMissingException(val archive: String) :
+    IOException("Cannot access parent ZIP $archive; grant access to its containing folder")
+
 internal interface Model3ContentSource {
     fun displayName(path: String): String
     fun open(path: String): InputStream?
@@ -139,7 +143,7 @@ internal class Model3ContentCache(
                 while (game.parent.isNotBlank()) {
                     check(requiredParents.add(game.parent) && requiredParents.size <= 16) { "Recursive Model 3 parent chain" }
                     game = requireSet("${game.parent}.zip")
-                    parent(game) ?: throw IOException("Cannot access parent ZIP ${game.name}.zip; grant access to its containing folder")
+                    parent(game) ?: throw Model3ParentMissingException("${game.name}.zip")
                 }
             }
             copiedParents.filterKeys { it !in requiredParents }.values.forEach { check(it.delete()) }

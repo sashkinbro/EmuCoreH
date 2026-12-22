@@ -109,6 +109,7 @@
     <string name="emulation_bios_missing">ابتدا یک فایل BIOS اضافه کنید.</string>
     <string name="emulation_launch_failed">باز کردن این بازی امکان‌پذیر نیست.</string>
     <string name="emulation_launch_path_error">باز کردن این فایل امکان‌پذیر نیست.</string>
+    <string name="emulation_model3_parent_missing">این بازی به %1$s در همان پوشه هم نیاز دارد.</string>
     <string name="emulation_session_restored_unavailable">جلسه قبلی شبیه‌سازی در پس‌زمینه بسته شد. بازی را دوباره از کتابخانه خود اجرا کنید.</string>
     <string name="emulation_show_controls">نمایش کنترل‌ها</string>
     <string name="emulation_hide_controls">مخفی کردن کنترل‌ها</string>

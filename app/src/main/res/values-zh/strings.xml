@@ -79,6 +79,7 @@
     <string name="emulation_bios_missing">请先添加 BIOS 文件。</string>
     <string name="emulation_launch_failed">无法打开此游戏。</string>
     <string name="emulation_launch_path_error">无法打开此文件。</string>
+    <string name="emulation_model3_parent_missing">此游戏还需要同一文件夹中的 %1$s。</string>
     <string name="emulation_show_controls">显示控制</string>
     <string name="emulation_hide_controls">隐藏控制</string>
     <string name="emulation_status_preparing">准备中…</string>

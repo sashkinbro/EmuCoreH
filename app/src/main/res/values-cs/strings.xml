@@ -109,6 +109,7 @@
     <string name="emulation_bios_missing">Nejprve přidejte soubor BIOS.</string>
     <string name="emulation_launch_failed">Tuto hru nelze otevřít.</string>
     <string name="emulation_launch_path_error">Tento soubor nelze otevřít.</string>
+    <string name="emulation_model3_parent_missing">Tato hra potřebuje ve stejné složce také %1$s.</string>
     <string name="emulation_session_restored_unavailable">Předchozí relace emulace byla ukončena na pozadí. Spusťte hru znovu z knihovny.</string>
     <string name="emulation_show_controls">Zobrazit ovládání</string>
     <string name="emulation_hide_controls">Skrýt ovládání</string>

@@ -109,6 +109,7 @@
     <string name="emulation_bios_missing">Najpierw dodaj plik BIOS.</string>
     <string name="emulation_launch_failed">Nie można otworzyć tej gry.</string>
     <string name="emulation_launch_path_error">Nie można otworzyć tego pliku.</string>
+    <string name="emulation_model3_parent_missing">Ta gra wymaga też pliku %1$s w tym samym folderze.</string>
     <string name="emulation_session_restored_unavailable">Poprzednia sesja emulacji została zamknięta w tle. Uruchom grę ponownie ze swojej biblioteki.</string>
     <string name="emulation_show_controls">Pokaż sterowanie</string>
     <string name="emulation_hide_controls">Ukryj sterowanie</string>

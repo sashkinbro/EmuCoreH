@@ -1484,7 +1484,8 @@ fun EmulationScreen(
                 "disc_swap_success" -> stringResource(R.string.emulation_swap_disc_success)
                 "disc_swap_failed" -> stringResource(R.string.emulation_swap_disc_failed)
                 "disc_swap_invalid" -> stringResource(R.string.emulation_swap_disc_invalid)
-                else -> ""
+                else -> toastMessage?.takeIf { it.startsWith("model3_parent_missing:") }
+                    ?.let { stringResource(R.string.emulation_model3_parent_missing, it.substringAfter(':')) }.orEmpty()
             }
             Box(
                 modifier = Modifier

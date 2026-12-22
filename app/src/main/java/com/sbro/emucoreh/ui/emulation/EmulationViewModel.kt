@@ -1367,12 +1367,18 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
                 } else {
                     com.sbro.emucoreh.core.SegaPlatformDetector.detect(getApplication(), path)
                 }
+                var missingParent: String? = null
                 val launchPath = when {
                     bootToBios -> ""
                     path.isNullOrBlank() -> null
                     launchPlatform?.isModel3 == true -> {
                         runCatching { com.sbro.emucoreh.core.Model3ContentPreparer.prepare(getApplication(), path) }
-                            .onFailure { if (com.sbro.emucoreh.BuildConfig.DEBUG) Log.e(TAG, "Unable to prepare Model 3 content", it) }.getOrNull()
+                            .onFailure { if (com.sbro.emucoreh.BuildConfig.DEBUG) Log.e(TAG, "Unable to prepare Model 3 content", it) }
+                            .onFailure { error ->
+                                missingParent = generateSequence(error) { it.cause }
+                                    .filterIsInstance<com.sbro.emucoreh.core.Model3ParentMissingException>()
+                                    .firstOrNull()?.archive
+                            }.getOrNull()
                     }
                     launchPlatform?.isSaturn == true -> {
                         runCatching { com.sbro.emucoreh.core.SaturnContentPreparer.prepare(getApplication(), path) }
@@ -1392,10 +1398,11 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
                     AppAnalytics.logEmulationStartFailed(AnalyticsDimensions.launchType(bootToBios), "path_unavailable")
                     _uiState.value = _uiState.value.copy(
                         isStarting = false,
+                        launchFailed = true,
                         statusMessage = null,
-                        toastMessage = "launch_path_error"
+                        toastMessage = missingParent?.let { "model3_parent_missing:$it" } ?: "launch_path_error"
                     )
-                    delay(2500.milliseconds)
+                    delay(if (missingParent != null) 5000.milliseconds else 2500.milliseconds)
                     _uiState.value = _uiState.value.copy(toastMessage = null)
                     return@withLock
                 }

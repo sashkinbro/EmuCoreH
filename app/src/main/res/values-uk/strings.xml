@@ -80,6 +80,7 @@
     <string name="emulation_bios_missing">Спочатку додайте файл BIOS.</string>
     <string name="emulation_launch_failed">Неможливо відкрити цю гру.</string>
     <string name="emulation_launch_path_error">Неможливо відкрити цей файл.</string>
+    <string name="emulation_model3_parent_missing">Цій грі потрібен ще %1$s у тій самій папці.</string>
     <string name="emulation_show_controls">Показати керування</string>
     <string name="emulation_hide_controls">Приховати керування</string>
     <string name="emulation_status_preparing">Підготовка…</string>

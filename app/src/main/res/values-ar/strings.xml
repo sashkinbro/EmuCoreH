@@ -101,6 +101,7 @@
     <string name="emulation_bios_missing">أضف ملف BIOS أولاً.</string>
     <string name="emulation_launch_failed">تعذر فتح هذه اللعبة.</string>
     <string name="emulation_launch_path_error">تعذر فتح هذا الملف.</string>
+    <string name="emulation_model3_parent_missing">تحتاج هذه اللعبة أيضًا إلى %1$s في المجلد نفسه.</string>
     <string name="emulation_session_restored_unavailable">تم إغلاق جلسة المحاكاة السابقة في الخلفية. قم بتشغيل اللعبة مرة أخرى من مكتبتك.</string>
     <string name="emulation_show_controls">إظهار عناصر التحكم</string>
     <string name="emulation_hide_controls">إخفاء عناصر التحكم</string>

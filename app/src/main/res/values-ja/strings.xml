@@ -101,6 +101,7 @@
     <string name="emulation_bios_missing">まずBIOSファイルを追加してください。</string>
     <string name="emulation_launch_failed">このゲームを開くことができません。</string>
     <string name="emulation_launch_path_error">このファイルを開くことができません。</string>
+    <string name="emulation_model3_parent_missing">このゲームには同じフォルダーに %1$s も必要です。</string>
     <string name="emulation_session_restored_unavailable">前のエミュレーションセッションはバックグラウンドで終了しました。ライブラリからもう一度ゲームを起動してください。</string>
     <string name="emulation_show_controls">コントローラーを表示</string>
     <string name="emulation_hide_controls">コントローラーを非表示</string>

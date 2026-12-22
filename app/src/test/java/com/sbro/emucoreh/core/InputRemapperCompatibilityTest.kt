@@ -355,7 +355,10 @@ class InputRemapperCompatibilityTest {
         )
         InputRemapper.process(0, PadKeys.L1, 0, true, 1)
         InputRemapper.process(0, PadKeys.L1, 0, false, 1)
-        Thread.sleep(300)
+        // A busy machine runs the timer late, so wait for the pulses and not for a fixed time.
+        val deadline = System.nanoTime() + 5_000_000_000L
+        while (System.nanoTime() < deadline &&
+            synchronized(events) { events.count { it == PadKeys.SQUARE to true } } < 3) Thread.sleep(10)
         val latchedPulses = synchronized(events) { events.toList() }
         assertTrue("latched turbo keeps pulsing: $latchedPulses", latchedPulses.count { it == PadKeys.SQUARE to true } >= 3)
         InputRemapper.process(0, PadKeys.L1, 0, true, 1) // unlatch

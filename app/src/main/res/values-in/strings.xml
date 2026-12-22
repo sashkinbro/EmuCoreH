@@ -109,6 +109,7 @@
     <string name="emulation_bios_missing">Tambahkan file BIOS terlebih dahulu.</string>
     <string name="emulation_launch_failed">Tidak dapat membuka game ini.</string>
     <string name="emulation_launch_path_error">Tidak dapat membuka file ini.</string>
+    <string name="emulation_model3_parent_missing">Game ini juga memerlukan %1$s di folder yang sama.</string>
     <string name="emulation_session_restored_unavailable">Sesi emulasi sebelumnya ditutup di latar belakang. Luncurkan game lagi dari pustaka Anda.</string>
     <string name="emulation_show_controls">Tampilkan kontrol</string>
     <string name="emulation_hide_controls">Sembunyikan kontrol</string>

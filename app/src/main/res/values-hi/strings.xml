@@ -93,6 +93,7 @@
     <string name="emulation_bios_missing">पहले एक BIOS फ़ाइल जोड़ें।</string>
     <string name="emulation_launch_failed">इस गेम को खोलने में असमर्थ।</string>
     <string name="emulation_launch_path_error">इस फ़ाइल को खोलने में असमर्थ।</string>
+    <string name="emulation_model3_parent_missing">इस गेम को उसी फ़ोल्डर में %1$s भी चाहिए।</string>
     <string name="emulation_session_restored_unavailable">पिछला एमुलेशन सत्र पृष्ठभूमि में बंद कर दिया गया था। अपनी लाइब्रेरी से गेम को फिर से लॉन्च करें।</string>
     <string name="emulation_show_controls">कंट्रोल्स दिखाएं</string>
     <string name="emulation_hide_controls">कंट्रोल्स छिपाएं</string>
