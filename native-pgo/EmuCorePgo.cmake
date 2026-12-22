@@ -18,16 +18,20 @@ function(_emucore_attach_pgo_depends target profile)
   endif()
 endfunction()
 
+# Static functions are recorded as "<file>;<name>". Without this option <file> is the absolute path,
+# and a checkout in another folder silently loses the profile of every static function.
+set(EMUCORE_PGO_NAMES "SHELL:-mllvm -static-func-full-module-prefix=false")
+
 function(emucore_enable_pgo target name profile)
   if(EMUCORE_PGO_MODE STREQUAL "generate")
-    target_compile_options(${target} PRIVATE -fprofile-generate)
+    target_compile_options(${target} PRIVATE -fprofile-generate "${EMUCORE_PGO_NAMES}")
     target_link_options(${target} PRIVATE -fprofile-generate)
     target_sources(${target} PRIVATE "${EMUCORE_PGO_DIR}/emucore_pgo.c")
     target_compile_definitions(${target} PRIVATE EMUCORE_PGO_GENERATE=1
       "EMUCORE_PGO_NAME=\"${name}\"")
     message(STATUS "${target}: PGO instrumentation enabled")
   elseif(EMUCORE_PGO_MODE STREQUAL "use" AND EXISTS "${profile}")
-    target_compile_options(${target} PRIVATE "-fprofile-use=${profile}"
+    target_compile_options(${target} PRIVATE "-fprofile-use=${profile}" "${EMUCORE_PGO_NAMES}"
       -Wno-profile-instr-out-of-date -Wno-profile-instr-unprofiled -Wno-profile-instr-missing
       -Wno-backend-plugin)
     set_property(TARGET ${target} APPEND PROPERTY LINK_DEPENDS "${profile}")
