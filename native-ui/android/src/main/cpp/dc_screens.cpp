@@ -355,9 +355,9 @@ void DcRenderer::DrawMainMenu(const LayoutMetrics& m, float alpha) {
     if (!games_.empty()) {
         std::snprintf(gamesBadge, sizeof(gamesBadge), "%zu", games_.size());
         const size_t sysCount = display_tabs_.size() - (has_recent_tab_ ? 1 : 0);
-        std::snprintf(gamesSub, sizeof(gamesSub), "%zu %s · %zu %s",
-                      games_.size(), TextOr("dcui_games_word", "Games").c_str(),
-                      sysCount, TextOr("dcui_systems_word", "Systems").c_str());
+        std::snprintf(gamesSub, sizeof(gamesSub), "%s: %zu · %s: %zu",
+                      TextOr("dcui_games_word", "Games").c_str(), games_.size(),
+                      TextOr("dcui_systems_word", "Systems").c_str(), sysCount);
     } else {
         std::snprintf(gamesSub, sizeof(gamesSub), "%s", TextOr("dcui_no_games", "No games found").c_str());
     }
