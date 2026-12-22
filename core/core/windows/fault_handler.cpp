@@ -163,7 +163,7 @@ static LONG WINAPI exceptionHandler(EXCEPTION_POINTERS *ep)
 
 void os_InstallFaultHandler()
 {
-#if defined(_WIN64) && !defined(TARGET_UWP)
+#if defined(_WIN64)
 	prevExceptionHandler = SetUnhandledExceptionFilter(nullptr);
 	vectoredHandler = AddVectoredExceptionHandler(1, exceptionHandler);
 #else
@@ -174,7 +174,7 @@ void os_InstallFaultHandler()
 
 void os_UninstallFaultHandler()
 {
-#if defined(_WIN64) && !defined(TARGET_UWP)
+#if defined(_WIN64)
 	RemoveVectoredExceptionHandler(vectoredHandler);
 #endif
 	SetUnhandledExceptionFilter(prevExceptionHandler);

@@ -55,23 +55,11 @@ static std::vector<void *> mapped_regions;
 
 // Implement vmem initialization for RAM, ARAM, VRAM and SH4 context, fpcb etc.
 
-#ifdef TARGET_UWP
-static WinLibLoader kernel32("Kernel32.dll");
-static LPVOID(WINAPI *MapViewOfFileEx)(HANDLE, DWORD, DWORD, DWORD, SIZE_T, LPVOID);
-#endif
 
 // Please read the POSIX implementation for more information. On Windows this is
 // rather straightforward.
 bool init(void **vmem_base_addr, void **sh4rcb_addr, size_t ramSize)
 {
-#ifdef TARGET_UWP
-	if (MapViewOfFileEx == nullptr)
-	{
-		MapViewOfFileEx = kernel32.getFunc("MapViewOfFileEx", MapViewOfFileEx);
-		if (MapViewOfFileEx == nullptr)
-			return false;
-	}
-#endif
 	unmapped_regions.reserve(32);
 	mapped_regions.reserve(32);
 
@@ -196,12 +184,7 @@ static void *prepare_jit_block_template(size_t size, Mapper mapper)
 
 static void* mem_alloc(void *addr, size_t size)
 {
-#ifdef TARGET_UWP
-	// rwx is not allowed. Need to switch between r-x and rw-
-	return VirtualAlloc(addr, size, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
-#else
 	return VirtualAlloc(addr, size, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE);
-#endif
 }
 
 // Prepares the code region for JIT operations, thus marking it as RWX
@@ -235,11 +218,7 @@ static void* mem_file_map(void *addr, size_t size)
 	if (ptr != addr)
 		return NULL;
 
-#ifndef TARGET_UWP
 	return MapViewOfFileEx(mem_handle2, FILE_MAP_READ | FILE_MAP_EXECUTE, 0, 0, size, addr);
-#else
-	return MapViewOfFileFromApp(mem_handle2, FILE_MAP_READ | FILE_MAP_EXECUTE, 0, size);
-#endif
 }
 
 // Use two addr spaces: need to remap something twice, therefore use CreateFileMapping()
@@ -253,11 +232,7 @@ bool prepare_jit_block(void *, size_t size, void** code_area_rw, ptrdiff_t* rx_o
 		return false;
 
 	// Ok now we just remap the RW segment at any position (dont' care).
-#ifndef TARGET_UWP
 	void* ptr_rw = MapViewOfFileEx(mem_handle2, FILE_MAP_READ | FILE_MAP_WRITE, 0, 0, size, NULL);
-#else
-	void* ptr_rw = MapViewOfFileFromApp(mem_handle2, FILE_MAP_READ | FILE_MAP_WRITE, 0, size);
-#endif
 
 	*code_area_rw = ptr_rw;
 	*rx_offset = (char*)ptr_rx - (char*)ptr_rw;
@@ -279,13 +254,6 @@ void release_jit_block(void *code_area1, void *code_area2, size_t)
 
 void jit_set_exec(void* code, size_t size, bool enable)
 {
-#ifdef TARGET_UWP
-	DWORD old;
-	if (!VirtualProtect(code, size, enable ? PAGE_EXECUTE_READ : PAGE_READWRITE, &old)) {
-		ERROR_LOG(VMEM, "VirtualProtect(%p, %x, %s) failed: %d", code, (u32)size, enable ? "RX" : "RW", GetLastError());
-		die("VirtualProtect(rx/rw) failed");
-	}
-#endif
 }
 
 #if HOST_CPU == CPU_ARM64 || HOST_CPU == CPU_ARM

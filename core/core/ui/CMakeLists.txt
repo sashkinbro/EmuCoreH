@@ -33,7 +33,4 @@ if(NOT LIBRETRO)
             boxart/scraper.cpp
             boxart/scraper.h)
 
-    if(USE_DISCORD)
-        target_sources(${PROJECT_NAME} PRIVATE discord.cpp)
-    endif()
 endif()

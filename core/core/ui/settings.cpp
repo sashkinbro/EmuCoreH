@@ -127,14 +127,6 @@ static void gui_settings_advanced()
 #endif
     }
 
-#ifdef USE_LUA
-	header(T("Lua Scripting"));
-	{
-		InputText(T("Lua Filename"), &config::LuaFileName.get(), ImGuiInputTextFlags_CharsNoBlank);
-		ImGui::SameLine();
-		ShowHelpMarker(T("Specify lua filename to use. Should be located in Flycast config folder. Defaults to flycast.lua when empty."));
-	}
-#endif
 }
 
 #if !defined(NDEBUG) || defined(DEBUGFAST) || FC_PROFILER

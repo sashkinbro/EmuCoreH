@@ -90,13 +90,7 @@ void gui_settings_video()
 			ImGui::NextColumn();
 #endif
 #ifdef USE_VULKAN
-#ifdef __APPLE__
-			ImGui::RadioButton("Vulkan (Metal)", &renderApi, Vulkan);
-			ImGui::SameLine(0, innerSpacing);
-			ShowHelpMarker(T("MoltenVK: An implementation of Vulkan that runs on Apple's Metal graphics framework"));
-#else
 			ImGui::RadioButton("Vulkan", &renderApi, Vulkan);
-#endif // __APPLE__
 			ImGui::NextColumn();
 #endif
 #ifdef USE_DX9
@@ -203,7 +197,6 @@ void gui_settings_video()
         ShowHelpMarker(T("Internal render resolution. Higher is better, but more demanding on the GPU. Values higher than your display resolution (but no more than double your display resolution) can be used for supersampling, which provides high-quality antialiasing without reducing sharpness."));
 		OptionCheckbox(T("Integer Scaling"), config::IntegerScale, T("Scales the output by the maximum integer multiple allowed by the display resolution."));
 		OptionCheckbox(T("Linear Interpolation"), config::LinearInterpolation, T("Scales the output with linear interpolation. Will use nearest neighbor interpolation otherwise. Disable with integer scaling."));
-#ifndef TARGET_IPHONE
     	OptionCheckbox(T("VSync"), config::VSync, T("Synchronizes the frame rate with the screen refresh rate. Recommended"));
     	ImGui::Indent();
 		{
@@ -217,7 +210,6 @@ void gui_settings_video()
 #endif
     	}
     	ImGui::Unindent();
-#endif
     	OptionCheckbox(T("Show VMU In-game"), config::FloatVMUs, T("Show the VMU LCD screens while in-game"));
     	OptionCheckbox(T("Full Framebuffer Emulation"), config::EmulateFramebuffer,
     			T("Fully accurate VRAM framebuffer emulation. Helps games that directly access the framebuffer for special effects. "
@@ -387,38 +379,6 @@ void gui_settings_video()
 
     	OptionCheckbox(T("Show FPS Counter"), config::ShowFPS, T("Show on-screen frame/sec counter"));
     }
-#ifdef VIDEO_ROUTING
-	ImGui::Spacing();
-#ifdef __APPLE__
-	header(T("Video Routing (Syphon)"));
-#elif defined(_WIN32)
-	if (renderApi == OpenGL || renderApi == DirectX11)
-		header(T("Video Routing (Spout)"));
-	else
-		header(T("Video Routing (Only available with OpenGL or DirectX 11)"));
-#endif
-	{
-#ifdef _WIN32
-		DisabledScope scope(!(renderApi == OpenGL || renderApi == DirectX11));
-#endif
-		OptionCheckbox(T("Send video content to another program"), config::VideoRouting,
-				T("e.g. Route GPU texture to OBS Studio directly instead of using CPU intensive Display/Window Capture"));
-
-		{
-			DisabledScope scope(!config::VideoRouting);
-			OptionCheckbox(T("Scale down before sending"), config::VideoRoutingScale, T("Could increase performance when sharing a smaller texture, YMMV"));
-			{
-				DisabledScope scope(!config::VideoRoutingScale);
-				static int vres = config::VideoRoutingVRes;
-				if (ImGui::InputInt(T("Output vertical resolution"), &vres))
-				{
-					config::VideoRoutingVRes = vres;
-				}
-			}
-			ImGui::Text(T("Output texture size: %d x %d"), config::VideoRoutingScale ? config::VideoRoutingVRes * settings.display.width / settings.display.height : settings.display.width, config::VideoRoutingScale ? config::VideoRoutingVRes : settings.display.height);
-		}
-	}
-#endif
 
     switch (renderApi)
     {

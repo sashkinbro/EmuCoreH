@@ -113,7 +113,6 @@ void DX11Texture::UploadToGPU(int width, int height, const u8* temp_tex_buffer, 
 		DX11Context::Instance()->getDeviceContext()->GenerateMips(textureView);
 }
 
-#ifndef TARGET_UWP
 bool DX11Texture::Force32BitTexture(TextureType type) const
 {
 	if (!DX11Context::Instance()->textureFormatSupported(type))
@@ -124,7 +123,6 @@ bool DX11Texture::Force32BitTexture(TextureType type) const
 	// are not supported on Windows 7
 	return type == TextureType::_565 || type == TextureType::_5551 || type == TextureType::_4444;
 }
-#endif
 
 bool DX11Texture::Delete()
 {

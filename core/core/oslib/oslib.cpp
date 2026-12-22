@@ -27,15 +27,8 @@
 #endif
 #if defined(USE_SDL)
 #include "sdl/sdl.h"
-#else
-	#if defined(SUPPORT_X11)
-		#include "linux-dist/x11.h"
-	#endif
-	#if defined(USE_EVDEV)
-		#include "linux-dist/evdev.h"
-	#endif
 #endif
-#if defined(_WIN32) && !defined(TARGET_UWP)
+#if defined(_WIN32)
 #include "windows/rawinput.h"
 #include <shlobj.h>
 #endif
@@ -339,44 +332,7 @@ static std::string getScreenshotsPath()
 		return ".";
 }
 
-#elif defined(TARGET_UWP)
-//TODO move to shell/uwp?
-using namespace Platform;
-using namespace Windows::Foundation;
-using namespace Windows::Storage;
-
-void saveScreenshot(const std::string& name, const std::vector<u8>& data)
-{
-	try {
-		StorageFolder^ folder = KnownFolders::PicturesLibrary;	// or SavedPictures?
-		if (folder == nullptr) {
-			INFO_LOG(COMMON, "KnownFolders::PicturesLibrary is null");
-			throw FlycastException(i18n::Ts("Can't find Pictures library"));
-		}
-		nowide::wstackstring wstr;
-		wchar_t *wname = wstr.convert(name.c_str());
-		String^ msname = ref new String(wname);
-		ArrayReference<u8> arrayRef(const_cast<u8*>(&data[0]), data.size());
-
-		IAsyncOperation<StorageFile^>^ op = folder->CreateFileAsync(msname, CreationCollisionOption::FailIfExists);
-		cResetEvent asyncEvent;
-		op->Completed = ref new AsyncOperationCompletedHandler<StorageFile^>(
-			[&asyncEvent, &arrayRef](IAsyncOperation<StorageFile^>^ op, AsyncStatus) {
-				IAsyncAction^ action = FileIO::WriteBytesAsync(op->GetResults(), arrayRef);
-				action->Completed = ref new AsyncActionCompletedHandler(
-					[&asyncEvent](IAsyncAction^, AsyncStatus){
-						asyncEvent.Set();
-					});
-			});
-		asyncEvent.Wait();
-	}
-	catch (COMException^ e) {
-		WARN_LOG(COMMON, "Save screenshot failed: %S", e->Message->Data());
-		throw FlycastException("");
-	}
-}
-
-#elif defined(_WIN32) && !defined(TARGET_UWP)
+#elif defined(_WIN32)
 
 static std::string getScreenshotsPath()
 {
@@ -401,7 +357,7 @@ std::string getScreenshotsPath();
 
 #endif
 
-#if !defined(__ANDROID__) && !defined(TARGET_UWP) && !defined(TARGET_IPHONE) && !defined(__SWITCH__)
+#if !defined(__ANDROID__) && !defined(__SWITCH__)
 
 void saveScreenshot(const std::string& name, const std::vector<u8>& data)
 {
@@ -420,12 +376,10 @@ void saveScreenshot(const std::string& name, const std::vector<u8>& data)
 
 #endif
 
-#ifndef USE_LIBCDIO
 const std::vector<std::string>& getCdromDrives() {
 	static std::vector<std::string> empty;
 	return empty;
 }
-#endif
 
 } // namespace hostfs
 
@@ -433,8 +387,6 @@ void os_CreateWindow()
 {
 #if defined(USE_SDL)
 	sdl_window_create();
-#elif defined(SUPPORT_X11)
-	x11_window_create();
 #endif
 }
 
@@ -442,8 +394,6 @@ void os_DestroyWindow()
 {
 #if defined(USE_SDL)
 	sdl_window_destroy();
-#elif defined(SUPPORT_X11)
-	x11_window_destroy();
 #endif
 }
 
@@ -451,15 +401,8 @@ void os_SetupInput()
 {
 #if defined(USE_SDL)
 	input_sdl_init();
-#else
-	#if defined(SUPPORT_X11)
-		input_x11_init();
-	#endif
-	#if defined(USE_EVDEV)
-		input_evdev_init();
-	#endif
 #endif
-#if defined(_WIN32) && !defined(TARGET_UWP)
+#if defined(_WIN32)
 	if (config::UseRawInput)
 		rawinput::init();
 #endif
@@ -471,15 +414,8 @@ void os_TermInput()
 	dreampotato::term();
 #if defined(USE_SDL)
 	input_sdl_quit();
-#else
-	#if defined(SUPPORT_X11)
-		input_x11_term();
-	#endif
-	#if defined(USE_EVDEV)
-		input_evdev_close();
-	#endif
 #endif
-#if defined(_WIN32) && !defined(TARGET_UWP)
+#if defined(_WIN32)
 	if (config::UseRawInput)
 		rawinput::term();
 #endif
@@ -492,8 +428,6 @@ void os_UpdateInputState()
 	GamepadDevice::RampAnalog();
 #if defined(USE_SDL)
 	input_sdl_handle();
-#elif defined(USE_EVDEV)
-	input_evdev_handle();
 #endif
 }
 

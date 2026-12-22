@@ -13,7 +13,6 @@
 #include "hw/maple/maple_devs.h"
 #include "sdl_gamepad.h"
 #include "sdl_keyboard.h"
-#include "sdl_keyboard_mac.h"
 #include "wsi/context.h"
 #include "ui/gui.h"
 #include "emulator.h"
@@ -21,9 +20,6 @@
 #include "imgui.h"
 #include "hw/naomi/card_reader.h"
 #include "hw/naomi/multiboard.h"
-#if !defined(_WIN32) && !defined(__APPLE__) && !defined(__SWITCH__)
-#include "linux-dist/icon.h"
-#endif
 #ifdef _WIN32
 #include "windows/rawinput.h"
 #endif
@@ -178,7 +174,7 @@ static void emuEventCallback(Event event, void *)
 
 static void checkRawInput()
 {
-#if defined(_WIN32) && !defined(TARGET_UWP)
+#if defined(_WIN32)
 	if ((bool)config::UseRawInput != (bool)sdl_keyboard)
 		return;
 	if (config::UseRawInput)
@@ -199,11 +195,7 @@ static void checkRawInput()
 #else
 	if (!sdl_keyboard)
 	{
-#ifdef __APPLE__
-		sdl_keyboard = std::make_shared<SDLMacKeyboard>(0);
-#else
 		sdl_keyboard = std::make_shared<SDLKeyboardDevice>(0);
-#endif
 		GamepadDevice::Register(sdl_keyboard);
 	}
 #endif
@@ -283,9 +275,7 @@ void input_sdl_init()
 	// Add MacOS and Windows mappings for Dreamcast Controller USB
 	// Linux mappings are OK by default
 	// Can be removed once mapping is merged into SDL, see https://github.com/libsdl-org/SDL/pull/12039
-#if (defined(__APPLE__) && defined(TARGET_OS_MAC))
-	SDL_GameControllerAddMapping("0300000009120000072f000000010000,OrangeFox86 DreamPicoPort,a:b0,b:b1,x:b3,y:b4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,dpdown:h0.4,leftx:a0,lefty:a1,lefttrigger:a2,rightx:a3,righty:a4,righttrigger:a5,start:b11");
-#elif defined(_WIN32)
+#if defined(_WIN32)
 	SDL_GameControllerAddMapping("0300000009120000072f000000000000,OrangeFox86 DreamPicoPort,a:b0,b:b1,x:b3,y:b4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,dpdown:h0.4,leftx:a0,lefty:a1,lefttrigger:a2,rightx:a3,righty:a4,righttrigger:a5,start:b11");
 #endif
 }
@@ -368,7 +358,7 @@ void input_sdl_handle()
 					}
 					auto is_key_mapped = [](u32 code) -> bool {
 						const InputMapping::InputSet inputSet{InputMapping::InputDef::from_button(code)};
-#if defined(_WIN32) && !defined(TARGET_UWP)
+#if defined(_WIN32)
 						if (config::UseRawInput)
 						{
 							for (int i = 0; i < GamepadDevice::GetGamepadCount(); i++)
@@ -686,7 +676,7 @@ static inline void get_window_state()
 
 }
 
-#if defined(_WIN32) && !defined(TARGET_UWP)
+#if defined(_WIN32)
 #include <windows.h>
 
 HWND getNativeHwnd()
@@ -860,34 +850,10 @@ bool sdl_recreate_window(u32 flags)
 	}
 #endif
 
-#if !defined(GLES) && !defined(_WIN32) && !defined(__SWITCH__) && !defined(__APPLE__)
-	// Set the window icon
-	u32 pixels[48 * 48];
-	for (int i = 0; i < 48 * 48; i++)
-		pixels[i] = window_icon[i + 2];
-	SDL_Surface *surface = SDL_CreateRGBSurfaceFrom(pixels, 48, 48, 32, 4 * 48, 0x00ff0000, 0x0000ff00, 0x000000ff, 0xff000000);
-	if (surface == NULL)
-	  INFO_LOG(COMMON, "Creating icon surface failed: %s", SDL_GetError());
-	else
-	{
-		SDL_SetWindowIcon(window, surface);
-		SDL_FreeSurface(surface);
-	}
-#endif
-
 	void *windowCtx = window;
 #ifdef _WIN32
 	if (isDirectX(config::RendererType))
-#ifdef TARGET_UWP
-	{
-		SDL_SysWMinfo wmInfo;
-		SDL_VERSION(&wmInfo.version);
-		SDL_GetWindowWMInfo(window, &wmInfo);
-		windowCtx = wmInfo.info.winrt.window;
-	}
-#else
 		windowCtx = getNativeHwnd();
-#endif
 #endif
 	GraphicsContext::Instance()->setWindow(windowCtx);
 
@@ -935,24 +901,6 @@ static void setClipboardText(void *, const char *text)
 	SDL_SetClipboardText(text);
 }
 
-#ifdef TARGET_UWP
-static int suspendEventFilter(void *userdata, SDL_Event *event)
-{
-    if (event->type == SDL_APP_WILLENTERBACKGROUND)
-    {
-        if (gameRunning)
-        {
-            try {
-                emu.stop();
-                if (config::AutoSaveState)
-                    dc_savestate(config::SavestateSlot);
-            } catch (const FlycastException& e) { }
-        }
-        return 0;
-    }
-    return 1;
-}
-#endif
 
 void sdl_window_create()
 {
@@ -962,9 +910,6 @@ void sdl_window_create()
 		{
 			die("error initializing SDL Video subsystem");
 		}
-#if defined(__APPLE__) && defined(USE_VULKAN)
-		SDL_Vulkan_LoadLibrary("@executable_path/../Frameworks/libMoltenVK.dylib");
-#endif
 	}
 	sdlDeInit.initialized = true;
 	try {
@@ -976,10 +921,6 @@ void sdl_window_create()
 	// ImGui copy & paste
 	ImGui::GetIO().GetClipboardTextFn = getClipboardText;
 	ImGui::GetIO().SetClipboardTextFn = setClipboardText;
-#ifdef TARGET_UWP
-	// Must be fast so an event filter is required
-	SDL_SetEventFilter(suspendEventFilter, nullptr);
-#endif
 }
 
 void sdl_window_destroy()

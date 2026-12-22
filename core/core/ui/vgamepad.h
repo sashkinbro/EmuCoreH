@@ -76,7 +76,7 @@ public:
 	ImTextureID getId() override;
 };
 
-#if defined(__ANDROID__) || defined(TARGET_IPHONE)
+#if defined(__ANDROID__)
 
 void show();
 void hide();

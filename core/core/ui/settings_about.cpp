@@ -75,14 +75,6 @@ void gui_settings_about()
 			"Android"
 #elif defined(__unix__)
 			"Linux"
-#elif defined(__APPLE__)
-#ifdef TARGET_IPHONE
-    		"iOS"
-#else
-			"macOS"
-#endif
-#elif defined(TARGET_UWP)
-			T("Windows Universal Platform")
 #elif defined(_WIN32)
 			"Windows"
 #elif defined(__SWITCH__)
@@ -91,10 +83,6 @@ void gui_settings_about()
 			T("Unknown")
 #endif
 				);
-#ifdef TARGET_IPHONE
-		const char *getIosJitStatus();
-		ImGui::Text(T("JIT Status: %s"), getIosJitStatus());
-#endif
     }
 	ImGui::Spacing();
 	if (isOpenGL(config::RendererType))

@@ -28,7 +28,6 @@
 #include "imgread/common.h"
 #include "emulator.h"
 #include "mainui.h"
-#include "lua/lua.h"
 #include "gui_chat.h"
 #include "imgui_driver.h"
 #if FC_PROFILER
@@ -140,22 +139,6 @@ void gui_init()
 	EventManager::listen(Event::Terminate, emuEventCallback);
     ggpo::receiveChatMessages([](int playerNum, const std::string& msg) { chat.receive(playerNum, msg); });
 
-#ifdef TARGET_UWP
-	{
-		// Detect when the on-screen keyboard is hidden and clear the text input widget id to validate the edit.
-		// Otherwise the user will cancel the edit if he presses B, and must press A in the case of multi-line inputs.
-		using namespace Windows::UI::ViewManagement;
-		InputPane^ inputPane = InputPane::GetForCurrentView();
-		if (inputPane)
-		{
-			inputPane->Hiding += ref new Windows::Foundation::TypedEventHandler<InputPane^, InputPaneVisibilityEventArgs^>(
-				[](InputPane^, InputPaneVisibilityEventArgs^)
-				{
-					clearActiveIdNextFrame = true;
-				});
-		}
-	}
-#endif
 }
 
 static ImGuiKey keycodeToImGuiKey(u8 keycode)
@@ -203,18 +186,9 @@ void gui_updateStyle()
 	verify(inited);
 	uiThreadRunner.init();
 
-#if !defined(TARGET_UWP) && !defined(__SWITCH__)
+#if !defined(__SWITCH__)
 	const float dpiScale = std::max(1.f, settings.display.dpi / 100.f * 0.75f);
-#if defined(__APPLE__) && !defined(TARGET_IPHONE)
-	if (settings.display.pointScale > 1.f)
-		// Match macOS point scaling for HiDPI modes.
-		settings.display.uiScale = std::max(settings.display.pointScale, dpiScale);
-	else
-		// Dense 1x modes get only a small physical-DPI boost.
-		settings.display.uiScale = 1.f + (dpiScale - 1.f) * 0.15f;
-#else
 	settings.display.uiScale = dpiScale;
-#endif
    	// Limit scaling on small low-res screens
     if (settings.display.width <= 640 || settings.display.height <= 480)
     	settings.display.uiScale = std::min(1.2f, settings.display.uiScale);
@@ -234,7 +208,7 @@ void gui_updateStyle()
     ImGui::GetStyle().FrameRounding = 3.0f;
     ImGui::GetStyle().ItemSpacing = ImVec2(8, 8);		// from 8,4
     ImGui::GetStyle().ItemInnerSpacing = ImVec2(4, 6);	// from 4,4
-#if defined(__ANDROID__) || defined(TARGET_IPHONE) || defined(__SWITCH__)
+#if defined(__ANDROID__) || defined(__SWITCH__)
     ImGui::GetStyle().TouchExtraPadding = ImVec2(1, 1);	// from 0,0
 #endif
 	if (settings.display.uiScale != 1.f)
@@ -838,41 +812,6 @@ static bool gameImageButton(ImguiTexture& texture, const std::string& tooltip, I
     return pressed;
 }
 
-#ifdef TARGET_UWP
-void gui_load_game()
-{
-	using namespace Windows::Storage;
-	using namespace Concurrency;
-
-	auto picker = ref new Pickers::FileOpenPicker();
-	picker->ViewMode = Pickers::PickerViewMode::List;
-
-	picker->FileTypeFilter->Append(".chd");
-	picker->FileTypeFilter->Append(".gdi");
-	picker->FileTypeFilter->Append(".cue");
-	picker->FileTypeFilter->Append(".cdi");
-	picker->FileTypeFilter->Append(".zip");
-	picker->FileTypeFilter->Append(".7z");
-	picker->FileTypeFilter->Append(".elf");
-	if (!config::HideLegacyNaomiRoms)
-	{
-		picker->FileTypeFilter->Append(".bin");
-		picker->FileTypeFilter->Append(".lst");
-		picker->FileTypeFilter->Append(".dat");
-	}
-	picker->SuggestedStartLocation = Pickers::PickerLocationId::DocumentsLibrary;
-
-	create_task(picker->PickSingleFileAsync()).then([](StorageFile ^file) {
-		if (file)
-		{
-			NOTICE_LOG(COMMON, "Picked file: %S", file->Path->Data());
-			nowide::stackstring path;
-			if (path.convert(file->Path->Data()))
-				gui_start_game(path.get());
-		}
-	});
-}
-#endif
 
 static void gui_display_content()
 {
@@ -890,20 +829,14 @@ static void gui_display_content()
 
     static ImGuiTextFilter filter;
     IconButton settingsBtn(ICON_FA_GEAR, T("Settings"));
-#if !defined(__ANDROID__) && !defined(TARGET_IPHONE) && !defined(TARGET_UWP) && !defined(__SWITCH__)
+#if !defined(__ANDROID__) && !defined(__SWITCH__)
 	ImGui::SameLine(0, uiScaled(32));
 	filter.Draw(T("Filter"), ImGui::GetContentRegionAvail().x - ImGui::GetStyle().ItemSpacing.x
 			- settingsBtn.width() - ImGui::GetStyle().ItemSpacing.x - ImGui::CalcTextSize(T("Filter")).x);
 #endif
     if (gui_state != GuiState::SelectDisk)
     {
-#ifdef TARGET_UWP
-		ImGui::SameLine(ImGui::GetContentRegionMax().x - settingsBtn.width()
-				- ImGui::GetStyle().FramePadding.x * 2.0f  - ImGui::GetStyle().ItemSpacing.x - ImGui::CalcTextSize(T("Load...")).x);
-		if (ImGui::Button(T("Load...")))
-			gui_load_game();
-		ImGui::SameLine();
-#elif defined(__SWITCH__)
+#if defined(__SWITCH__)
 		IconButton exitBtn(ICON_FA_POWER_OFF, T("Exit"));
 		ImGui::SameLine(ImGui::GetContentRegionMax().x - settingsBtn.width()
 				- ImGui::GetStyle().ItemSpacing.x - exitBtn.width());
@@ -1012,7 +945,6 @@ static void gui_display_content()
 			scanner.get_mutex().unlock();
 		}
 		bool addContent = false;
-#if !defined(TARGET_IPHONE)
 		if (gameListEmpty && gui_state != GuiState::SelectDisk)
 		{
 			const char *label = T("Your game list is empty");
@@ -1030,7 +962,6 @@ static void gui_display_content()
 			}
 			ImGui::EndChild();
 		}
-#endif
         ImGui::PopStyleVar();
         addContentPath(addContent);
     }
@@ -1179,59 +1110,6 @@ static void gui_network_start()
 		NetworkHandshake::instance->startNow();
 }
 
-#ifdef TARGET_UWP
-#include "oslib/http_client.h"
-
-static bool checkUWPProtocolActivation()
-{
-	// Check for UWP protocol-activated ROM path
-	static int checkCount = 90; // Try many times - OnAppActivated may not be called yet
-	if (checkCount == 0)
-		return false;
-	checkCount--;
-	char* activationUri = SDL_WinRTGetProtocolActivationURI();
-	if (activationUri == nullptr)
-		return false;
-
-	std::string uri(activationUri);
-	SDL_free(activationUri);
-	INFO_LOG(BOOT, "Protocol activation URI: %s", uri.c_str());
-	size_t qpos = uri.find('?');
-	if (qpos != std::string::npos)
-	{
-		uri = uri.substr(qpos + 1);
-		// Parse launchOnExit parameter
-		size_t exitPos = uri.find("launchOnExit=");
-		if (exitPos != std::string::npos) {
-			exitPos += 13; // Skip "launchOnExit="
-			size_t exitEnd = uri.find('&', exitPos);
-			if (exitEnd == std::string::npos)
-				exitEnd = uri.size();
-			std::string exitUri = uri.substr(exitPos, exitEnd - exitPos);
-			launchOnExitUri = http::urlDecode(exitUri);
-			INFO_LOG(BOOT, "LaunchOnExit URI: %s", launchOnExitUri.c_str());
-			// SDL WinRT will automatically handle launchOnExit from the protocol URI
-		}
-
-		uri = http::urlDecode(uri);
-
-		// Parse ROM path (first quoted string)
-		size_t s = uri.find('"');
-		if (s != std::string::npos)
-		{
-			size_t e = uri.find('"', s + 1);
-			if (e != std::string::npos)
-			{
-				std::string romPath = uri.substr(s + 1, e - (s + 1));
-				commandLineStart = true;
-				gui_start_game(romPath);
-				return true;
-			}
-		}
-	}
-	return false;
-}
-#endif
 
 static void gui_display_loadscreen()
 {
@@ -1328,10 +1206,6 @@ void gui_display_ui()
 		return;
 	if (gui_state == GuiState::Main)
 	{
-#ifdef TARGET_UWP
-		if (checkUWPProtocolActivation())
-			return;
-#endif
 		if (!settings.content.path.empty() || settings.naomi.slave)
 		{
 #ifndef __ANDROID__
@@ -1470,7 +1344,6 @@ void gui_draw_osd()
 		ice::displayStats();
 	}
 	if (!settings.raHardcoreMode)
-		lua::overlay();
 	vgamepad::draw();
     ImGui::Render();
 	uiThreadRunner.execTasks();
@@ -1696,12 +1569,3 @@ void gui_takeScreenshot()
 	});
 }
 
-#ifdef TARGET_UWP
-// Ugly but a good workaround for MS stupidity
-// UWP doesn't allow the UI thread to wait on a thread/task. When an std::future is ready, it is possible
-// that the task has not yet completed. Calling std::future::get() at this point will throw an exception
-// AND destroy the std::future at the same time, rendering it invalid and discarding the future result.
-bool __cdecl Concurrency::details::_Task_impl_base::_IsNonBlockingThread() {
-	return false;
-}
-#endif

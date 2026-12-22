@@ -1,6 +1,5 @@
 target_sources(${PROJECT_NAME} PRIVATE
         cdi.cpp
-        cdio.cpp
         chd.cpp
         common.cpp
         common.h

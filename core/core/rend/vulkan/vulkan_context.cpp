@@ -149,8 +149,6 @@ bool VulkanContext::InitInstance(const char** extensions, uint32_t extensions_co
 		PFN_vkGetInstanceProcAddr vkGetInstanceProcAddr = nullptr;
 #if defined(__ANDROID__) && HOST_CPU == CPU_ARM64
 		vkGetInstanceProcAddr = loadVulkanDriver();
-#elif defined(__APPLE__) && defined(USE_SDL)
-		vkGetInstanceProcAddr = reinterpret_cast<PFN_vkGetInstanceProcAddr>(SDL_Vulkan_GetVkGetInstanceProcAddr());
 #else
 		static vk::detail::DynamicLoader dl;
 		vkGetInstanceProcAddr = dl.getProcAddress<PFN_vkGetInstanceProcAddr>("vkGetInstanceProcAddr");
@@ -190,34 +188,6 @@ bool VulkanContext::InitInstance(const char** extensions, uint32_t extensions_co
 #endif
 #endif
 		vk::InstanceCreateFlags instanceFlags{};
-#if defined(VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME) \
-	&& (defined(VK_USE_PLATFORM_METAL_EXT) || defined(__APPLE__))
-		// MoltenVK is a portability driver. Vulkan loaders >= 1.3.216
-		// will not enumerate portability ICDs unless the application
-		// opts in via VK_KHR_portability_enumeration. Without this,
-		// instance creation fails with VK_ERROR_INCOMPATIBLE_DRIVER on
-		// macOS / iOS where MoltenVK is the only available ICD.
-		// Only opt in if the loader actually advertises the extension:
-		// older loaders that predate it would otherwise reject the
-		// instance with VK_ERROR_EXTENSION_NOT_PRESENT.
-		{
-			bool portabilityEnumSupported = false;
-			for (const auto& ext : vk::enumerateInstanceExtensionProperties())
-				if (strcmp(ext.extensionName, vk::KHRPortabilityEnumerationExtensionName) == 0) {
-					portabilityEnumSupported = true;
-					break;
-				}
-			if (portabilityEnumSupported) {
-				const bool alreadyRequested = std::any_of(vext.begin(), vext.end(),
-					[](const char *name) {
-						return strcmp(name, vk::KHRPortabilityEnumerationExtensionName) == 0;
-					});
-				if (!alreadyRequested)
-					vext.push_back(vk::KHRPortabilityEnumerationExtensionName);
-				instanceFlags |= vk::InstanceCreateFlagBits::eEnumeratePortabilityKHR;
-			}
-		}
-#endif
 		vk::InstanceCreateInfo instanceCreateInfo(instanceFlags, &applicationInfo, layer_names, vext);
 		// create a UniqueInstance
 		instance = vk::createInstanceUnique(instanceCreateInfo);
@@ -468,9 +438,6 @@ bool VulkanContext::InitDevice()
 #ifdef VK_ENABLE_BETA_EXTENSIONS
 		tryAddDeviceExtension(vk::KHRPortabilitySubsetExtensionName);
 #endif
-#ifdef VK_USE_PLATFORM_METAL_EXT
-		tryAddDeviceExtension(vk::EXTMetalObjectsExtensionName);
-#endif
 #ifdef VK_DEBUG
 		tryAddDeviceExtension(vk::EXTDebugMarkerExtensionName);
 #endif
@@ -649,19 +616,9 @@ bool VulkanContext::InitDevice()
 
 		vk::PhysicalDeviceProperties props = physicalDevice.getProperties();
 		driverName = (const char *)props.deviceName;
-#ifdef __APPLE__
-		driverVersion = std::to_string(VK_API_VERSION_MAJOR(props.apiVersion)) + "."
-				+ std::to_string(VK_API_VERSION_MINOR(props.apiVersion)) + "."
-				+ std::to_string(VK_API_VERSION_PATCH(props.apiVersion)) + " MoltenVK-"
-				// driverVersion = MoltenVK version, not using Vulkan apiVersion encoding
-				+ std::to_string(props.driverVersion / 10000) + "."
-				+ std::to_string((props.driverVersion % 10000) / 100) + "."
-				+ std::to_string(props.driverVersion % 100);
-#else
 		driverVersion = std::to_string(VK_API_VERSION_MAJOR(props.driverVersion)) + "."
 				+ std::to_string(VK_API_VERSION_MINOR(props.driverVersion)) + "."
 				+ std::to_string(VK_API_VERSION_PATCH(props.driverVersion));
-#endif
 
 		CreateSwapChain();
 
@@ -801,8 +758,8 @@ void VulkanContext::CreateSwapChain()
 			if (surfaceCapabilities.maxImageCount != 0)
 				imageCount = std::min(imageCount, surfaceCapabilities.maxImageCount);
 			vk::ImageUsageFlags usage = vk::ImageUsageFlagBits::eColorAttachment;
-#if defined(TEST_AUTOMATION) || (defined(VIDEO_ROUTING) && defined(TARGET_MAC))
-			// for final screenshot or Syphon
+#if defined(TEST_AUTOMATION)
+			// for final screenshot
 			usage |= vk::ImageUsageFlagBits::eTransferSrc;
 #endif
 			vk::SwapchainCreateInfoKHR swapChainCreateInfo(vk::SwapchainCreateFlagsKHR(), GetSurface(), imageCount, targetSurfaceFormat.format, targetSurfaceFormat.colorSpace,
@@ -928,10 +885,6 @@ bool VulkanContext::init()
     extern void CreateMainWindow();
     CreateMainWindow();
 	extensions.push_back(vk::KHRWin32SurfaceExtensionName);
-#elif defined(VK_USE_PLATFORM_METAL_EXT)
-	extensions.push_back(vk::EXTMetalSurfaceExtensionName);
-#elif defined(VK_USE_PLATFORM_XLIB_KHR)
-	extensions.push_back(vk::KHRXlibSurfaceExtensionName);
 #elif defined(VK_USE_PLATFORM_ANDROID_KHR)
 	extensions.push_back(vk::KHRAndroidSurfaceExtensionName);
 #endif
@@ -952,15 +905,9 @@ bool VulkanContext::init()
 #elif defined(VK_USE_PLATFORM_WIN32_KHR)
 	vk::Win32SurfaceCreateInfoKHR createInfo(vk::Win32SurfaceCreateFlagsKHR(), GetModuleHandle(NULL), (HWND)window);
 	surface = instance->createWin32SurfaceKHRUnique(createInfo);
-#elif defined(VK_USE_PLATFORM_XLIB_KHR)
-	vk::XlibSurfaceCreateInfoKHR createInfo(vk::XlibSurfaceCreateFlagsKHR(), (Display*)display, (Window)window);
-	surface = instance->createXlibSurfaceKHRUnique(createInfo);
 #elif defined(VK_USE_PLATFORM_ANDROID_KHR)
 	vk::AndroidSurfaceCreateInfoKHR createInfo(vk::AndroidSurfaceCreateFlagsKHR(), (struct ANativeWindow*)window);
 	surface = instance->createAndroidSurfaceKHRUnique(createInfo);
-#elif defined(VK_USE_PLATFORM_METAL_EXT)
-	vk::MetalSurfaceCreateInfoEXT createInfo(vk::MetalSurfaceCreateFlagsEXT(), window);
-	surface = instance->createMetalSurfaceEXTUnique(createInfo);
 #else
 #error "Unknown Vulkan platform"
 #endif
@@ -1047,18 +994,6 @@ void VulkanContext::Present() noexcept
 		try {
 			DoSwapAutomation();
 			vk::Result res = swappyvk::present(presentQueue, vk::PresentInfoKHR(1, &(*renderCompleteSemaphores[currentSemaphore]), 1, &(*swapChain), &currentImage));
-#if defined(VK_USE_PLATFORM_METAL_EXT) || defined(__APPLE__)
-			// presentKHR lists eSuboptimalKHR as a success code so it is
-			// returned rather than thrown. Treat it as a request to
-			// recreate the swapchain on the next frame; otherwise the
-			// surface can stay stuck in a sub-optimal configuration
-			// (notably across DPI / window-resize / display-mode changes
-			// and with MoltenVK on Apple platforms).
-			// Restricted to Apple platforms since this is common on Android unless we use the identity
-			// resolution of the screen (which is often vertical so we don't).
-			if (res == vk::Result::eSuboptimalKHR)
-				resized = true;
-#endif
 			currentSemaphore = (currentSemaphore + 1) % renderCompleteSemaphores.size();
 #ifndef SWAPPY
 			if (lastFrameView && IsValid() && !gui_is_open()

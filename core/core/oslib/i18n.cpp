@@ -223,7 +223,7 @@ const char *translatePlural(const char *msg, const char *msgPlural, int num) {
 		return tr.c_str();
 }
 
-#if !defined(__ANDROID__) && !defined(__SWITCH__) && !defined(LIBRETRO) && !defined(TARGET_MAC)
+#if !defined(__ANDROID__) && !defined(__SWITCH__) && !defined(LIBRETRO)
 std::string getSystemLocale()
 {
 #if defined(_WIN32)

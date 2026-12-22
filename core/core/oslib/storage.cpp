@@ -22,9 +22,6 @@
 #include "nowide/stackstring.hpp"
 #include "i18n.h"
 
-// For macOS
-std::string os_PrecomposedString(std::string string);
-
 namespace hostfs
 {
 
@@ -87,29 +84,19 @@ public:
 
 			FileInfo entry;
 			entry.name = direntry->d_name;
-#ifdef __APPLE__
-			entry.name = os_PrecomposedString(entry.name);
-#endif
 			if (entry.name == "." || entry.name == "..")
 				continue;
 			if (path.find_last_of(separators) != path.size() - 1)
 				entry.path = path + native_separator + entry.name;
 			else
 				entry.path = path + entry.name;
-#ifndef TARGET_UWP
 			// Silently skip unreadable entries
 			// On UWP with broadFileSystemAccess, we should have read access to everything we can enumerate
 			if (flycast::access(entry.path.c_str(), R_OK) != 0)
 				continue;
-#endif
 
 			bool isDir = false;
-#ifdef TARGET_UWP
-			// On UWP, use the d_type we set in our custom readdir implementation
-			if (direntry->d_type == DT_DIR)
-				isDir = true;
-			// Skip hidden files - but we already check this in readdir
-#elif defined(__HAIKU__)
+#if defined(__HAIKU__)
 			struct stat st;
 			if (flycast::stat(entry.path.c_str(), &st) != 0)
 			{
@@ -238,11 +225,7 @@ public:
 			else
 			{
 				WIN32_FILE_ATTRIBUTE_DATA fileAttribs;
-#ifdef TARGET_UWP
-				if (GetFileAttributesExFromAppW(wname.get(), GetFileExInfoStandard, &fileAttribs))
-#else
 				if (GetFileAttributesExW(wname.get(), GetFileExInfoStandard, &fileAttribs))
-#endif
 				{
 					info.isDirectory = (fileAttribs.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
 					info.size = fileAttribs.nFileSizeLow + ((u64)fileAttribs.nFileSizeHigh << 32);
@@ -278,14 +261,8 @@ public:
 		if (wname.convert(path.c_str()))
 		{
 			WIN32_FILE_ATTRIBUTE_DATA fileAttribs;
-#ifdef TARGET_UWP
-			// Use UWP-specific API
-			if (GetFileAttributesExFromAppW(wname.get(), GetFileExInfoStandard, &fileAttribs))
-				return true;
-#else
 			if (GetFileAttributesExW(wname.get(), GetFileExInfoStandard, &fileAttribs))
 				return true;
-#endif
 		}
 		return false;
 #endif
@@ -304,15 +281,6 @@ private:
 				std::string name = std::string(1, (char)('A' + i)) + ":";
 				driveList.emplace_back(name, name + "\\", true);
 			}
-#ifdef TARGET_UWP
-		// Add the home directory to the list of drives as it's not accessible from the root
-		std::string home;
-		const char *home_drive = nowide::getenv("HOMEDRIVE");
-		if (home_drive != nullptr)
-			home = home_drive;
-		home += nowide::getenv("HOMEPATH");
-		driveList.emplace_back(home, home, true);
-#endif
 		return driveList;
 
 #elif defined(__ANDROID__)
@@ -413,7 +381,7 @@ std::string AllStorage::getDefaultDirectory()
 		else
 			directory = home;
 	}
-#elif defined(__unix__) || defined(__APPLE__)
+#elif defined(__unix__)
 	const char *home = nowide::getenv("HOME");
 	if (home != NULL)
 		directory = home;

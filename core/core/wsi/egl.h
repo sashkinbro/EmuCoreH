@@ -21,7 +21,7 @@
 #pragma once
 #include "gl_context.h"
 
-#if !defined(USE_SDL) && !defined(LIBRETRO) && (defined(__ANDROID__) || defined(SUPPORT_X11))
+#if !defined(USE_SDL) && !defined(LIBRETRO) && defined(__ANDROID__)
 #define USE_EGL
 #include <glad/egl.h>
 

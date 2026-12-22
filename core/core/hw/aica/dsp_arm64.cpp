@@ -39,17 +39,6 @@ DECLARE_CODE_CACHE(DynCode, CodeSize)
 static u8 *pCodeBuffer;
 static ptrdiff_t rx_offset;
 
-#ifdef TARGET_IPHONE
-#include "stdclass.h"
-
-static void JITWriteProtect(bool enable)
-{
-    if (enable)
-    	virtmem::region_set_exec(pCodeBuffer, CodeSize);
-    else
-    	virtmem::region_unlock(pCodeBuffer, CodeSize);
-}
-#endif
 
 class DSPAssembler : public MacroAssembler
 {
@@ -447,17 +436,11 @@ void recInit()
 	bool rc = virtmem::prepare_jit_block(DynCode, CodeSize, (void**)&pCodeBuffer);
 #endif
 	verify(rc);
-#if defined(TARGET_IPHONE) || defined(TARGET_ARM_MAC)
-	DynCode = pCodeBuffer;
-#endif
 }
 
 
 void recTerm()
 {
-#if defined(TARGET_IPHONE) || defined(TARGET_ARM_MAC)
-	DynCode = nullptr;
-#endif
 #ifdef FEAT_NO_RWX_PAGES
 	if (pCodeBuffer != nullptr)
 		virtmem::release_jit_block(DynCode, pCodeBuffer, CodeSize);

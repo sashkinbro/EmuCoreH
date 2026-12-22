@@ -13,16 +13,11 @@
 #include "archive/rzip.h"
 #include "ui/mainui.h"
 #include "input/gamepad_device.h"
-#include "lua/lua.h"
 #include "stdclass.h"
 #include "serialize.h"
 #include "oslib/i18n.h"
 #include "input/maplelink.h"
 #include <time.h>
-#ifdef TARGET_UWP
-#include <winrt/Windows.System.h>
-#include <winrt/Windows.Foundation.h>
-#endif
 
 static std::string lastStateFile;
 static time_t lastStateTime;
@@ -33,7 +28,7 @@ static time_t lastStateTime;
     #if __ANDROID_API__ >= 23
         #define HAS_FMEMOPEN
     #endif
-#elif defined(__linux__) || defined(__APPLE__) || defined(__FreeBSD__) || defined(__GLIBC__)
+#elif defined(__linux__) || defined(__FreeBSD__) || defined(__GLIBC__)
     // Standard POSIX platforms usually have fmemopen
     #define HAS_FMEMOPEN
 #endif
@@ -107,7 +102,6 @@ int flycast_init(int argc, char* argv[])
 
 		if(config::GDB)
 			debugger::init(config::GDBPort + config::loadInt("naomi", "BoardId"));
-		lua::init();
 
 		if(config::ProfilerEnabled)
 			LogManager::GetInstance()->SetEnable(LogTypes::PROFILER, true);
@@ -130,24 +124,6 @@ void dc_exit()
 	} catch (...) { }
 	mainui_stop();
 
-#ifdef TARGET_UWP
-	extern std::string launchOnExitUri;
-	if (!launchOnExitUri.empty())
-	{
-		INFO_LOG(BOOT, "Launching exit URI: %s", launchOnExitUri.c_str());
-		try {
-			using namespace winrt::Windows::System;
-			using namespace winrt::Windows::Foundation;
-
-			auto wUri = winrt::to_hstring(launchOnExitUri);
-			Uri uri(wUri);
-			auto asyncOp = Launcher::LaunchUriAsync(uri);
-			asyncOp.get();
-		} catch (...) {
-			ERROR_LOG(BOOT, "Failed to launch exit URI");
-		}
-	}
-#endif
 }
 #endif
 
@@ -166,7 +142,6 @@ void SaveSettings()
 void flycast_term()
 {
 	gui_cancel_load();
-	lua::term();
 	emu.term();
 	os_DestroyWindow();
 	gui_term();

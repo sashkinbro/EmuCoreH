@@ -1,10 +1,4 @@
-if(APPLE AND NOT LIBRETRO)
-	# Requirement from SDL
-	# Minimum version for $<LINK_LIBRARY:feature,library-list>
-	cmake_minimum_required(VERSION 3.24)
-else()
-	cmake_minimum_required(VERSION 3.22.1)
-endif()
+cmake_minimum_required(VERSION 3.22.1)
 
 find_program(CCACHE_PROGRAM ccache)
 if(CCACHE_PROGRAM)
@@ -20,40 +14,16 @@ add_link_options("-Wl,-z,max-page-size=16384" "-Wl,-z,common-page-size=16384")
 
 set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/shell/cmake")
 
-# Set WINDOWS_STORE flag for UWP builds
-if(CMAKE_SYSTEM_NAME STREQUAL "WindowsStore")
-	set(WINDOWS_STORE TRUE)
-endif()
-
 # Set Windows 7 as minimum version for MinGW build
 if(MINGW)
 	add_compile_definitions(_WIN32_WINNT=0x0601 WINVER=0x0601)
 	add_link_options("-Wl,--subsystem,windows:6.1")
 endif()
 
-if(APPLE)
-	if(CMAKE_SYSTEM_NAME STREQUAL iOS)
-		set(CMAKE_OSX_DEPLOYMENT_TARGET "12.0" CACHE STRING "Minimum iOS deployment version")
-		set(CMAKE_OSX_ARCHITECTURES "arm64" CACHE STRING "")
-	elseif(CMAKE_SYSTEM_NAME STREQUAL tvOS)
-		set(CMAKE_OSX_DEPLOYMENT_TARGET "12.0" CACHE STRING "Minimum tvOS deployment version")
-		set(CMAKE_OSX_ARCHITECTURES "arm64" CACHE STRING "")
-	else()
-		set(CMAKE_OSX_DEPLOYMENT_TARGET "10.15" CACHE STRING "Minimum macOS deployment version")
-		set(CMAKE_OSX_ARCHITECTURES "x86_64;arm64" CACHE STRING "")
-	endif()
-	set(ZLIB_LIBRARY "-lz" CACHE STRING "Use generic linker flag for Xcode to support multiple SDKs")
-endif()
-
 if(LIBRETRO)
 	project(flycast_libretro)
 else()
 	project(flycast)
-endif()
-
-option(FLYCAST_PRESEED_DARWIN_XCODE_CHECKS "Pre-seed stable macOS feature checks for faster Xcode generation" ON)
-if(FLYCAST_PRESEED_DARWIN_XCODE_CHECKS)
-	include(DarwinXcodeProbeCache)
 endif()
 
 set(CMAKE_CXX_STANDARD 17)
@@ -76,7 +46,7 @@ if(CMAKE_CXX_COMPILER MATCHES "webos" OR
 endif()
 
 set(USE_HOST_SDL_DEFAULT OFF)
-if(NOT APPLE AND (NOT UNIX OR CMAKE_SYSTEM_NAME MATCHES "DragonFly|FreeBSD|OpenBSD|NetBSD|Haiku"))
+if(NOT UNIX OR CMAKE_SYSTEM_NAME MATCHES "DragonFly|FreeBSD|OpenBSD|NetBSD|Haiku")
 	set(USE_HOST_SDL_DEFAULT ON)
 endif()
 
@@ -93,27 +63,14 @@ option(USE_HOST_SDL "Use host SDL library" ${USE_HOST_SDL_DEFAULT})
 option(USE_HOST_LIBCHDR "Use host libchdr" OFF)
 option(USE_OPENMP "Use OpenMP if available" ON)
 option(USE_VULKAN "Build with Vulkan support" ON)
-set(MOLTENVK_DYLIB "" CACHE FILEPATH "Path to macOS MoltenVK dylib for macOS Vulkan builds")
 option(USE_DX9 "Build with Direct3D 9 support" ON)
 option(USE_DX11 "Build with Direct3D 11 support" ON)
 option(LIBRETRO "Build libretro core" OFF)
 option(USE_OPENGL "Use OpenGL API" ON)
-option(USE_VIDEOCORE "RPI: use the legacy Broadcom GLES libraries" OFF)
-option(USE_ALSA "Build with ALSA support" ON)
-option(USE_LIBAO "Build with AO support" ON)
-option(USE_OSS "Build with OSS support" OFF)
-option(USE_PULSEAUDIO "Build with PulseAudio support" ON)
 option(USE_BREAKPAD "Build and link with breakpad library" ON)
-option(USE_LUA "Build with Lua support" ON)
 option(ENABLE_GDB_SERVER "Build with GDB debugging support" OFF)
 option(ENABLE_DC_PROFILER "Build with support for target machine (SH4) profiler" OFF)
 option(ENABLE_FC_PROFILER "Build with support for host app (Flycast) profiler" OFF)
-option(USE_DISCORD "Use Discord Presence API" OFF)
-option(USE_LIBCDIO "Use libcdio for CDROM access" OFF)
-
-if(IOS AND NOT LIBRETRO)
-	set(USE_VULKAN OFF CACHE BOOL "Force vulkan off" FORCE)
-endif()
 
 if(WEBOS)
 	if(CMAKE_CXX_COMPILER MATCHES "aarch64")
@@ -133,9 +90,9 @@ if(ENABLE_CTEST)
 	add_compile_definitions(FLYCAST_TEST_FILES="${CMAKE_CURRENT_SOURCE_DIR}/tests/files")
 endif()
 
-if(IOS AND NOT LIBRETRO)
-	set(CMAKE_Swift_LANGUAGE_VERSION 5.0)
-	enable_language(Swift)
+# EmuCoreH is Android-only: the desktop frontends are gone, a desktop host only builds the unit tests.
+if(NOT LIBRETRO AND NOT ANDROID AND NOT NINTENDO_SWITCH AND NOT BUILD_TESTING)
+	message(FATAL_ERROR "The desktop frontends were removed. Use -DENABLE_CTEST=ON to build core/tests on a desktop host.")
 endif()
 
 find_package(Git)
@@ -155,19 +112,6 @@ if(GIT_FOUND AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/.git")
 else()
 	set(GIT_VERSION "v0.0.0-0-g000000000")
 	set(GIT_HASH "000000000")
-endif()
-
-if(WINDOWS_STORE)
-	string(REGEX REPLACE "[Vv]" "" MS_VERSION ${GIT_VERSION})
-	string(REPLACE "-" "." MS_VERSION ${MS_VERSION})
-	string(REGEX REPLACE "\.g[0-9a-f]+" "" MS_VERSION ${MS_VERSION})
-	string(REGEX MATCHALL "[0-9]+" VERSION_PARTS ${MS_VERSION})
-	list(LENGTH VERSION_PARTS VERSION_PARTS_LENGTH)
-	if(VERSION_PARTS_LENGTH EQUAL 2)
-		string(APPEND MS_VERSION ".0.0")
-	elseif(VERSION_PARTS_LENGTH EQUAL 3)
-		string(APPEND MS_VERSION ".0")
-	endif()
 endif()
 
 string(TIMESTAMP BUILD_TIMESTAMP UTC)
@@ -201,15 +145,8 @@ if(NINTENDO_SWITCH)
 
 elseif(LIBRETRO)
 	add_library(${PROJECT_NAME} SHARED core/emulator.cpp)
-	if(APPLE)
-		if(NOT IOS)
-			set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,-undefined,error")
-		endif()
-		set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,-exported_symbols_list,${CMAKE_CURRENT_SOURCE_DIR}/shell/libretro/libretro.osx.def")
-	else()
-		if(NOT CMAKE_SYSTEM_NAME STREQUAL "OpenBSD")
-			set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,--no-undefined")
-		endif()
+	if(NOT CMAKE_SYSTEM_NAME STREQUAL "OpenBSD")
+		set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,--no-undefined")
 	endif()
 	# Android's package installer only extracts native libraries whose file name
 	# starts with "lib", and the Android build ships every core under the
@@ -217,17 +154,10 @@ elseif(LIBRETRO)
 	if(NOT DEFINED EMUCORE_LIBRETRO_OUTPUT_NAME)
 		set(EMUCORE_LIBRETRO_OUTPUT_NAME "flycast_libretro")
 	endif()
-	set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "${EMUCORE_LIBRETRO_OUTPUT_NAME}"
-	  XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED "NO"
-	  XCODE_ATTRIBUTE_CODE_SIGN_IDENTITY ""
-    )
+	set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "${EMUCORE_LIBRETRO_OUTPUT_NAME}")
 	set(CMAKE_SHARED_LIBRARY_PREFIX "")
 	set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 	target_compile_definitions(${PROJECT_NAME} PRIVATE LIBRETRO)
-	if(APPLE)
-		find_library(FOUNDATION Foundation)
-		target_link_libraries(${PROJECT_NAME} PRIVATE ${FOUNDATION})
-	endif()
 	if(ANDROID OR USE_GLES)
 		target_compile_definitions(${PROJECT_NAME} PRIVATE GLES GLES3 HAVE_OPENGLES HAVE_OPENGLES3 HAVE_OIT)
 		if(ANDROID)
@@ -245,20 +175,9 @@ elseif(LIBRETRO)
 			include(${CMAKE_CURRENT_SOURCE_DIR}/../native-pgo/EmuCorePgo.cmake)
 			emucore_enable_pgo(${PROJECT_NAME} flycast "${CMAKE_CURRENT_SOURCE_DIR}/../core-android/pgo/flycast.profdata")
 		endif()
-    elseif(IOS)
-		target_compile_definitions(${PROJECT_NAME} PRIVATE GLES GLES3 HAVE_OPENGLES HAVE_OPENGLES3)
-		find_library(OPENGLES OpenGLES)
-		find_library(GLKIT GLKit)
-		target_link_libraries(${PROJECT_NAME} PRIVATE ${OPENGLES} ${GLKIT})
 	elseif(USE_GLES2)
 		target_compile_definitions(${PROJECT_NAME} PRIVATE GLES GLES2 HAVE_OPENGLES HAVE_OPENGLES2)
-		if(USE_VIDEOCORE)
-			target_compile_definitions(${PROJECT_NAME} PRIVATE TARGET_NO_STENCIL)
-			target_link_libraries(${PROJECT_NAME} PRIVATE "-lbrcmGLESv2")
-			target_link_directories(${PROJECT_NAME} PRIVATE "/opt/vc/lib")
-		else()
-			target_link_libraries(${PROJECT_NAME} PRIVATE "-lGLESv2")
-		endif()
+		target_link_libraries(${PROJECT_NAME} PRIVATE "-lGLESv2")
 	elseif(USE_OPENGL)
 		if (CMAKE_SYSTEM_NAME MATCHES "FreeBSD|OpenBSD|NetBSD")
 			find_package(OpenGL REQUIRED)
@@ -269,11 +188,7 @@ elseif(LIBRETRO)
 			endif()
 		endif()
 		target_compile_definitions(${PROJECT_NAME} PRIVATE HAVE_OPENGL)
-		if(APPLE)
-			set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,-framework,OpenGL")
-		else()
-			target_compile_definitions(${PROJECT_NAME} PRIVATE HAVE_OIT)
-		endif()
+		target_compile_definitions(${PROJECT_NAME} PRIVATE HAVE_OIT)
 	endif()
 elseif(ANDROID)
 	add_library(${PROJECT_NAME} SHARED core/emulator.cpp)
@@ -282,11 +197,7 @@ elseif(ANDROID)
 	target_compile_options(${PROJECT_NAME} PRIVATE -fno-stack-protector)
 	set(CMAKE_ANDROID_STL_TYPE "c++_static")
 elseif(WIN32)
-	if(BUILD_TESTING)
-		add_executable(${PROJECT_NAME} core/emulator.cpp)
-	else()
-		add_executable(${PROJECT_NAME} WIN32 core/emulator.cpp)
-	endif()
+	add_executable(${PROJECT_NAME} core/emulator.cpp)
 	if(CMAKE_GENERATOR MATCHES "Visual Studio")
 		if(NOT CMAKE_VS_GLOBALS MATCHES "(^|;)UseMultiToolTask=")
 			list(APPEND CMAKE_VS_GLOBALS UseMultiToolTask=true)
@@ -296,8 +207,6 @@ elseif(WIN32)
 		endif()
 		set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT ${PROJECT_NAME})
 	endif()
-elseif(APPLE)
-	add_executable(${PROJECT_NAME} MACOSX_BUNDLE core/emulator.cpp)
 else()
 	add_executable(${PROJECT_NAME} core/emulator.cpp)
 endif()
@@ -306,47 +215,25 @@ set_target_properties(${PROJECT_NAME} PROPERTIES
 		CMAKE_CXX_STANDARD 20
 		CMAKE_CXX_STANDARD_REQUIRED ON)
 
-if(WINDOWS_STORE)
-	set(USE_OPENGL OFF)
-	set(USE_VULKAN OFF)
-endif()
-
 set_target_properties(${PROJECT_NAME} PROPERTIES LINK_FLAGS_RELEASE -s)
 if(MSVC)
 	target_compile_options(${PROJECT_NAME} PRIVATE /GR /GS- /utf-8)
-	if(WINDOWS_STORE)
-		target_compile_options(${PROJECT_NAME} PRIVATE /ZW)
-	endif()
 else()
 	target_compile_options(${PROJECT_NAME} PRIVATE
 		$<$<COMPILE_LANGUAGE:CXX>:-fno-strict-aliasing>
 		$<$<COMPILE_LANGUAGE:CXX>:-Wall>)
 endif()
 
-if(APPLE AND NOT IOS)
-	set(TARGET_MAC ON)
-endif()
-
 target_compile_definitions(${PROJECT_NAME} PRIVATE
-		$<$<BOOL:${APPLE}>:GL_SILENCE_DEPRECATION>
 		$<$<BOOL:${ENABLE_LOG}>:DEBUGFAST>
-		$<$<BOOL:${IOS}>:TARGET_IPHONE>
-		$<$<BOOL:${TARGET_MAC}>:TARGET_MAC>
-		$<$<BOOL:${IOS}>:GLES>
-		$<$<BOOL:${IOS}>:GLES3>
-		$<$<BOOL:${IOS}>:GLES_SILENCE_DEPRECATION>
 		$<$<BOOL:${MSVC}>:_CRT_NONSTDC_NO_WARNINGS>
 		$<$<BOOL:${MSVC}>:_CRT_SECURE_NO_WARNINGS>
 		$<$<BOOL:${MSVC}>:_WINSOCK_DEPRECATED_NO_WARNING>
 		$<$<BOOL:${MSVC}>:NOMINMAX>
 		$<$<BOOL:${TEST_AUTOMATION}>:TEST_AUTOMATION>
-		$<$<BOOL:${WINDOWS_STORE}>:WINDOWS_STORE>
-		$<$<BOOL:${WINDOWS_STORE}>:TARGET_UWP>
-		$<$<BOOL:${WINDOWS_STORE}>:NOCRYPT>
-		$<$<BOOL:${WINDOWS_STORE}>:_WIN32_WINNT=0x0A00>
 		$<$<OR:$<BOOL:${MINGW}>,$<BOOL:${MSVC}>>:_USE_MATH_DEFINES>)
 
-if(UNIX AND NOT ANDROID AND NOT APPLE)
+if(UNIX AND NOT ANDROID)
 	execute_process(COMMAND getconf PAGESIZE OUTPUT_VARIABLE PAGE_SIZE OUTPUT_STRIP_TRAILING_WHITESPACE)
 	target_compile_definitions(${PROJECT_NAME} PRIVATE PAGE_SIZE=${PAGE_SIZE})
 endif()
@@ -369,95 +256,17 @@ endif()
 
 if(USE_BREAKPAD AND NOT LIBRETRO)
 	find_program(SH_EXECUTABLE sh)
-	if((ANDROID AND NOT CMAKE_HOST_SYSTEM_NAME STREQUAL "Windows") OR (MINGW AND SH_EXECUTABLE) OR (CMAKE_SYSTEM_NAME STREQUAL "Linux"))
+	if((ANDROID AND NOT CMAKE_HOST_SYSTEM_NAME STREQUAL "Windows") OR (MINGW AND SH_EXECUTABLE) OR CMAKE_SYSTEM_NAME STREQUAL "Linux")
 		add_subdirectory(core/deps/breakpad)
 		if(WIN32)
 			target_link_options(${PROJECT_NAME} PRIVATE "-Wl,--build-id")
 		endif()
 		target_link_libraries(${PROJECT_NAME} PUBLIC breakpad_client)
 		target_compile_definitions(${PROJECT_NAME} PRIVATE USE_BREAKPAD)
-	elseif(APPLE AND NOT IOS)
-		target_sources(${PROJECT_NAME} PRIVATE
-			core/deps/breakpad/src/client/minidump_file_writer-inl.h
-			core/deps/breakpad/src/client/minidump_file_writer.cc
-			core/deps/breakpad/src/client/minidump_file_writer.h
-			core/deps/breakpad/src/client/mac/handler/breakpad_nlist_64.cc
-			core/deps/breakpad/src/client/mac/handler/breakpad_nlist_64.h
-			core/deps/breakpad/src/client/mac/handler/dynamic_images.cc
-			core/deps/breakpad/src/client/mac/handler/dynamic_images.h
-			core/deps/breakpad/src/client/mac/handler/exception_handler.cc
-			core/deps/breakpad/src/client/mac/handler/exception_handler.h
-			core/deps/breakpad/src/client/mac/handler/minidump_generator.cc
-			core/deps/breakpad/src/client/mac/handler/minidump_generator.h
-			core/deps/breakpad/src/client/mac/handler/protected_memory_allocator.cc
-			core/deps/breakpad/src/client/mac/handler/protected_memory_allocator.h
-			core/deps/breakpad/src/client/mac/crash_generation/ConfigFile.h
-			core/deps/breakpad/src/client/mac/crash_generation/ConfigFile.mm
-			core/deps/breakpad/src/client/mac/crash_generation/client_info.h
-			core/deps/breakpad/src/client/mac/crash_generation/crash_generation_client.h
-			core/deps/breakpad/src/client/mac/crash_generation/crash_generation_client.cc
-			core/deps/breakpad/src/common/convert_UTF.cc
-			core/deps/breakpad/src/common/convert_UTF.h
-			core/deps/breakpad/src/common/md5.cc
-			core/deps/breakpad/src/common/string_conversion.cc
-			core/deps/breakpad/src/common/string_conversion.h
-			core/deps/breakpad/src/common/mac/file_id.cc
-			core/deps/breakpad/src/common/mac/file_id.h
-			core/deps/breakpad/src/common/mac/MachIPC.mm
-			core/deps/breakpad/src/common/mac/MachIPC.h
-			core/deps/breakpad/src/common/mac/bootstrap_compat.cc
-			core/deps/breakpad/src/common/mac/bootstrap_compat.h
-			core/deps/breakpad/src/common/mac/macho_id.cc
-			core/deps/breakpad/src/common/mac/macho_id.h
-			core/deps/breakpad/src/common/mac/macho_utilities.cc
-			core/deps/breakpad/src/common/mac/macho_utilities.h
-			core/deps/breakpad/src/common/mac/macho_walker.cc
-			core/deps/breakpad/src/common/mac/macho_walker.h
-			core/deps/breakpad/src/common/mac/string_utilities.cc
-			core/deps/breakpad/src/common/mac/string_utilities.h
-		)
-		target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/core/deps/breakpad/src)
-		target_compile_definitions(${PROJECT_NAME} PRIVATE USE_BREAKPAD)
-		add_custom_target(dump_syms COMMAND xcodebuild -project ${CMAKE_CURRENT_SOURCE_DIR}/core/deps/breakpad/src/tools/mac/dump_syms/dump_syms.xcodeproj -target dump_syms -configuration Release CONFIGURATION_BUILD_DIR=${CMAKE_CURRENT_SOURCE_DIR}/build/breakpad)
-		ADD_DEPENDENCIES(${PROJECT_NAME} dump_syms)
-
-		if(${CMAKE_GENERATOR} MATCHES "^Xcode.*")
-			add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-				COMMAND sleep 20
-				COMMAND mkdir -p ../symbols
-				COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/build/breakpad/dump_syms
-					-a x86_64
-					-g ${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/Flycast.app.dSYM
-					$<TARGET_FILE:flycast> > ../symbols/Flycast-x64.sym
-				COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/build/breakpad/dump_syms
-					-a arm64
-					-g ${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/Flycast.app.dSYM
-					$<TARGET_FILE:flycast> > ../symbols/Flycast-arm64.sym
-			)
-		else()
-			add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-				COMMAND sleep 20
-				COMMAND mkdir -p ../symbols
-				COMMAND dsymutil $<TARGET_FILE:flycast>
-					-o ${CMAKE_CURRENT_BINARY_DIR}/Flycast.app.dSYM
-				COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/build/breakpad/dump_syms
-					-a x86_64
-					-g ${CMAKE_CURRENT_BINARY_DIR}/Flycast.app.dSYM
-					$<TARGET_FILE:flycast> > ../symbols/Flycast-x64.sym
-				COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/build/breakpad/dump_syms
-					-a arm64
-					-g ${CMAKE_CURRENT_BINARY_DIR}/Flycast.app.dSYM
-					$<TARGET_FILE:flycast> > ../symbols/Flycast-arm64.sym
-			)
-		endif()
 	endif()
 endif()
 
 if(USE_OPENMP)
-	if(APPLE AND IS_DIRECTORY "/opt/homebrew/opt/libomp")
-		list(PREPEND CMAKE_PREFIX_PATH "/opt/homebrew/opt/libomp")
-		message(STATUS "Found and using Homebrew libomp hint.")
-	endif()
 	find_package(OpenMP)
 	if(OpenMP_CXX_FOUND)
 		if(MINGW)
@@ -500,33 +309,18 @@ if(USE_VULKAN)
 endif()
 
 if(NOT LIBRETRO)
-	if(USE_OSS)
-		target_compile_definitions(${PROJECT_NAME} PRIVATE USE_OSS)
-	endif()
-
-	if(USE_ALSA)
-		find_package(ALSA)
-		if(ALSA_FOUND AND NOT ANDROID)
-			target_compile_definitions(${PROJECT_NAME} PRIVATE USE_ALSA)
-			target_include_directories(${PROJECT_NAME} PRIVATE ${ALSA_INCLUDE_DIRS})
-			target_link_libraries(${PROJECT_NAME} PRIVATE ${ALSA_LIBRARIES})
-		endif()
-	endif()
 
 	if(MINGW)
 		target_link_libraries(${PROJECT_NAME} PRIVATE "-static-libgcc -static-libstdc++")
 	endif()
 
-	if(NOT ANDROID AND NOT IOS)
+	if(NOT ANDROID)
 		if (NOT NINTENDO_SWITCH)
-			# DreamLink enabled for non-mobile Linux, MacOS, and Windows
+			# DreamLink enabled for desktop hosts (core/tests)
 			target_compile_definitions(${PROJECT_NAME} PRIVATE USE_DREAMLINK_DEVICES=1)
 			set(USE_DREAMLINK_DEVICES ON) # Must be set before adding core/sdl
 
-			if (WINDOWS_STORE)
-				# Use winrt implementation of the DreamPicoPort-API
-				option(DREAMPICOPORT_WITH_LIBUSB "Use libusb to access DreamPicoPort-API" OFF)
-			elseif (CMAKE_SYSTEM_NAME MATCHES "DragonFly|FreeBSD|NetBSD|OpenBSD|Haiku")
+			if (CMAKE_SYSTEM_NAME MATCHES "DragonFly|FreeBSD|NetBSD|OpenBSD|Haiku")
 				find_package(PkgConfig REQUIRED)
    	 			pkg_check_modules(LIBUSB REQUIRED libusb-1.0)
 
@@ -566,7 +360,7 @@ if(NOT LIBRETRO)
 			target_link_libraries(${PROJECT_NAME} PRIVATE SDL2::SDL2main)
 		endif()
 
-		if((APPLE OR WIN32) AND TARGET SDL2::SDL2-static)
+		if(WIN32 AND TARGET SDL2::SDL2-static)
 			target_link_libraries(${PROJECT_NAME} PRIVATE SDL2::SDL2-static)
 		elseif(TARGET SDL2::SDL2)
 			target_link_libraries(${PROJECT_NAME} PRIVATE SDL2::SDL2)
@@ -578,27 +372,18 @@ if(NOT LIBRETRO)
 		target_compile_definitions(${PROJECT_NAME} PRIVATE USE_SDL USE_SDL_AUDIO)
 		add_subdirectory(core/sdl)
 
-		if((UNIX AND NOT APPLE) OR NINTENDO_SWITCH)
+		if(UNIX OR NINTENDO_SWITCH)
 			find_package(CURL REQUIRED)
 			target_link_libraries(${PROJECT_NAME} PRIVATE CURL::libcurl)
 		endif()
 	endif()
 
 	find_package(ZLIB)
-	if(TARGET ZLIB::ZLIB AND NOT ANDROID AND (NOT WIN32 OR WINDOWS_STORE))
+	if(TARGET ZLIB::ZLIB AND NOT ANDROID AND NOT WIN32)
 		set(WITH_SYSTEM_ZLIB ON CACHE BOOL "Use system provided zlib library")
 		target_link_libraries(${PROJECT_NAME} PRIVATE ZLIB::ZLIB)
 	endif()
 
-	if(USE_LUA)
-		find_package(Lua 5.2)
-		if(NOT APPLE AND LUA_FOUND)
-			target_compile_definitions(${PROJECT_NAME} PRIVATE USE_LUA)
-			target_include_directories(${PROJECT_NAME} PRIVATE ${LUA_INCLUDE_DIR} core/deps/luabridge/Source)
-			list(TRANSFORM LUA_LIBRARIES REPLACE "\.dll" "")
-			target_link_libraries(${PROJECT_NAME} PRIVATE ${LUA_LIBRARIES})
-		endif()
-	endif()
 endif()
 
 find_package(PkgConfig)
@@ -629,36 +414,7 @@ else()
 	target_include_directories(${PROJECT_NAME} PRIVATE core/deps/libchdr/include)
 endif()
 
-if(PKG_CONFIG_FOUND AND NOT ANDROID AND NOT APPLE AND NOT LIBRETRO)
-	if(USE_LIBAO)
-		pkg_check_modules(AO IMPORTED_TARGET ao)
-		if(AO_FOUND)
-			target_compile_definitions(${PROJECT_NAME} PRIVATE USE_LIBAO)
-			target_link_libraries(${PROJECT_NAME} PRIVATE PkgConfig::AO)
-		endif()
-	endif()
-
-	if(NOT SDL2_FOUND)
-		pkg_check_modules(LIBEVDEV IMPORTED_TARGET libevdev)
-		if(LIBEVDEV_FOUND)
-			target_compile_definitions(${PROJECT_NAME} PRIVATE USE_EVDEV)
-			target_link_libraries(${PROJECT_NAME} PRIVATE PkgConfig::LIBEVDEV)
-
-			pkg_check_modules(LIBUDEV IMPORTED_TARGET libudev)
-			if(LIBUDEV_FOUND)
-				target_compile_definitions(${PROJECT_NAME} PRIVATE USE_UDEV)
-				target_link_libraries(${PROJECT_NAME} PRIVATE PkgConfig::LIBUDEV)
-			endif()
-		endif()
-	endif()
-
-	if(USE_PULSEAUDIO)
-		pkg_check_modules(LIBPULSE IMPORTED_TARGET libpulse)
-		if(LIBPULSE_FOUND)
-			target_compile_definitions(${PROJECT_NAME} PRIVATE USE_PULSEAUDIO)
-			target_link_libraries(${PROJECT_NAME} PRIVATE PkgConfig::LIBPULSE)
-		endif()
-	endif()
+if(PKG_CONFIG_FOUND AND NOT ANDROID AND NOT LIBRETRO)
 
 	if(USE_HOST_LIBZIP)
 		pkg_check_modules(LIBZIP IMPORTED_TARGET libzip)
@@ -679,19 +435,9 @@ if(PKG_CONFIG_FOUND AND NOT ANDROID AND NOT APPLE AND NOT LIBRETRO)
 	endif()
 endif()
 
-if(UNIX AND NOT APPLE AND NOT ANDROID)
-	add_definitions(
-		-DFLYCAST_DATADIR="${CMAKE_INSTALL_FULL_DATADIR}/${PROJECT_NAME}/"
-		-DFLYCAST_SYSCONFDIR="${CMAKE_INSTALL_FULL_SYSCONFDIR}/${PROJECT_NAME}/"
-	)
-
+if(UNIX AND NOT ANDROID)
 	if(USE_GLES2)
 		target_compile_definitions(${PROJECT_NAME} PRIVATE GLES GLES2)
-		if(USE_VIDEOCORE)
-			target_compile_definitions(${PROJECT_NAME} PRIVATE TARGET_VIDEOCORE USE_OMX)
-			target_link_libraries(${PROJECT_NAME} PRIVATE "-lbrcmGLESv2")
-			target_link_directories(${PROJECT_NAME} PRIVATE "/opt/vc/lib")
-		endif()
 	elseif(USE_GLES)
 		target_compile_definitions(${PROJECT_NAME} PRIVATE GLES GLES3)
 	endif()
@@ -702,15 +448,6 @@ if(UNIX AND NOT APPLE AND NOT ANDROID)
 		set_target_properties(${PROJECT_NAME} PROPERTIES POSITION_INDEPENDENT_CODE False)
 		if(${CMAKE_VERSION} VERSION_LESS "3.14.0")
 			set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -no-pie")
-		endif()
-	endif()
-
-	if(NOT SDL2_FOUND AND NOT LIBRETRO)
-		find_package(X11 REQUIRED)
-		if(X11_FOUND)
-			target_compile_definitions(${PROJECT_NAME} PRIVATE SUPPORT_X11)
-			target_include_directories(${PROJECT_NAME} PRIVATE ${X11_INCLUDE_DIR})
-			target_link_libraries(${PROJECT_NAME} PRIVATE ${X11_LIBRARIES})
 		endif()
 	endif()
 
@@ -762,7 +499,7 @@ if(NOT MINIUPNP_FOUND)
 		option(UPNPC_BUILD_SAMPLE "Build sample executables" OFF)
 		option(UPNPC_NO_INSTALL "Disable installation" ON)
 		add_subdirectory(core/deps/miniupnpc)
-		if(WINDOWS_STORE OR MINGW)
+		if(MINGW)
 			get_target_property(miniupnpc-private-defs miniupnpc-private INTERFACE_COMPILE_DEFINITIONS)
 			list(REMOVE_ITEM miniupnpc-private-defs "_WIN32_WINNT=0x0501")
 			set_property(TARGET miniupnpc-private PROPERTY INTERFACE_COMPILE_DEFINITIONS ${miniupnpc-private-defs})
@@ -788,28 +525,6 @@ if(NOT LIBZIP_FOUND OR NINTENDO_SWITCH)
 	option(LIBZIP_DO_INSTALL "Install libzip and the related files" OFF)
 	add_subdirectory(core/deps/libzip EXCLUDE_FROM_ALL)
 	target_link_libraries(${PROJECT_NAME} PRIVATE libzip::zip)
-endif()
-
-if(USE_LIBCDIO)
-	if(PKG_CONFIG_FOUND)
-		pkg_check_modules(CDIO IMPORTED_TARGET libcdio)
-		if(CDIO_FOUND)
-			target_compile_definitions(${PROJECT_NAME} PRIVATE USE_LIBCDIO)
-			if(MINGW)
-				# Force static link
-				target_link_libraries(${PROJECT_NAME} PRIVATE "-l:libcdio.a -l:libiconv.a -lwinmm")
-			else()
-				target_link_libraries(${PROJECT_NAME} PRIVATE PkgConfig::CDIO)
-			endif()
-		endif()
-	endif()
-	if(NOT CDIO_FOUND)
-		find_package(libcdio)
-		if(TARGET libcdio::libcdio)
-			target_compile_definitions(${PROJECT_NAME} PRIVATE USE_LIBCDIO)
-			target_link_libraries(${PROJECT_NAME} PRIVATE libcdio::libcdio)
-		endif()
-	endif()
 endif()
 
 if(WIN32)
@@ -931,9 +646,6 @@ if(NOT LIBRETRO)
 	set(FT_DISABLE_HARFBUZZ ON CACHE BOOL "" FORCE)
 	set(FT_DISABLE_BROTLI ON CACHE BOOL "" FORCE)
 	add_subdirectory(core/deps/freetype EXCLUDE_FROM_ALL)
-	if(WINDOWS_STORE)
-		target_compile_definitions(freetype PRIVATE _WINRT_DLL)
-	endif()
 	target_link_libraries(${PROJECT_NAME} PRIVATE freetype)
 
 	if(ENABLE_FC_PROFILER)
@@ -947,14 +659,6 @@ if(NOT LIBRETRO)
 endif()
 target_sources(${PROJECT_NAME} PRIVATE core/deps/xbrz/xbrz.cpp)
 target_sources(${PROJECT_NAME} PRIVATE core/deps/md5/md5.cpp)
-
-if(USE_DISCORD AND NOT LIBRETRO)
-	option(BUILD_EXAMPLES "Build example apps" OFF)
-	add_subdirectory(core/deps/discord-rpc EXCLUDE_FROM_ALL)
-	target_include_directories(${PROJECT_NAME} PRIVATE core/deps/discord-rpc/include)
-	target_link_libraries(${PROJECT_NAME} PRIVATE discord-rpc)
-	target_compile_definitions(${PROJECT_NAME} PRIVATE USE_DISCORD)
-endif()
 
 target_link_libraries(${PROJECT_NAME} PRIVATE flycast::res)
 
@@ -977,7 +681,7 @@ if(LIBRETRO)
 		target_sources(${PROJECT_NAME} PRIVATE
 			core/deps/libretro-common/glsm/glsm.c
 			core/deps/libretro-common/glsym/rglgen.c)
-		if(ANDROID OR IOS OR USE_GLES)
+		if(ANDROID OR USE_GLES)
 			target_sources(${PROJECT_NAME} PRIVATE core/deps/libretro-common/glsym/glsym_es3.c)
 		elseif(USE_GLES2)
 			target_sources(${PROJECT_NAME} PRIVATE core/deps/libretro-common/glsym/glsym_es2.c)
@@ -999,9 +703,6 @@ if(LIBRETRO)
 		shell/libretro/oslib.cpp
 		shell/libretro/storage.cpp
 		shell/libretro/vmu_xhair.cpp)
-	if(APPLE)
-		target_sources(${PROJECT_NAME} PRIVATE shell/libretro/oslib_apple.mm)
-	endif()
 	if(WIN32)
 		target_link_libraries(${PROJECT_NAME} PRIVATE mswsock)
 	endif()
@@ -1019,7 +720,6 @@ add_subdirectory(core/audio)
 add_subdirectory(core/reios)
 add_subdirectory(core/achievements)
 add_subdirectory(core/ui)
-add_subdirectory(core/lua)
 add_subdirectory(core/profiler)
 add_subdirectory(core/wsi)
 
@@ -1040,16 +740,6 @@ else()
 	if(NINTENDO_SWITCH)
 		add_subdirectory(shell/switch)
 	endif()
-endif()
-
-if(NOT LIBRETRO)
-	target_sources(${PROJECT_NAME} PRIVATE
-			core/linux-dist/evdev.cpp
-			core/linux-dist/evdev.h
-			core/linux-dist/icon.h
-			core/linux-dist/x11.cpp
-			core/linux-dist/x11.h
-			core/linux-dist/x11_keyboard.h)
 endif()
 
 if(NOT LIBRETRO)
@@ -1108,12 +798,8 @@ if(USE_VULKAN)
 	target_compile_definitions(${PROJECT_NAME} PUBLIC VK_ENABLE_BETA_EXTENSIONS VK_NO_PROTOTYPES)
 	if(ANDROID)
 		target_compile_definitions(${PROJECT_NAME} PUBLIC VK_USE_PLATFORM_ANDROID_KHR)
-	elseif(X11_FOUND)
-		target_compile_definitions(${PROJECT_NAME} PUBLIC VK_USE_PLATFORM_XLIB_KHR)
 	elseif(WIN32)
 		target_compile_definitions(${PROJECT_NAME} PUBLIC VK_USE_PLATFORM_WIN32_KHR)
-	elseif(APPLE)
-		target_compile_definitions(${PROJECT_NAME} PUBLIC VK_USE_PLATFORM_METAL_EXT)
 	endif()
 
 	add_subdirectory(core/deps/Vulkan-Headers)
@@ -1139,7 +825,7 @@ if(ENABLE_GDB_SERVER)
 	target_compile_definitions(${PROJECT_NAME} PRIVATE GDB_SERVER)
 endif()
 
-if("arm" IN_LIST ARCHITECTURE AND NOT APPLE)
+if("arm" IN_LIST ARCHITECTURE)
 	if(MSVC)
 		target_compile_options(${PROJECT_NAME} PRIVATE "/Zc:__cplusplus")
 	endif()
@@ -1218,14 +904,7 @@ endif()
 if("x86" IN_LIST ARCHITECTURE OR "x86_64" IN_LIST ARCHITECTURE)
 	add_subdirectory(core/deps/xbyak EXCLUDE_FROM_ALL)
 	target_link_libraries(${PROJECT_NAME} PRIVATE xbyak::xbyak)
-	if(CMAKE_SIZEOF_VOID_P EQUAL 4)
-		target_sources(${PROJECT_NAME} PRIVATE
-			core/rec-x64/xbyak_base.h
-			core/rec-x86/rec_x86.h
-			core/rec-x86/x86_regalloc.h
-			core/rec-x86/rec_x86.cpp
-			core/rec-x86/x86_ops.cpp)
-	elseif(CMAKE_SIZEOF_VOID_P EQUAL 8)
+	if(CMAKE_SIZEOF_VOID_P EQUAL 8)
 		target_sources(${PROJECT_NAME} PRIVATE
 			core/rec-x64/xbyak_base.h
 			core/rec-x64/rec_x64.cpp
@@ -1235,8 +914,8 @@ endif()
 
 if((USE_OPENGL OR USE_GLES2 OR USE_GLES) AND NOT LIBRETRO)
 	add_library(glad STATIC core/deps/glad/src/gl.c)
-	if(NOT APPLE AND NOT WIN32 AND NOT SDL2_FOUND)
-		# When SDL2 is not found, we can use EGL with ANativeWindow (Android) or X11
+	if(NOT WIN32 AND NOT SDL2_FOUND)
+		# When SDL2 is not found, we can use EGL with ANativeWindow (Android)
 		target_sources(glad PRIVATE core/deps/glad/src/egl.c)
 	endif()
 	target_include_directories(glad PUBLIC core/deps/glad/include)
@@ -1295,213 +974,11 @@ if(NOT LIBRETRO)
 		target_link_libraries(${PROJECT_NAME} PRIVATE swappy_static)
 		target_compile_definitions(${PROJECT_NAME} PRIVATE SWAPPY)
 
-	elseif(APPLE)
-		string(TIMESTAMP YEAR "%Y")
-		string(REGEX MATCH "^[^-]+" TAG_VERSION ${GIT_VERSION})
-		if(IOS)
-			set_property(TARGET ${PROJECT_NAME} PROPERTY XCODE_ATTRIBUTE_SWIFT_VERSION "5.0")
-			add_subdirectory(shell/apple/emulator-ios/AltKit)
-			target_link_libraries(${PROJECT_NAME} PRIVATE AltKit)
-
-			target_sources(${PROJECT_NAME} PRIVATE
-					shell/apple/common/http_client.mm
-					shell/apple/common/util.mm
-					shell/apple/emulator-ios/emulator/AppDelegate.h
-					shell/apple/emulator-ios/emulator/AppDelegate.mm
-					shell/apple/emulator-ios/emulator/ios_main.mm
-					shell/apple/emulator-ios/emulator/ios_gamepad.h
-					shell/apple/emulator-ios/emulator/ios_keyboard.h
-					shell/apple/emulator-ios/emulator/ios_mouse.h
-					shell/apple/emulator-ios/emulator/FlycastViewController.h
-					shell/apple/emulator-ios/emulator/FlycastViewController.mm
-					shell/apple/emulator-ios/emulator/PadViewController.h
-					shell/apple/emulator-ios/emulator/PadViewController.mm
-					shell/apple/emulator-ios/emulator/EditPadViewController.h
-					shell/apple/emulator-ios/emulator/EditPadViewController.mm
-					shell/apple/emulator-ios/emulator/EmulatorView.h
-					shell/apple/emulator-ios/emulator/EmulatorView.mm
-					shell/apple/emulator-ios/emulator/main.m
-					shell/apple/emulator-ios/emulator/iCade-iOS/iCadeReaderView.h
-					shell/apple/emulator-ios/emulator/iCade-iOS/iCadeReaderView.m
-					shell/apple/emulator-ios/emulator/iCade-iOS/iCadeState.h)
-			target_compile_options(${PROJECT_NAME} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-fobjc-arc -fmodules>)
-			set_source_files_properties(shell/apple/emulator-ios/emulator/FlycastViewController.mm PROPERTIES COMPILE_OPTIONS -fcxx-modules)
-			set_source_files_properties(shell/apple/emulator-ios/emulator/iCade-iOS/iCadeReaderView.m PROPERTIES COMPILE_OPTIONS -fno-objc-arc)
-
-			set(IOS_RESOURCES
-				shell/apple/emulator-ios/emulator/Images.xcassets
-				shell/apple/emulator-ios/emulator/FlycastStoryboard.storyboard
-				shell/apple/emulator-ios/emulator/LaunchScreen.storyboard
-				shell/apple/emulator-ios/emulator/PadViewController.xib
-				shell/apple/emulator-ios/emulator/EditPadViewController.xib)
-			target_sources(${PROJECT_NAME} PRIVATE ${IOS_RESOURCES})
-			source_group("Resources" FILES ${IOS_RESOURCES})
-			set_source_files_properties(${IOS_RESOURCES} PROPERTIES MACOSX_PACKAGE_LOCATION "Resources")
-
-			set_target_properties(${PROJECT_NAME} PROPERTIES
-				OUTPUT_NAME "Flycast"
-				MACOSX_BUNDLE YES
-				MACOSX_BUNDLE_EXECUTABLE_NAME "Flycast"
-				MACOSX_BUNDLE_INFO_STRING ""
-				MACOSX_BUNDLE_GUI_IDENTIFIER "com.flyinghead.Flycast"
-				MACOSX_BUNDLE_BUNDLE_NAME "com.flyinghead.Flycast"
-				MACOSX_BUNDLE_LONG_VERSION_STRING "${GIT_VERSION}"
-				MACOSX_BUNDLE_SHORT_VERSION_STRING "${TAG_VERSION}"
-				MACOSX_BUNDLE_BUNDLE_VERSION "${GIT_HASH}"
-				MACOSX_BUNDLE_COPYRIGHT "Copyright © ${YEAR} Flycast contributors. All rights reserved."
-				MACOSX_BUNDLE_INFO_PLIST ${CMAKE_CURRENT_SOURCE_DIR}/shell/apple/emulator-ios/plist.in
-
-				XCODE_ATTRIBUTE_DEBUG_INFORMATION_FORMAT "dwarf-with-dsym"
-				XCODE_ATTRIBUTE_GCC_PREFIX_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/shell/apple/emulator-ios/emulator/flycast-ios-Prefix.pch"
-				XCODE_ATTRIBUTE_GCC_PRECOMPILE_PREFIX_HEADER "YES"
-				XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED "NO"
-				XCODE_ATTRIBUTE_CODE_SIGN_IDENTITY ""
-				XCODE_ATTRIBUTE_TARGETED_DEVICE_FAMILY "1,2"
-				XCODE_ATTRIBUTE_CLANG_ENABLE_OBJC_ARC YES
-				XCODE_ATTRIBUTE_COMBINE_HIDPI_IMAGES NO
-				XCODE_ATTRIBUTE_ASSETCATALOG_COMPILER_APPICON_NAME "AppIcon"
-				XCODE_ATTRIBUTE_PRODUCT_BUNDLE_IDENTIFIER "com.flyinghead.Flycast")
-
-			find_library(UIKIT UIKit)
-			find_library(FOUNDATION Foundation)
-			find_library(GLKIT GLKit)
-			find_library(GAMECONTROLLER GameController)
-			find_library(AUDIOTOOLBOX AudioToolbox)
-			find_library(AVFOUNDATION AVFoundation)
-			target_link_libraries(${PROJECT_NAME} PRIVATE
-				${UIKIT}
-				${FOUNDATION}
-				${GLKIT}
-				${GAMECONTROLLER}
-				${AUDIOTOOLBOX}
-				${AVFOUNDATION})
-
-			add_custom_target(Flycast.IPA ALL
-				DEPENDS ${PROJECT_NAME}
-				COMMENT "Building IPA"
-				COMMAND mkdir -p ${CMAKE_CURRENT_BINARY_DIR}/Payload
-				COMMAND rm -rf ${CMAKE_CURRENT_BINARY_DIR}/Payload/*
-				COMMAND cp -r ${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>-${CMAKE_OSX_SYSROOT}/Flycast.app ${CMAKE_CURRENT_BINARY_DIR}/Payload
-				COMMAND for lib in ${CMAKE_CURRENT_BINARY_DIR}/Payload/Flycast.app/Frameworks/*.dylib
-				COMMAND do xcrun bitcode_strip -r $lib -o $lib
-				COMMAND done
-				COMMAND ldid -S${CMAKE_CURRENT_SOURCE_DIR}/shell/apple/emulator-ios/emulator/flycast.entitlements ${CMAKE_CURRENT_BINARY_DIR}/Payload/Flycast.app/Flycast
-				COMMAND ${CMAKE_COMMAND} -E tar "cfv" "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>-${CMAKE_OSX_SYSROOT}/Flycast.ipa" --format=zip ${CMAKE_CURRENT_BINARY_DIR}/Payload)
-		else()
-
-			add_subdirectory(core/deps/Syphon)
-			target_link_libraries(${PROJECT_NAME} PRIVATE Syphon)
-			add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-				COMMAND ${CMAKE_COMMAND} -E copy ${SYPHON_METALLIB}
-				$<TARGET_FILE_DIR:flycast>/../Resources/)
-			target_compile_definitions(${PROJECT_NAME} PRIVATE VIDEO_ROUTING)
-
-			target_sources(${PROJECT_NAME} PRIVATE
-					shell/apple/common/http_client.mm
-					shell/apple/common/util.mm
-					shell/apple/emulator-osx/emulator-osx/SDLApplicationDelegate.h
-					shell/apple/emulator-osx/emulator-osx/SDLApplicationDelegate.mm
-					shell/apple/emulator-osx/emulator-osx/osx-main.mm)
-			set(ASSETS shell/apple/emulator-osx/emulator-osx/Images.xcassets)
-			target_sources(${PROJECT_NAME} PRIVATE ${ASSETS})
-			source_group("Resources" FILES ${ASSETS})
-			set_source_files_properties(${ASSETS} PROPERTIES MACOSX_PACKAGE_LOCATION "Resources")
-
-			set_target_properties(${PROJECT_NAME} PROPERTIES
-				OUTPUT_NAME "Flycast"
-				MACOSX_BUNDLE_INFO_PLIST ${CMAKE_CURRENT_SOURCE_DIR}/shell/apple/emulator-osx/MacOSXBundleInfo.plist.in
-				MACOSX_BUNDLE_EXECUTABLE_NAME "Flycast"
-				MACOSX_BUNDLE_INFO_STRING ""
-				MACOSX_BUNDLE_ICON_FILE "AppIcon"
-				MACOSX_BUNDLE_GUI_IDENTIFIER "com.flyinghead.Flycast"
-				MACOSX_BUNDLE_LONG_VERSION_STRING "${GIT_VERSION}"
-				MACOSX_BUNDLE_SHORT_VERSION_STRING "${TAG_VERSION}"
-				MACOSX_BUNDLE_BUNDLE_VERSION "${GIT_HASH}"
-				MACOSX_BUNDLE_BUNDLE_NAME "Flycast"
-				MACOSX_BUNDLE_COPYRIGHT "Copyright © ${YEAR} Flycast contributors. All rights reserved."
-				XCODE_ATTRIBUTE_DEBUG_INFORMATION_FORMAT "dwarf"
-				XCODE_ATTRIBUTE_DEBUG_INFORMATION_FORMAT[variant=RelWithDebInfo] "dwarf-with-dsym"
-				XCODE_ATTRIBUTE_CLANG_DEBUG_INFORMATION_LEVEL[variant=RelWithDebInfo] "line-tables-only"
-				XCODE_ATTRIBUTE_DEPLOYMENT_POSTPROCESSING[variant=RelWithDebInfo] YES
-				XCODE_ATTRIBUTE_ASSETCATALOG_COMPILER_APPICON_NAME "AppIcon"
-				XCODE_ATTRIBUTE_PRODUCT_BUNDLE_IDENTIFIER "com.flyinghead.Flycast"
-				BUILD_WITH_INSTALL_RPATH TRUE
-				INSTALL_RPATH "@loader_path/../Frameworks"
-			)
-
-			find_library(AUDIO_UNIT_LIBRARY AudioUnit)
-			find_library(FOUNDATION_LIBRARY Foundation)
-			find_library(AUDIO_TOOLBOX_LIBRARY AudioToolbox)
-			find_library(METAL_LIBRARY Metal)
-			find_library(IOSURFACE_LIBRARY IOSurface)
-			find_library(MULTITOUCH_SUPPORT_LIBRARY MultitouchSupport /System/Library/PrivateFrameworks)
-
-			target_link_libraries(${PROJECT_NAME} PRIVATE
-				${AUDIO_UNIT_LIBRARY}
-				${FOUNDATION_LIBRARY}
-				${AUDIO_TOOLBOX_LIBRARY}
-				${METAL_LIBRARY}
-				${IOSURFACE_LIBRARY}
-				${MULTITOUCH_SUPPORT_LIBRARY})
-
-			if(USE_VULKAN)
-				set(MOLTENVK_DYLIB_PATH "${MOLTENVK_DYLIB}")
-				if(NOT MOLTENVK_DYLIB_PATH OR NOT EXISTS "${MOLTENVK_DYLIB_PATH}")
-					message(FATAL_ERROR "A macOS MoltenVK dylib is required for macOS Vulkan builds. Run shell/apple/generate_xcode_project.command to download the configured MoltenVK release, or pass -DMOLTENVK_DYLIB=/path/to/libMoltenVK.dylib.")
-				endif()
-				add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-					COMMAND ${CMAKE_COMMAND} -E copy "${MOLTENVK_DYLIB_PATH}"
-					$<TARGET_FILE_DIR:flycast>/../Frameworks/libMoltenVK.dylib)
-			endif()
-		endif()
-	elseif(UNIX)
-		if(NOT BUILD_TESTING)
-			target_sources(${PROJECT_NAME} PRIVATE
-					core/linux-dist/main.cpp)
-		endif()
 	elseif(WIN32)
 		target_sources(${PROJECT_NAME} PRIVATE
 			core/windows/rawinput.cpp
 			core/windows/rawinput.h)
-		if(NOT BUILD_TESTING)
-			target_sources(${PROJECT_NAME} PRIVATE core/windows/winmain.cpp)
-		endif()
-		if(WINDOWS_STORE)
-			file(READ shell/uwp/Package.appxmanifest MANIFEST)
-			string(REPLACE "9.9.9.9" ${MS_VERSION} MANIFEST ${MANIFEST})
-			file(WRITE ${CMAKE_BINARY_DIR}/Package.appxmanifest ${MANIFEST})
-			set(ResourceFiles ${CMAKE_BINARY_DIR}/Package.appxmanifest
-					shell/uwp/flycast150.png
-					shell/uwp/flycast50.png
-					shell/uwp/flycast44.png
-					shell/uwp/splash.png
-					shell/uwp/flycast44.targetsize-48_altform-unplated.png
-					shell/uwp/flycast44.targetsize-48_altform-lightunplated.png
-					core/deps/SDL/src/main/winrt/SDL2-WinRTResource_BlankCursor.cur
-					core/deps/SDL/src/main/winrt/SDL2-WinRTResources.rc)
-			target_sources(${PROJECT_NAME} PRIVATE
-				${ResourceFiles}
-				shell/uwp/http_client.cpp)
-			if(NOT BUILD_TESTING)
-				target_sources(${PROJECT_NAME} PRIVATE core/deps/SDL/src/main/winrt/SDL_winrt_main_NonXAML.cpp)
-			endif()
-			set_target_properties(${PROJECT_NAME} PROPERTIES RESOURCE "${ResourceFiles}")
-		else()
-			if(NOT BUILD_TESTING AND ("x86" IN_LIST ARCHITECTURE OR "x86_64" IN_LIST ARCHITECTURE))
-				target_include_directories(${PROJECT_NAME} PRIVATE core/deps/Spout/SPOUTSDK/SpoutGL)
-				target_include_directories(${PROJECT_NAME} PRIVATE core/deps/Spout/SPOUTSDK/SpoutDirectX/SpoutDX)
-				SET(SPOUT_BUILD_CMT OFF CACHE BOOL "For Visual Studio - build /MT to link runtime libraries" FORCE)
-				SET(SPOUT_BUILD_SPOUTDX ON CACHE BOOL "Build SpoutDX DirectX11 support library" FORCE)
-				SET(SPOUT_BUILD_LIBRARY OFF CACHE BOOL "Build C-compatible cross compiler library" FORCE)
-				SET(SKIP_INSTALL_ALL ON CACHE BOOL "Install headers and libraries" FORCE)
-				add_subdirectory(core/deps/Spout)
-				target_link_libraries(${PROJECT_NAME} PRIVATE Spout_static SpoutDX_static)
-				target_compile_definitions(${PROJECT_NAME} PRIVATE VIDEO_ROUTING)
-			endif()
-
-			target_sources(${PROJECT_NAME} PRIVATE shell/windows/flycast.rc)
-			target_link_libraries(${PROJECT_NAME} PRIVATE dsound winmm ws2_32 wsock32 xinput9_1_0 cfgmgr32 wininet psapi setupapi)
-		endif()
+		target_link_libraries(${PROJECT_NAME} PRIVATE dsound winmm ws2_32 wsock32 xinput9_1_0 cfgmgr32 wininet psapi setupapi)
 	endif()
 endif()
 
@@ -1548,37 +1025,12 @@ if(NINTENDO_SWITCH)
 	endif()
 endif()
 
-if(IOS)
-	install(FILES "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>-${CMAKE_OSX_SYSROOT}/Flycast.ipa" TYPE BIN)
-elseif(NINTENDO_SWITCH AND NOT LIBRETRO)
+if(NINTENDO_SWITCH AND NOT LIBRETRO)
 	install(FILES ${CMAKE_BINARY_DIR}/flycast.nro DESTINATION "${CMAKE_INSTALL_BINDIR}")
 elseif(LIBRETRO)
 	install(TARGETS ${PROJECT_NAME} DESTINATION "${CMAKE_INSTALL_LIBDIR}/libretro")
 else()
 	install(TARGETS ${PROJECT_NAME} DESTINATION "${CMAKE_INSTALL_BINDIR}")
-endif()
-
-if(UNIX AND NOT APPLE AND NOT ANDROID AND NOT LIBRETRO)
-	install(FILES shell/linux/man/${PROJECT_NAME}.1
-		DESTINATION "${CMAKE_INSTALL_MANDIR}/man1"
-	)
-	install(FILES shell/linux/${PROJECT_NAME}.desktop
-		DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/applications"
-	)
-	install(FILES shell/linux/${PROJECT_NAME}.png
-		DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/pixmaps"
-	)
-	install(FILES shell/linux/org.${PROJECT_NAME}.Flycast.metainfo.xml
-		DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/metainfo"
-	)
-	foreach(size 16 32 64 128 256 512)
-		install(FILES
-			shell/apple/emulator-osx/emulator-osx/Images.xcassets/AppIcon.appiconset/Icon-${size}.png
-			DESTINATION
-			"${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/${size}x${size}/apps"
-			RENAME ${PROJECT_NAME}.png
-		)
-	endforeach()
 endif()
 
 if(${CMAKE_GENERATOR} MATCHES "^Xcode.*|^Visual Studio.*")

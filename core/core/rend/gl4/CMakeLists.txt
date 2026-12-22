@@ -1,4 +1,4 @@
-if(NOT (APPLE OR USE_GLES2))
+if(NOT USE_GLES2)
 target_sources(${PROJECT_NAME} PRIVATE
         abuffer.cpp
         gl4.h

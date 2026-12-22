@@ -173,9 +173,6 @@ bool DX11Renderer::Init()
 void DX11Renderer::Term()
 {
 	NOTICE_LOG(RENDERER, "DX11 renderer terminating");
-#ifdef VIDEO_ROUTING
-	os_VideoRoutingTermDX();
-#endif
 	n2Helper.term();
 	vtxConstants.reset();
 	pxlConstants.reset();
@@ -1394,84 +1391,6 @@ bool DX11Renderer::GetLastFrame(std::vector<u8>& data, int& width, int& height)
 
 void DX11Renderer::renderVideoRouting()
 {
-#ifdef VIDEO_ROUTING
-	if (config::VideoRouting)
-	{
-		extern void os_VideoRoutingPublishFrameTexture(ID3D11Texture2D* pTexture);
-		
-		ID3D11RenderTargetView* pRenderTargetView = DX11Context::Instance()->getRenderTarget().get();
-
-		// Backbuffer texture would be different after resizing, fetching new address everytime
-		ID3D11Resource* pResource = nullptr;
-		pRenderTargetView->GetResource(&pResource);
-		ID3D11Texture2D* backBufferTexture = nullptr;
-		pResource->QueryInterface(__uuidof(ID3D11Texture2D), (void**)&backBufferTexture);		
-		
-		if (config::VideoRoutingScale)
-		{
-			D3D11_TEXTURE2D_DESC bbDesc = {};
-			backBufferTexture->GetDesc(&bbDesc);
-			D3D11_TEXTURE2D_DESC vrsDesc = {};
-			if (vrStagingTexture)
-				vrStagingTexture->GetDesc(&vrsDesc);
-
-			// Window resized?
-			if (!vrStagingTexture || bbDesc.Width != vrsDesc.Width || bbDesc.Height != vrsDesc.Height)
-			{
-				vrStagingTexture.reset();
-				vrStagingTextureSRV.reset();
-
-				D3D11_TEXTURE2D_DESC srvDesc = bbDesc;
-				srvDesc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
-				srvDesc.Usage = D3D11_USAGE_DEFAULT;
-				device->CreateTexture2D(&srvDesc, nullptr, &vrStagingTexture.get());
-
-				D3D11_SHADER_RESOURCE_VIEW_DESC viewDesc{};
-				viewDesc.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
-				viewDesc.ViewDimension = D3D11_SRV_DIMENSION_TEXTURE2D;
-				viewDesc.Texture2D.MipLevels = 1;
-				
-				device->CreateShaderResourceView(vrStagingTexture.get(), &viewDesc, &vrStagingTextureSRV.get());
-			}
-
-			// Scale down value changed?
-			D3D11_TEXTURE2D_DESC vrscDesc = {};
-			if (vrScaledTexture)
-				vrScaledTexture->GetDesc(&vrscDesc);
-			int targetWidth = config::VideoRoutingVRes * settings.display.width / settings.display.height;
-			if (!vrScaledTexture || (int)vrscDesc.Height != config::VideoRoutingVRes)
-			{
-
-				vrScaledTexture.reset();
-				vrScaledRenderTarget.reset();
-				createTexAndRenderTarget(vrScaledTexture, vrScaledRenderTarget, targetWidth, config::VideoRoutingVRes);
-			}
-			D3D11_VIEWPORT scaledViewPort{};
-			scaledViewPort.Width = targetWidth;
-			scaledViewPort.Height = config::VideoRoutingVRes;
-			scaledViewPort.MinDepth = 0.f;
-			scaledViewPort.MaxDepth = 1.f;
-
-			deviceContext->OMSetRenderTargets(1, &vrScaledRenderTarget.get(), nullptr);
-			deviceContext->RSSetViewports(1, &scaledViewPort);
-			deviceContext->CopyResource(vrStagingTexture.get(), backBufferTexture);
-			quad->draw(vrStagingTextureSRV, samplers->getSampler(true));
-			os_VideoRoutingPublishFrameTexture(vrScaledTexture);
-
-			deviceContext->OMSetRenderTargets(1, &DX11Context::Instance()->getRenderTarget().get(), nullptr);
-
-		} else {
-			os_VideoRoutingPublishFrameTexture(backBufferTexture);
-		}
-
-		backBufferTexture->Release();
-		pResource->Release();
-	}
-	else
-	{
-		os_VideoRoutingTermDX();
-	}
-#endif
 }
 
 Renderer *rend_DirectX11()

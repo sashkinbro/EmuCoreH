@@ -86,11 +86,7 @@ Option<bool> Fog("rend.Fog", true);
 Option<bool> FloatVMUs("rend.FloatVMUs");
 Option<bool> Rotate90("rend.Rotate90");
 Option<bool> PerStripSorting("rend.PerStripSorting");
-#ifdef __APPLE__
-Option<bool> DelayFrameSwapping("rend.DelayFrameSwapping", false);
-#else
 Option<bool> DelayFrameSwapping("rend.DelayFrameSwapping", true);
-#endif
 Option<bool> WidescreenGameHacks("rend.WidescreenGameHacks");
 std::array<Option<int>, 4> CrosshairColor {
 	Option<int>("rend.CrossHairColor1"),
@@ -112,20 +108,11 @@ Option<int> TextureFiltering("rend.TextureFiltering", 0); // Default
 Option<bool> ThreadedRendering("rend.ThreadedRendering", true);
 Option<bool> DupeFrames("rend.DupeFrames", false);
 Option<int> PerPixelLayers("rend.PerPixelLayers", 32);
-#ifdef TARGET_UWP
-Option<bool> NativeDepthInterpolation("rend.NativeDepthInterpolation", true);
-#else
 Option<bool> NativeDepthInterpolation("rend.NativeDepthInterpolation", false);
-#endif
 Option<bool> EmulateFramebuffer("rend.EmulateFramebuffer", false);
 Option<bool> FixUpscaleBleedingEdge("rend.FixUpscaleBleedingEdge", true);
 Option<bool> CustomGpuDriver("rend.CustomGpuDriver", false);
 Option<bool> FramePacing("rend.FramePacing", true);
-#ifdef VIDEO_ROUTING
-Option<bool, false> VideoRouting("rend.VideoRouting", false);
-Option<bool, false> VideoRoutingScale("rend.VideoRoutingScale", false);
-Option<int, false> VideoRoutingVRes("rend.VideoRoutingVRes", 720);
-#endif
 
 // Misc
 
@@ -187,10 +174,6 @@ Option<bool> BattleCableEnable("BattleCable", false, "network");
 Option<bool> UseDCNet("DCNet", true, "network");
 OptionString ISPUsername("ISPUsername", "flycast1", "network");
 
-#ifdef USE_OMX
-Option<int> OmxAudioLatency("audio_latency", 100, "omx");
-Option<bool> OmxAudioHdmi("audio_hdmi", true, "omx");
-#endif
 
 // Maple
 
@@ -237,9 +220,6 @@ Option<bool, false> UseRawInput("RawInput", false, "input");
 #endif
 Option<bool> UsePhysicalVmuMemory("UsePhysicalVmuMemory", false);
 
-#ifdef USE_LUA
-Option<std::string, false> LuaFileName("LuaFileName", "flycast.lua");
-#endif
 
 // RetroAchievements
 

@@ -77,14 +77,7 @@ static DynaCode *writeStoreQueue64;
 
 static void jitWriteProtect(Sh4CodeBuffer &codeBuffer, bool enable)
 {
-#ifdef TARGET_IPHONE
-    if (enable)
-    	virtmem::region_set_exec(codeBuffer.getBase(), codeBuffer.getSize());
-    else
-    	virtmem::region_unlock(codeBuffer.getBase(), codeBuffer.getSize());
-#else
     JITWriteProtect(enable);
-#endif
 }
 
 static void interpreter_fallback(Sh4Context *ctx, u16 op, OpCallFP *oph, u32 pc)

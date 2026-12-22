@@ -18,7 +18,7 @@
 */
 #pragma once
 #include "build.h"
-#if defined(_WIN32) && !defined(TARGET_UWP)
+#if defined(_WIN32)
 #include "types.h"
 #include <windows.h>
 #include <d3d9.h>

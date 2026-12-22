@@ -18,7 +18,6 @@
 */
 #pragma once
 #include "build.h"
-#ifndef TARGET_UWP
 #include "input/keyboard_device.h"
 #include "input/mouse.h"
 #include <windows.h>
@@ -71,4 +70,3 @@ void init();
 void term();
 
 }
-#endif

@@ -1,7 +1,7 @@
 #pragma once
 #include "types.h"
 
-#if defined(_WIN32) || defined(__APPLE__)
+#if defined(_WIN32)
 #define DECLARE_CODE_CACHE(Name, Size) static u8 *Name;
 #elif defined(__ANDROID__)
 // External (hidden) linkage: with ThinLTO + PGO a promoted internal code cache could be

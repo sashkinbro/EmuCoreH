@@ -39,10 +39,9 @@ int get(const std::string& url, std::vector<u8>& content, std::string& contentTy
 
 }
 
-#if !defined(__ANDROID__) && !defined(__APPLE__)
+#if !defined(__ANDROID__)
 
 #ifdef _WIN32
-#ifndef TARGET_UWP
 #include "stdclass.h"
 #include <windows.h>
 #include <wininet.h>
@@ -306,7 +305,6 @@ void term()
 }
 
 }
-#endif	// !TARGET_UWP
 
 #else
 #include <curl/curl.h>
@@ -458,4 +456,4 @@ void term()
 
 }
 #endif	// !_WIN32
-#endif	// !defined(__ANDROID__) && !defined(__APPLE__)
+#endif	// !defined(__ANDROID__)

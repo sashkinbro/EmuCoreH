@@ -36,16 +36,6 @@
 	#error Unsupported architecture
 #endif
 
-#if defined(__APPLE__)
-#include "TargetConditionals.h"
-#if TARGET_OS_SIMULATOR
-// iOS simulator
-#define TARGET_NO_REC
-#endif
-#if defined(TARGET_MAC) && HOST_CPU == CPU_ARM64
-#define TARGET_ARM_MAC
-#endif
-#endif
 
 #if defined(TARGET_NO_REC)
 #define FEAT_SHREC DYNAREC_NONE
@@ -97,9 +87,6 @@
 #endif
 
 #ifdef _WIN32
-#if defined(WINAPI_FAMILY) && (WINAPI_FAMILY == WINAPI_FAMILY_APP)
-#define TARGET_UWP 1
-#endif
 #ifdef HAVE_D3D11
 #define USE_DX11
 #endif
@@ -109,8 +96,7 @@
 #define USE_GGPO
 #endif
 
-#if !defined(__ANDROID__) && !defined(TARGET_IPHONE) && !defined(TARGET_UWP) \
-	&& !defined(__SWITCH__) && !defined(LIBRETRO) && !defined(__NetBSD__) && !defined(__OpenBSD__)
+#if !defined(__ANDROID__) && !defined(__SWITCH__) && !defined(LIBRETRO) && !defined(__NetBSD__) && !defined(__OpenBSD__)
 #define NAOMI_MULTIBOARD
 #endif
 

@@ -456,7 +456,7 @@ struct PTYPipe : public SerialPort::Pipe
 
 	int available() override {
 		int count = 0;
-#if defined(__unix__) || defined(__APPLE__)
+#if defined(__unix__)
 		if (config::SerialConsole && tty != 1)
 			ioctl(tty, FIONREAD, &count);
 #endif
@@ -475,7 +475,7 @@ struct PTYPipe : public SerialPort::Pipe
 
 	void init()
 	{
-#if defined(__unix__) || defined(__APPLE__)
+#if defined(__unix__)
 		if (config::SerialConsole && config::SerialPTY && tty == 1)
 		{
 			tty = open("/dev/ptmx", O_RDWR | O_NDELAY | O_NOCTTY | O_NONBLOCK);

@@ -21,11 +21,9 @@
 #include "gl_context.h"
 #if defined(LIBRETRO)
 #include "libretro.h"
-#elif defined(TARGET_IPHONE)
-#include "osx.h"
 #elif defined(USE_SDL)
 #include "sdl.h"
-#elif defined(__ANDROID__) || defined(SUPPORT_X11)
+#elif defined(__ANDROID__)
 #include "egl.h"
 #else
 #error Unsupported window system
@@ -102,11 +100,9 @@ void GLGraphicsContext::Create(void *window, void *display)
 {
 #if defined(LIBRETRO)
 	LibretroGraphicsContext::Create(window, display);
-#elif defined(TARGET_IPHONE)
-	OSXGraphicsContext::Create(window, display);
 #elif defined(USE_SDL)
 	SDLGLGraphicsContext::Create(window, display);
-#elif defined(__ANDROID__) || defined(SUPPORT_X11)
+#elif defined(__ANDROID__)
 	EGLGraphicsContext::Create(window, display);
 #endif
 }

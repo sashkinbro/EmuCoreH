@@ -34,12 +34,6 @@ BufferData::BufferData(vk::DeviceSize size, vk::BufferUsageFlags usage, vk::Memo
 	else
 	{
 		// FIXME VMA_ALLOCATION_CREATE_MAPPED_BIT ?
-#ifdef __APPLE__
-		// cpu memory management is fucked up with moltenvk
-		allocInfo.flags |= VMA_ALLOCATION_CREATE_DEDICATED_MEMORY_BIT;
-		// host coherent memory not supported on apple platforms
-		propertyFlags &= ~vk::MemoryPropertyFlagBits::eHostCoherent;
-#endif
 		if (propertyFlags & vk::MemoryPropertyFlagBits::eHostVisible)
 		{
 			allocInfo.requiredFlags = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT;

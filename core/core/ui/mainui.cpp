@@ -51,9 +51,7 @@ bool mainui_rend_frame()
 			forceReinit = true;
 			return false;
 		}
-#ifndef TARGET_IPHONE
 		std::this_thread::sleep_for(std::chrono::milliseconds(16));
-#endif
 	}
 	else
 	{

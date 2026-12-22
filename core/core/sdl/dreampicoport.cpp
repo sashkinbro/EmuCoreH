@@ -41,15 +41,13 @@
 #include <chrono>
 #include <unordered_map>
 
-#ifndef TARGET_UWP
 #include <asio.hpp>
-#endif
 
-#if defined(__linux__) || (defined(__APPLE__) && defined(TARGET_OS_MAC))
+#if defined(__linux__)
 #include <dirent.h>
 #endif
 
-#if defined(_WIN32) && !defined(TARGET_UWP)
+#if defined(_WIN32)
 #include <windows.h>
 #include <setupapi.h>
 #endif
@@ -72,7 +70,6 @@ public:
 };
 
 // asio::serial_port is not accessible for UWP. DreamPicoPort-API may be used in UWP.
-#ifndef TARGET_UWP
 
 class DreamPicoPortSerialHandler
 {
@@ -301,14 +298,12 @@ private:
 		SetupDiDestroyDeviceInfoList(deviceInfoSet);
 #endif
 
-#if defined(__linux__) || (defined(__APPLE__) && defined(TARGET_OS_MAC))
+#if defined(__linux__)
 	// On MacOS/Linux, we get the first serial device matching the device prefix
 	std::string device_prefix = "";
 
 #if defined(__linux__)
 		device_prefix = "ttyACM";
-#elif (defined(__APPLE__) && defined(TARGET_OS_MAC))
-		device_prefix = "tty.usbmodem";
 #endif
 
 		std::string path = "/dev/";
@@ -889,7 +884,6 @@ public:
 std::unique_ptr<DreamPicoPortSerialHandler> SerialDreamPicoPortComms::serial;
 std::atomic<std::uint32_t> SerialDreamPicoPortComms::connected_dev_count = 0;
 
-#endif // TARGET_UWP
 
 class ApiDreamPicoPortComms : public DreamPicoPortComms
 {
@@ -1330,7 +1324,6 @@ public:
 			NOTICE_LOG(INPUT, "Serial number for DreamPicoPort[%d] not found", software_bus);
 		}
 
-#ifndef TARGET_UWP
 		if (!dpp_comms) {
 			NOTICE_LOG(
 				INPUT,
@@ -1342,7 +1335,6 @@ public:
 				dpp_comms.reset();
 			}
 		}
-#endif
 
 		if (isConnected()) {
 			sendPort();

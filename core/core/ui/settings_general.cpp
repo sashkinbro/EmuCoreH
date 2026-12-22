@@ -266,7 +266,6 @@ void gui_settings_general()
         ShowHelpMarker(T("Video connection type"));
 	}
 
-#if !defined(TARGET_IPHONE)
     ImVec2 size;
     size.x = 0.0f;
     size.y = (ImGui::GetTextLineHeightWithSpacing() + ImGui::GetStyle().FramePadding.y * 2.f)
@@ -322,7 +321,7 @@ void gui_settings_general()
     ImGui::SameLine();
     ShowHelpMarker(T("The folder containing BIOS files, as well as saved VMUs and states"));
 #else
-#if defined(__ANDROID__) || defined(TARGET_MAC)
+#if defined(__ANDROID__)
     size.y += ImGui::GetTextLineHeightWithSpacing();
 #endif
     if (beginFrame(T("Home Folder"), size, &childSize))
@@ -341,27 +340,12 @@ void gui_settings_general()
 				hostfs::exportHomeDirectory();
         }
 #endif
-#ifdef TARGET_MAC
-        if (ImGui::Button(T("Reveal in Finder")))
-        {
-            char temp[512];
-            snprintf(temp, sizeof(temp), "open \"%s\"", get_writable_config_path("").c_str());
-            system(temp);
-        }
-#endif
         endFrame();
     }
     ImGui::SameLine();
     ShowHelpMarker(T("The folder where Flycast saves configuration files and VMUs. BIOS files should be in a subfolder named \"data\""));
 #endif // !linux
     ImGui::Spacing();
-#else // TARGET_IPHONE
-    {
-    	ImguiStyleVar _(ImGuiStyleVar_FramePadding, ScaledVec2(24, 3));
-		if (ImGui::Button(T("Rescan Content")))
-			scanner.refresh();
-    }
-#endif
     ImGui::Spacing();
 	OptionCheckbox(T("Box Art Game List"), config::BoxartDisplayMode,
 			T("Display game cover art in the game list."));
@@ -402,9 +386,6 @@ void gui_settings_general()
 	OptionCheckbox(T("Save"), config::AutoSaveState,
 			T("Save the state of the game when stopping"));
 	OptionCheckbox(T("Naomi Free Play"), config::ForceFreePlay, T("Configure Naomi games in Free Play mode."));
-#if USE_DISCORD
-	OptionCheckbox(T("Discord Presence"), config::DiscordPresence, T("Show which game you are playing on Discord"));
-#endif
 #ifdef USE_RACHIEVEMENTS
 	OptionCheckbox(T("Enable RetroAchievements"), config::EnableAchievements, T("Track your game achievements using RetroAchievements.org"));
 	{
@@ -459,7 +440,6 @@ void gui_settings_general()
 #endif
 
 // Custom Paths section - hidden on Android and iOS
-#if !defined(TARGET_IPHONE)
     ImGui::Spacing();
     header(T("Custom Paths"));
 
@@ -502,7 +482,6 @@ void gui_settings_general()
     		T("Folders containing cheat files (.cht/.txt) named with the game ID. Flycast will auto-load matching files if present"));
     ImGui::Spacing();
 #endif  // !ANDROID
-#endif  // !IPHONE
 }
 
 static void applyDarkTheme()

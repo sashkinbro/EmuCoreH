@@ -10,7 +10,6 @@ Disc* chd_parse(const char* file, std::vector<u8> *digest);
 Disc* gdi_parse(const char* file, std::vector<u8> *digest);
 Disc* cdi_parse(const char* file, std::vector<u8> *digest);
 Disc* cue_parse(const char* file, std::vector<u8> *digest);
-Disc *cdio_parse(const char *file, std::vector<u8> *digest);
 
 static u32 NullDriveDiscType;
 Disc* disc;
@@ -22,9 +21,6 @@ constexpr Disc* (*drivers[])(const char* path, std::vector<u8> *digest)
 	gdi_parse,
 	cdi_parse,
 	cue_parse,
-#ifdef USE_LIBCDIO
-	cdio_parse,
-#endif
 };
 
 static u8 q_subchannel[96];

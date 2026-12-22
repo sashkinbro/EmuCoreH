@@ -22,10 +22,6 @@
 #include "types.h"
 #include "context.h"
 
-#if defined(TARGET_IPHONE)
-#include <OpenGLES/ES3/gl.h>
-#include <OpenGLES/ES3/glext.h>
-#endif
 
 #if defined(LIBRETRO)
 #include <libretro.h>
@@ -52,7 +48,7 @@
 #define GL_DEBUG_SEVERITY_LOW             0x9148
 #endif
 
-#elif defined(USE_OPENGL) && !defined(TARGET_IPHONE)
+#elif defined(USE_OPENGL)
 #include <glad/gl.h>
 #endif
 

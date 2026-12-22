@@ -940,7 +940,7 @@ static void gamepadSettingsPopup(const std::shared_ptr<GamepadDevice>& gamepad)
 			header(T("View"));
 			OptionSlider(T("Transparency"), config::VirtualGamepadTransparency, 0, 100, T("Virtual gamepad buttons transparency"), "%d%%");
 
-#if defined(__ANDROID__) || defined(TARGET_IPHONE)
+#if defined(__ANDROID__)
 			vgamepad::ImguiVGamepadTexture tex;
 			ImGui::Image(tex.getId(), ScaledVec2(300.f, 150.f), ImVec2(0, 1), ImVec2(1, 0));
 #endif
@@ -1075,7 +1075,7 @@ void gui_settings_controls(std::array<bool, 4>& mapleDevicesChanges, std::array<
 
 				controller_mapping_popup(gamepad);
 
-#if defined(__ANDROID__) || defined(TARGET_IPHONE)
+#if defined(__ANDROID__)
 				if (gamepad->is_virtual_gamepad())
 				{
 					if (ImGui::Button(T("Edit Layout")))
@@ -1100,7 +1100,7 @@ void gui_settings_controls(std::array<bool, 4>& mapleDevicesChanges, std::array<
 
 	ImGui::Spacing();
 	OptionSlider(T("Mouse sensitivity"), config::MouseSensitivity, 1, 500);
-#if defined(_WIN32) && !defined(TARGET_UWP)
+#if defined(_WIN32)
 	OptionCheckbox(T("Use Raw Input"), config::UseRawInput, T("Supports multiple pointing devices (mice, light guns) and keyboards"));
 #endif
 

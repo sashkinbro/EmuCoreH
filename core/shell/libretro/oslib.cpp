@@ -175,7 +175,7 @@ void saveScreenshot(const std::string& name, const std::vector<u8>& data)
 
 }
 
-#if defined(_WIN32) || defined(__APPLE__)
+#if defined(_WIN32)
 void os_SetThreadName(const char *name) {
 }
 #endif

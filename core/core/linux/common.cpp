@@ -1,11 +1,6 @@
 #include "types.h"
 
-#if defined(__unix__) || defined(__APPLE__) || defined(__SWITCH__) || defined(__HAIKU__)
-#if defined(__APPLE__)
-	#define _XOPEN_SOURCE 1
-	#define __USE_GNU 1
-	#include <TargetConditionals.h>
-#endif
+#if defined(__unix__) || defined(__SWITCH__) || defined(__HAIKU__)
 #include <csignal>
 #include <sys/time.h>
 #if defined(__linux__) && !defined(__ANDROID__)
@@ -35,9 +30,6 @@ void context_to_segfault(host_context_t* hctx, void* segfault_ctx);
 
 #ifndef __SWITCH__
 static struct sigaction next_segv_handler;
-#endif
-#if defined(__APPLE__)
-static struct sigaction next_bus_handler;
 #endif
 
 void fault_handler(int sn, siginfo_t * si, void *segfault_ctx)
@@ -95,19 +87,12 @@ void os_InstallFaultHandler()
 	act.sa_flags = SA_SIGINFO;
 	sigaction(SIGSEGV, &act, &next_segv_handler);
 #endif
-#if defined(__APPLE__)
-    //this is broken on osx/ios/mach in general
-    sigaction(SIGBUS, &act, &next_bus_handler);
-#endif
 }
 
 void os_UninstallFaultHandler()
 {
 #ifndef __SWITCH__
 	sigaction(SIGSEGV, &next_segv_handler, nullptr);
-#endif
-#if defined(__APPLE__)
-	sigaction(SIGBUS, &next_bus_handler, nullptr);
 #endif
 }
 
@@ -175,7 +160,6 @@ void common_linux_setup()
 	verify(PAGE_MASK==(sysconf(_SC_PAGESIZE)-1));
 }
 
-#ifndef __APPLE__
 
 void os_SetThreadName(const char *name)
 {
@@ -190,6 +174,5 @@ void os_SetThreadName(const char *name)
 #endif
 }
 
-#endif
 
-#endif	// __unix__ or __APPLE__ or __SWITCH__
+#endif	// __unix__ or __SWITCH__

@@ -36,7 +36,7 @@
 #include <condition_variable>
 #include <atomic>
 
-#if defined(__linux__) || (defined(__APPLE__) && defined(TARGET_OS_MAC))
+#if defined(__linux__)
 #include <dirent.h>
 #endif
 

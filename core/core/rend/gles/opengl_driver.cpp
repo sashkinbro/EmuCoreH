@@ -55,9 +55,7 @@ void OpenGLDriver::renderDrawData(ImDrawData* drawData, bool gui_open)
 {
 	if (gui_open)
 	{
-#ifndef TARGET_IPHONE
 		glBindFramebuffer(GL_FRAMEBUFFER, 0);
-#endif
 		glcache.Disable(GL_SCISSOR_TEST);
 		glcache.ClearColor(0, 0, 0, 0);
 		glClear(GL_COLOR_BUFFER_BIT);

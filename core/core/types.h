@@ -35,38 +35,12 @@ typedef uint64_t u64;
 typedef float f32;
 typedef double f64;
 
-#ifndef TARGET_UWP
 #include "nowide/cstdlib.hpp"
 #include "nowide/cstdio.hpp"
-#else
-#include "nowide/config.hpp"
-#include "nowide/convert.hpp"
-#include "nowide/cstdlib.hpp"
-#include "nowide/stackstring.hpp"
 
-#include <cstdio>
-namespace nowide {
-FILE *fopen(char const *file_name, char const *mode);
-int remove(const char *pathname);
-}
-#endif
 
-#if defined(__APPLE__)
-int darw_printf(const char* Text,...);
-#endif
-
-#ifndef TARGET_IPHONE
-#if defined(TARGET_ARM_MAC)
-#include <pthread.h>
-inline static void JITWriteProtect(bool enabled) {
-	if (__builtin_available(macOS 11.0, *))
-		pthread_jit_write_protect_np(enabled);
-}
-#else
 inline static void JITWriteProtect(bool enabled) {
 }
-#endif
-#endif
 
 //includes from c++rt
 #include <string>

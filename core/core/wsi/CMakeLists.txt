@@ -11,8 +11,6 @@ if(USE_OPENGL)
             egl.h
             gl_context.cpp
             gl_context.h
-            osx.cpp
-            osx.h
             sdl.cpp
             sdl.h)
 endif()

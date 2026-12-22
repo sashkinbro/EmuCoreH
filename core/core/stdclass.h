@@ -21,8 +21,6 @@
 #undef PAGE_SIZE
 extern const unsigned long PAGE_SIZE;
 #define MAX_PAGE_SIZE 16384
-#elif defined(__APPLE__) && defined(__aarch64__)
-#define PAGE_SIZE 16384
 #elif !defined(PAGE_SIZE)
 #define PAGE_SIZE 4096
 #endif

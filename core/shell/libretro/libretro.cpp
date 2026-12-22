@@ -401,11 +401,6 @@ void retro_init()
 	init_disk_control_interface();
 	retro_audio_init();
 
-#if defined(__APPLE__)
-    char *data_dir = NULL;
-    if (environ_cb(RETRO_ENVIRONMENT_GET_SAVE_DIRECTORY, &data_dir) && data_dir)
-        set_user_data_dir(std::string(data_dir) + "/");
-#endif
 
 	if (!addrspace::reserve())
 		ERROR_LOG(VMEM, "Cannot reserve memory space");
@@ -419,7 +414,7 @@ void retro_init()
 	MapleConfigMap::UpdateVibration = updateVibration;
 	i18n::init();
 
-#if defined(__APPLE__) || (defined(__GNUC__) && defined(__linux__) && !defined(__ANDROID__))
+#if defined(__GNUC__) && defined(__linux__) && !defined(__ANDROID__)
 	if (!emuInited)
 #else
 	(void)emuInited;
@@ -441,7 +436,7 @@ void retro_deinit()
 	}
 	os_UninstallFaultHandler();
 	
-#if defined(__APPLE__) || (defined(__GNUC__) && defined(__linux__) && !defined(__ANDROID__))
+#if defined(__GNUC__) && defined(__linux__) && !defined(__ANDROID__)
 	addrspace::release();
 #else
 	emu.term();
@@ -2204,9 +2199,6 @@ static bool set_opengl_hw_render(u32 preferred)
 #endif
 	params.imm_vbo_draw          = NULL;
 	params.imm_vbo_disable       = NULL;
-#if defined(__APPLE__) && defined(HAVE_OPENGL)
-	preferred = RETRO_HW_CONTEXT_OPENGL_CORE;
-#endif
 #ifdef HAVE_OIT
 	if (config::RendererType == RenderType::OpenGL_OIT || config::RendererType == RenderType::DirectX11_OIT || config::RendererType == RenderType::Vulkan_OIT)
 	{
@@ -2335,15 +2327,6 @@ bool retro_load_game(const struct retro_game_info *game)
 	fps_spg = 0.0;
 	fps_current = 0.0;
 	libretro_vsync_swap_interval = 1;
-#if defined(IOS)
-	bool can_jit;
-	if (environ_cb(RETRO_ENVIRONMENT_GET_JIT_CAPABLE, &can_jit) && !can_jit) {
-		// jit is required both for performance and for audio. trying to run
-		// without the jit will cause a crash.
-		os_notify(i18n::T("Cannot run without JIT"), 5000);
-		return false;
-	}
-#endif
 
 	bool boot_to_bios = false;
 	if (game != nullptr && game->path != nullptr && game->path[0] != '\0')

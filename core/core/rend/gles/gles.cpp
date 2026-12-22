@@ -458,9 +458,6 @@ static void gl_delete_shaders()
 
 void termGLCommon()
 {
-#ifdef VIDEO_ROUTING
-	os_VideoRoutingTermGL();
-#endif
 	gl.quadDrawer.reset();
 
 	// palette, fog
@@ -549,11 +546,7 @@ void findGLVersion()
     	if (gl.gl_major >= 3)
     	{
 			gl.gl_version = "GL3";
-#if defined(__APPLE__)
-			gl.glsl_version_header = "#version 150";
-#else
 			gl.glsl_version_header = "#version 130";
-#endif
 			gl.single_channel_format = GL_RED;
 			gl.prim_restart_supported = gl.gl_major > 3 || gl.gl_minor >= 1; // 3.1 min
 			gl.prim_restart_fixed_supported = gl.gl_major > 4
@@ -932,7 +925,6 @@ GLuint gl_CompileShader(const char* shader,GLuint type);
 
 //setup
 
-#ifndef __APPLE__
 void gl_DebugOutput(GLenum source,
         GLenum type,
         GLuint id,
@@ -958,7 +950,6 @@ void gl_DebugOutput(GLenum source,
 		break;
 	}
 }
-#endif
 
 bool OpenGLRenderer::Init()
 {
@@ -1297,18 +1288,6 @@ bool OpenGLRenderer::renderFrame(int width, int height)
 
 void OpenGLRenderer::initVideoRoutingFrameBuffer()
 {
-#ifdef VIDEO_ROUTING
-	if (config::VideoRouting)
-	{
-		int targetWidth = (config::VideoRoutingScale ? config::VideoRoutingVRes * settings.display.width / settings.display.height : settings.display.width);
-		int targetHeight = (config::VideoRoutingScale ? config::VideoRoutingVRes : settings.display.height);
-		if (gl.videorouting.framebuffer != nullptr
-			&& (gl.videorouting.framebuffer->getWidth() != targetWidth || gl.videorouting.framebuffer->getHeight() != targetHeight))
-			gl.videorouting.framebuffer.reset();
-		if (gl.videorouting.framebuffer == nullptr)
-			gl.videorouting.framebuffer = std::make_unique<GlFramebuffer>(targetWidth, targetHeight, true, true);
-	}
-#endif
 }
 
 void OpenGLRenderer::Term()
@@ -1340,25 +1319,6 @@ bool OpenGLRenderer::Render()
 
 void OpenGLRenderer::renderVideoRouting()
 {
-#ifdef VIDEO_ROUTING
-	if (config::VideoRouting)
-	{
-		glBindFramebuffer(GL_READ_FRAMEBUFFER, gl.ofbo.origFbo);
-		gl.videorouting.framebuffer->bind(GL_DRAW_FRAMEBUFFER);
-		glcache.Disable(GL_SCISSOR_TEST);
-		int targetWidth = (config::VideoRoutingScale ? config::VideoRoutingVRes * settings.display.width / settings.display.height : settings.display.width);
-		int targetHeight = (config::VideoRoutingScale ? config::VideoRoutingVRes : settings.display.height);
-		glBlitFramebuffer(0, 0, settings.display.width, settings.display.height,
-						  0, 0, targetWidth, targetHeight,
-						  GL_COLOR_BUFFER_BIT, GL_LINEAR);
-		extern void os_VideoRoutingPublishFrameTexture(GLuint texID, GLuint texTarget, float w, float h);
-		os_VideoRoutingPublishFrameTexture(gl.videorouting.framebuffer->getTexture(), GL_TEXTURE_2D, targetWidth, targetHeight);
-	}
-	else
-	{
-		os_VideoRoutingTermGL();
-	}
-#endif
 }
 
 Renderer* rend_GLES2()

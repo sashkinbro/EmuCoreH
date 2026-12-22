@@ -132,12 +132,7 @@ public:
 
 		const bool anisotropicFiltering = config::AnisotropicFiltering > 1 && VulkanContext::Instance()->SupportsSamplerAnisotropy()
 				&& filter == vk::Filter::eLinear && !punchThrough;
-#ifndef __APPLE__
 		const float mipLodBias = D_Adjust_LoD_Bias[tsp.MipMapD] - 1.f;
-#else
-		// not supported by metal
-		const float mipLodBias = 0;
-#endif
 		const vk::SamplerMipmapMode mipmapMode = !punchThrough && filter == vk::Filter::eLinear ? vk::SamplerMipmapMode::eLinear : vk::SamplerMipmapMode::eNearest;
 		return samplers.emplace(
 					std::make_pair(samplerHash, VulkanContext::Instance()->GetDevice().createSamplerUnique(

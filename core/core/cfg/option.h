@@ -477,11 +477,6 @@ extern Option<bool> EmulateFramebuffer;
 extern Option<bool> FixUpscaleBleedingEdge;
 extern Option<bool> CustomGpuDriver;
 extern Option<bool> FramePacing;
-#ifdef VIDEO_ROUTING
-extern Option<bool, false> VideoRouting;
-extern Option<bool, false> VideoRoutingScale;
-extern Option<int, false> VideoRoutingVRes;
-#endif
 
 // Misc
 
@@ -543,10 +538,6 @@ extern Option<bool> BattleCableEnable;
 extern Option<bool> UseDCNet;
 extern OptionString ISPUsername;
 
-#ifdef USE_OMX
-extern Option<int> OmxAudioLatency;
-extern Option<bool> OmxAudioHdmi;
-#endif
 
 // Maple
 
@@ -564,9 +555,6 @@ constexpr bool UseRawInput = false;
 #endif
 extern Option<bool> UsePhysicalVmuMemory;
 
-#ifdef USE_LUA
-extern Option<std::string, false> LuaFileName;
-#endif
 
 // RetroAchievements
 

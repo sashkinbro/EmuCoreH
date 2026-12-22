@@ -27,10 +27,6 @@
 #include "dx11_driver.h"
 #include "imgui_impl_dx11.h"
 #include <dxgi1_6.h>
-#ifdef TARGET_UWP
-#include <windows.h>
-#include <gamingdeviceinformation.h>
-#endif
 
 #include "nowide/stackstring.hpp"
 
@@ -55,19 +51,6 @@ bool DX11Context::init(bool keepCurrentWindow)
 #ifdef USE_SDL
 	if (!keepCurrentWindow && !sdl_recreate_window(0))
 		return false;
-#endif
-#ifdef TARGET_UWP
-	GAMING_DEVICE_MODEL_INFORMATION info {};
-	GetGamingDeviceModelInformation(&info);
-	if (info.vendorId == GAMING_DEVICE_VENDOR_ID_MICROSOFT && info.deviceId != GAMING_DEVICE_DEVICE_ID_NONE)
-	{
-		Windows::Graphics::Display::Core::HdmiDisplayInformation^ dispInfo = Windows::Graphics::Display::Core::HdmiDisplayInformation::GetForCurrentView();
-		Windows::Graphics::Display::Core::HdmiDisplayMode^ displayMode = dispInfo->GetCurrentDisplayMode();
-		NOTICE_LOG(RENDERER, "HDMI resolution: %d x %d", displayMode->ResolutionWidthInRawPixels, displayMode->ResolutionHeightInRawPixels);
-		settings.display.width = displayMode->ResolutionWidthInRawPixels;
-		settings.display.height = displayMode->ResolutionHeightInRawPixels;
-		settings.display.uiScale = settings.display.width / 1920.0f * 1.4f;
-	}
 #endif
 
 	// Use high performance GPU on Windows 10 (1803 or later)
@@ -146,13 +129,7 @@ bool DX11Context::init(bool keepCurrentWindow)
 		if (allowTearing)
 			desc.Flags = DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING;
 
-#ifdef TARGET_UWP
-		desc.Width = settings.display.width;
-		desc.Height = settings.display.height;
-		hr = dxgiFactory2->CreateSwapChainForCoreWindow(pDevice, (IUnknown *)window, &desc, nullptr, &swapchain1.get());
-#else
 		hr = dxgiFactory2->CreateSwapChainForHwnd(pDevice, (HWND)window, &desc, nullptr, nullptr, &swapchain1.get());
-#endif
 		if (SUCCEEDED(hr))
 			swapchain1.as(swapchain);
 	}
@@ -160,9 +137,6 @@ bool DX11Context::init(bool keepCurrentWindow)
 	{
 		// DX 11.0
 		swapchain1.reset();
-#ifdef TARGET_UWP
-		return false;
-#endif
 		DXGI_SWAP_CHAIN_DESC desc{};
 		desc.BufferCount = 2;
 		desc.BufferDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
@@ -186,10 +160,8 @@ bool DX11Context::init(bool keepCurrentWindow)
 		return false;
 	}
 
-#ifndef TARGET_UWP
 	// Prevent DXGI from monitoring our message queue for ALT+Enter
 	dxgiFactory->MakeWindowAssociation((HWND)window, DXGI_MWA_NO_WINDOW_CHANGES);
-#endif
 	D3D11_FEATURE_DATA_SHADER_CACHE cacheSupport{};
 	if (SUCCEEDED(pDevice->CheckFeatureSupport(D3D11_FEATURE_SHADER_CACHE, &cacheSupport, (UINT)sizeof(cacheSupport))))
 	{
@@ -283,16 +255,12 @@ void DX11Context::resize()
 		ID3D11RenderTargetView *nullRTV = nullptr;
 		pDeviceContext->OMSetRenderTargets(1, &nullRTV, nullptr);
 		renderTargetView.reset();
-#ifdef TARGET_UWP
-		HRESULT hr = swapchain->ResizeBuffers(2, settings.display.width, settings.display.height, DXGI_FORMAT_R8G8B8A8_UNORM, allowTearing ? DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING : 0);
-#else
 		HRESULT hr = swapchain->ResizeBuffers(0, 0, 0, DXGI_FORMAT_UNKNOWN, DXGI_SWAP_CHAIN_FLAG_ALLOW_MODE_SWITCH | (allowTearing ? DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING : 0));
 		if (hr == DXGI_ERROR_DEVICE_REMOVED || hr == DXGI_ERROR_DEVICE_RESET)
 		{
 			handleDeviceLost();
 		    return;
 		}
-#endif
 		if (FAILED(hr))
 		{
 			WARN_LOG(RENDERER, "ResizeBuffers failed: %x", hr);
@@ -320,10 +288,8 @@ void DX11Context::resize()
 		{
 			DXGI_SWAP_CHAIN_DESC1 desc;
 			swapchain1->GetDesc1(&desc);
-#ifndef TARGET_UWP
 			settings.display.width = desc.Width;
 			settings.display.height = desc.Height;
-#endif
 			NOTICE_LOG(RENDERER, "Swapchain resized: %d x %d", desc.Width, desc.Height);
 		}
 		else
@@ -363,7 +329,6 @@ const pD3DCompile DX11Context::getCompiler()
 {
 	if (d3dcompiler == nullptr)
 	{
-#ifndef TARGET_UWP
 		if (!d3dcompilerLib.load("d3dcompiler_47.dll"))
 		{
 			if (!d3dcompilerLib.load("d3dcompiler_46.dll"))
@@ -373,7 +338,6 @@ const pD3DCompile DX11Context::getCompiler()
 			}
 		}
 		d3dcompiler = d3dcompilerLib.getFunc("D3DCompile", d3dcompiler);
-#endif
 		if (d3dcompiler == nullptr)
 			d3dcompiler = D3DCompile;
 	}

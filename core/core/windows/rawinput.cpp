@@ -17,7 +17,6 @@
     along with Flycast.  If not, see <https://www.gnu.org/licenses/>.
 */
 #include "rawinput.h"
-#ifndef TARGET_UWP
 #include <hidusage.h>
 #include <cfgmgr32.h>
 #include <initguid.h>
@@ -480,4 +479,3 @@ void term()
 }
 
 }
-#endif

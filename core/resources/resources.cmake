@@ -36,7 +36,7 @@ if(NOT LIBRETRO)
             fonts/Roboto-Medium.ttf.zip
             fonts/Roboto-Bold.ttf.zip
             fonts/fa-solid-900.ttf.zip)
-    if(ANDROID OR IOS)
+    if(ANDROID)
         cmrc_add_resources(flycast-resources
                 WHENCE resources
                 resources/picture/buttons.png

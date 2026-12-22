@@ -16,7 +16,7 @@
     You should have received a copy of the GNU General Public License
     along with reicast.  If not, see <https://www.gnu.org/licenses/>.
  */
-#if defined(__ANDROID__) || defined(TARGET_IPHONE)
+#if defined(__ANDROID__)
 
 #include "vgamepad.h"
 #include "gui.h"
@@ -672,11 +672,6 @@ static void enableAllControls()
 
 static void disableControl(ControlId ctrlId)
 {
-#ifdef TARGET_IPHONE
-	if (ctrlId == Up || ctrlId == Down)
-		// Needed to pause the emulator
-		return;
-#endif
 
 	Controls[ctrlId].disabled = true;
 	switch (ctrlId)
@@ -951,4 +946,4 @@ static void stopEditing(bool canceled)
 
 }	// namespace vgamepad
 
-#endif // __ANDROID__ || TARGET_IPHONE
+#endif // __ANDROID__

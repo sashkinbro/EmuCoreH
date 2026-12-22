@@ -14,7 +14,7 @@
 
 ConsoleListener::ConsoleListener()
 {
-#if defined(LOG_TO_PTY) || defined(__APPLE__)
+#if defined(LOG_TO_PTY)
   m_use_color = 1;
 #elif defined(__SWITCH__)
   m_use_color = 0;
@@ -54,20 +54,6 @@ void ConsoleListener::Log(LogTypes::LOG_LEVELS level, const char* text)
       break;
     }
   }
-#if !defined(__APPLE__)
   fprintf(stderr, "%s%s%s", color_attr, text, reset_attr);
-#else
-  // Skip the time
-  const char *trimmed_text = strchr(text, ' ');
-  if (trimmed_text != NULL)
-	  trimmed_text++;
-	else
-	  trimmed_text = text;
-  int text_size = (int)strlen(trimmed_text);
-  // trim the ending newline
-  if (trimmed_text[text_size - 1] == '\n')
-	  text_size--;
-  darw_printf("%s%.*s%s", color_attr, text_size, trimmed_text, reset_attr);
-#endif
 }
 #endif // !_WIN32 && !__ANDROID__

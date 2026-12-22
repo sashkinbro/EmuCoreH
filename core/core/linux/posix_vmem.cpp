@@ -75,9 +75,7 @@ bool region_set_exec(void *start, size_t len)
 {
 	size_t inpage = (uintptr_t)start & PAGE_MASK;
     int protFlags = PROT_READ | PROT_EXEC;
-#ifndef TARGET_IPHONE
     protFlags |= PROT_WRITE;
-#endif
 	if (mprotect((u8*)start - inpage, len + inpage, protFlags))
 	{
 		WARN_LOG(VMEM, "region_set_exec: mprotect failed. errno %d", errno);
@@ -128,10 +126,8 @@ static int allocate_shared_filemem(unsigned size)
 	// Use Android's specific shmem stuff.
 	fd = ashmem_create_region("RAM", size);
 #else
-	#if !defined(__APPLE__)
 		fd = shm_open("/dcnzorz_mem", O_CREAT | O_EXCL | O_RDWR, S_IREAD | S_IWRITE);
 		shm_unlink("/dcnzorz_mem");
-	#endif
 
 	// if shmem does not work (or using OSX) fallback to a regular file on disk
 	if (fd < 0) {
@@ -259,7 +255,6 @@ bool prepare_jit_block(void *code_area, size_t size, void **code_area_rwx)
         *code_area_rwx = code_area;
         return true;
     }
-#ifndef TARGET_MAC
     void *ret_ptr = MAP_FAILED;
     if (code_area != nullptr)
     {
@@ -274,13 +269,6 @@ bool prepare_jit_block(void *code_area, size_t size, void **code_area_rwx)
         if (ret_ptr == MAP_FAILED)
             return false;
     }
-#else
-    // MAP_JIT and toggleable write protection is required on modern macOS.
-    // Cannot use MAP_FIXED with MAP_JIT
-    void *ret_ptr = mmap(NULL, size, PROT_READ | PROT_WRITE | PROT_EXEC, MAP_PRIVATE | MAP_ANON | MAP_JIT, -1, 0);
-    if ( ret_ptr == MAP_FAILED )
-        return false;
-#endif
     *code_area_rwx = ret_ptr;
     return true;
 }
@@ -343,9 +331,6 @@ void jit_set_exec(void* code, size_t size, bool enable) {
 
 #if HOST_CPU == CPU_ARM64
 
-#if defined(__APPLE__)
-#include <libkern/OSCacheControl.h>
-#endif
 
 namespace virtmem
 {
@@ -355,10 +340,6 @@ static void Arm64_CacheFlush(void* start, void* end) {
 	if (start == end)
 		return;
 
-#if defined(__APPLE__)
-	// Header file says this is equivalent to: sys_icache_invalidate(start, end - start);
-	sys_cache_control(kCacheFunctionPrepareForExecution, start, (uintptr_t)end - (uintptr_t)start);
-#else
 	// Don't rely on GCC's __clear_cache implementation, as it caches
 	// icache/dcache cache line sizes, that can vary between cores on
 	// big.LITTLE architectures.
@@ -387,7 +368,6 @@ static void Arm64_CacheFlush(void* start, void* end) {
 
 	__asm__ volatile("dsb ish" : : : "memory");
 	__asm__ volatile("isb" : : : "memory");
-#endif
 }
 
 
@@ -403,17 +383,7 @@ void flush_cache(void *icache_start, void *icache_end, void *dcache_start, void 
 
 #elif HOST_CPU == CPU_ARM
 
-#if defined(__APPLE__)
-
-#include <libkern/OSCacheControl.h>
-
-static void CacheFlush(void* code, void* pEnd)
-{
-    sys_dcache_flush(code, (u8*)pEnd - (u8*)code + 1);
-    sys_icache_invalidate(code, (u8*)pEnd - (u8*)code + 1);
-}
-
-#elif !defined(ARMCC)
+#if !defined(ARMCC)
 
 #ifdef __ANDROID__
 #include <sys/syscall.h>  // for cache flushing.

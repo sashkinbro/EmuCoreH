@@ -3,10 +3,6 @@
 #if defined(__ANDROID__)
 	#include <asm/sigcontext.h>
 #else
-	#if defined(__APPLE__)
-		#define _XOPEN_SOURCE 1
-		#define __USE_GNU 1
-	#endif
 
 	#if !defined(__OpenBSD__) && !defined(__HAIKU__)
 		#include <ucontext.h>
@@ -52,19 +48,11 @@ static void context_segfault(host_context_t* hostctx, void* segfault_ctx)
 		for (int i = 0; i < 15; i++)
 			bicopy<ToSegfault>(hostctx->reg[i], reg[i]);
 
-	#elif defined(__APPLE__)
-		bicopy<ToSegfault>(hostctx->pc, MCTX(->__ss.__pc));
-
-		for (int i = 0; i < 15; i++)
-			bicopy<ToSegfault>(hostctx->reg[i], MCTX(->__ss.__r[i]));
 	#else
 		#error "Unsupported OS"
 	#endif
 #elif HOST_CPU == CPU_ARM64
-	#if defined(__APPLE__)
-		bicopy<ToSegfault>(hostctx->pc, MCTX(->__ss.__pc));
-		bicopy<ToSegfault>(hostctx->x0, MCTX(->__ss.__x[0]));
-	#elif defined(__FreeBSD__)
+	#if defined(__FreeBSD__)
 		bicopy<ToSegfault>(hostctx->pc, MCTX(.mc_gpregs.gp_elr));
 		bicopy<ToSegfault>(hostctx->x0, MCTX(.mc_gpregs.gp_x[0]));
 	#elif defined(__NetBSD__)
@@ -88,11 +76,6 @@ static void context_segfault(host_context_t* hostctx, void* segfault_ctx)
 		bicopy<ToSegfault>(hostctx->esp, MCTX(.gregs[REG_ESP]));
 		bicopy<ToSegfault>(hostctx->eax, MCTX(.gregs[REG_EAX]));
 		bicopy<ToSegfault>(hostctx->ecx, MCTX(.gregs[REG_ECX]));
-	#elif defined(__APPLE__)
-		bicopy<ToSegfault>(hostctx->pc, MCTX(->__ss.__eip));
-		bicopy<ToSegfault>(hostctx->esp, MCTX(->__ss.__esp));
-		bicopy<ToSegfault>(hostctx->eax, MCTX(->__ss.__eax));
-		bicopy<ToSegfault>(hostctx->ecx, MCTX(->__ss.__ecx));
 	#else
 		#error "Unsupported OS"
 	#endif
@@ -122,11 +105,6 @@ static void context_segfault(host_context_t* hostctx, void* segfault_ctx)
 		bicopy<ToSegfault>(hostctx->rsp, MCTX(.gregs[REG_RSP]));
 		bicopy<ToSegfault>(hostctx->r9, MCTX(.gregs[REG_R9]));
 		bicopy<ToSegfault>(hostctx->rdi, MCTX(.gregs[REG_RDI]));
-    #elif defined(__APPLE__)
-        bicopy<ToSegfault>(hostctx->pc, MCTX(->__ss.__rip));
-		bicopy<ToSegfault>(hostctx->rsp, MCTX(->__ss.__rsp));
-		bicopy<ToSegfault>(hostctx->r9, MCTX(->__ss.__r9));
-		bicopy<ToSegfault>(hostctx->rdi, MCTX(->__ss.__rdi));
     #else
         #error "Unsupported OS"
 	#endif

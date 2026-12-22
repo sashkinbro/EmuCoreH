@@ -77,7 +77,7 @@ void TextureCacheData::UploadToGPUGl2(int width, int height, const u8 *temp_tex_
 
 void TextureCacheData::UploadToGPUGl4(int width, int height, const u8 *temp_tex_buffer, bool mipmapped, bool mipmapsIncluded)
 {
-#if !defined(GLES2) && (!defined(__APPLE__) || defined(TARGET_IPHONE))
+#if !defined(GLES2)
 	GLuint comps;
 	GLuint gltype;
 	GLuint internalFormat;
@@ -127,7 +127,7 @@ void TextureCacheData::UploadToGPU(int width, int height, const u8 *temp_tex_buf
 	
 void TextureCacheData::setUploadToGPUFlavor()
 {
-#if !defined(GLES2) && (!defined(__APPLE__) || defined(TARGET_IPHONE))
+#if !defined(GLES2)
 	// OpenGL 4.2 or GLES 3.0 min
 	if (gl.gl_major > 4 || (gl.gl_major == 4 && gl.gl_minor >= 2)
 			|| (gl.is_gles && gl.gl_major >= 3))
@@ -213,16 +213,6 @@ void ReadRTTBuffer()
 
 	if (config::RenderToTextureBuffer)
 	{
-#ifdef TARGET_VIDEOCORE
-		// Remove all vram locks before calling glReadPixels
-		// (deadlock on rpi)
-		u32 size = w * h * 2;
-		u32 page_tex_addr = tex_addr & ~PAGE_MASK;
-		u32 page_size = size + tex_addr - page_tex_addr;
-		page_size = ((page_size - 1) / PAGE_SIZE + 1) * PAGE_SIZE;
-		for (u32 page = page_tex_addr; page < page_tex_addr + page_size; page += PAGE_SIZE)
-			VramLockedWriteOffset(page);
-#endif
 
 		glPixelStorei(GL_PACK_ALIGNMENT, 1);
 

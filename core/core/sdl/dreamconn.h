@@ -20,7 +20,7 @@
 
 #ifdef USE_DREAMLINK_DEVICES
 
-#if defined(_WIN32) && !defined(TARGET_UWP)
+#if defined(_WIN32)
 #define USE_DREAMCONN 1
 
 #include "dreamlink.h"

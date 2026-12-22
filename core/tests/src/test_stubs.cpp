@@ -1,4 +1,4 @@
-#if !defined(__ANDROID__) && !defined(__APPLE__)
+#if !defined(__ANDROID__)
 #include <cstdlib>
 
 [[noreturn]] void os_DebugBreak()
