@@ -470,8 +470,7 @@ object GamepadManager {
     /** Recomputes [customBindingsByPad] after a profile or override change. */
     private fun refreshActiveBindings() {
         val desired = if (perGameBindingsActive) {
-            if (activePlatform.usesPlatformTouchLayouts) GamepadBindingRules.merge(activeProfileBindings(), perGameBindingsOverride.orEmpty())
-            else perGameBindingsOverride ?: activeProfileBindings()
+            GamepadBindingRules.merge(activeProfileBindings(), perGameBindingsOverride.orEmpty())
         } else {
             activeProfileBindings()
         }
@@ -956,11 +955,8 @@ object GamepadManager {
             savedGlobalRightStickCurve = this.rightStickCurve
             perGameBindingsActive = true
         }
-        if (bindingsByPad != null && bindingsByPad.isNotEmpty()) {
-            perGameBindingsOverride = bindingsByPad
-        } else if (activePlatform.usesPlatformTouchLayouts) {
-            perGameBindingsOverride = null
-        }
+        // Only the game's own buttons; the rest stay as set for the console.
+        if (bindingsByPad != null) perGameBindingsOverride = bindingsByPad
         refreshActiveBindings()
         if (deadzone != null) {
             analogDeadzone = deadzone.coerceIn(0, 35) / 100f

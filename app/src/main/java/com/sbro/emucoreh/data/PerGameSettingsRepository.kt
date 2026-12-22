@@ -151,6 +151,12 @@ class PerGameSettingsRepository internal constructor(
             settings.copy(updatedAt = System.currentTimeMillis())
     }
 
+    /** Reads and writes one profile as a single step. A null result leaves the file as it is. */
+    fun edit(gameKey: String, change: (PerGameSettings?) -> PerGameSettings?) = update { items ->
+        val changed = change(items.firstOrNull { it.gameKey == gameKey }) ?: return@update null
+        items.filterNot { it.gameKey == gameKey } + changed.copy(updatedAt = System.currentTimeMillis())
+    }
+
     fun delete(gameKey: String) = update { items -> items.filterNot { it.gameKey == gameKey } }
 
     fun deleteAll() = synchronized(storeLock) { writeAll(emptyList()) }
@@ -167,10 +173,10 @@ class PerGameSettingsRepository internal constructor(
     }
 
     /** A failed read or write keeps the stored profiles of every other game untouched. */
-    private fun update(change: (List<PerGameSettings>) -> List<PerGameSettings>) {
+    private fun update(change: (List<PerGameSettings>) -> List<PerGameSettings>?) {
         synchronized(storeLock) {
             try {
-                writeAll(change(readForUpdate()))
+                change(readForUpdate())?.let(::writeAll)
             } catch (error: IOException) {
                 logFailure("Unable to save the per-game profiles", error)
             }
@@ -329,6 +335,12 @@ internal fun JSONObject.toPerGameSettings(): PerGameSettings {
         } else {
             null
         },
+        audioVolume = optInt("audioVolume", AudioDefaults.VOLUME_DEFAULT)
+            .coerceIn(AudioDefaults.VOLUME_MIN, AudioDefaults.VOLUME_MAX),
+        audioMuted = optBoolean("audioMuted", false),
+        audioOutputLatencyMs = optInt("audioOutputLatencyMs", AudioDefaults.OUTPUT_LATENCY_MS_DEFAULT)
+            .coerceIn(AudioDefaults.OUTPUT_LATENCY_MS_MIN, AudioDefaults.OUTPUT_LATENCY_MS_MAX),
+        audioMinimalOutputLatency = optBoolean("audioMinimalOutputLatency", AudioDefaults.MINIMAL_OUTPUT_LATENCY_DEFAULT),
         touchControlsLayout = optJSONObject("touchControlsLayout")?.toTouchControlsLayoutProfile(),
         customTouchControls = CustomTouchControlLibrary.decodeOrNull(
             optString("customTouchControls")

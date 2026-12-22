@@ -1088,9 +1088,9 @@ fun EmulationScreen(
                 scope.launch {
                     if (uiState.gameSettingsProfileActive || platform.usesPlatformTouchLayouts) {
                         val currentBindings = uiState.gamepadBindingsByPad.toMutableMap()
-                        val padBindings = currentBindings[pendingGamepadPadIndex].orEmpty().toMutableMap()
-                        padBindings[actionId] = keyCode
-                        currentBindings[pendingGamepadPadIndex] = padBindings
+                        currentBindings[pendingGamepadPadIndex] = com.sbro.emucoreh.data.GamepadBindingRules.assign(
+                            currentBindings[pendingGamepadPadIndex].orEmpty(), actionId, keyCode
+                        )
                         viewModel.setGamepadBindingsByPad(currentBindings)
                     } else {
                         preferences.setGamepadBinding(
@@ -2387,19 +2387,22 @@ fun EmulationScreen(
 
     if (showGamepadMappingDialog && uiState.runtimeFailure == null) {
         val connectedControllerName = GamepadManager.connectedControllerName(selectedGamepadPadIndex)
-        // A per-game profile replaces the active global profile; otherwise
-        // arcade content shows the arcade mapping, like Flycast does.
-        val activeGamepadBindingsByPad =
+        // The game's own buttons go over those of its console; arcade content
+        // has the arcade mapping, like Flycast does.
+        val consoleGamepadBindingsByPad =
             if (platform.usesPlatformTouchLayouts) {
-                com.sbro.emucoreh.data.GamepadBindingRules.merge(
-                    com.sbro.emucoreh.core.SegaControlProfiles.load(context, platform),
-                    uiState.gamepadBindingsByPad)
-            } else if (uiState.gameSettingsProfileActive && uiState.gamepadBindingsByPad.isNotEmpty()) {
-                uiState.gamepadBindingsByPad
+                com.sbro.emucoreh.core.SegaControlProfiles.load(context, platform)
             } else if (arcadeInputMode > 0) {
                 gamepadArcadeBindingsByPad
             } else {
                 gamepadBindingsByPad
+            }
+        val bindsForThisGame = uiState.gameSettingsProfileActive || platform.usesPlatformTouchLayouts
+        val activeGamepadBindingsByPad =
+            if (bindsForThisGame) {
+                com.sbro.emucoreh.data.GamepadBindingRules.merge(consoleGamepadBindingsByPad, uiState.gamepadBindingsByPad)
+            } else {
+                consoleGamepadBindingsByPad
             }
         val selectedBindings = activeGamepadBindingsByPad[selectedGamepadPadIndex].orEmpty()
         val visibleGamepadActions = remember(gamepadActions, arcadeInputMode) {
@@ -2466,7 +2469,7 @@ fun EmulationScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 visibleGamepadActions.filter { gamepadActionSupported(it.id, platform) }.forEach { action ->
-                    val isCustomBinding = if (platform.usesPlatformTouchLayouts) uiState.gamepadBindingsByPad[selectedGamepadPadIndex].orEmpty().containsKey(action.id)
+                    val isCustomBinding = if (bindsForThisGame) uiState.gamepadBindingsByPad[selectedGamepadPadIndex].orEmpty().containsKey(action.id)
                         else selectedBindings.containsKey(action.id)
                     EmulationGamepadBindingRow(
                         title = gamepadActionLabel(action.id, arcade = arcadeInputMode > 0, platform = platform),
