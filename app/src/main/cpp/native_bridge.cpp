@@ -2517,6 +2517,18 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_createAudioOutput(JNIEnv*, jobject)
     if (result != AAUDIO_OK && want_low_latency) {
         AAudioStreamBuilder_setPerformanceMode(builder, AAUDIO_PERFORMANCE_MODE_NONE);
         result = AAudioStreamBuilder_openStream(builder, &output->stream);
+    } else if (result == AAUDIO_OK && !want_low_latency &&
+               AAudioStream_getFramesPerBurst(output->stream) > AAudioStream_getSampleRate(output->stream) / 40) {
+        // Some devices ignore the small capacity and take 40 ms at once. Two such bursts use up the
+        // whole latency, and the ring runs dry at the first late frame. Their fast path takes 10 ms.
+        AAudioStream* fast = nullptr;
+        AAudioStreamBuilder_setBufferCapacityInFrames(builder, 4096);
+        AAudioStreamBuilder_setPerformanceMode(builder, AAUDIO_PERFORMANCE_MODE_LOW_LATENCY);
+        if (AAudioStreamBuilder_openStream(builder, &fast) == AAUDIO_OK && fast != nullptr) {
+            if (AAudioStream_getFramesPerBurst(fast) < AAudioStream_getFramesPerBurst(output->stream))
+                std::swap(fast, output->stream);
+            AAudioStream_close(fast);
+        }
     }
     AAudioStreamBuilder_delete(builder);
     if (result != AAUDIO_OK || output->stream == nullptr) {
