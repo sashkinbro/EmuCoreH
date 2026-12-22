@@ -104,7 +104,6 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Locale
-import java.util.concurrent.atomic.AtomicLong
 import kotlin.time.Duration.Companion.milliseconds
 
 private const val BIOS_SESSION_TITLE = "Dreamcast BIOS"
@@ -283,7 +282,9 @@ data class EmulationUiState(
     val autoSaveLastModified: Long = 0L,
     val autoSavePreviewPath: String? = null,
     /** Bumped whenever slot previews are re-resolved, even if the path is unchanged. */
-    val savePreviewVersion: Long = 0L,
+    /** Preview file times: a slot keeps its preview path across overwrites. */
+    val currentSlotPreviewVersion: Long = 0L,
+    val autoSavePreviewVersion: Long = 0L,
     val isAutoSaveInProgress: Boolean = false,
     val activePlayTimeMs: Long = 0L,
     val showDebugOptions: Boolean = false,
@@ -470,7 +471,6 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
     private var pendingPlayTimeSyncMs: Long = 0L
     private var playTimeSyncJob: Job? = null
     private var savePreviewJob: Job? = null
-    private val savePreviewVersion = AtomicLong(0L)
     private var lastCloudPlayTimeSyncAtMs: Long = 0L
     private var shouldCountCurrentProfileSession = false
     // Sessions that must never enter persistent player stats stay untracked.
@@ -4144,6 +4144,8 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
             }
             val currentModified = currentSlotFile?.lastModified() ?: 0L
             val autoSaveModified = autoSaveFile?.lastModified() ?: 0L
+            val currentPreviewVersion = currentPreview?.let { File(it).lastModified() } ?: 0L
+            val autoSavePreviewVersion = autoSavePreview?.let { File(it).lastModified() } ?: 0L
             withContext(Dispatchers.Main.immediate) {
                 if (currentGamePath != path || _uiState.value.currentSlot != slot) return@withContext
                 _uiState.value = _uiState.value.copy(
@@ -4151,8 +4153,8 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
                     autoSaveLastModified = autoSaveModified,
                     currentSlotPreviewPath = currentPreview,
                     autoSavePreviewPath = autoSavePreview,
-                    // A slot preview file keeps its path across overwrites.
-                    savePreviewVersion = savePreviewVersion.incrementAndGet()
+                    currentSlotPreviewVersion = currentPreviewVersion,
+                    autoSavePreviewVersion = autoSavePreviewVersion
                 )
             }
         }

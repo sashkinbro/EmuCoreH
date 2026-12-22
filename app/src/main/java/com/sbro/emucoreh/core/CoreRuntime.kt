@@ -960,27 +960,24 @@ internal object CoreRuntime {
         return true
     }
 
-    fun setPadAnalogMode(port: Int, enabled: Boolean): Boolean = sessionLock.withLock {
-        if (session == 0L) return@withLock false
-        bridge.setPadAnalogMode(session, port, enabled)
-        true
+    // Analog mode and rumble live in host atomics, so none of these waits for a frame.
+    fun setPadAnalogMode(port: Int, enabled: Boolean): Boolean {
+        val handle = session
+        if (handle != 0L) bridge.setPadAnalogMode(handle, port, enabled)
+        return handle != 0L
     }
 
-    fun togglePadAnalogMode(port: Int): Boolean? = sessionLock.withLock {
-        if (session == 0L) return@withLock null
-        val state = bridge.getPadState(session, port)
+    fun togglePadAnalogMode(port: Int): Boolean? {
+        val handle = session
+        if (handle == 0L) return null
+        val state = bridge.getPadState(handle, port)
         val analog = (state >= 0) && (state and PAD_ANALOG_MODE_BIT) == 0
-        bridge.setPadAnalogMode(session, port, analog)
-        analog
+        bridge.setPadAnalogMode(handle, port, analog)
+        return analog
     }
 
-    /** Strong/weak rumble latched by the core, as [strong, weak] in 0..1. */
-    fun getPadRumble(port: Int): FloatArray? = sessionLock.withLock {
-        if (session == 0L || port !in 0..1) return@withLock null
-        val state = bridge.getPadState(session, port)
-        if (state < 0) return@withLock null
-        floatArrayOf(((state shr 8) and 0xFF) / 255f, (state and 0xFF) / 255f)
-    }
+    /** Rumble latched by the core: strong motor in bits 8-15, weak in bits 0-7. */
+    fun getPadRumble(port: Int): Int = bridge.getPadState(session, port).let { if (it < 0) 0 else it and 0xFFFF }
 
     fun attachSurface(value: Surface, width: Int, height: Int) {
         surface = value

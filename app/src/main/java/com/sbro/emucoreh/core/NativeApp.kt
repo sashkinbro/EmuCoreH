@@ -548,10 +548,7 @@ object NativeApp {
     }
 
     @JvmStatic
-    fun getPadRumble(index: Int): FloatArray? {
-        if (!hasNativeCore) return null
-        return runCatching { CoreRuntime.getPadRumble(index) }.getOrNull()
-    }
+    fun getPadRumble(index: Int): Int = if (hasNativeCore) CoreRuntime.getPadRumble(index) else 0
 
     @JvmStatic
     fun setCrashContextString(key: String, value: String?) {

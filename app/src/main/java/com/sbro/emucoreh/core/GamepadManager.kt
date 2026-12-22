@@ -412,9 +412,13 @@ object GamepadManager {
     @Volatile private var arcadeModeActive = false
     @Volatile private var lightGunPorts: Set<Int> = emptySet()
     @Volatile private var lightGunAimSource = 0
-    private val _lightGunStickByPad = MutableStateFlow<Map<Int, Pair<Float, Float>>>(emptyMap())
-    /** Signed stick vectors, already adjusted for deadzone, sensitivity and inversion. */
-    val lightGunStickByPad: StateFlow<Map<Int, Pair<Float, Float>>> = _lightGunStickByPad
+    /**
+     * Signed stick vectors, already adjusted for deadzone, sensitivity and inversion. Read once a frame while
+     * a light gun is aimed; not a flow, because it changes with every move of the stick.
+     */
+    @Volatile
+    var lightGunStickByPad: Map<Int, Pair<Float, Float>> = emptyMap()
+        private set
 
     // Currently held D-pad directions per pad, so the D-pad can aim the light
     // gun on controllers without analog sticks.
@@ -491,7 +495,7 @@ object GamepadManager {
     private fun resetModeInputState(padIndices: Set<Int>) {
         forgetAxisState(padIndices)
         padIndices.forEach(dpadDirectionsByPad::remove)
-        _lightGunStickByPad.value = _lightGunStickByPad.value.filterKeys { it !in padIndices }
+        lightGunStickByPad = lightGunStickByPad.filterKeys { it !in padIndices }
         if (emulationInputEnabled) padIndices.forEach(EmulatorBridge::resetPadState)
     }
     private val _gamepadShortcutActions = MutableSharedFlow<GamepadShortcutAction>(extraBufferCapacity = 8)
@@ -1156,7 +1160,7 @@ object GamepadManager {
         val rightStickY = (rightY + rightStickYFromTriggers).coerceIn(-1f, 1f)
         val useRightStickForGun = padIndex in lightGunPorts && lightGunAimSource == 2
         selectLightGunStick(lightGunPorts, padIndex, lightGunAimSource, leftX to leftY, rightX to rightY)?.let { vector ->
-            _lightGunStickByPad.value = _lightGunStickByPad.value + (padIndex to vector)
+            lightGunStickByPad = lightGunStickByPad + (padIndex to vector)
         }
         if (!(activePlatform.isSega || activePlatform.isSaturn) && !useRightStickForGun && (rightX != state.prevRightX || rightStickY != state.prevRightY)) {
             dispatchAnalogStick(
@@ -1284,10 +1288,10 @@ object GamepadManager {
                 left = updated and DPAD_DIRECTION_LEFT != 0,
                 right = updated and DPAD_DIRECTION_RIGHT != 0
             )
-            _lightGunStickByPad.value = if (vector == null) {
-                _lightGunStickByPad.value - padIndex
+            lightGunStickByPad = if (vector == null) {
+                lightGunStickByPad - padIndex
             } else {
-                _lightGunStickByPad.value + (padIndex to vector)
+                lightGunStickByPad + (padIndex to vector)
             }
         }
         return aiming
@@ -1431,7 +1435,7 @@ object GamepadManager {
                 previousBindingsByPad[padIndex] != bindingsByPad[padIndex]
             }
         if (changedPadIndices.isEmpty()) return
-        _lightGunStickByPad.value = _lightGunStickByPad.value.filterKeys { it !in changedPadIndices }
+        lightGunStickByPad = lightGunStickByPad.filterKeys { it !in changedPadIndices }
 
         forgetAxisState(changedPadIndices)
         if (emulationInputEnabled) {
@@ -1711,7 +1715,7 @@ object GamepadManager {
         }
 
         releasedAssignments.forEach { (padIndex, deviceId) ->
-            _lightGunStickByPad.value = _lightGunStickByPad.value - padIndex
+            lightGunStickByPad = lightGunStickByPad - padIndex
             stopPhysicalGamepadVibrationForDevice(deviceId)
             clearFallbackPadVibration(padIndex)
             if (emulationInputEnabled) {
@@ -1724,7 +1728,7 @@ object GamepadManager {
     }
 
     private fun resetAnalogState() {
-        _lightGunStickByPad.value = emptyMap()
+        lightGunStickByPad = emptyMap()
         synchronized(connectionLock) {
             analogStatesByDeviceId.clear()
             rumbleStatesByPad.clear()

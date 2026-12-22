@@ -587,8 +587,6 @@ fun EmulationScreen(
             KeyboardMouseManager.setMouseInputSuppressed(false)
         }
     }
-    val physicalGunSticks by GamepadManager.lightGunStickByPad.collectAsState()
-    val currentPhysicalGunSticks by rememberUpdatedState(physicalGunSticks)
     val touchGunSticks = remember { mutableStateMapOf<Int, Offset>() }
     // On-screen D-pad directions per port when the D-pad aims the light gun.
     val screenGunDpadDirections = remember { mutableMapOf<Int, Int>() }
@@ -773,7 +771,7 @@ fun EmulationScreen(
                     ((now - lastFrame) / 1_000_000_000f).coerceIn(0f, 0.05f)
                 lastFrame = now
                 gunPorts.forEach { port ->
-                    val physical = currentPhysicalGunSticks[port]
+                    val physical = GamepadManager.lightGunStickByPad[port]
                     val vector = if (physical != null && (physical.first != 0f || physical.second != 0f)) {
                         Offset(physical.first, physical.second)
                     } else touchGunSticks[port] ?: Offset.Zero
@@ -1153,18 +1151,20 @@ fun EmulationScreen(
     }
 
     // The core latches pad rumble every frame; forward it to the
-    // connected gamepad or the device vibrator while emulation runs. Polling
-    // happens off the main thread because the frame loop holds the runtime
-    // session lock for the duration of each frame.
+    // connected gamepad or the device vibrator while emulation runs. Only
+    // Flycast drives rumble, and a silent motor needs no repeated stop calls.
     LaunchedEffect(uiState.isRunning, uiState.isPaused) {
-        if (!uiState.isRunning || uiState.isPaused) return@LaunchedEffect
+        if (!uiState.isRunning || uiState.isPaused || !EmulatorBridge.supportsPadRumble()) return@LaunchedEffect
         try {
             withContext(Dispatchers.Default) {
+                val rumbling = BooleanArray(2)
                 while (isActive) {
                     for (port in 0..1) {
-                        EmulatorBridge.getPadRumble(port)?.let { rumble ->
-                            NativeApp.onPadVibration(port, rumble[0], rumble[1])
+                        val rumble = EmulatorBridge.getPadRumble(port)
+                        if (rumble != 0 || rumbling[port]) {
+                            NativeApp.onPadVibration(port, (rumble shr 8) / 255f, (rumble and 0xFF) / 255f)
                         }
+                        rumbling[port] = rumble != 0
                     }
                     delay(50L)
                 }
@@ -2753,6 +2753,10 @@ private fun LocalMultiplayerTouchZone(
     }
 }
 
+private class HeldDirections {
+    var held: Set<OverlayDpadDirection> = emptySet()
+}
+
 @SuppressLint("ConfigurationScreenWidthHeight")
 @Composable
 private fun OnScreenControls(
@@ -2951,10 +2955,10 @@ private fun OnScreenControls(
             safeBottomInset = safeBottom,
             platform = platform
         )
-        var extraDpadDirections by remember { mutableStateOf(emptySet<OverlayDpadDirection>()) }
-        val currentExtraDpadDirections by rememberUpdatedState(extraDpadDirections)
-        var toggleDpadDirections by remember { mutableStateOf(emptySet<OverlayDpadDirection>()) }
-        val currentToggleDpadDirections by rememberUpdatedState(toggleDpadDirections)
+        // Directions held by each on-screen d-pad. Not a state: the d-pad draws itself, and a state read here
+        // would rebuild every control on each direction change.
+        val extraDpad = remember { HeldDirections() }
+        val toggleDpad = remember { HeldDirections() }
 
         fun dpadKeyFor(direction: OverlayDpadDirection): Int = when (direction) {
             OverlayDpadDirection.Up -> PadKey.UP
@@ -2963,9 +2967,9 @@ private fun OnScreenControls(
             OverlayDpadDirection.Right -> PadKey.RIGHT
         }
 
-        fun updateExtraDpadDirections(next: Set<OverlayDpadDirection>) {
-            val released = extraDpadDirections - next
-            val pressed = next - extraDpadDirections
+        fun updateDpadDirections(dpad: HeldDirections, next: Set<OverlayDpadDirection>) {
+            val released = dpad.held - next
+            val pressed = next - dpad.held
             released.forEach { direction -> currentOnPadInput(dpadKeyFor(direction), 0, false) }
             if (pressed.isNotEmpty()) {
                 performTouchHaptic(ButtonPhase.PRESS)
@@ -2973,30 +2977,12 @@ private fun OnScreenControls(
                 performTouchHaptic(ButtonPhase.RELEASE)
             }
             pressed.forEach { direction -> currentOnPadInput(dpadKeyFor(direction), 0, true) }
-            extraDpadDirections = next
-        }
-
-        fun updateToggleDpadDirections(next: Set<OverlayDpadDirection>) {
-            val released = toggleDpadDirections - next
-            val pressed = next - toggleDpadDirections
-            released.forEach { direction -> currentOnPadInput(dpadKeyFor(direction), 0, false) }
-            if (pressed.isNotEmpty()) {
-                performTouchHaptic(ButtonPhase.PRESS)
-            } else if (released.isNotEmpty()) {
-                performTouchHaptic(ButtonPhase.RELEASE)
-            }
-            pressed.forEach { direction -> currentOnPadInput(dpadKeyFor(direction), 0, true) }
-            toggleDpadDirections = next
+            dpad.held = next
         }
 
         DisposableEffect(Unit) {
             onDispose {
-                currentExtraDpadDirections.forEach { direction ->
-                    currentOnPadInput(dpadKeyFor(direction), 0, false)
-                }
-                currentToggleDpadDirections.forEach { direction ->
-                    currentOnPadInput(dpadKeyFor(direction), 0, false)
-                }
+                for (direction in extraDpad.held + toggleDpad.held) currentOnPadInput(dpadKeyFor(direction), 0, false)
             }
         }
 
@@ -3123,7 +3109,7 @@ private fun OnScreenControls(
                 pressEffect = pressEffect,
                 directionOffsets = cluster.directionOffsets,
                 surface = surface,
-                onDirectionsChange = ::updateExtraDpadDirections,
+                onDirectionsChange = { updateDpadDirections(extraDpad, it) },
                 modifier = Modifier.offset {
                     IntOffset(
                         (cluster.x + surface.offset.x).roundToPx(),
@@ -3141,7 +3127,7 @@ private fun OnScreenControls(
                 visualStyle = visualStyle,
                 pressEffect = pressEffect,
                 surface = surface,
-                onDirectionsChange = ::updateToggleDpadDirections,
+                onDirectionsChange = { updateDpadDirections(toggleDpad, it) },
                 modifier = Modifier.offset {
                     IntOffset(
                         (cluster.x + surface.offset.x).roundToPx(),
@@ -3286,6 +3272,7 @@ private fun TouchButtonGroup(
             haptics = spec.haptics
         )
     }
+    val currentOnTouchHaptic by rememberUpdatedState(onTouchHaptic)
     val buttonDispatcher = remember(layoutKey, density) {
         with(density) {
             val targets = specs.map { spec ->
@@ -3305,7 +3292,7 @@ private fun TouchButtonGroup(
                     (currentSpecById[id] ?: specById[id])?.onPressChange?.invoke(pressed)
                 },
                 onClick = { id -> currentSpecById[id]?.onClick?.invoke() },
-                onHaptic = { pressed -> onTouchHaptic(if (pressed) ButtonPhase.PRESS else ButtonPhase.RELEASE) },
+                onHaptic = { pressed -> currentOnTouchHaptic(if (pressed) ButtonPhase.PRESS else ButtonPhase.RELEASE) },
                 onStateChanged = { pressedButtonIds = it }
             )
         }
@@ -3944,7 +3931,7 @@ private fun EmulationSidebarMenu(
                                     lastModified = uiState.currentSlotLastModified,
                                     isSaving = uiState.actionLabel == "saving",
                                     gameTitle = uiState.currentGameTitle,
-                                    reloadToken = uiState.savePreviewVersion
+                                    reloadToken = uiState.currentSlotPreviewVersion
                                 )
 
                                 }
@@ -3962,7 +3949,7 @@ private fun EmulationSidebarMenu(
                                         previewPath = uiState.autoSavePreviewPath,
                                         lastModified = uiState.autoSaveLastModified,
                                         contentDescription = stringResource(R.string.emulation_auto_save_title),
-                                        reloadToken = uiState.savePreviewVersion,
+                                        reloadToken = uiState.autoSavePreviewVersion,
                                         modifier = Modifier
                                             .width(74.dp)
                                             .aspectRatio(16f / 9f)
@@ -4054,7 +4041,7 @@ private fun EmulationSidebarMenu(
                                     previewPath = uiState.autoSavePreviewPath,
                                     lastModified = uiState.autoSaveLastModified,
                                     contentDescription = stringResource(R.string.emulation_auto_save_restore_title),
-                                    reloadToken = uiState.savePreviewVersion,
+                                    reloadToken = uiState.autoSavePreviewVersion,
                                     modifier = Modifier
                                         .width(64.dp)
                                         .aspectRatio(16f / 9f)
@@ -4905,7 +4892,7 @@ private fun EmulationSidebarMenu(
                     }
 
                     EmulationMenuTab.Achievements -> {
-                        InGameAchievementsTab()
+                        InGameAchievementsTab(menuVisible = uiState.showMenu)
                     }
 
                 }
@@ -5718,13 +5705,15 @@ private fun LiveSelectionRow(
 }
 
 @Composable
-private fun InGameAchievementsTab() {
+private fun InGameAchievementsTab(menuVisible: Boolean) {
     val context = LocalContext.current
     val repository = remember(context) { RetroAchievementsRepository.get(context) }
     var state by remember { mutableStateOf(repository.state()) }
     var items by remember { mutableStateOf(repository.achievements()) }
 
-    LaunchedEffect(Unit) {
+    // The menu tree stays composed while the game runs; building the list takes the frame thread's lock.
+    LaunchedEffect(menuVisible) {
+        if (!menuVisible) return@LaunchedEffect
         repository.ensureInitialized()
         while (true) {
             val newState = withContext(Dispatchers.IO) { repository.state() }

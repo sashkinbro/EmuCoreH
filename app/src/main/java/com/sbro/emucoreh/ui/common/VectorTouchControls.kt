@@ -1033,6 +1033,8 @@ fun VectorAnalogStick(
     var floatingCenter by remember { mutableStateOf<Offset?>(null) }
     val currentDeadZone by rememberUpdatedState(deadZone.coerceIn(0f, 0.5f))
     val currentFloating by rememberUpdatedState(floating)
+    val currentOnTouchStart by rememberUpdatedState(onTouchStart)
+    val currentOnValueChange by rememberUpdatedState(onValueChange)
     var lastSentX by remember { mutableIntStateOf(0) }
     var lastSentY by remember { mutableIntStateOf(0) }
     var activePointerId by remember { mutableStateOf<Long?>(null) }
@@ -1040,7 +1042,7 @@ fun VectorAnalogStick(
      * The ring is drawn a little inside the touch area: the whole panel still takes the touch, but
      * full tilt needs a shorter thumb movement. Touchpad-style panels keep full size.
      */
-    val stickVisualScale = if (surfaceOnly) 1f else STICK_VISUAL_SCALE
+    val stickVisualScale by rememberUpdatedState(if (surfaceOnly) 1f else STICK_VISUAL_SCALE)
     /** The thumb keeps its size; it already inherits stickVisualScale from the drawing. */
     val thumbScale = if (surfaceOnly) 1f else STICK_THUMB_SCALE / STICK_VISUAL_SCALE
 
@@ -1054,7 +1056,7 @@ fun VectorAnalogStick(
         if (quantizedX == lastSentX && quantizedY == lastSentY) return
         lastSentX = quantizedX
         lastSentY = quantizedY
-        onValueChange?.invoke(quantizedX / 255f, quantizedY / 255f)
+        currentOnValueChange?.invoke(quantizedX / 255f, quantizedY / 255f)
     }
 
     fun updateStickFromPosition(position: Offset) {
@@ -1102,7 +1104,7 @@ fun VectorAnalogStick(
                             if (down != null) {
                                 pointerId = down.id.value
                                 activePointerId = pointerId
-                                onTouchStart?.invoke()
+                                currentOnTouchStart?.invoke()
                                 if (currentFloating) floatingCenter = down.position
                                 updateStickFromPosition(down.position)
                                 down.consume()
@@ -1317,6 +1319,7 @@ fun VectorAnalogStick(
                 Box(
                     modifier = Modifier
                         .size(guideSize * 0.14f)
+                        .offset { IntOffset(displayedThumbOffset.x.roundToInt(), displayedThumbOffset.y.roundToInt()) }
                         .clip(
                             when (visualStyle) {
                                 TouchControlVisualStyle.MODERN -> neonShape(5.dp)
@@ -1324,8 +1327,6 @@ fun VectorAnalogStick(
                             }
                         )
                         .background(guideColor.copy(alpha = 0.78f))
-                        .offset { IntOffset(displayedThumbOffset.x.roundToInt(), displayedThumbOffset.y.roundToInt()) }
-                        .graphicsLayer { scaleX = thumbScale; scaleY = thumbScale }
                 )
             } else if (analogSkinBase != null || analogSkinStick != null) {
                 val skinStickShown = if (isActivelyPressed) {

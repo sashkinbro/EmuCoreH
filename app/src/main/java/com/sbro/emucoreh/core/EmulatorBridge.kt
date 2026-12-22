@@ -34,6 +34,7 @@ import java.lang.ref.WeakReference
 import java.util.Locale
 import kotlin.coroutines.resume
 import kotlin.time.Duration.Companion.milliseconds
+import java.util.concurrent.ConcurrentHashMap
 
 object EmulatorBridge {
     private const val TAG = "EmulatorBridge"
@@ -96,7 +97,7 @@ object EmulatorBridge {
     private var shutdownRequested: Boolean = false
 
     private var contextRef: WeakReference<Context>? = null
-    private val settingsCache = HashMap<String, String>()
+    private val settingsCache = ConcurrentHashMap<String, String>()
     private var audioVolumeSetting: Int = AudioDefaults.VOLUME_DEFAULT
     private var audioMutedSetting: Boolean = false
 
@@ -579,14 +580,10 @@ object EmulatorBridge {
         return isVmActive || (isNativeLoaded && NativeApp.hasOwnedVm())
     }
 
-    fun getPadRumble(port: Int): FloatArray? {
-        if (!isNativeLoaded) return null
-        return try {
-            NativeApp.getPadRumble(port)
-        } catch (_: Exception) {
-            null
-        }
-    }
+    fun supportsPadRumble(): Boolean = CoreRuntime.platform.coreId == 0
+
+    /** Strong motor in bits 8-15 and weak motor in bits 0-7; 0 while silent. */
+    fun getPadRumble(port: Int): Int = if (isNativeLoaded) NativeApp.getPadRumble(port) else 0
 
     fun getGameTitle(path: String): String = getGameMetadata(path).title
 
