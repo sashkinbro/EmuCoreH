@@ -544,7 +544,6 @@ fun EmulationScreen(
     val touchPadIndex = GamepadManager.resolveTouchPadIndex()
     val overlayPadIndex = touchPadIndex ?: 0
     val currentOverlayPadIndex by rememberUpdatedState(overlayPadIndex)
-    val currentActivePlayTimeMs by rememberUpdatedState(uiState.activePlayTimeMs)
     var hostResumed by remember(lifecycleOwner) {
         mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
     }
@@ -874,7 +873,7 @@ fun EmulationScreen(
         gameMenuExitState.begin(uiState)
         exitDispatched = true
         showExitDialog = false
-        val completedActivePlayTimeMs = currentActivePlayTimeMs
+        val completedActivePlayTimeMs = viewModel.activePlayTimeMs.value
         viewModel.stopEmulation(onExit = {
             completeEmulationExit(
                 activePlayTimeMs = completedActivePlayTimeMs,
@@ -1310,16 +1309,20 @@ fun EmulationScreen(
         SecondDisplayHost(
             session = secondDisplaySession,
             active = uiState.isRunning,
-            game = CompanionGame(
-                title = uiState.currentGameTitle.ifBlank { uiState.currentGameSubtitle },
-                artwork = uiState.currentGameCoverPath,
-                paused = uiState.isPaused,
-                timePlayed = stringResource(R.string.emulation_play_time_badge, formatPlayTime(uiState.activePlayTimeMs)),
-                // The figure is formatted for the device locale, so "59,9" is as common as "59.9".
-                fps = uiState.fps.takeIf { it.replace(',', '.').toFloatOrNull()?.let { value -> value > 0f } == true },
-                speedPercent = uiState.speedPercent.toInt(),
-                slot = uiState.currentSlot
-            ),
+            game = {
+                val playTimeMs by viewModel.activePlayTimeMs.collectAsState()
+                val performance by viewModel.performance.collectAsState()
+                CompanionGame(
+                    title = uiState.currentGameTitle.ifBlank { uiState.currentGameSubtitle },
+                    artwork = uiState.currentGameCoverPath,
+                    paused = uiState.isPaused,
+                    timePlayed = stringResource(R.string.emulation_play_time_badge, formatPlayTime(playTimeMs)),
+                    // The figure is formatted for the device locale, so "59,9" is as common as "59.9".
+                    fps = performance.fps.takeIf { it.replace(',', '.').toFloatOrNull()?.let { value -> value > 0f } == true },
+                    speedPercent = performance.speedPercent.toInt(),
+                    slot = uiState.currentSlot
+                )
+            },
             actions = CompanionActions(
                 pause = togglePauseClick,
                 openMenu = toggleMenuClick,
@@ -1365,7 +1368,7 @@ fun EmulationScreen(
                         padIndex = currentOverlayPadIndex,
                         uiState = uiState,
                         scaleFactor = uiState.overlayScale / 100f,
-                        alpha = 1f,
+                        alpha = { 1f },
                         onToggleLeftInputMode = viewModel::toggleLeftInputMode,
                         onPadInput = viewModel::onPadInput,
                         gunPorts = gunPorts,
@@ -1726,14 +1729,14 @@ fun EmulationScreen(
             }
         }
 
-        val showPerformanceHud = uiState.showFps &&
-            !uiState.showMenu &&
-            !showControlsEditor &&
-            (uiState.fpsOverlayMode == FPS_OVERLAY_MODE_SIMPLE || uiState.performanceOverlayText.isNotBlank())
-        AnimatedVisibility(
-            visible = showPerformanceHud,
-            enter = fadeIn(tween(160)),
-            exit = fadeOut(tween(160)),
+        PerformanceHud(
+            performance = viewModel.performance,
+            visible = uiState.showFps && !uiState.showMenu && !showControlsEditor,
+            simple = uiState.fpsOverlayMode == FPS_OVERLAY_MODE_SIMPLE,
+            headerLine = uiState.performanceOverlayHeader,
+            isRightCorner = uiState.fpsOverlayCorner.isRightOverlayCorner(),
+            fontScale = uiState.fpsOverlayScale / 100f,
+            metricsMask = performanceOverlayMetricsForCore(uiState.fpsOverlayMetrics, platform.coreId),
             modifier = Modifier
                 .align(uiState.fpsOverlayCorner.toOverlayAlignment())
                 .padding(
@@ -1743,23 +1746,7 @@ fun EmulationScreen(
                     bottom = if (uiState.fpsOverlayCorner.isBottomOverlayCorner()) overlayBottomSafeInset + 12.dp else 0.dp
                 )
                 .zIndex(30f)
-        ) {
-            if (uiState.fpsOverlayMode == FPS_OVERLAY_MODE_SIMPLE) {
-                SimpleFpsCounter(
-                    fps = uiState.fps,
-                    fontScale = uiState.fpsOverlayScale / 100f
-                )
-            } else {
-                SystemPerformanceHud(
-                    speedPercent = uiState.speedPercent,
-                    text = uiState.performanceOverlayText,
-                    fixedHeaderLine = uiState.performanceOverlayHeader,
-                    isRightCorner = uiState.fpsOverlayCorner.isRightOverlayCorner(),
-                    fontScale = uiState.fpsOverlayScale / 100f,
-                    metricsMask = performanceOverlayMetricsForCore(uiState.fpsOverlayMetrics, platform.coreId)
-                )
-            }
-        }
+        )
 
         AnimatedVisibility(
             visible = uiState.transportMode != EmulationTransportMode.None &&
@@ -1911,7 +1898,7 @@ fun EmulationScreen(
                     skin = gameMenuHandleSkin
                 ),
                 position = gameMenuHandlePosition,
-                dimFactor = if (shouldShowOverlay) dimFactor else 1f,
+                dimFactor = { if (shouldShowOverlay) dimFactor else 1f },
                 contentDescription = stringResource(R.string.game_menu_edge_handle_open),
                 onInteraction = ::onOverlayTouch,
                 onPositionCommit = { fraction -> scope.launch { controlPreferences.setGameMenuHandlePosition(fraction) } },
@@ -1931,10 +1918,13 @@ fun EmulationScreen(
             )
         }
 
-        // On-screen controls
+        // On-screen controls. The skin is kept while the menu is open: its pictures take a moment to read.
+        val appliedControlSkin = if (shouldShowOverlay) com.sbro.emucoreh.ui.common.rememberAppliedControlSkin() else null
         if (shouldShowOverlay && !uiState.showMenu && !showControlsEditor) {
             val scaleFactor = uiState.overlayScale / 100f
-            val alpha = uiState.overlayOpacity / 100f * dimFactor
+            // Read while drawing, so dimming does not compose the screen on every frame.
+            val overlayOpacity = uiState.overlayOpacity / 100f
+            val alpha = { overlayOpacity * dimFactor }
             // Observes touches on the overlay without consuming them, to wake it from idle dimming.
             val overlayActivity = Modifier.pointerInput(autoDimSeconds) {
                 if (autoDimSeconds <= 0) return@pointerInput
@@ -1951,7 +1941,7 @@ fun EmulationScreen(
             // stay aligned in Arabic, Persian, and every other RTL language.
             CompositionLocalProvider(
                 LocalLayoutDirection provides LayoutDirection.Ltr,
-                com.sbro.emucoreh.ui.common.LocalControlSkin provides com.sbro.emucoreh.ui.common.rememberAppliedControlSkin(),
+                com.sbro.emucoreh.ui.common.LocalControlSkin provides appliedControlSkin,
                 LocalTouchStickFeel provides touchStickFeel
             ) {
                 if (uiState.localMultiplayerMode == AppPreferences.LOCAL_MULTIPLAYER_OFF) {
@@ -2136,6 +2126,7 @@ fun EmulationScreen(
                 )
 
                 EmulationSidebarMenu(
+                    activePlayTimeMs = viewModel.activePlayTimeMs,
                     secondDisplaySession = secondDisplaySession,
                     uiState = menuUiState,
                     gamepadConnected = gamepadConnected,
@@ -2612,7 +2603,7 @@ private fun LocalMultiplayerTouchControls(
     mode: Int,
     uiState: EmulationUiState,
     scaleFactor: Float,
-    alpha: Float,
+    alpha: () -> Float,
     onToggleLeftInputMode: () -> Unit,
     onPadInput: (Int, Int, Int, Boolean) -> Unit,
     gunPorts: Set<Int>,
@@ -2700,7 +2691,7 @@ private fun LocalMultiplayerTouchZone(
     padIndex: Int,
     uiState: EmulationUiState,
     scaleFactor: Float,
-    alpha: Float,
+    alpha: () -> Float,
     onToggleLeftInputMode: () -> Unit,
     onPadInput: (Int, Int, Int, Boolean) -> Unit,
     gunPorts: Set<Int>,
@@ -3579,6 +3570,7 @@ private fun formatPlayTime(milliseconds: Long): String {
 
 @Composable
 private fun EmulationSidebarMenu(
+    activePlayTimeMs: kotlinx.coroutines.flow.StateFlow<Long>,
     secondDisplaySession: SecondaryDisplaySession,
     uiState: EmulationUiState,
     gamepadConnected: Boolean,
@@ -3822,10 +3814,11 @@ private fun EmulationSidebarMenu(
                                     color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.42f),
                                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.18f))
                                 ) {
+                                    val playTimeMs by activePlayTimeMs.collectAsState()
                                     Text(
                                         text = stringResource(
                                             R.string.emulation_play_time_badge,
-                                            formatPlayTime(uiState.activePlayTimeMs)
+                                            formatPlayTime(playTimeMs)
                                         ),
                                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                                         color = MaterialTheme.colorScheme.primary,
@@ -7003,17 +6996,51 @@ private fun CompactIconActionButton(
     }
 }
 
+/** The speed readout. It follows its own flow, so new figures compose only this. */
+@Composable
+private fun PerformanceHud(
+    performance: kotlinx.coroutines.flow.StateFlow<EmulationPerformance>,
+    visible: Boolean,
+    simple: Boolean,
+    headerLine: String,
+    isRightCorner: Boolean,
+    fontScale: Float,
+    metricsMask: Int,
+    modifier: Modifier = Modifier
+) {
+    val current by performance.collectAsState()
+    AnimatedVisibility(
+        visible = visible && (simple || current.overlayText.isNotBlank()),
+        enter = fadeIn(tween(160)),
+        exit = fadeOut(tween(160)),
+        modifier = modifier
+    ) {
+        if (simple) {
+            SimpleFpsCounter(fps = current.fps, fontScale = fontScale)
+        } else {
+            SystemPerformanceHud(
+                speedPercent = current.speedPercent,
+                text = current.overlayText,
+                fixedHeaderLine = headerLine,
+                isRightCorner = isRightCorner,
+                fontScale = fontScale,
+                metricsMask = metricsMask
+            )
+        }
+    }
+}
+
 /**
  * Opacity of the touch controls, applied to each thing they draw. With the default strategy every
  * redraw goes through a buffer of the whole screen's size, next to the game's own rendering.
  */
 @Composable
-private fun Modifier.overlayAlpha(alpha: Float, style: TouchControlVisualStyle): Modifier {
+private fun Modifier.overlayAlpha(alpha: () -> Float, style: TouchControlVisualStyle): Modifier {
     // Filled styles and skins draw letters over a body: faded one by one, the letters turn pale.
     val eachAlone = style == TouchControlVisualStyle.CLASSIC &&
         com.sbro.emucoreh.ui.common.LocalControlSkin.current == null
     return graphicsLayer {
-        this.alpha = alpha
+        this.alpha = alpha()
         compositingStrategy = if (eachAlone) CompositingStrategy.ModulateAlpha else CompositingStrategy.Auto
     }
 }

@@ -109,7 +109,7 @@ internal fun gameMenuHandlePositionAfterDrag(
 internal fun GameMenuEdgeHandleHost(
     look: GameMenuHandleLook,
     position: Float,
-    dimFactor: Float,
+    dimFactor: () -> Float,
     contentDescription: String,
     onInteraction: () -> Unit,
     onPositionCommit: (Float) -> Unit,
@@ -188,7 +188,7 @@ private fun handleTouchHeight(look: GameMenuHandleLook) = (112f * look.scale).co
 @Composable
 internal fun GameMenuEdgeHandle(
     look: GameMenuHandleLook,
-    dimFactor: Float,
+    dimFactor: () -> Float,
     contentDescription: String,
     onInteraction: () -> Unit,
     onOpen: () -> Unit,
@@ -282,7 +282,8 @@ internal fun GameMenuEdgeHandle(
             pressed = held,
             modifier = Modifier.graphicsLayer {
                 translationX = shown * inwardSign
-                alpha = (dimFactor + (1f - dimFactor) * progress).coerceIn(0f, 1f)
+                val dim = dimFactor()
+                alpha = (dim + (1f - dim) * progress).coerceIn(0f, 1f)
             }
         )
     }

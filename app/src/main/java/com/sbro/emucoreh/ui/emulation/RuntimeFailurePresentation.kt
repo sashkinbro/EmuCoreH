@@ -16,7 +16,15 @@ internal fun EmulationUiState.withRuntimeFailure(failure: RuntimeFailure?): Emul
         isActionInProgress = false,
         actionLabel = null,
         statusMessage = null,
-        toastMessage = null,
-        fps = "0",
-        performanceOverlayText = ""
+        toastMessage = null
     )
+
+/** What the core reports about its speed, a few times a second. */
+data class EmulationPerformance(
+    val fps: String = "0",
+    val overlayText: String = "",
+    val speedPercent: Float = 100f
+)
+
+internal fun EmulationPerformance.withRuntimeFailure(failure: RuntimeFailure?): EmulationPerformance =
+    if (failure == null) this else copy(fps = "0", overlayText = "")

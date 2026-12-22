@@ -249,11 +249,8 @@ data class EmulationUiState(
     val pressureModifierAmount: Int = AppPreferences.DEFAULT_PRESSURE_MODIFIER_AMOUNT,
     val stickSurfaceMode: Boolean = false,
     val controlLayouts: Map<String, OverlayControlLayout> = AppPreferences.defaultOverlayControlLayouts(),
-    val fps: String = "0.0",
     val fpsOverlayMode: Int = FPS_OVERLAY_MODE_DETAILED,
-    val performanceOverlayText: String = "",
     val performanceOverlayHeader: String = "",
-    val speedPercent: Float = 100f,
     val toastMessage: String? = null,
     val statusMessage: String? = null,
     val currentSlot: Int = 1,
@@ -287,7 +284,6 @@ data class EmulationUiState(
     val currentSlotPreviewVersion: Long = 0L,
     val autoSavePreviewVersion: Long = 0L,
     val isAutoSaveInProgress: Boolean = false,
-    val activePlayTimeMs: Long = 0L,
     val showDebugOptions: Boolean = false,
     val isJitProfilerActive: Boolean = false,
     val isHangTraceActive: Boolean = false,
@@ -440,6 +436,14 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
         state, failure -> state.withRuntimeFailure(failure)
     }.stateIn(viewModelScope, SharingStarted.Eagerly,
         _uiState.value.withRuntimeFailure(EmulatorBridge.runtimeFailure.value))
+    // Both change by themselves while the game runs. Kept out of the state, so that the whole
+    // game screen and its menu are not composed again every second for them.
+    private val _activePlayTimeMs = MutableStateFlow(0L)
+    val activePlayTimeMs: StateFlow<Long> = _activePlayTimeMs
+    private val _performance = MutableStateFlow(EmulationPerformance())
+    val performance: StateFlow<EmulationPerformance> = combine(_performance, EmulatorBridge.runtimeFailure) {
+        performance, failure -> performance.withRuntimeFailure(failure)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, EmulationPerformance())
     private val lifecycleMutex = Mutex()
     @Volatile private var hostForeground = true
     private var pausedForBackground = false
@@ -536,7 +540,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
         val updated = applyInterfaceSettings(_uiState.value)
         _uiState.value = updated
         if (!autoSaveWasEnabled && updated.autoSaveEnabled) {
-            lastAutoSavePlayTimeMs = updated.activePlayTimeMs
+            lastAutoSavePlayTimeMs = _activePlayTimeMs.value
         }
         syncNativePerformanceOverlayState(updated)
     }
@@ -1006,8 +1010,8 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
             return
         }
 
-        val nextPlayTimeMs = state.activePlayTimeMs + 1_000L
-        _uiState.value = state.copy(activePlayTimeMs = nextPlayTimeMs)
+        val nextPlayTimeMs = _activePlayTimeMs.value + 1_000L
+        _activePlayTimeMs.value = nextPlayTimeMs
         if (playTimeSessionPending) {
             playTimeSessionPending = false
             currentGamePath?.takeIf { it.isNotBlank() }?.let { sessionPath ->
@@ -1196,9 +1200,9 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
             replacePerformanceCpuName(parts[2], performanceCpuName),
             performanceGpuName
         )
-        _uiState.value = state.copy(
-            performanceOverlayText = overlayText,
+        _performance.value = EmulationPerformance(
             fps = "%.1f".format(fps),
+            overlayText = overlayText,
             speedPercent = speedPercent
         )
     }
@@ -1263,11 +1267,11 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
         shouldCountCurrentProfileSession = false
         shouldTrackCurrentProfilePlayTime = false
         playTimeSessionPending = false
-        playTimeSessionTracker.finish(_uiState.value.activePlayTimeMs)
+        playTimeSessionTracker.finish(_activePlayTimeMs.value)
+        _activePlayTimeMs.value = 0L
         currentGameIsArcade = false
         _uiState.value = _uiState.value
             .copy(
-                activePlayTimeMs = 0L,
                 currentSlotLastModified = 0L,
                 currentSlotPreviewPath = null,
                 autoSaveLastModified = 0L,
@@ -4409,7 +4413,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
     fun onHostBackgrounded() {
         hostForeground = false
         // Process death in the background must not lose the minute since the last heartbeat.
-        playTimeSessionTracker.flush(_uiState.value.activePlayTimeMs)
+        playTimeSessionTracker.flush(_activePlayTimeMs.value)
         com.sbro.emucoreh.core.CoreRuntime.setHostForeground(false)
         viewModelScope.launch(Dispatchers.IO) {
             lifecycleMutex.withLock {
@@ -4465,7 +4469,8 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
             isShuttingDown = true
             pausedForBackground = false
             playTimeSessionPending = false
-            playTimeSessionTracker.finish(analyticsState.activePlayTimeMs)
+            val completedPlayTimeMs = _activePlayTimeMs.value
+            playTimeSessionTracker.finish(completedPlayTimeMs)
             try {
                 try {
                     EmulatorBridge.resetKeyStatus()
@@ -4500,19 +4505,17 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
                     showMenu = false,
                     isActionInProgress = false,
                     actionLabel = null,
-                    fps = "0",
-                    performanceOverlayText = "",
-                    speedPercent = 100f,
                     isJitProfilerActive = false,
                     isHangTraceActive = false,
                     statusMessage = null
                 ) }
+                _performance.value = EmulationPerformance()
                 syncNativePerformanceOverlayState(_uiState.value)
                 clearCrashContext()
                 RetroAchievementsRepository.get(getApplication()).onGameStopped()
                 if (completedRunningSession) {
                     AppAnalytics.logEmulationEnded(
-                        activePlayTimeMs = analyticsState.activePlayTimeMs,
+                        activePlayTimeMs = completedPlayTimeMs,
                         renderer = analyticsState.renderer
                     )
                 }
@@ -4596,7 +4599,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     override fun onCleared() {
-        playTimeSessionTracker.finish(_uiState.value.activePlayTimeMs)
+        playTimeSessionTracker.finish(_activePlayTimeMs.value)
         DiscordIntegration.clearGame()
         com.sbro.emucoreh.data.InputRemapRepository.deactivate()
         NativeApp.setFastForwardLatched(false)

@@ -415,7 +415,8 @@ internal data class CompanionActions(
 internal fun SecondDisplayHost(
     session: SecondaryDisplaySession,
     active: Boolean,
-    game: CompanionGame,
+    /** Asked for only while the second display shows it. */
+    game: @Composable () -> CompanionGame,
     actions: CompanionActions,
     onPerformanceRequested: (Boolean) -> Unit = {},
     input: CompanionInput? = null,
@@ -469,7 +470,7 @@ internal fun SecondDisplayHost(
         currentSettings?.let { config ->
             MaterialTheme(colorScheme = colors, typography = typography, shapes = shapes) {
                 CompanionScreen(
-                    game = game,
+                    game = game(),
                     actions = actions,
                     settings = config,
                     input = input,
