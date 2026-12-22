@@ -34,6 +34,9 @@ Local modifications:
 - disc_probe.c: independent raw-disc/CHD header probes including Android FDs;
   no emulator initialization for disc identification.
 
+Removed because this port is Android-only: the LZMA SDK Visual Studio project and
+the UWP, physical CD-ROM drive, Apple and MSVC parts of libretro-common.
+
 Runtime libraries: log, android, libc, libm, libdl; NDK libc++ static.
 Keep the full corresponding source, license notices and build scripts
 available with distribution. No BIOS or game software is supplied.
