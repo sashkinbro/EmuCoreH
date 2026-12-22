@@ -3109,8 +3109,6 @@ enum
 
  COMMAND_SET_LEM,
 
- COMMAND_SET_BUSYWAIT,
-
  COMMAND_RESET,
  COMMAND_EXIT
 };
@@ -3126,14 +3124,45 @@ static std::array<WQ_Entry, 0x80000> WQ;
 static size_t WQ_ReadPos, WQ_WritePos;
 static std::atomic_int_least32_t WQ_InCount;
 static std::atomic_int_least32_t DrawCounter;
-static bool DoBusyWait;
 ssem_t* WakeupSem;
 static bool DoWakeupIfNecessary;
+
+// The emulation thread sleeps on IdleSem until the render thread has emptied one of the counters.
+enum { WAIT_NONE = 0, WAIT_LINES, WAIT_ALL };
+static std::atomic_int IdleWait;
+static ssem_t* IdleSem;
+
+static INLINE void NotifyIdle(int what)
+{
+ int expected = what;
+ if(MDFN_UNLIKELY(IdleWait.load(std::memory_order_seq_cst) == what) && IdleWait.compare_exchange_strong(expected, WAIT_NONE))
+  ssem_signal(IdleSem);
+}
+
+static void WaitIdle(int what, std::atomic_int_least32_t& counter)
+{
+ while(MDFN_UNLIKELY(counter.load(std::memory_order_acquire) != 0))
+ {
+  IdleWait.store(what, std::memory_order_seq_cst);
+  if(counter.load(std::memory_order_seq_cst) == 0)
+  {
+   // Finished in between: either take the request back or consume the signal it caused.
+   if(IdleWait.exchange(WAIT_NONE) == WAIT_NONE)
+    ssem_wait(IdleSem);
+   break;
+  }
+  ssem_signal(WakeupSem);
+  ssem_wait(IdleSem);
+ }
+}
 
 static INLINE void WWQ(uint16 command, uint32 arg32 = 0, uint16 arg16 = 0)
 {
  while(MDFN_UNLIKELY(WQ_InCount.load(std::memory_order_acquire) == WQ.size()))
+ {
+  ssem_signal(WakeupSem);
   retro_sleep(1);
+ }
 
  WQ_Entry* wqe = &WQ[WQ_WritePos];
 
@@ -3142,7 +3171,9 @@ static INLINE void WWQ(uint16 command, uint32 arg32 = 0, uint16 arg16 = 0)
  wqe->Arg32 = arg32;
 
  WQ_WritePos = (WQ_WritePos + 1) % WQ.size();
- WQ_InCount.fetch_add(1, std::memory_order_release);
+ // Large uploads between the lines: do not let them pile up until the queue is full.
+ if(MDFN_UNLIKELY((WQ_InCount.fetch_add(1, std::memory_order_release) & 0x3FFF) == 0x3FFF))
+  ssem_signal(WakeupSem);
 }
 
 static void RThreadEntry(void* data)
@@ -3152,25 +3183,7 @@ static void RThreadEntry(void* data)
  while(MDFN_LIKELY(Running))
  {
   while(MDFN_UNLIKELY(WQ_InCount.load(std::memory_order_acquire) == 0))
-  {
-   if(!DoBusyWait)
-    ssem_wait(WakeupSem);
-   else
-   {
-#ifdef MDFN_SS_BUSYWAIT_PAUSE
-    asm volatile("pause\n\tpause\n\tpause\n\tpause\n\tpause\n\tpause\n\tpause\n\t");
-#else
-    for(int i = 1000; i; i--)
-    {
-     #ifdef _MSC_VER
-     __nop();
-     #else
-     asm volatile("nop\n\t");
-     #endif
-    }
-#endif
-   }
-  }
+   ssem_wait(WakeupSem);
   //
   //
   //
@@ -3190,7 +3203,8 @@ static void RThreadEntry(void* data)
 	//for(unsigned i = 0; i < 2; i++)
 	DrawLine((uint16)wqe->Arg32, wqe->Arg32 >> 16, wqe->Arg16);
 	//
-	DrawCounter.fetch_sub(1, std::memory_order_release);
+	if(DrawCounter.fetch_sub(1, std::memory_order_seq_cst) == 1)
+	 NotifyIdle(WAIT_LINES);
 	break;
 
    case COMMAND_RESET:
@@ -3201,10 +3215,6 @@ static void RThreadEntry(void* data)
 	UserLayerEnableMask = wqe->Arg32;
 	break;
 
-   case COMMAND_SET_BUSYWAIT:
-	DoBusyWait = wqe->Arg32;
-	break;
-
    case COMMAND_EXIT:
 	Running = false;
 	break;
@@ -3213,7 +3223,8 @@ static void RThreadEntry(void* data)
   //
   //
   WQ_ReadPos = (WQ_ReadPos + 1) % WQ.size();
-  WQ_InCount.fetch_sub(1, std::memory_order_release);
+  if(WQ_InCount.fetch_sub(1, std::memory_order_seq_cst) == 1)
+   NotifyIdle(WAIT_ALL);
  }
 }
 
@@ -3234,6 +3245,8 @@ void VDP2REND_Init(const bool IsPAL)
  WQ_WritePos = 0;
  WQ_InCount.store(0, std::memory_order_release); 
  DrawCounter.store(0, std::memory_order_release);
+ IdleWait.store(WAIT_NONE, std::memory_order_release);
+ IdleSem = ssem_new(0);
  WakeupSem = ssem_new(0);
  RThread = sthread_create(RThreadEntry, NULL);
 }
@@ -3297,16 +3310,18 @@ void VDP2REND_SetGetVideoParams(MDFNGI* gi, const bool caspect, const int sls, c
 
 void VDP2REND_Kill(void)
 {
- if(WakeupSem != NULL)
- {
-  WWQ(COMMAND_SET_BUSYWAIT, true);
-  ssem_signal(WakeupSem);
- }
-
  if(RThread != NULL)
  {
   WWQ(COMMAND_EXIT);
+  ssem_signal(WakeupSem);
   sthread_join(RThread);
+  RThread = NULL;
+ }
+
+ if(IdleSem != NULL)
+ {
+  ssem_free(IdleSem);
+  IdleSem = NULL;
  }
 
  if(WakeupSem != NULL)
@@ -3340,13 +3355,7 @@ void VDP2REND_StartFrame(EmulateSpecStruct* espec_arg, const bool clock28m, cons
 
 void VDP2REND_EndFrame(void)
 {
- while(MDFN_UNLIKELY(DrawCounter.load(std::memory_order_acquire) != 0))
- {
-   ssem_signal(WakeupSem);
-   retro_sleep(1);
- }
-
- WWQ(COMMAND_SET_BUSYWAIT, false);
+ WaitIdle(WAIT_LINES, DrawCounter);
 
  if(NextOutLine < VisibleLines)
  {
@@ -3389,12 +3398,14 @@ void VDP2REND_DrawLine(const int vdp2_line, const uint32 crt_line, const bool fi
   WWQ(COMMAND_DRAW_LINE, ((uint16)vdp2_line << 16) | out_line, field);
   //
   //
-  if(crt_line == bwthresh)
+  // Near the end of the picture hand the lines over in small groups, so that they are done
+  // before EndFrame needs them.
+  if(crt_line >= bwthresh)
   {
-   WWQ(COMMAND_SET_BUSYWAIT, true);
-   ssem_signal(WakeupSem);
+   if(!((crt_line - bwthresh) & 7) || crt_line == VisibleLines - 1)
+    ssem_signal(WakeupSem);
   }
-  else if(crt_line < bwthresh)
+  else
   {
    if(wdcq == 0)
     DoWakeupIfNecessary = true;
@@ -3437,11 +3448,7 @@ void VDP2REND_Write16_DB(uint32 A, uint16 DB)
 
 void VDP2REND_StateAction(StateMem* sm, const unsigned load, const bool data_only, uint16 (&rr)[0x100], uint16 (&cr)[2048], uint16 (&vr)[262144])
 {
- while(MDFN_UNLIKELY(WQ_InCount.load(std::memory_order_acquire) != 0))
- {
-  ssem_signal(WakeupSem);
-  retro_sleep(1);
- }
+ WaitIdle(WAIT_ALL, WQ_InCount);
  //
  //
  //

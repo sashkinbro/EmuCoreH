@@ -21,6 +21,7 @@
 
 #include "../git.h"
 #include "../general.h"
+#include "../error.h"
 #include "../mednafen-endian.h"
 
 #include "CDAccess_CHD.h"
@@ -51,9 +52,26 @@ static const int32_t DI_Size_Table[8] =
   2352  // CD-I RAW
 };
 
-CDAccess_CHD::CDAccess_CHD(const std::string &path, bool image_memcache) : NumTracks(0), total_sectors(0)
+CDAccess_CHD::CDAccess_CHD(const std::string &path, bool image_memcache) : NumTracks(0), total_sectors(0), chd(NULL), hunkmem(NULL), oldhunk(-1)
 {
-  Load(path, image_memcache);
+  if (!Load(path, image_memcache))
+  {
+    // The destructor does not run after a throw; disc.cpp turns this into a failed load.
+    Cleanup();
+    throw MDFN_Error(0, "Could not open CHD image \"%s\"", path.c_str());
+  }
+}
+
+void CDAccess_CHD::Cleanup(void)
+{
+  if (chd != NULL)
+    chd_close(chd);
+
+  if (hunkmem)
+    free(hunkmem);
+
+  chd = NULL;
+  hunkmem = NULL;
 }
 
 bool CDAccess_CHD::Load(const std::string &path, bool image_memcache)
@@ -211,11 +229,7 @@ bool CDAccess_CHD::Load(const std::string &path, bool image_memcache)
 
 CDAccess_CHD::~CDAccess_CHD()
 {
-  if (chd != NULL)
-    chd_close(chd);
-
-  if (hunkmem)
-    free(hunkmem);
+  Cleanup();
 }
 
 bool CDAccess_CHD::Read_Raw_Sector(uint8_t *buf, int32_t lba)

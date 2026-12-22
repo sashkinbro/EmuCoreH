@@ -2102,7 +2102,15 @@ static bool MDFNI_LoadGame( const char *name )
 
             }; // discs okay?
 
-         }; // load content
+         }
+         else
+         {
+            // Not the BIOS screen with an empty drive: the player asked for a game.
+            SetBootError("Failed to open the Saturn disc image. The file is damaged or not supported.");
+            disc_cleanup();
+            MDFNGameInfo = NULL;
+            return false;
+         }
 
       }; // supported extension?
 
@@ -2390,9 +2398,9 @@ void retro_get_system_av_info(struct retro_system_av_info *info)
    info->geometry.aspect_ratio = MEDNAFEN_CORE_GEOMETRY_ASPECT_RATIO;
 
    if (retro_get_region() == RETRO_REGION_PAL)
-      info->timing.fps            = 49.96;
+      info->timing.fps            = 49.92012779552716; // master clock / (divider * line clocks * 313 lines)
    else
-      info->timing.fps            = 59.88;
+      info->timing.fps            = 59.82650314089141; // the same with 263 lines
 }
 
 void retro_deinit(void)

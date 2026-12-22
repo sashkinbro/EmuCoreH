@@ -686,7 +686,7 @@ bool disc_load_content( MDFNGI* game_interface, const char* content_name, uint8*
 						g_current_disc = (int)g_initial_disc;
 		}
 	}
-	catch( std::exception &e )
+	catch( ... ) // MDFN_Error is not a std::exception
 	{
 		log_cb(RETRO_LOG_ERROR, "Loading Failed.\n");
 		return false;
