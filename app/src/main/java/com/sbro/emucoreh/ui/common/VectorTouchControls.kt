@@ -625,8 +625,12 @@ fun VectorOverlayButton(
             }
             Text(
                 text = labelOverride,
-                color = if (visualStyle == TouchControlVisualStyle.CLASSIC) Color(0xFFEEEEEE)
-                    else MaterialTheme.colorScheme.onSurface,
+                color = when (visualStyle) {
+                    TouchControlVisualStyle.CLASSIC -> Color(0xFFEEEEEE)
+                    // Their bodies are dark in every theme, so the letters cannot follow a light one.
+                    TouchControlVisualStyle.LEGACY, TouchControlVisualStyle.ARCADE -> Color.White.copy(alpha = 0.94f)
+                    else -> MaterialTheme.colorScheme.onSurface
+                },
                 fontWeight = FontWeight.Bold,
                 fontSize = (height.value * if (labelOverride.length <= 2) 0.43f else 0.29f).sp,
                 textAlign = TextAlign.Center,
@@ -1014,7 +1018,7 @@ fun VectorAnalogStick(
     selected: Boolean = false,
     surfaceOnly: Boolean = false,
     visualX: Float = 0f,
-    visualY: Float = 0f,
+    visualY: () -> Float = { 0f },
     interactive: Boolean = true,
     visualStyle: TouchControlVisualStyle = TouchControlVisualStyle.CLASSIC,
     pressEffect: TouchControlPressEffect = TouchControlPressEffect.GROW,
@@ -1146,7 +1150,7 @@ fun VectorAnalogStick(
     val visualThumbOffset = if (visualMaxDistance > 0f) {
         Offset(
             x = visualX.coerceIn(-1f, 1f) * visualMaxDistance,
-            y = visualY.coerceIn(-1f, 1f) * visualMaxDistance
+            y = visualY().coerceIn(-1f, 1f) * visualMaxDistance
         )
     } else {
         Offset.Zero

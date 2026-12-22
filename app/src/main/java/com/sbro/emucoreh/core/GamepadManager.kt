@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -418,7 +419,14 @@ object GamepadManager {
      */
     @Volatile
     var lightGunStickByPad: Map<Int, Pair<Float, Float>> = emptyMap()
-        private set
+        private set(value) {
+            field = value
+            _lightGunStickMoved.value = value.values.any { it.first != 0f || it.second != 0f }
+        }
+    private val _lightGunStickMoved = MutableStateFlow(false)
+
+    /** True while a stick or D-pad pushes a light gun's aim in some direction. */
+    val lightGunStickMoved: StateFlow<Boolean> = _lightGunStickMoved.asStateFlow()
 
     // Currently held D-pad directions per pad, so the D-pad can aim the light
     // gun on controllers without analog sticks.

@@ -1865,7 +1865,11 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_nativeSetOption(JNIEnv* env, jobjec
     retro_core_options_update_display_callback_t update_display = nullptr;
     {
         std::lock_guard<std::mutex> lock(g_frontend.mutex);
-        g_frontend.options[ToString(env, key)] = ToString(env, value);
+        auto [option, added] = g_frontend.options.try_emplace(ToString(env, key));
+        std::string new_value = ToString(env, value);
+        // Setting the same value again must not make the core read all of its options.
+        if (!added && option->second == new_value) return;
+        option->second = std::move(new_value);
         update_display = g_frontend.update_display_callback.callback;
     }
     g_frontend.options_dirty.store(true);

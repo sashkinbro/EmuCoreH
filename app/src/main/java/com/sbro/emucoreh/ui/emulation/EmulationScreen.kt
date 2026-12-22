@@ -135,6 +135,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -255,6 +256,9 @@ import coil3.compose.AsyncImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -762,9 +766,13 @@ fun EmulationScreen(
         if (!arcadeInputActive || !aimsWithStickVector || gunPorts.isEmpty()) {
             return@LaunchedEffect
         }
-        var lastFrame = 0L
-        while (isActive) {
-            withFrameNanos { now ->
+        // Frames are asked for only while something moves the aim; otherwise the UI can rest.
+        combine(
+            snapshotFlow { touchGunSticks.values.any { it != Offset.Zero } },
+            GamepadManager.lightGunStickMoved
+        ) { touch, pad -> touch || pad }.distinctUntilChanged().collectLatest { moving ->
+            var lastFrame = 0L
+            while (moving) withFrameNanos { now ->
                 val dt = if (lastFrame == 0L) 0f else
                     ((now - lastFrame) / 1_000_000_000f).coerceIn(0f, 0.05f)
                 lastFrame = now
@@ -1772,17 +1780,25 @@ fun EmulationScreen(
         val globalDimOpacity by controlPreferences.overlayDimOpacity.collectAsState(initial = AppPreferences.DEFAULT_OVERLAY_DIM_OPACITY)
         val autoDimSeconds = gameControlFeel?.autoDimSeconds ?: globalAutoDimSeconds
         val dimOpacity = gameControlFeel?.dimOpacity ?: globalDimOpacity
-        // Every pointer event on the overlay stamps this. It is read only inside the effect below (through a
-        // snapshot flow), never in composition: a keyed LaunchedEffect read it here and recomposed the whole
-        // game screen on every touch move while playing.
-        val lastOverlayTouchNanos = remember { mutableLongStateOf(0L) }
+        // Every pointer event on the overlay stamps this, so it is a plain field: no state, no composition,
+        // no coroutine per touch. One coroutine sleeps until the last touch is old enough.
+        val lastOverlayTouchNanos = remember { longArrayOf(0L) }
         var overlayIdle by remember { mutableStateOf(false) }
+        fun onOverlayTouch() {
+            lastOverlayTouchNanos[0] = System.nanoTime()
+            if (overlayIdle) overlayIdle = false
+        }
         LaunchedEffect(autoDimSeconds) {
-            snapshotFlow { lastOverlayTouchNanos.longValue }.collectLatest {
-                overlayIdle = false
-                if (autoDimSeconds > 0) {
-                    kotlinx.coroutines.delay(autoDimSeconds * 1000L)
+            overlayIdle = false
+            if (autoDimSeconds <= 0) return@LaunchedEffect
+            lastOverlayTouchNanos[0] = System.nanoTime()
+            while (true) {
+                val idleMillis = (System.nanoTime() - lastOverlayTouchNanos[0]) / 1_000_000
+                if (idleMillis < autoDimSeconds * 1000L) {
+                    delay(autoDimSeconds * 1000L - idleMillis)
+                } else {
                     overlayIdle = true
+                    snapshotFlow { overlayIdle }.first { !it }
                 }
             }
         }
@@ -1896,7 +1912,7 @@ fun EmulationScreen(
                 position = gameMenuHandlePosition,
                 dimFactor = if (shouldShowOverlay) dimFactor else 1f,
                 contentDescription = stringResource(R.string.game_menu_edge_handle_open),
-                onInteraction = { lastOverlayTouchNanos.longValue = System.nanoTime() },
+                onInteraction = ::onOverlayTouch,
                 onPositionCommit = { fraction -> scope.launch { controlPreferences.setGameMenuHandlePosition(fraction) } },
                 onOpen = { handleOpen(gameMenuHandlePullTarget(gameMenuHandleGestures)) },
                 onTap = { handleOpen(gameMenuHandleTapTarget(gameMenuHandleGestures)) },
@@ -1907,7 +1923,7 @@ fun EmulationScreen(
                         actions = quickDockActions,
                         onInteraction = {
                             quickDockTouchNanos = System.nanoTime()
-                            lastOverlayTouchNanos.longValue = System.nanoTime()
+                            onOverlayTouch()
                         }
                     )
                 }
@@ -1924,7 +1940,7 @@ fun EmulationScreen(
                 awaitPointerEventScope {
                     while (true) {
                         awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
-                        lastOverlayTouchNanos.longValue = System.nanoTime()
+                        onOverlayTouch()
                     }
                 }
             }
@@ -1944,7 +1960,7 @@ fun EmulationScreen(
                         .fillMaxSize()
                         .zIndex(20f)
                         .then(overlayActivity)
-                        .graphicsLayer(alpha = alpha),
+                        .overlayAlpha(alpha, uiState.touchControlVisualStyle),
                     scaleFactor = scaleFactor,
                     stickScaleFactor = uiState.stickScale / 100f,
                     leftStickSensitivity = uiState.leftStickSensitivity / 100f,
@@ -2692,7 +2708,7 @@ private fun LocalMultiplayerTouchZone(
             platform = platform,
             modifier = Modifier
                 .fillMaxSize()
-                .graphicsLayer(alpha = alpha),
+                .overlayAlpha(alpha, uiState.touchControlVisualStyle),
             scaleFactor = scaleFactor,
             stickScaleFactor = uiState.stickScale / 100f,
             leftStickSensitivity = uiState.leftStickSensitivity / 100f,
@@ -3028,10 +3044,11 @@ private fun OnScreenControls(
             return if (stickIsSurfaceOnly(stick)) stick.x - ((width - stick.size) / 2f) else stick.x
         }
 
-        val rightStickTriggerVisualY = (
+        // Read by the stick alone, so a trigger does not recompose all controls.
+        val rightStickTriggerVisualY = {
             (if (rightStickDownToL2 && touchL2Pressed) 1f else 0f) -
                 (if (rightStickUpToR2 && touchR2Pressed) 1f else 0f)
-            ).coerceIn(-1f, 1f)
+        }
 
         val allButtonSpecs = runtimeSpecs(
             layout.leftShoulders +
@@ -6979,5 +6996,20 @@ private fun CompactIconActionButton(
                 )
             }
         }
+    }
+}
+
+/**
+ * Opacity of the touch controls, applied to each thing they draw. With the default strategy every
+ * redraw goes through a buffer of the whole screen's size, next to the game's own rendering.
+ */
+@Composable
+private fun Modifier.overlayAlpha(alpha: Float, style: TouchControlVisualStyle): Modifier {
+    // Filled styles and skins draw letters over a body: faded one by one, the letters turn pale.
+    val eachAlone = style == TouchControlVisualStyle.CLASSIC &&
+        com.sbro.emucoreh.ui.common.LocalControlSkin.current == null
+    return graphicsLayer {
+        this.alpha = alpha
+        compositingStrategy = if (eachAlone) CompositingStrategy.ModulateAlpha else CompositingStrategy.Auto
     }
 }
