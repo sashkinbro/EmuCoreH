@@ -18,3 +18,12 @@ fun catalogPlatformName(platform: String?): String = when (platform?.trim()?.upp
     "MODEL_3", "MODEL3", "MODEL 3", "SEGA MODEL 3" -> "Sega Model 3"
     else -> platform.trim()
 }
+
+/** Catalogue platform of an arcade romset, from its BIOS set; null when the hardware is unknown. */
+internal fun arcadeBiosPlatform(bios: String?): String? = when (bios?.lowercase(Locale.ROOT)) {
+    "naomi", "airlbios", "f355bios", "f355dlx", "hod2bios", "naomi-jp-d", "naomi-ko-h" -> "Sega Naomi"
+    "naomi2" -> "Sega Naomi 2"
+    "awbios" -> "Sammy Atomiswave"
+    "segasp" -> "Sega System SP"
+    else -> null
+}

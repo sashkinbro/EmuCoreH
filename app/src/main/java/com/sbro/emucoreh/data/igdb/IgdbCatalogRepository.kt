@@ -183,6 +183,22 @@ class IgdbCatalogRepository(private val context: Context) {
         return null
     }
 
+    /**
+     * Counting needs one stable id even when the catalogue lists a title twice for a console (a port and
+     * a later remake, say). The lowest id is the original entry and does not move when the catalogue grows.
+     */
+    fun findFirstExactTitleId(title: String?, platform: String): Long? {
+        if (title.isNullOrBlank() || !ensureDatabaseReady()) return null
+        val catalogPlatform = catalogPlatformName(platform)
+        val name = if (catalogPlatform == "Saturn") SaturnTitleIdentity.normalize(title) else normalizeIdentityTitle(title)
+        if (name.isBlank()) return null
+        return getDatabase()?.rawQuery(
+            """SELECT MIN(g.igdb_id) FROM games g JOIN game_platforms p ON p.igdb_id=g.igdb_id
+                WHERE p.platform=? AND g.normalized_name=?""",
+            arrayOf(catalogPlatform, name)
+        )?.use { cursor -> if (cursor.moveToFirst() && !cursor.isNull(0)) cursor.getLong(0) else null }
+    }
+
     private fun findIdByDatabaseSerial(db: SQLiteDatabase, serials: List<String>, platform: String): Long? {
         if (serials.isEmpty()) return null
         return runCatching {

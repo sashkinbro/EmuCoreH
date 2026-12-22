@@ -35,6 +35,8 @@ core/build/
 /firebase.json
 /firestore.rules
 /firestore.indexes.json
+/functions/
+/firebase-tests/
 /.firebase/
 firebase-debug.log*
 firestore-debug.log*

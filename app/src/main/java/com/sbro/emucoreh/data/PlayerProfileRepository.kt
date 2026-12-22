@@ -25,6 +25,8 @@ import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.SetOptions
 import com.sbro.emucoreh.R
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -142,6 +144,8 @@ class PlayerProfileRepository(context: Context) {
     private val auth = FirebaseAuth.getInstance()
     private val firestore = FirebaseFirestore.getInstance()
     private val coverArtRepository = CoverArtRepository(appContext)
+    private val gameStatsRepository = GameStatsRepository(appContext)
+    private val gameStatIdentities = GameStatIdentityResolver(appContext)
 
     fun observeAuthState(): Flow<PlayerAccount?> = callbackFlow {
         val listener = FirebaseAuth.AuthStateListener { firebaseAuth ->
@@ -479,8 +483,18 @@ class PlayerProfileRepository(context: Context) {
         val activityRefs = activityGroups.mapValues { (day, _) ->
             userRef.collection(ACTIVITY_COLLECTION).document(day)
         }
+        // Community counters are additive: an unreadable catalogue must not block the profile write.
+        val statIdentities = withContext(Dispatchers.IO) {
+            validEntries.associate { (gameKey, entry) ->
+                gameKey to runCatching {
+                    gameStatIdentities.resolve(entry.serial, entry.title, entry.platform, entry.arcade, entry.gamePath)
+                }.getOrNull()
+            }
+        }
+        val pendingStats = ArrayList<GameStatsDelta>(validEntries.size)
 
         firestore.runTransaction { transaction ->
+            pendingStats.clear()
             val snapshot = transaction.get(userRef)
             val activitySnapshots = activityRefs.mapValues { (_, reference) -> transaction.get(reference) }
             val existingGames = snapshot.getGamesMap().toMutableMap()
@@ -500,9 +514,22 @@ class PlayerProfileRepository(context: Context) {
                     val shareableCover = buildShareableCoverPath(entry.coverArtPath, entry.serial, cleanTitle, entry.platform)
                         ?: existingCover
                     shareableCover?.let { put(GAME_COVER_ART_PATH, it.take(MAX_COVER_PATH_LENGTH)) }
+                    if (statIdentities[gameKey] != null || existingGame.booleanValue(GAME_COUNTED)) put(GAME_COUNTED, true)
                 }
                 existingGames[gameKey] = nextGame
                 changedGames[gameKey] = nextGame
+                statIdentities[gameKey]?.let { identity ->
+                    pendingStats += GameStatsDelta(
+                        key = identity.key,
+                        serial = identity.serial,
+                        title = identity.title.ifBlank { cleanTitle },
+                        platform = identity.platform,
+                        durationMs = entry.durationMs,
+                        sessions = entry.sessionCount,
+                        lastPlayedAtMs = entry.lastPlayedAtMs,
+                        firstPlay = !existingGame.booleanValue(GAME_COUNTED)
+                    )
+                }
             }
 
             val totalPlayTimeMs = (snapshot.getLong(FIELD_TOTAL_PLAY_TIME_MS) ?: 0L) + validEntries.sumOf { it.second.durationMs }
@@ -597,6 +624,11 @@ class PlayerProfileRepository(context: Context) {
                 )
             }
         }.await()
+        // Global game stats are additive and must never make play-time persistence fail.
+        if (pendingStats.isNotEmpty()) {
+            runCatching { gameStatsRepository.recordDeltas(pendingStats) }
+                .onFailure { error -> Log.w(TAG, "Global game stats sync failed", error) }
+        }
         // Achievement sync is additive and must never make play-time persistence fail.
         val _ = runCatching { EmuAchievementRepository(appContext).evaluateCurrentProfile() }
     }
@@ -1147,5 +1179,7 @@ class PlayerProfileRepository(context: Context) {
         private const val GAME_COVER_ART_PATH = "c"
         private const val GAME_ARCADE = "aw"
         private const val GAME_PLATFORM = "p"
+        /** This account is already included in the community player count of the game. */
+        private const val GAME_COUNTED = "gs"
     }
 }
