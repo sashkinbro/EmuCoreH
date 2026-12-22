@@ -818,12 +818,16 @@ bool setAVInfo(retro_system_av_info& avinfo)
 	return true;
 }
 
-bool retro_refresh_av_info(double fps)
+// Called by the emulation thread, which must not call the frontend.
+void retro_setfps(double fps)
 {
-	retro_system_av_info avinfo;
-
 	if (fps > 0 && fps < 100)
 		fps_spg = fps;
+}
+
+static bool retro_refresh_av_info()
+{
+	retro_system_av_info avinfo;
 
 	if (first_run)
 		return false;
@@ -859,7 +863,7 @@ void retro_resize_renderer(int w, int h, float aspectRatio)
 	else
 	{
 		// Check if timing change is needed instead
-		if (retro_refresh_av_info(0))
+		if (retro_refresh_av_info())
 			return;
 
 		retro_game_geometry geometry;
@@ -1416,6 +1420,8 @@ void retro_run()
 		setAVInfo(avinfo);
 		environ_cb(RETRO_ENVIRONMENT_SET_SYSTEM_AV_INFO, &avinfo);
 	}
+	// The game may have changed the video mode during this run.
+	retro_refresh_av_info();
 
 	video_cb(is_dupe ? 0 : RETRO_HW_FRAME_BUFFER_VALID, framebufferWidth, framebufferHeight, 0);
 
