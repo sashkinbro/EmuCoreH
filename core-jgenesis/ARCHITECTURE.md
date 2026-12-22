@@ -7,7 +7,7 @@ The crates can be broken up roughly into 6 categories:
 * CPU emulators: `z80-emu`, `m68000-emu`, `mos6502-emu`, `wdc65816-emu`, `spc700-emu`, `sh2-emu`
 * Config libraries: `smsgg-config`, `genesis-config`, `nes-config`, `snes-config`, `gb-config`
 * Emulation backend: `smsgg-core`, `genesis-core`, `segacd-core`, `s32x-core`, `nes-core`, `snes-core`, `snes-coprocessors`, `gb-core`, `ym-opll`
-* Emulation frontend: `jgenesis-renderer`, `jgenesis-native-driver`, `jgenesis-native-config`, `jgenesis-cli`, `jgenesis-gui`, `jgenesis-web`
+* Emulation frontend: `jgenesis-renderer`, `jgenesis-web`
 * CPU emulator test harnesses: `z80-test-runner`, `m68000-test-runner`, `mos6502-test-runner`, `wdc65816-test-runner`, `spc700-test-runner`
 
 Repo structure:
@@ -131,19 +131,7 @@ Emulation core for the Game Boy and Game Boy Color.
 
 ### `jgenesis-renderer`
 
-GPU-based implementation of the `Renderer` trait in `jgenesis-traits`, built on top of `wgpu`. Can be used with any window that implements the `raw-window-handle` traits. Exists in its own crate so that it can be used in both the native and web frontends.
-
-### `jgenesis-native-driver`
-
-Native emulation frontend that uses SDL3 for windowing, audio, and input.
-
-### `jgenesis-native-config`
-
-Contains the code representation of the configuration file used by the CLI and GUI.
-
-### `jgenesis-cli` / `jgenesis-gui`
-
-CLI and GUI that both invoke `jgenesis-native-driver` to run the emulator. `jgenesis-gui` is built using `egui` and `eframe`.
+GPU-based implementation of the `Renderer` trait in `jgenesis-traits`, built on top of `wgpu`. Can be used with any window that implements the `raw-window-handle` traits. Exists in its own crate so that it can be used in native and web frontends.
 
 ### `jgenesis-web`
 

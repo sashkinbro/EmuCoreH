@@ -2,7 +2,7 @@
 
 Cross-platform multi-console emulator supporting a number of 8-bit and 16-bit gaming consoles.
 
-Linux, Windows, and web (WASM) are officially supported. Other platforms may work but have not been tested.
+Upstream supports Linux, Windows and web (WASM). The desktop frontends are not part of this vendored copy.
 
 ## Features
 
@@ -32,24 +32,9 @@ Linux, Windows, and web (WASM) are officially supported. Other platforms may wor
 * Optional 2-4x GSU overclocking for SNES Super FX games
 * Can run the Titan Overdrive and Titan Overdrive 2 demos for the Mega Drive
 
-## System Requirements
+## Build
 
-* **CPU**: Published release builds require a 64-bit x86 CPU with SSE4.2 support (every x86 CPU made since ~2011 should have this)
-  * Builds from source have no particular CPU requirements
-* **GPU**: Must support Vulkan (cross-platform) or DirectX 12 (Windows 10+)
-* **RAM**: 300 MB free or so should be enough with default settings
-  * Some settings can significantly increase RAM usage, e.g. increasing rewind buffer length or loading CD-ROM images into RAM
-
-## Dev Builds
-
-The GitHub Actions workflow compiles release builds on every commit, which will stay available for 90 days afterwards:
-https://github.com/jsgroth/jgenesis/actions
-
-Note that these builds are not always well-tested and may have bugs.
-
-## Build & Run
-
-See [BUILD.md](BUILD.md)
+This vendored copy only builds the Android libretro library; see [README-ANDROID.md](README-ANDROID.md).
 
 ## License
 

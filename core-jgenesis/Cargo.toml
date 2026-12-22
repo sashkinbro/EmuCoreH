@@ -6,7 +6,7 @@ members = [
     "backend/*",
     "frontend/*",
 ]
-default-members = ["frontend/jgenesis-gui"]
+default-members = ["frontend/jgenesis-libretro"]
 resolver = "3"
 
 [workspace.package]
@@ -15,51 +15,35 @@ version = "0.14.1"
 [workspace.dependencies]
 # Third-party dependencies
 anyhow = "1"
-arboard = "3"
 base64 = "0.22"
 bincode = "2"
 bytemuck = { version = "1", features = ["derive"] }
 chd = "0.3"
 clap = { version = "4", features = ["derive"] }
 crc = "3"
-directories = "6"
-egui = "0.34"
-egui_extras = "0.34"
-egui-system-fonts = "0.34"
-egui-wgpu = "0.34"
-emath = "0.34"
 env_logger = "0.11"
 flate2 = "1"
 getrandom = "0.4"
 glyphon = "0.11"
-image = "0.25"
 log = "0.4"
 multiversion = "0.8"
 num = "0.4"
-open = "5"
 pollster = "0.4"
-polonius-the-crab = "0.5"
 rand = "0.10"
 raw-window-handle = "0.6"
 rayon = "1"
 regex = "1"
 rfd = "0.17"
 rustc-hash = "2"
-sdl3 = { version = "0.18", features = ["raw-window-handle"] }
-sdl3-sys = { version = "0.6" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-sevenz-rust = "0.6"
-smithay-clipboard = "0.7"
 test-log = "0.2"
 thiserror = "2"
 time = "0.3"
 tinyvec = "1"
 toml = "1"
-toml_edit = "0.25"
 wgpu = "29"
 zip = "8"
-zstd = "0.13"
 
 # WASM-only dependencies
 console_error_panic_hook = "0.1"
@@ -115,10 +99,6 @@ ti-sn76489 = { path = "backend/ti-sn76489" }
 ym-opll = { path = "backend/ym-opll" }
 
 # Workspace frontend libraries
-egui-sdl3-wgpu = { path = "frontend/egui-sdl3-wgpu" }
-jgenesis-debugger-frontend = { path = "frontend/jgenesis-debugger-frontend" }
-jgenesis-native-config = { path = "frontend/jgenesis-native-config" }
-jgenesis-native-driver = { path = "frontend/jgenesis-native-driver" }
 jgenesis-renderer = { path = "frontend/jgenesis-renderer" }
 
 [profile.dev.build-override]

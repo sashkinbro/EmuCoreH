@@ -7,6 +7,9 @@ License: GNU General Public License version 3 (see LICENSE).
 Local additions: frontend/jgenesis-libretro, core-jgenesis-android Gradle wrapper.
 Local backend patches: expose Genesis battery-save flush and add SMS/GG shutdown
 save flush. All modifications remain in the source tree under the upstream GPLv3.
+Removed because this port is Android-only: the desktop GUI, native driver, native
+config, debugger frontend and egui/SDL3 crates, their CI workflow, BUILD.md and
+icon. Cargo.lock was pruned accordingly; no remaining version changed.
 Cargo.lock records exact third-party dependency versions; their original license
 notices remain in the corresponding dependency sources distributed by Cargo.
 
