@@ -243,6 +243,18 @@ class GamepadManagerTest {
     }
 
     @Test
+    fun aKeyWithoutANameSentWithATriggerMeansTheTrigger() {
+        assertNull(GamepadManager.capturedTrigger(0.3f, 0f, unnamedKeyPressed = false))
+        assertEquals(true, GamepadManager.capturedTrigger(0.7f, 0f, unnamedKeyPressed = false))
+        assertEquals(true, GamepadManager.capturedTrigger(0.01f, 0f, unnamedKeyPressed = true))
+        assertEquals(false, GamepadManager.capturedTrigger(0f, 0.01f, unnamedKeyPressed = true))
+        assertNull(GamepadManager.capturedTrigger(0f, 0f, unnamedKeyPressed = true))
+        val scan = GamepadManager.physicalKeyCode(KeyEvent.KEYCODE_UNKNOWN, 316)
+        val axis = GamepadManager.axisButtonCode(MotionEvent.AXIS_GENERIC_1)
+        assertEquals(listOf(true, false, false, false), listOf(scan, axis, KeyEvent.KEYCODE_BUTTON_L2, KeyEvent.KEYCODE_UNKNOWN).map(GamepadManager::isScanButtonCode))
+    }
+
+    @Test
     fun anAxisIsAButtonOnlyIfItLeavesItsRest() {
         assertEquals(listOf(true, true, false, false), listOf(
             GamepadManager.axisButtonPressed(0f, 1f), GamepadManager.axisButtonPressed(-1f, 0.7f),

@@ -290,15 +290,10 @@ object KeyboardMouseManager {
         val capture = _bindingCapture.value ?: return false
         if (capture.source != BindingSource.KEYBOARD) return false
         if (GamepadManager.isGameController(event.device)) return false
-        if (event.keyCode == KeyEvent.KEYCODE_BACK) {
-            if (event.action == KeyEvent.ACTION_UP) cancelBindingCapture()
-            return true
-        }
+        if (event.keyCode in SYSTEM_KEY_CODES) return false // Back closes the dialog, volume stays volume
         if (event.action == KeyEvent.ACTION_UP) return true
         if (event.action != KeyEvent.ACTION_DOWN || event.repeatCount != 0) return true
-        if (event.keyCode in SYSTEM_KEY_CODES || event.keyCode == KeyEvent.KEYCODE_UNKNOWN) {
-            return true
-        }
+        if (event.keyCode == KeyEvent.KEYCODE_UNKNOWN) return true
         val callback = captureCallback
         captureCallback = null
         _bindingCapture.value = null

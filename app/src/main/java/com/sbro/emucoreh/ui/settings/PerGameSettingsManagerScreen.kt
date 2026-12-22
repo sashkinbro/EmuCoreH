@@ -227,16 +227,18 @@ fun PerGameSettingsManagerScreen(
     suspend fun persistDraft(draft: PerGameSettings): List<PerGameSettings> {
         return profileMutationMutex.withLock {
             withContext(Dispatchers.IO) {
-                val currentLayout = repository.get(draft.gameKey)?.touchControlsLayout
+                // The layout editor writes these itself, so the draft may hold older ones.
+                val stored = repository.get(draft.gameKey)
                 // Interface options stay sparse: only values that differ from the app settings
                 // belong to the game, so the rest keeps following later global changes.
                 val interfaceOverrides = draft.interfaceSettings
                     ?.overridesComparedWith(preferences.readInterfaceSettings())
                 repository.save(
                     draft.copy(
-                        touchControlsLayout = currentLayout,
+                        touchControlsLayout = stored?.touchControlsLayout,
+                        customTouchControls = stored?.customTouchControls,
                         interfaceSettings = interfaceOverrides,
-                        gpuDriverOverride = repository.get(draft.gameKey)?.gpuDriverOverride,
+                        gpuDriverOverride = stored?.gpuDriverOverride,
                         providedKeys = null
                     )
                 )
@@ -2316,6 +2318,9 @@ internal fun PerGameSettings.resolveAgainst(defaultProfile: PerGameSettings): Pe
         gameTitle = gameTitle,
         gameSerial = gameSerial,
         keyboardMouse = pick("keyboardMouse", keyboardMouse, defaultProfile.keyboardMouse),
+        gamepadBindingsByPad = pick("gamepadBindingsByPad", gamepadBindingsByPad, defaultProfile.gamepadBindingsByPad),
+        touchControlsLayout = pick("touchControlsLayout", touchControlsLayout, defaultProfile.touchControlsLayout),
+        customTouchControls = pick("customTouchControls", customTouchControls, defaultProfile.customTouchControls),
         renderer = pick("renderer", renderer, defaultProfile.renderer),
         gpuDriverOverride = pick("gpuDriverOverride", gpuDriverOverride, defaultProfile.gpuDriverOverride),
         upscaleMultiplier = pick("upscaleMultiplier", upscaleMultiplier, defaultProfile.upscaleMultiplier),
