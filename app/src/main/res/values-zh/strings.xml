@@ -2799,7 +2799,7 @@ Sega 32X：32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin</string>
     <string name="companion_sound_on">音效打开</string>
     <string name="companion_sound_muted">静音</string>
     <string name="companion_speed_normal">1× 速度</string>
-    <string name="companion_speed_fast">不限速</string>
+    <string name="companion_speed_fast">3× 速度</string>
     <string name="settings_dual_screen_gameplay">在第二块屏幕上显示游戏</string>
     <string name="picker_no_document_handler">未找到可用于选择文件或文件夹的文件管理器。请安装文件管理器应用，然后重试。</string>
     <string name="settings_reset_all_confirm_button">重置</string>

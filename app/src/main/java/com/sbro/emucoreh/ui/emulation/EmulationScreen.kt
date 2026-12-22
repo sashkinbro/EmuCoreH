@@ -1325,8 +1325,8 @@ fun EmulationScreen(
                 changeSlot = viewModel::setSlot,
                 toggleSound = { viewModel.setAudioMuted(!uiState.audioMuted) },
                 audioMuted = uiState.audioMuted,
-                toggleSpeed = viewModel::toggleFrameLimit,
-                speedLimited = uiState.frameLimitEnabled,
+                toggleSpeed = { viewModel.setFastForwardHeld(uiState.transportMode != EmulationTransportMode.FastForward) },
+                fastForward = uiState.transportMode == EmulationTransportMode.FastForward,
                 swapScreens = swapScreens
             ),
             onPerformanceRequested = viewModel::setCompanionPerformanceRequested,

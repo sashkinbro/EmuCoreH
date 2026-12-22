@@ -406,7 +406,7 @@ internal data class CompanionActions(
     val toggleSound: (() -> Unit)? = null,
     val audioMuted: Boolean = false,
     val toggleSpeed: (() -> Unit)? = null,
-    val speedLimited: Boolean = true,
+    val fastForward: Boolean = false,
     /** Moves the game to the second display; null when it cannot. */
     val swapScreens: (() -> Unit)? = null
 )
@@ -776,7 +776,7 @@ private fun CompanionDashboardButtons(game: CompanionGame, actions: CompanionAct
             }
             if (actions.toggleSpeed != null) {
                 Button(onClick = actions.toggleSpeed) {
-                    Text(stringResource(if (actions.speedLimited) R.string.companion_speed_normal else R.string.companion_speed_fast))
+                    Text(stringResource(if (actions.fastForward) R.string.companion_speed_fast else R.string.companion_speed_normal))
                 }
             }
             if (actions.swapScreens != null) {

@@ -8,12 +8,11 @@ object AudioDefaults {
     const val VOLUME_MIN = 0
     const val VOLUME_MAX = 100
 
-    // Capacity ceiling for the shared-mode AAudio buffer. Emulation frames are
-    // not isochronous (shader compilation, GC, DVFS), so the stable shared-mode
-    // baseline with a comfortable margin beats a tight low-latency stream that
-    // crackles under load. The native layer still sizes the stream from the
-    // device burst.
-    const val OUTPUT_LATENCY_MS_DEFAULT = 120
+    // Sound kept ahead of the speaker: the native ring plus the device buffer.
+    // Emulation frames are not isochronous (shader compilation, GC, DVFS), so this
+    // leaves room for a late frame or two. The native layer raises a value that is
+    // too low for the device's callback and the game's frame rate.
+    const val OUTPUT_LATENCY_MS_DEFAULT = 100
     const val OUTPUT_LATENCY_MS_MIN = 1
     const val OUTPUT_LATENCY_MS_MAX = 500
     // Do not request the platform's low latency path by default; the smaller

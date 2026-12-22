@@ -13,6 +13,7 @@
 //   * save-state (retro_serialize) file IO.
 #include <jni.h>
 #include "audio_resampler.h"
+#include "audio_ring.h"
 #include "core_thread_name.h"
 #include "crash_reporter.h"
 #include "disc_control.h"
@@ -80,7 +81,9 @@ constexpr int kOpenGl = 2;
 
 namespace {
 
-constexpr size_t kAudioRingCapacityFrames = 48000;  // ~1s at 48 kHz stereo.
+constexpr int32_t kAudioSourceRate = 44100;
+constexpr int32_t kAudioMarginStep = kAudioSourceRate / 200;  // 5 ms.
+constexpr int32_t kAudioMarginMax = kAudioSourceRate / 25;    // 40 ms.
 constexpr int32_t kAudioDeclickFrames = 48;
 // Safety valve: never hold the emulation on the audio ring for longer than this.
 constexpr int32_t kAudioBackPressureTimeoutMs = 250;
@@ -184,6 +187,7 @@ struct FrontendState {
     std::string core_assets_dir;
 
     // Presentation surface.
+    float display_frame_rate = 0.0f;  // Announced for every new window; guarded by mutex.
     ANativeWindow* window = nullptr;
     int requested_renderer = core_renderer::kOpenGl;
     uint32_t window_generation = 0;
@@ -215,20 +219,22 @@ struct FrontendState {
     int pixel_format = RETRO_PIXEL_FORMAT_XRGB8888;
 
     // Audio ring buffer (interleaved stereo int16 frames).
-    std::mutex audio_mutex;
-    std::vector<int16_t> audio_ring;
-    size_t audio_read_frame = 0;
-    size_t audio_write_frame = 0;
-    uint64_t audio_generation = 0;
+    emucoreh::AudioRing audio_ring;
+    emucoreh::AudioBlockSkipper audio_skipper;  // Emulation thread only.
     std::atomic<double> audio_playback_rate{1.0};
-    std::atomic<int32_t> audio_declick_frames{0};
+    // Audio frames of one retro_run (a slow peak): a 30 or 20 FPS scene brings several
+    // refreshes of sound at once and needs a longer queue.
+    std::atomic<int32_t> audio_run_frames{kAudioSourceRate / 50};
+    // The lowest queue level that covers the output's callback and the core's next run.
+    std::atomic<int32_t> audio_needed_frames{0};
 
     // AAudio output configuration, applied when the next stream is opened.
     std::atomic<int> audio_output_latency_ms{30};
     std::atomic<bool> audio_low_latency{false};
     std::atomic<float> audio_gain{1.0f};
     // Audio push back pressure: while the ring holds more frames than this
-    // the core's audio push blocks, exactly like standalone Flycast. Zero
+    // the core's audio push blocks. It is well above the level the output
+    // keeps, so in normal play only the frame timer paces the game. Zero
     // disables the limiter (output closed, paused or unavailable).
     std::atomic<int32_t> audio_pacing_high_water{0};
     std::atomic<bool> system_audio_muted{false};
@@ -708,75 +714,64 @@ namespace {
 
 struct AudioOutput {
     AAudioStream* stream = nullptr;
-    emucoreh::AudioResampler resampler;
-    uint64_t audio_generation = 0;
-    int32_t sample_rate = 44100;
-    int32_t device_buffer_frames = 0;
+    int32_t sample_rate = kAudioSourceRate;
+    int32_t burst_frames = 0;
+    int32_t target_frames = 0;
     int32_t pacing_high_water_frames = 0;
+    // Callback only once the stream runs.
+    emucoreh::AudioResampler resampler;
+    int32_t device_buffer_frames = 0;
+    int32_t declick_frames = 0;
+    int32_t underruns = 0;
+    // On top of the bare need, for callbacks and frames that are not quite regular.
+    int32_t margin_frames = kAudioMarginStep;
+    int32_t gap_frames = kAudioSourceRate;
     std::atomic<bool> started{false};
     std::atomic<int> state{0};
     std::atomic<int> last_error{0};
     std::atomic<int64_t> callback_frames{0};
     std::atomic<int64_t> silence_frames{0};
-    std::atomic<int64_t> queued_frames{0};
     std::mutex mutex;
 };
 
-void AudioRingEnsureCapacity(size_t additional_frames) {
-    const size_t capacity = kAudioRingCapacityFrames;
-    size_t occupied = (g_frontend.audio_write_frame + capacity - g_frontend.audio_read_frame) % capacity;
-    if (occupied + additional_frames < capacity) return;
-    const size_t drop = occupied + additional_frames - (capacity - 1);
-    g_frontend.audio_read_frame = (g_frontend.audio_read_frame + drop) % capacity;
-    g_frontend.audio_declick_frames.store(kAudioDeclickFrames);
+// The level at which the core's audio push waits.
+uint32_t AudioBlockLevel(int32_t high_water) {
+    return static_cast<uint32_t>(std::max(high_water, g_frontend.audio_needed_frames.load() * 2));
 }
 
 // Standalone Flycast blocks inside AudioBackend::push() while the output ring
-// is full, which is what pins the console to the sound card's rate there. The
-// libretro core cannot block in its own frontend callback, so the same back
-// pressure is applied here: the push waits for the ring to fall back to the
-// pacing watermark before accepting more samples. The bound keeps a stalled
-// output from freezing the emulation.
+// is full. Here the frame timer paces the game and the resampler follows the
+// sound card's clock, so this only catches a queue that grows regardless. The
+// bound keeps a stalled output from freezing the emulation.
 void BlockOnAudioRingHighWater() {
-    // Fast forward and rewind must run unthrottled; their audio is allowed to
-    // overrun the ring (the oldest frames are dropped) like standalone does
-    // by muting the AICA during fast forward.
-    if (g_frontend.time_control.load() != 0) return;
-    const int32_t highWater = g_frontend.audio_pacing_high_water.load();
-    if (highWater <= 0) return;
     const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(kAudioBackPressureTimeoutMs);
     for (;;) {
-        if (g_frontend.audio_pacing_high_water.load() <= 0 ||
-            g_frontend.time_control.load() != 0) return;
-        size_t queued;
-        {
-            std::lock_guard<std::mutex> lock(g_frontend.audio_mutex);
-            const size_t capacity = kAudioRingCapacityFrames;
-            queued = (g_frontend.audio_write_frame + capacity - g_frontend.audio_read_frame) % capacity;
-        }
-        if (queued <= static_cast<size_t>(highWater)) return;
+        // Rewind and fast forward must run unthrottled.
+        const int32_t high_water = g_frontend.audio_pacing_high_water.load();
+        if (high_water <= 0 || g_frontend.time_control.load() != 0) return;
+        const uint32_t read = g_frontend.audio_ring.ReadIndex();
+        if (g_frontend.audio_ring.Queued() <= AudioBlockLevel(high_water)) return;
         if (std::chrono::steady_clock::now() >= deadline) return;
-        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        g_frontend.audio_ring.WaitForRead(read, std::chrono::milliseconds(5));
     }
 }
 
 void RetroAudioSampleBatch(const int16_t* data, size_t frames) {
     if (data == nullptr || frames == 0) return;
-    if (g_frontend.time_control.load() == 2) return;
+    const int time_control = g_frontend.time_control.load();
+    if (time_control == 2) return;
+    g_frontend.audio_source_frames.fetch_add(static_cast<int64_t>(frames));
+    if (time_control == 1) {
+        g_frontend.audio_skipper.Write(g_frontend.audio_ring, data, frames,
+            AudioBlockLevel(g_frontend.audio_pacing_high_water.load()));
+        return;
+    }
+    g_frontend.audio_skipper.Reset();
     // Some Android devices advance a muted output stream slower than real
     // time. Keep feeding it (e.g. for recording), but never let it throttle
     // emulation while the system media stream is silent.
     if (!g_frontend.system_audio_muted.load()) BlockOnAudioRingHighWater();
-    std::lock_guard<std::mutex> lock(g_frontend.audio_mutex);
-    AudioRingEnsureCapacity(frames);
-    const size_t capacity = kAudioRingCapacityFrames;
-    for (size_t i = 0; i < frames; i++) {
-        const size_t slot = g_frontend.audio_write_frame;
-        g_frontend.audio_ring[slot * 2 + 0] = data[i * 2 + 0];
-        g_frontend.audio_ring[slot * 2 + 1] = data[i * 2 + 1];
-        g_frontend.audio_write_frame = (slot + 1) % capacity;
-    }
-    g_frontend.audio_source_frames.fetch_add(frames);
+    g_frontend.audio_ring.Write(data, frames);
 }
 
 size_t RetroAudioSampleBatchWrapper(const int16_t* data, size_t frames) {
@@ -818,27 +813,48 @@ void AudioDeclickTail(int16_t* samples, size_t frames) {
     }
 }
 
-aaudio_data_callback_result_t AudioDataCallback(AAudioStream*, void* user_data, void* audio_data, int32_t num_frames) {
+aaudio_data_callback_result_t AudioDataCallback(AAudioStream* stream, void* user_data, void* audio_data, int32_t num_frames) {
     auto* output = static_cast<AudioOutput*>(user_data);
     auto* out = static_cast<int16_t*>(audio_data);
     if (output == nullptr || out == nullptr) return AAUDIO_CALLBACK_RESULT_CONTINUE;
 
-    const size_t capacity = kAudioRingCapacityFrames;
-    const float gain = g_frontend.audio_gain.load();
-    int32_t declick = g_frontend.audio_declick_frames.exchange(0);
-    size_t to_read = 0;
+    // A buffer of two bursts is too short for some devices: add a burst after each underrun.
+    const int32_t underruns = AAudioStream_getXRunCount(stream);
+    if (underruns > output->underruns) {
+        output->underruns = underruns;
+        const int32_t size = AAudioStream_setBufferSizeInFrames(stream, output->device_buffer_frames + output->burst_frames);
+        if (size > 0) output->device_buffer_frames = size;
+    }
 
-    {
-        std::lock_guard<std::mutex> lock(g_frontend.audio_mutex);
-        if (output->audio_generation != g_frontend.audio_generation) {
-            output->resampler.Reset();
-            output->audio_generation = g_frontend.audio_generation;
-        }
-        to_read = output->resampler.Read(g_frontend.audio_ring.data(), capacity,
-            g_frontend.audio_read_frame, g_frontend.audio_write_frame,
-            static_cast<size_t>(output->pacing_high_water_frames),
-            out, static_cast<size_t>(num_frames),
-            g_frontend.audio_playback_rate.load() * 44100.0 / output->sample_rate);
+    auto& ring = g_frontend.audio_ring;
+    const size_t wanted = static_cast<size_t>(num_frames);
+    const double ratio = g_frontend.audio_playback_rate.load() * kAudioSourceRate / output->sample_rate;
+    const size_t run_frames = static_cast<size_t>(g_frontend.audio_run_frames.load());
+    const size_t needed = emucoreh::AudioResampler::Needed(wanted, run_frames, ratio);
+    const size_t target = std::max(static_cast<size_t>(output->target_frames),
+                                   needed + static_cast<size_t>(output->margin_frames));
+    g_frontend.audio_needed_frames.store(static_cast<int32_t>(needed), std::memory_order_relaxed);
+
+    bool discarded = false;
+    uint32_t read = ring.ReadPosition(discarded);
+    const uint32_t write = ring.WritePosition();
+    if (discarded) {
+        output->resampler.Reset();
+        output->gap_frames = kAudioSourceRate;
+    }
+    // Far too much is queued (the output was away or muted): go straight to the current sound.
+    if (write - read > AudioBlockLevel(output->pacing_high_water_frames) + kAudioSourceRate / 10) {
+        read = write - static_cast<uint32_t>(target);
+        output->resampler.Reset();
+        output->declick_frames = kAudioDeclickFrames;
+    }
+    const size_t to_read = output->resampler.Read(ring.Samples(), emucoreh::AudioRing::kMask,
+        read, write, target, run_frames, out, wanted, ratio);
+    ring.Release(read);
+
+    const float gain = g_frontend.audio_gain.load();
+    int32_t declick = output->declick_frames;
+    if (gain != 1.0f || declick > 0) {
         for (size_t i = 0; i < to_read; i++) {
             float frame_gain = gain;
             if (declick > 0) {
@@ -849,18 +865,22 @@ aaudio_data_callback_result_t AudioDataCallback(AAudioStream*, void* user_data, 
             out[i * 2 + 1] = static_cast<int16_t>(out[i * 2 + 1] * frame_gain);
         }
     }
-
-    if (to_read < static_cast<size_t>(num_frames)) {
+    if (to_read < wanted) {
         if (to_read > 0) AudioDeclickTail(out, to_read);
-        std::memset(out + to_read * 2, 0, (static_cast<size_t>(num_frames) - to_read) * 2 * sizeof(int16_t));
+        std::memset(out + to_read * 2, 0, (wanted - to_read) * 2 * sizeof(int16_t));
         output->silence_frames.fetch_add(num_frames - static_cast<int64_t>(to_read));
-        g_frontend.audio_declick_frames.store(kAudioDeclickFrames);
-    } else {
-        g_frontend.audio_declick_frames.store(declick);
+        output->gap_frames = std::min(output->gap_frames + num_frames, output->sample_rate);
+        declick = kAudioDeclickFrames;
+    } else if (output->gap_frames > 0) {
+        // A short gap means that this device needs more margin. A long one is a game that
+        // stopped making sound, for example to load, and no margin would have covered it.
+        if (output->gap_frames < output->sample_rate * 6 / 100)
+            output->margin_frames = std::min(output->margin_frames + kAudioMarginStep, kAudioMarginMax);
+        output->gap_frames = 0;
     }
+    output->declick_frames = declick;
 
     output->callback_frames.fetch_add(num_frames);
-    output->queued_frames.store(static_cast<int64_t>(to_read));
     return AAUDIO_CALLBACK_RESULT_CONTINUE;
 }
 
@@ -870,6 +890,8 @@ void AudioErrorCallback(AAudioStream*, void* user_data, aaudio_result_t error) {
     output->last_error.store(static_cast<int>(error));
     output->started.store(false);
     output->state.store(0);
+    // No callback will drain the ring any more, so the core must not wait for one.
+    g_frontend.audio_pacing_high_water.store(0);
     LOGE("AAudio stream error %d", static_cast<int>(error));
 }
 
@@ -1397,10 +1419,9 @@ void RetroVideoRefresh(const void* data, unsigned width, unsigned height, size_t
         return;
     }
 
-    if (data == nullptr) {
-        if (g_gl.surface != EGL_NO_SURFACE) eglSwapBuffers(g_gl.display, g_gl.surface);
-        return;
-    }
+    // The display keeps showing the last frame. Swapping here would show a back buffer
+    // nothing was drawn to, which is an older frame or garbage.
+    if (data == nullptr) return;
 
     g_frontend.frame_width = width;
     g_frontend.frame_height = height;
@@ -1624,9 +1645,6 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_nativeInit(JNIEnv* env, jobject, js
     g_frontend.save_dir = ToString(env, save_dir);
     g_frontend.default_save_dir = g_frontend.save_dir;
     g_frontend.core_assets_dir = ToString(env, core_assets_dir);
-    if (g_frontend.audio_ring.empty()) {
-        g_frontend.audio_ring.assign(kAudioRingCapacityFrames * 2, 0);
-    }
     LOGI("nativeInit system=%s save=%s", g_frontend.system_dir.c_str(), g_frontend.save_dir.c_str());
 }
 
@@ -1741,7 +1759,12 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_runFrame(JNIEnv* env, jobject, jlon
                 return;
             }
         }
+        const int64_t audio_before = g_frontend.audio_source_frames.load();
         if (g_core.run != nullptr) g_core.run();
+        const int32_t audio_run = static_cast<int32_t>(
+            std::min<int64_t>(g_frontend.audio_source_frames.load() - audio_before, kAudioSourceRate / 10));
+        const int32_t audio_peak = g_frontend.audio_run_frames.load();
+        g_frontend.audio_run_frames.store(std::max(audio_run, audio_peak - audio_peak / 128));
         if (g_frontend.shutdown_requested.load()) {
             const char* detail = g_core.boot_error ? g_core.boot_error() : nullptr;
             env->ThrowNew(env->FindClass("java/lang/IllegalStateException"),
@@ -1783,6 +1806,35 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_setDisplayAspectRatio(JNIEnv*, jobj
     g_frontend.display_aspect_mode.store(mode >= 0 && mode <= 4 ? mode : 1);
 }
 
+// Tells the display how often the game shows a new picture; 0 takes it back. Only a switch
+// without a visible interruption is asked for where Android can tell the difference (API 31).
+static void AnnounceFrameRate(ANativeWindow* window, float rate) {
+    using SetWithStrategy = int32_t (*)(ANativeWindow*, float, int8_t, int8_t);
+    using SetRate = int32_t (*)(ANativeWindow*, float, int8_t);
+    static void* const library = dlopen("libnativewindow.so", RTLD_NOW);
+    if (library == nullptr) {
+        LOGW("No display frame rate: libnativewindow.so did not open");
+        return;
+    }
+    static const auto set_with_strategy = reinterpret_cast<SetWithStrategy>(
+        dlsym(library, "ANativeWindow_setFrameRateWithChangeStrategy"));
+    static const auto set_rate = reinterpret_cast<SetRate>(dlsym(library, "ANativeWindow_setFrameRate"));
+    constexpr int8_t kFixedSource = 1;
+    constexpr int8_t kOnlyIfSeamless = 0;
+    int32_t result = -1;
+    if (set_with_strategy != nullptr) result = set_with_strategy(window, rate, kFixedSource, kOnlyIfSeamless);
+    else if (set_rate != nullptr) result = set_rate(window, rate, kFixedSource);
+    LOGI("Display frame rate %.2f: %d", rate, result);
+}
+
+JNIEXPORT void JNICALL
+Java_com_sbro_emucoreh_core_NativeCoreBridge_setDisplayFrameRate(JNIEnv*, jobject, jfloat rate) {
+    std::lock_guard<std::mutex> lock(g_frontend.mutex);
+    if (g_frontend.display_frame_rate == rate) return;
+    g_frontend.display_frame_rate = rate;
+    if (g_frontend.window != nullptr) AnnounceFrameRate(g_frontend.window, rate);
+}
+
 JNIEXPORT jint JNICALL
 Java_com_sbro_emucoreh_core_NativeCoreBridge_setSurface(JNIEnv* env, jobject, jlong handle,
                                                         jobject surface, jint renderer) {
@@ -1797,6 +1849,8 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_setSurface(JNIEnv* env, jobject, jl
         std::lock_guard<std::mutex> lock(g_frontend.mutex);
         if (g_frontend.window != nullptr) ANativeWindow_release(g_frontend.window);
         g_frontend.window = window;
+        if (window != nullptr && g_frontend.display_frame_rate > 0.0f)
+            AnnounceFrameRate(window, g_frontend.display_frame_rate);
         g_frontend.requested_renderer = renderer;
         generation = ++g_frontend.window_generation;
     }
@@ -2424,17 +2478,12 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_setAudioPlaybackRate(JNIEnv*, jobje
 
 JNIEXPORT void JNICALL
 Java_com_sbro_emucoreh_core_NativeCoreBridge_resetAudioQueue(JNIEnv*, jobject) {
-    std::lock_guard<std::mutex> lock(g_frontend.audio_mutex);
-    g_frontend.audio_read_frame = 0;
-    g_frontend.audio_write_frame = 0;
-    ++g_frontend.audio_generation;
-    g_frontend.audio_declick_frames.store(0);
+    g_frontend.audio_ring.Discard();
 }
 
 JNIEXPORT jlong JNICALL
 Java_com_sbro_emucoreh_core_NativeCoreBridge_createAudioOutput(JNIEnv*, jobject) {
     auto* output = new AudioOutput();
-    output->sample_rate = 44100;
 
     AAudioStreamBuilder* builder = nullptr;
     if (AAudio_createStreamBuilder(&builder) != AAUDIO_OK || builder == nullptr) {
@@ -2444,18 +2493,24 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_createAudioOutput(JNIEnv*, jobject)
     AAudioStreamBuilder_setDirection(builder, AAUDIO_DIRECTION_OUTPUT);
     AAudioStreamBuilder_setFormat(builder, AAUDIO_FORMAT_PCM_I16);
     AAudioStreamBuilder_setChannelCount(builder, 2);
-    AAudioStreamBuilder_setSampleRate(builder, output->sample_rate);
-    const int latency_ms = g_frontend.audio_output_latency_ms.load();
-    const int32_t capacity_frames = latency_ms * output->sample_rate / 1000;
-    AAudioStreamBuilder_setBufferCapacityInFrames(builder, std::max(capacity_frames, 512));
+    // The rate stays unset: at the device's own rate Android neither resamples a second
+    // time nor keeps the stream off its fast path. Without MMAP that path needs a capacity of
+    // 4096, while an ordinary stream asks for half of its capacity in each callback.
+    const bool want_low_latency = g_frontend.audio_low_latency.load();
+    AAudioStreamBuilder_setBufferCapacityInFrames(builder, want_low_latency ? 4096 : 1920);
+    // API 28; plain game audio is the default before it.
+    using SetAttribute = void (*)(AAudioStreamBuilder*, int32_t);
+    if (auto set_usage = reinterpret_cast<SetAttribute>(dlsym(RTLD_DEFAULT, "AAudioStreamBuilder_setUsage")))
+        set_usage(builder, AAUDIO_USAGE_GAME);
+    if (auto set_content = reinterpret_cast<SetAttribute>(dlsym(RTLD_DEFAULT, "AAudioStreamBuilder_setContentType")))
+        set_content(builder, AAUDIO_CONTENT_TYPE_MUSIC);
     AAudioStreamBuilder_setPerformanceMode(builder,
-        g_frontend.audio_low_latency.load() ? AAUDIO_PERFORMANCE_MODE_LOW_LATENCY
-                                            : AAUDIO_PERFORMANCE_MODE_NONE);
+        want_low_latency ? AAUDIO_PERFORMANCE_MODE_LOW_LATENCY : AAUDIO_PERFORMANCE_MODE_NONE);
     AAudioStreamBuilder_setDataCallback(builder, AudioDataCallback, output);
     AAudioStreamBuilder_setErrorCallback(builder, AudioErrorCallback, output);
 
     aaudio_result_t result = AAudioStreamBuilder_openStream(builder, &output->stream);
-    if (result != AAUDIO_OK && g_frontend.audio_low_latency.load()) {
+    if (result != AAUDIO_OK && want_low_latency) {
         AAudioStreamBuilder_setPerformanceMode(builder, AAUDIO_PERFORMANCE_MODE_NONE);
         result = AAudioStreamBuilder_openStream(builder, &output->stream);
     }
@@ -2468,15 +2523,22 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_createAudioOutput(JNIEnv*, jobject)
 
     output->sample_rate = AAudioStream_getSampleRate(output->stream);
     const int32_t burst = AAudioStream_getFramesPerBurst(output->stream);
-    int32_t device_buffer = std::clamp(burst * 2, 512, 1024);
-    const int32_t stream_capacity = AAudioStream_getBufferCapacityInFrames(output->stream);
-    if (stream_capacity > 0) device_buffer = std::min(device_buffer, stream_capacity);
-    AAudioStream_setBufferSizeInFrames(output->stream, device_buffer);
-    output->device_buffer_frames = device_buffer;
-    output->pacing_high_water_frames = std::min(
-        static_cast<int32_t>(device_buffer * 4 * 44100LL / output->sample_rate), 6144);
-    LOGI("AAudio output created: %d Hz, buffer %d frames, high water %d", output->sample_rate,
-         output->device_buffer_frames, output->pacing_high_water_frames);
+    const bool low_latency = AAudioStream_getPerformanceMode(output->stream) == AAUDIO_PERFORMANCE_MODE_LOW_LATENCY;
+    // The callback makes the buffer longer if it turns out to be too short.
+    const int32_t device_buffer = AAudioStream_setBufferSizeInFrames(output->stream,
+        low_latency ? burst * 2 : std::max(burst * 2, 512));
+    output->burst_frames = burst;
+    output->device_buffer_frames = device_buffer > 0 ? device_buffer : AAudioStream_getBufferSizeInFrames(output->stream);
+    // The chosen latency covers the ring and the device buffer. The ring never aims below
+    // what the callback and the core's next run need.
+    const int32_t source_buffer = static_cast<int32_t>(
+        static_cast<int64_t>(output->device_buffer_frames) * kAudioSourceRate / output->sample_rate);
+    output->target_frames = std::max(
+        g_frontend.audio_output_latency_ms.load() * kAudioSourceRate / 1000 - source_buffer, 0);
+    output->pacing_high_water_frames = std::max(output->target_frames, kAudioSourceRate / 50) * 3 / 2;
+    LOGI("AAudio output created: %d Hz, burst %d, buffer %d, low latency %d, target %d, high water %d",
+         output->sample_rate, burst, output->device_buffer_frames, low_latency ? 1 : 0,
+         output->target_frames, output->pacing_high_water_frames);
     g_frontend.audio_pacing_high_water.store(output->pacing_high_water_frames);
     return reinterpret_cast<jlong>(output);
 }
@@ -2540,27 +2602,16 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_flushAudioOutput(JNIEnv*, jobject, 
             return -2;
         }
     }
-    {
-        std::lock_guard<std::mutex> lock(g_frontend.audio_mutex);
-        g_frontend.audio_read_frame = 0;
-        g_frontend.audio_write_frame = 0;
-        ++g_frontend.audio_generation;
-        g_frontend.audio_declick_frames.store(0);
-    }
+    g_frontend.audio_ring.Discard();
     return 0;
 }
 
 JNIEXPORT void JNICALL
 Java_com_sbro_emucoreh_core_NativeCoreBridge_setSystemAudioMuted(JNIEnv*, jobject, jboolean muted) {
     const bool value = muted == JNI_TRUE;
-    std::lock_guard<std::mutex> lock(g_frontend.audio_mutex);
     if (g_frontend.system_audio_muted.exchange(value) == value) return;
-    // Do not replay accumulated audio when the device is unmuted. Reset the
-    // callback's resampler at the same time so it starts from fresh samples.
-    g_frontend.audio_read_frame = 0;
-    g_frontend.audio_write_frame = 0;
-    ++g_frontend.audio_generation;
-    g_frontend.audio_declick_frames.store(0);
+    // Do not replay accumulated audio when the device is unmuted.
+    g_frontend.audio_ring.Discard();
 }
 
 JNIEXPORT jint JNICALL
@@ -2568,9 +2619,7 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_audioOutputBufferedFrames(JNIEnv*, 
     if (handle == 0) return -1;
     auto* output = reinterpret_cast<AudioOutput*>(handle);
     if (output->stream == nullptr || !output->started.load() || output->last_error.load() != 0) return -1;
-    std::lock_guard<std::mutex> lock(g_frontend.audio_mutex);
-    const size_t capacity = kAudioRingCapacityFrames;
-    return static_cast<jint>((g_frontend.audio_write_frame + capacity - g_frontend.audio_read_frame) % capacity);
+    return static_cast<jint>(g_frontend.audio_ring.Queued());
 }
 
 JNIEXPORT jint JNICALL
@@ -2584,7 +2633,7 @@ JNIEXPORT jlongArray JNICALL
 Java_com_sbro_emucoreh_core_NativeCoreBridge_audioOutputStats(JNIEnv* env, jobject, jlong handle) {
     jlong values[10] = {};
     values[5] = g_frontend.audio_source_frames.load();
-    values[8] = 44100; // Flycast's source rate, independent of the AAudio rate.
+    values[8] = kAudioSourceRate; // The cores' rate, independent of the AAudio rate.
     values[9] = g_frontend.video_frames.load();
     if (handle != 0) {
         auto* output = reinterpret_cast<AudioOutput*>(handle);
@@ -2592,11 +2641,7 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_audioOutputStats(JNIEnv* env, jobje
         values[1] = output->last_error.load();
         values[2] = output->sample_rate;
         values[3] = AAudioStream_getFramesPerBurst(output->stream);
-        {
-            std::lock_guard<std::mutex> lock(g_frontend.audio_mutex);
-            values[4] = (g_frontend.audio_write_frame + kAudioRingCapacityFrames -
-                         g_frontend.audio_read_frame) % kAudioRingCapacityFrames;
-        }
+        values[4] = g_frontend.audio_ring.Queued();
         values[6] = output->callback_frames.load();
         values[7] = output->silence_frames.load();
     }

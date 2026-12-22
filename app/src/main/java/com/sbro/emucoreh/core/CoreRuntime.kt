@@ -1135,8 +1135,27 @@ internal object CoreRuntime {
         val frameHint = createFramePerformanceHint(context, android.os.Process.myTid())
         var hintTargetNanos = 0L
         val audioManager = context?.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
-        var nextVolumeCheckNanos = 0L
-        var systemAudioMuted: Boolean? = null
+        val displayRateHint = DisplayRateHint()
+        // Two calls into the system server that now and then take milliseconds.
+        val volumeWatcher = thread(name = "EmuCoreH-Volume", isDaemon = true) {
+            var systemAudioMuted: Boolean? = null
+            try {
+                while (running) {
+                    if (!paused) {
+                        val muted = audioManager?.let {
+                            runCatching { it.isStreamMute(AudioManager.STREAM_MUSIC) || it.getStreamVolume(AudioManager.STREAM_MUSIC) == 0 }.getOrDefault(false)
+                        } ?: false
+                        if (muted != systemAudioMuted) {
+                            output.setSystemMuted(muted)
+                            systemAudioMuted = muted
+                        }
+                    }
+                    Thread.sleep(250)
+                }
+            } catch (_: InterruptedException) {
+                // The frame loop ended.
+            }
+        }
         try {
             while (running) {
                 // Owns the thread-affine EGL context, so any queued save/load
@@ -1176,17 +1195,6 @@ internal object CoreRuntime {
                     Thread.sleep(8)
                     continue
                 }
-                val volumeCheckTime = System.nanoTime()
-                if (volumeCheckTime >= nextVolumeCheckNanos) {
-                    val muted = audioManager?.let {
-                        runCatching { it.isStreamMute(AudioManager.STREAM_MUSIC) || it.getStreamVolume(AudioManager.STREAM_MUSIC) == 0 }.getOrDefault(false)
-                    } ?: false
-                    if (muted != systemAudioMuted) {
-                        output.setSystemMuted(muted)
-                        systemAudioMuted = muted
-                    }
-                    nextVolumeCheckNanos = volumeCheckTime + 250_000_000L
-                }
                 // The frame limiter is mandatory: every game runs at the rate
                 // reported by the core (59.94/50 Hz NTSC/PAL), and fast forward
                 // multiplies that instead of uncapping the host speed.
@@ -1217,14 +1225,17 @@ internal object CoreRuntime {
                             2 -> 2.0
                             else -> runRate * audioPlaybackRate
                         }
+                        if (timeMode == 0 && lastRunRate > 0.0) {
+                            displayRateHint.update(coreFrameRate, lastRunRate, audioPlaybackRate, System.nanoTime())
+                                ?.let { bridge.setDisplayFrameRate(it.toFloat()) }
+                        }
                         // Each frame's wall time (pacing wait included) is
                         // reported against the paced period; 0 closes the hint.
                         hintTargetNanos = FrameHintMath.targetNanos(pacedRate)
-                        // The console speed is anchored to the sound card by the
-                        // native audio push back pressure (standalone Flycast
-                        // blocks in push() the same way). This deadline only
-                        // keeps the loop from spinning while the core has
-                        // nothing to present, e.g. during silent loading.
+                        // This deadline alone paces the game. The audio output
+                        // follows the sound card's clock by resampling, and its
+                        // push back pressure is only a limit far above the
+                        // normal queue level.
                         while (running && !paused) {
                             drainFrameTasks()
                             val remainingNanos = framePacer.remainingNanos(System.nanoTime(), pacedRate)
@@ -1396,6 +1407,8 @@ internal object CoreRuntime {
         } finally {
             frameHint.close()
             running = false
+            volumeWatcher.interrupt()
+            bridge.setDisplayFrameRate(0f)
             // A failed worker retains its session for orderly UI cleanup, but
             // must not retain a playing stream after it stops producing audio.
             runCatching { output.pause() }

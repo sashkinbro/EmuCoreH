@@ -183,6 +183,8 @@ class NativeCoreBridge {
     // ---------------------------------------------------------------------
     external fun setAudioOutputLatencyMs(milliseconds: Int)
     external fun setAudioLowLatency(enabled: Boolean)
+    /** Announces how often the game shows a new picture, so the display can match it; 0 takes it back. */
+    external fun setDisplayFrameRate(rate: Float)
     /** Frontend presentation frame skip (0..4). */
     external fun setFrameSkip(frames: Int)
     /** Display crop in source pixels, applied before aspect-ratio scaling. */

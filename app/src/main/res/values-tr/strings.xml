@@ -2798,7 +2798,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="companion_sound_on">Ses açık</string>
     <string name="companion_sound_muted">Sessiz</string>
     <string name="companion_speed_normal">1× Hız</string>
-    <string name="companion_speed_fast">Sınırsız</string>
+    <string name="companion_speed_fast">3× Hız</string>
     <string name="settings_dual_screen_gameplay">Oyunu ikinci ekranda göster</string>
     <string name="picker_no_document_handler">Dosya veya klasör seçmek için dosya yöneticisi bulunamadı. Lütfen bir dosya yöneticisi uygulaması yükleyip tekrar deneyin.</string>
     <string name="settings_reset_all_confirm_button">Sıfırla</string>

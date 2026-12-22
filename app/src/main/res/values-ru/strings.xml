@@ -2802,7 +2802,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="companion_sound_on">Звук вкл.</string>
     <string name="companion_sound_muted">Без звука</string>
     <string name="companion_speed_normal">1× Скорость</string>
-    <string name="companion_speed_fast">Без лимита</string>
+    <string name="companion_speed_fast">3× Скорость</string>
     <string name="settings_dual_screen_gameplay">Показывать игру на втором экране</string>
     <string name="picker_no_document_handler">Не найден файловый менеджер для выбора файлов или папок. Установите приложение файлового менеджера и попробуйте снова.</string>
     <string name="settings_reset_all_confirm_button">Сбросить</string>

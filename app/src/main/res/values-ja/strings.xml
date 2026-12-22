@@ -2797,7 +2797,7 @@ Sega 32X: 32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin</string>
     <string name="companion_sound_on">音声オン</string>
     <string name="companion_sound_muted">消音</string>
     <string name="companion_speed_normal">1× 速度</string>
-    <string name="companion_speed_fast">無制限</string>
+    <string name="companion_speed_fast">3× 速度</string>
     <string name="settings_dual_screen_gameplay">ゲームをセカンドディスプレイに表示</string>
     <string name="picker_no_document_handler">ファイルやフォルダーを選択するためのファイルマネージャーが見つかりません。ファイルマネージャーアプリをインストールして、もう一度お試しください。</string>
     <string name="settings_reset_all_confirm_button">リセット</string>

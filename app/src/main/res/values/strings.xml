@@ -2826,7 +2826,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="companion_sound_on">Sound on</string>
     <string name="companion_sound_muted">Muted</string>
     <string name="companion_speed_normal">1× Speed</string>
-    <string name="companion_speed_fast">Uncapped</string>
+    <string name="companion_speed_fast">3× Speed</string>
     <string name="settings_dual_screen_gameplay">Show game on second display</string>
     <string name="picker_no_document_handler">No file manager found to pick files or folders. Please install a file manager app and try again.</string>
     <string name="settings_reset_all_confirm_button">Reset</string>

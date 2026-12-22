@@ -2800,7 +2800,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="companion_sound_on">Sonido activado</string>
     <string name="companion_sound_muted">Silenciado</string>
     <string name="companion_speed_normal">Velocidad 1×</string>
-    <string name="companion_speed_fast">Sin límite</string>
+    <string name="companion_speed_fast">Velocidad 3×</string>
     <string name="settings_dual_screen_gameplay">Mostrar el juego en la segunda pantalla</string>
     <string name="picker_no_document_handler">No se encontró ningún explorador de archivos para elegir archivos o carpetas. Instala una aplicación de explorador de archivos e inténtalo de nuevo.</string>
     <string name="settings_reset_all_confirm_button">Restablecer</string>

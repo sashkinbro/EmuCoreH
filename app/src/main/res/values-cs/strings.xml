@@ -2820,7 +2820,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="companion_sound_on">Zvuk zap.</string>
     <string name="companion_sound_muted">Ztlumeno</string>
     <string name="companion_speed_normal">Rychlost 1×</string>
-    <string name="companion_speed_fast">Bez limitu</string>
+    <string name="companion_speed_fast">Rychlost 3×</string>
     <string name="settings_dual_screen_gameplay">Zobrazit hru na druhém displeji</string>
     <string name="picker_no_document_handler">Nenalezen žádný správce souborů pro výběr souborů nebo složek. Nainstalujte si aplikaci správce souborů a zkuste to znovu.</string>
     <string name="settings_reset_all_confirm_button">Obnovit</string>

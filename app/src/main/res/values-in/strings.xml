@@ -2812,7 +2812,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="companion_sound_on">Suara aktif</string>
     <string name="companion_sound_muted">Bisukan</string>
     <string name="companion_speed_normal">Kecepatan 1×</string>
-    <string name="companion_speed_fast">Tanpa batas</string>
+    <string name="companion_speed_fast">Kecepatan 3×</string>
     <string name="settings_dual_screen_gameplay">Tampilkan game di layar kedua</string>
     <string name="picker_no_document_handler">Tidak ditemukan pengelola file untuk memilih file atau folder. Silakan instal aplikasi pengelola file lalu coba lagi.</string>
     <string name="settings_reset_all_confirm_button">Atur ulang</string>
