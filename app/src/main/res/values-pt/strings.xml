@@ -2839,6 +2839,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="controls_floating_left_stick">Analógico esquerdo flutuante</string>
     <string name="controls_floating_right_stick">Analógico direito flutuante</string>
     <string name="controls_floating_stick_desc">O analógico centra-se onde o polegar toca dentro da sua área.</string>
+    <string name="controls_hold_start">Manter Start para acelerar</string>
+    <string name="controls_hold_start_desc">Desligado: Start chega logo ao jogo, como na consola. Ligado: mantê-lo acelera e um toque curto chega ao soltar</string>
     <string name="controls_hotkeys">Atalhos do comando</string>
     <string name="controls_hotkeys_configure">Configurar atalhos</string>
     <string name="controls_hotkeys_configure_desc">Escolha o botão a usar com Select em cada ação</string>

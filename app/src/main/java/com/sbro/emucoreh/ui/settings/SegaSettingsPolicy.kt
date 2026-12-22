@@ -31,6 +31,7 @@ internal fun settingsSearchEntryAvailable(platform: EmulationPlatform, tab: Stri
     if (!segaSettingsTabAvailable(tab) || title in flycastOnlySearchSettings) return false
     if (title == R.string.settings_renderer && platform.isSaturn) return false
     if (title == R.string.settings_renderer && platform.isModel3) return false
+    if (title == R.string.controls_hold_start && platform.isModel3) return false
     return platform.supportsAnalogControlSettings() || title !in analogSearchSettings
 }
 

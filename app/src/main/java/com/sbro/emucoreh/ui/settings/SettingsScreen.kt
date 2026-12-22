@@ -4775,6 +4775,7 @@ private fun rememberSettingsSearchEntries(hasSecondaryDisplay: Boolean): List<Se
         entry(SettingsTab.Controls, R.string.controls_touch_stick_response),
         entry(SettingsTab.Controls, R.string.controls_touch_stick_snap8),
         entry(SettingsTab.Controls, R.string.controls_overlay_auto_dim),
+        entry(SettingsTab.Controls, R.string.controls_hold_start),
         entry(SettingsTab.Controls, R.string.controls_hotkeys),
         entry(SettingsTab.Controls, R.string.settings_pad_vibration),
         entry(SettingsTab.Controls, R.string.settings_pad_vibration_strength),

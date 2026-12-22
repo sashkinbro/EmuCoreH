@@ -2837,6 +2837,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="controls_floating_left_stick">फ़्लोटिंग बायाँ स्टिक</string>
     <string name="controls_floating_right_stick">फ़्लोटिंग दायाँ स्टिक</string>
     <string name="controls_floating_stick_desc">स्टिक वहीं केंद्रित होता है जहाँ उसके क्षेत्र में आपका अंगूठा पड़ता है।</string>
+    <string name="controls_hold_start">Start दबाए रखने पर तेज़ गति</string>
+    <string name="controls_hold_start_desc">बंद: Start कंसोल की तरह तुरंत गेम तक पहुँचता है। चालू: दबाए रखने पर गेम तेज़ होता है और छोटा दबाव छोड़ने पर पहुँचता है</string>
     <string name="controls_hotkeys">गेमपैड हॉटकी</string>
     <string name="controls_hotkeys_configure">हॉटकी सेट करें</string>
     <string name="controls_hotkeys_configure_desc">हर क्रिया के लिए Select के साथ बटन चुनें</string>

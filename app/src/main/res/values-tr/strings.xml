@@ -2837,6 +2837,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="controls_floating_left_stick">Kayan sol çubuk</string>
     <string name="controls_floating_right_stick">Kayan sağ çubuk</string>
     <string name="controls_floating_stick_desc">Çubuk, alanında başparmağınızın değdiği yerde ortalanır.</string>
+    <string name="controls_hold_start">Start basılı tutulunca hızlandır</string>
+    <string name="controls_hold_start_desc">Kapalı: Start konsoldaki gibi oyuna hemen iletilir. Açık: basılı tutmak hızlandırır, kısa basış ise bırakınca iletilir</string>
     <string name="controls_hotkeys">Kumanda kısayolları</string>
     <string name="controls_hotkeys_configure">Kısayolları ayarla</string>
     <string name="controls_hotkeys_configure_desc">Her işlem için Select ile birlikte basılacak düğmeyi seçin</string>

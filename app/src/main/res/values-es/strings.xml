@@ -2839,6 +2839,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="controls_floating_left_stick">Stick izquierdo flotante</string>
     <string name="controls_floating_right_stick">Stick derecho flotante</string>
     <string name="controls_floating_stick_desc">El stick se centra donde apoyas el pulgar dentro de su zona.</string>
+    <string name="controls_hold_start">Mantener Start para acelerar</string>
+    <string name="controls_hold_start_desc">Desactivado: Start llega al juego al instante, como en la consola. Activado: mantenerlo acelera y una pulsación corta llega al soltarlo</string>
     <string name="controls_hotkeys">Atajos del mando</string>
     <string name="controls_hotkeys_configure">Configurar atajos</string>
     <string name="controls_hotkeys_configure_desc">Elige el botón que va con Select para cada acción</string>

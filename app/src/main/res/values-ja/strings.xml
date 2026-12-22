@@ -2836,6 +2836,8 @@ Sega 32X: 32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin</string>
     <string name="controls_floating_left_stick">フローティング左スティック</string>
     <string name="controls_floating_right_stick">フローティング右スティック</string>
     <string name="controls_floating_stick_desc">エリア内で親指を置いた位置がスティックの中心になります。</string>
+    <string name="controls_hold_start">Start長押しで早送り</string>
+    <string name="controls_hold_start_desc">オフ：実機と同じようにStartがすぐゲームに伝わります。オン：長押しで早送りし、短く押した場合は離したときに伝わります</string>
     <string name="controls_hotkeys">ゲームパッドのホットキー</string>
     <string name="controls_hotkeys_configure">ホットキーを設定</string>
     <string name="controls_hotkeys_configure_desc">各操作でSelectと組み合わせるボタンを選択</string>

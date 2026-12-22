@@ -2842,6 +2842,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="controls_floating_left_stick">Плаваючий лівий стік</string>
     <string name="controls_floating_right_stick">Плаваючий правий стік</string>
     <string name="controls_floating_stick_desc">Стік з’являється там, куди лягає палець у його зоні.</string>
+    <string name="controls_hold_start">Утримання Start прискорює гру</string>
+    <string name="controls_hold_start_desc">Вимкнено: Start іде в гру одразу, як на консолі. Увімкнено: утримання прискорює, а коротке натискання доходить до гри після відпускання</string>
     <string name="controls_hotkeys">Гарячі клавіші геймпада</string>
     <string name="controls_hotkeys_configure">Налаштувати гарячі клавіші</string>
     <string name="controls_hotkeys_configure_desc">Виберіть кнопку в парі з Select для кожної дії</string>

@@ -387,7 +387,7 @@ object GamepadManager {
         MappableButtonAction("walk", PadKeys.WALK, emptyList()),
         MappableButtonAction(ACTION_QUICK_SAVE, null, emptyList()),
         MappableButtonAction(ACTION_QUICK_LOAD, null, emptyList()),
-        MappableButtonAction(ACTION_FAST_FORWARD, PadKey.FastForward, listOf(KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_BUTTON_10)),
+        MappableButtonAction(ACTION_FAST_FORWARD, PadKey.FastForward, emptyList()),
         MappableButtonAction("dpad_up", PadKey.Up, listOf(KeyEvent.KEYCODE_DPAD_UP)),
         MappableButtonAction("dpad_down", PadKey.Down, listOf(KeyEvent.KEYCODE_DPAD_DOWN)),
         MappableButtonAction("dpad_left", PadKey.Left, listOf(KeyEvent.KEYCODE_DPAD_LEFT)),
@@ -570,6 +570,9 @@ object GamepadManager {
                 _ignoredGamepadDevicesState.value = ignored
                 refreshConnectedGamepads()
             }
+        }
+        scope.launch {
+            preferences.holdStartFastForward.collectLatest { enabled -> NativeApp.holdStartFastForward = enabled }
         }
         // Runtime-only gamepad controls are pushed by EmulationViewModel so per-game
         // profiles are not overwritten by unrelated global DataStore updates.

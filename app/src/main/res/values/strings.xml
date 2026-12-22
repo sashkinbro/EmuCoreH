@@ -2865,6 +2865,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="controls_floating_left_stick">Floating left stick</string>
     <string name="controls_floating_right_stick">Floating right stick</string>
     <string name="controls_floating_stick_desc">The stick centres where your thumb lands inside its area.</string>
+    <string name="controls_hold_start">Hold Start to fast-forward</string>
+    <string name="controls_hold_start_desc">Off: Start reaches the game at once, like on the console. On: holding Start speeds the game up, and a short press reaches it on release</string>
     <string name="controls_hotkeys">Gamepad hotkeys</string>
     <string name="controls_hotkeys_configure">Set up hotkeys</string>
     <string name="controls_hotkeys_configure_desc">Choose which button goes with Select for each action</string>

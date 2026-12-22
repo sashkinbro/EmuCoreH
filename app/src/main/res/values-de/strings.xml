@@ -2839,6 +2839,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="controls_floating_left_stick">Schwebender linker Stick</string>
     <string name="controls_floating_right_stick">Schwebender rechter Stick</string>
     <string name="controls_floating_stick_desc">Der Stick zentriert sich dort, wo dein Daumen in seinem Bereich aufsetzt.</string>
+    <string name="controls_hold_start">Start halten zum Vorspulen</string>
+    <string name="controls_hold_start_desc">Aus: Start kommt sofort im Spiel an, wie auf der Konsole. An: Halten spult vor, ein kurzer Druck kommt erst beim Loslassen an</string>
     <string name="controls_hotkeys">Gamepad-Schnelltasten</string>
     <string name="controls_hotkeys_configure">Schnelltasten festlegen</string>
     <string name="controls_hotkeys_configure_desc">Wähle für jede Aktion die Taste zu Select</string>

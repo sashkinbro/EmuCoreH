@@ -2836,6 +2836,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="controls_floating_left_stick">플로팅 왼쪽 스틱</string>
     <string name="controls_floating_right_stick">플로팅 오른쪽 스틱</string>
     <string name="controls_floating_stick_desc">스틱 영역 안에서 엄지가 닿은 곳이 중심이 됩니다.</string>
+    <string name="controls_hold_start">Start를 길게 눌러 빨리 감기</string>
+    <string name="controls_hold_start_desc">끔: 실제 콘솔처럼 Start가 게임에 바로 전달됩니다. 켬: 길게 누르면 빨리 감기가 되고, 짧게 누르면 손을 뗄 때 전달됩니다</string>
     <string name="controls_hotkeys">게임패드 단축키</string>
     <string name="controls_hotkeys_configure">단축키 설정</string>
     <string name="controls_hotkeys_configure_desc">각 동작에 Select와 함께 누를 버튼 선택</string>

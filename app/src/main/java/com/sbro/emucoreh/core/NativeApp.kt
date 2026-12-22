@@ -240,10 +240,16 @@ object NativeApp {
             }
             return
         }
-        // Fast forward only: holding Start (or the dedicated button) speeds the
-        // emulation up. Model 3 racing games use Start as a normal coin/start
-        // button, so it must not go through tap-vs-hold detection there.
-        if ((index == PAD_START && !CoreRuntime.platform.isModel3) || index == PAD_FAST_FORWARD) {
+        // Start is a plain button and reaches the game at once. Only with the setting on does
+        // holding it fast forward, and then the game gets a tap on release. Model 3 racing games
+        // use Start as a normal coin/start button, so it never goes through that there.
+        val startHold = index == PAD_START && startUsesHold(
+            pressed,
+            holdEnabled = holdStartFastForward && !CoreRuntime.platform.isModel3,
+            heldSources = specialButtonSources[padIndex][PAD_START] ?: 0,
+            source = normalizedSource
+        )
+        if (startHold || index == PAD_FAST_FORWARD) {
             updateSpecialButton(padIndex, index, normalizedSource, pressed) { isPressed ->
                 handleTimeControlHold(padIndex, index, isPressed)
             }
@@ -321,6 +327,10 @@ object NativeApp {
         resetPadState(0)
         resetPadState(1)
     }
+
+    /** Holding Start fast forwards; the game then sees Start only as a tap, on release. */
+    @Volatile
+    var holdStartFastForward = false
 
     /** Fast-forward that stays on without a held button (the quick dock's Turbo toggle). */
     @Volatile

@@ -2852,6 +2852,8 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="controls_floating_left_stick">آنالوگ چپ شناور</string>
     <string name="controls_floating_right_stick">آنالوگ راست شناور</string>
     <string name="controls_floating_stick_desc">آنالوگ همان جایی قرار می‌گیرد که انگشت شما در محدوده‌اش لمس می‌کند.</string>
+    <string name="controls_hold_start">نگه داشتن Start برای تسریع</string>
+    <string name="controls_hold_start_desc">خاموش: Start مانند کنسول بلافاصله به بازی می‌رسد. روشن: نگه داشتن آن بازی را سریع می‌کند و فشار کوتاه هنگام رها کردن می‌رسد</string>
     <string name="controls_hotkeys">میان‌برهای دسته</string>
     <string name="controls_hotkeys_configure">تنظیم میان‌برها</string>
     <string name="controls_hotkeys_configure_desc">برای هر کار دکمه همراه Select را انتخاب کنید</string>

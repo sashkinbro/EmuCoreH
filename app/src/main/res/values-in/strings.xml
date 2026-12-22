@@ -2851,6 +2851,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="controls_floating_left_stick">Stik kiri mengambang</string>
     <string name="controls_floating_right_stick">Stik kanan mengambang</string>
     <string name="controls_floating_stick_desc">Stik berpusat di tempat ibu jari Anda menyentuh area-nya.</string>
+    <string name="controls_hold_start">Tahan Start untuk mempercepat</string>
+    <string name="controls_hold_start_desc">Mati: Start langsung diterima game, seperti di konsol. Nyala: menahannya mempercepat game, dan tekanan singkat diterima saat dilepas</string>
     <string name="controls_hotkeys">Pintasan gamepad</string>
     <string name="controls_hotkeys_configure">Atur pintasan</string>
     <string name="controls_hotkeys_configure_desc">Pilih tombol pasangan Select untuk tiap aksi</string>

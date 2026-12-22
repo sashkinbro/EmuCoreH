@@ -2858,6 +2858,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="controls_floating_left_stick">Pływająca lewa gałka</string>
     <string name="controls_floating_right_stick">Pływająca prawa gałka</string>
     <string name="controls_floating_stick_desc">Gałka ustawia środek tam, gdzie w jej obszarze położysz kciuk.</string>
+    <string name="controls_hold_start">Przytrzymanie Start przyspiesza grę</string>
+    <string name="controls_hold_start_desc">Wył.: Start trafia do gry od razu, jak na konsoli. Wł.: przytrzymanie przyspiesza, a krótkie naciśnięcie trafia do gry po puszczeniu</string>
     <string name="controls_hotkeys">Skróty pada</string>
     <string name="controls_hotkeys_configure">Ustaw skróty</string>
     <string name="controls_hotkeys_configure_desc">Wybierz przycisk do Select dla każdej akcji</string>

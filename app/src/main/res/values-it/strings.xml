@@ -2837,6 +2837,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="controls_floating_left_stick">Levetta sinistra mobile</string>
     <string name="controls_floating_right_stick">Levetta destra mobile</string>
     <string name="controls_floating_stick_desc">La levetta si centra dove appoggi il pollice nella sua area.</string>
+    <string name="controls_hold_start">Tieni premuto Start per accelerare</string>
+    <string name="controls_hold_start_desc">Disattivato: Start arriva subito al gioco, come sulla console. Attivato: tenerlo premuto accelera e una pressione breve arriva al rilascio</string>
     <string name="controls_hotkeys">Scorciatoie del gamepad</string>
     <string name="controls_hotkeys_configure">Configura scorciatoie</string>
     <string name="controls_hotkeys_configure_desc">Scegli il pulsante abbinato a Select per ogni azione</string>

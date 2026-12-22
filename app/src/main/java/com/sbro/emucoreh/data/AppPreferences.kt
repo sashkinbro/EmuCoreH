@@ -772,6 +772,7 @@ class AppPreferences(private val context: Context) {
         private val OVERLAY_AUTO_DIM_SECONDS = intPreferencesKey("overlay_auto_dim_seconds")
         private val OVERLAY_DIM_OPACITY = intPreferencesKey("overlay_dim_opacity")
         private val GAMEPAD_HOTKEYS_ENABLED = booleanPreferencesKey("gamepad_hotkeys_enabled")
+        private val HOLD_START_FAST_FORWARD = booleanPreferencesKey("hold_start_fast_forward")
         private val GAME_MENU_EDGE_HANDLE = booleanPreferencesKey("game_menu_edge_handle")
         private val GAME_MENU_HANDLE_STYLE = intPreferencesKey("game_menu_handle_style")
         private val GAME_MENU_HANDLE_SIZE = intPreferencesKey("game_menu_handle_size")
@@ -895,7 +896,7 @@ class AppPreferences(private val context: Context) {
             // Touch feel, idle dimming, gamepad hotkeys and the game-menu edge handle / quick dock.
             "touchStickFloatingLeft", "touchStickFloatingRight", "touchStickDeadzone",
             "touchStickResponse", "touchStickSnap8", "overlayAutoDimSeconds", "overlayDimOpacity",
-            "gamepadHotkeysEnabled", "gamepadHotkeys", "gameMenuEdgeHandle", "gameMenuHandleStyle",
+            "gamepadHotkeysEnabled", "gamepadHotkeys", "holdStartFastForward", "gameMenuEdgeHandle", "gameMenuHandleStyle",
             "gameMenuHandleSize", "gameMenuHandleOpacity", "gameMenuHandleLeft", "gameMenuHandlePosition",
             "gameMenuHandleGestures", "quickDockActions", "gameMenuMotion", "gameMenuMotionJson", "gameMenuHandleSkin"
         )
@@ -2338,6 +2339,8 @@ class AppPreferences(private val context: Context) {
     val overlayAutoDimSeconds: Flow<Int> = context.dataStore.data.map { it[OVERLAY_AUTO_DIM_SECONDS] ?: DEFAULT_OVERLAY_AUTO_DIM_SECONDS }
     val overlayDimOpacity: Flow<Int> = context.dataStore.data.map { it[OVERLAY_DIM_OPACITY] ?: DEFAULT_OVERLAY_DIM_OPACITY }
     val gamepadHotkeysEnabled: Flow<Boolean> = context.dataStore.data.map { it[GAMEPAD_HOTKEYS_ENABLED] ?: false }
+    /** Holding Start fast forwards instead of holding Start in the game. */
+    val holdStartFastForward: Flow<Boolean> = context.dataStore.data.map { it[HOLD_START_FAST_FORWARD] ?: false }
     val gameMenuEdgeHandle: Flow<Boolean> = context.dataStore.data.map { it[GAME_MENU_EDGE_HANDLE] ?: true }
     val gameMenuHandleStyle: Flow<Int> = context.dataStore.data.map { (it[GAME_MENU_HANDLE_STYLE] ?: GAME_MENU_HANDLE_STYLE_PILL).coerceIn(0, GAME_MENU_HANDLE_STYLE_COUNT - 1) }
     val gameMenuHandleSize: Flow<Int> = context.dataStore.data.map { (it[GAME_MENU_HANDLE_SIZE] ?: DEFAULT_GAME_MENU_HANDLE_SIZE).coerceIn(MIN_GAME_MENU_HANDLE_SIZE, MAX_GAME_MENU_HANDLE_SIZE) }
@@ -2365,6 +2368,7 @@ class AppPreferences(private val context: Context) {
     suspend fun setOverlayAutoDimSeconds(seconds: Int) { context.dataStore.edit { it[OVERLAY_AUTO_DIM_SECONDS] = seconds.coerceIn(0, MAX_OVERLAY_AUTO_DIM_SECONDS) } }
     suspend fun setOverlayDimOpacity(percent: Int) { context.dataStore.edit { it[OVERLAY_DIM_OPACITY] = percent.coerceIn(MIN_OVERLAY_DIM_OPACITY, 90) } }
     suspend fun setGamepadHotkeysEnabled(enabled: Boolean) { context.dataStore.edit { it[GAMEPAD_HOTKEYS_ENABLED] = enabled } }
+    suspend fun setHoldStartFastForward(enabled: Boolean) { context.dataStore.edit { it[HOLD_START_FAST_FORWARD] = enabled } }
     suspend fun setGameMenuEdgeHandle(enabled: Boolean) { context.dataStore.edit { it[GAME_MENU_EDGE_HANDLE] = enabled } }
     suspend fun setGameMenuHandleStyle(style: Int) { context.dataStore.edit { it[GAME_MENU_HANDLE_STYLE] = style.coerceIn(0, GAME_MENU_HANDLE_STYLE_COUNT - 1) } }
     suspend fun setGameMenuHandleSize(percent: Int) { context.dataStore.edit { it[GAME_MENU_HANDLE_SIZE] = percent.coerceIn(MIN_GAME_MENU_HANDLE_SIZE, MAX_GAME_MENU_HANDLE_SIZE) } }
@@ -3961,6 +3965,7 @@ class AppPreferences(private val context: Context) {
             put("overlayAutoDimSeconds", prefs[OVERLAY_AUTO_DIM_SECONDS] ?: DEFAULT_OVERLAY_AUTO_DIM_SECONDS)
             put("overlayDimOpacity", prefs[OVERLAY_DIM_OPACITY] ?: DEFAULT_OVERLAY_DIM_OPACITY)
             put("gamepadHotkeysEnabled", prefs[GAMEPAD_HOTKEYS_ENABLED] ?: false)
+            put("holdStartFastForward", prefs[HOLD_START_FAST_FORWARD] ?: false)
             put("gameMenuEdgeHandle", prefs[GAME_MENU_EDGE_HANDLE] ?: true)
             put("gameMenuHandleStyle", prefs[GAME_MENU_HANDLE_STYLE] ?: GAME_MENU_HANDLE_STYLE_PILL)
             put("gameMenuHandleSize", prefs[GAME_MENU_HANDLE_SIZE] ?: DEFAULT_GAME_MENU_HANDLE_SIZE)
@@ -4311,6 +4316,7 @@ class AppPreferences(private val context: Context) {
             prefs[OVERLAY_AUTO_DIM_SECONDS] = json.optInt("overlayAutoDimSeconds", DEFAULT_OVERLAY_AUTO_DIM_SECONDS).coerceIn(0, MAX_OVERLAY_AUTO_DIM_SECONDS)
             prefs[OVERLAY_DIM_OPACITY] = json.optInt("overlayDimOpacity", DEFAULT_OVERLAY_DIM_OPACITY).coerceIn(MIN_OVERLAY_DIM_OPACITY, 90)
             prefs[GAMEPAD_HOTKEYS_ENABLED] = json.optBoolean("gamepadHotkeysEnabled", false)
+            prefs[HOLD_START_FAST_FORWARD] = json.optBoolean("holdStartFastForward", false)
             prefs[GAME_MENU_EDGE_HANDLE] = json.optBoolean("gameMenuEdgeHandle", true)
             prefs[GAME_MENU_HANDLE_STYLE] = json.optInt("gameMenuHandleStyle", GAME_MENU_HANDLE_STYLE_PILL).coerceIn(0, GAME_MENU_HANDLE_STYLE_COUNT - 1)
             prefs[GAME_MENU_HANDLE_SIZE] = json.optInt("gameMenuHandleSize", DEFAULT_GAME_MENU_HANDLE_SIZE).coerceIn(MIN_GAME_MENU_HANDLE_SIZE, MAX_GAME_MENU_HANDLE_SIZE)

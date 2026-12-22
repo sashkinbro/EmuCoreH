@@ -2859,6 +2859,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="controls_floating_left_stick">Plovoucí levá páčka</string>
     <string name="controls_floating_right_stick">Plovoucí pravá páčka</string>
     <string name="controls_floating_stick_desc">Páčka se vystředí tam, kam v její oblasti položíte palec.</string>
+    <string name="controls_hold_start">Podržením Start zrychlit hru</string>
+    <string name="controls_hold_start_desc">Vypnuto: Start jde do hry hned, jako na konzoli. Zapnuto: podržení zrychlí hru a krátký stisk dorazí až po uvolnění</string>
     <string name="controls_hotkeys">Klávesové zkratky ovladače</string>
     <string name="controls_hotkeys_configure">Nastavit zkratky</string>
     <string name="controls_hotkeys_configure_desc">Vyberte tlačítko k Selectu pro každou akci</string>

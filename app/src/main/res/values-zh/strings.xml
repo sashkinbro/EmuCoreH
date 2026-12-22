@@ -2838,6 +2838,8 @@ Sega 32X：32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin</string>
     <string name="controls_floating_left_stick">浮动左摇杆</string>
     <string name="controls_floating_right_stick">浮动右摇杆</string>
     <string name="controls_floating_stick_desc">摇杆会以拇指在其区域内按下的位置为中心。</string>
+    <string name="controls_hold_start">长按 Start 快进</string>
+    <string name="controls_hold_start_desc">关闭：Start 像在主机上一样立即传给游戏。开启：长按会快进，短按则在松开时传给游戏</string>
     <string name="controls_hotkeys">手柄快捷键</string>
     <string name="controls_hotkeys_configure">设置快捷键</string>
     <string name="controls_hotkeys_configure_desc">为每个操作选择与 Select 搭配的按键</string>

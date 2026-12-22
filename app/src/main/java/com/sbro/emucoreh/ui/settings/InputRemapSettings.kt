@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.Gamepad
+import androidx.compose.material.icons.rounded.FastForward
 import androidx.compose.material.icons.rounded.Keyboard
 import androidx.compose.material.icons.rounded.Opacity
 import androidx.compose.material.icons.rounded.SwapHoriz
@@ -79,6 +80,7 @@ internal fun ControlsRemapSettingsSection(platform: EmulationPlatform) {
     val autoDim by preferences.overlayAutoDimSeconds.collectAsState(initial = AppPreferences.DEFAULT_OVERLAY_AUTO_DIM_SECONDS)
     val dimOpacity by preferences.overlayDimOpacity.collectAsState(initial = AppPreferences.DEFAULT_OVERLAY_DIM_OPACITY)
     val hotkeysEnabled by preferences.gamepadHotkeysEnabled.collectAsState(initial = false)
+    val holdStart by preferences.holdStartFastForward.collectAsState(initial = false)
 
     SettingsSection(title = stringResource(R.string.controls_remap_section)) {
         SettingsItem(
@@ -103,6 +105,15 @@ internal fun ControlsRemapSettingsSection(platform: EmulationPlatform) {
                 }
             }
         )
+        if (!platform.isModel3) {
+            ToggleItem(
+                icon = Icons.Rounded.FastForward,
+                title = stringResource(R.string.controls_hold_start),
+                subtitle = stringResource(R.string.controls_hold_start_desc),
+                checked = holdStart,
+                onCheckedChange = { scope.launch { preferences.setHoldStartFastForward(it) } }
+            )
+        }
         ToggleItem(
             icon = Icons.Rounded.Keyboard,
             title = stringResource(R.string.controls_hotkeys),

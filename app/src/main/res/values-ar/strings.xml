@@ -2845,6 +2845,8 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="controls_floating_left_stick">عصا يسرى عائمة</string>
     <string name="controls_floating_right_stick">عصا يمنى عائمة</string>
     <string name="controls_floating_stick_desc">تتمركز العصا حيث يلمس إبهامك داخل منطقتها.</string>
+    <string name="controls_hold_start">الضغط المطوّل على Start للتسريع</string>
+    <string name="controls_hold_start_desc">عند الإيقاف: يصل Start إلى اللعبة فورًا كما في الجهاز الأصلي. عند التفعيل: الضغط المطوّل يسرّع اللعبة، والضغطة القصيرة تصل عند رفع الإصبع</string>
     <string name="controls_hotkeys">اختصارات ذراع التحكم</string>
     <string name="controls_hotkeys_configure">إعداد الاختصارات</string>
     <string name="controls_hotkeys_configure_desc">اختر الزر المقترن بـ Select لكل إجراء</string>
