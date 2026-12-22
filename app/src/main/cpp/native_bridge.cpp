@@ -109,6 +109,8 @@ struct CoreApi {
     size_t (*get_memory_size)(unsigned) = nullptr;
     void (*set_controller_port_device)(unsigned, unsigned) = nullptr;
     void (*run)() = nullptr;
+    // Optional: hands pending battery saves to the core's writer without closing the game.
+    void (*flush_saves)() = nullptr;
     size_t (*serialize_size)() = nullptr;
     bool (*serialize)(void*, size_t) = nullptr;
     bool (*unserialize)(const void*, size_t) = nullptr;
@@ -348,6 +350,7 @@ bool LoadCoreLocked() {
     g_core.get_memory_size = reinterpret_cast<size_t (*)(unsigned)>(resolve("retro_get_memory_size"));
     g_core.set_controller_port_device = reinterpret_cast<void (*)(unsigned, unsigned)>(resolve("retro_set_controller_port_device"));
     g_core.run = reinterpret_cast<void (*)()>(resolve("retro_run"));
+    g_core.flush_saves = reinterpret_cast<void (*)()>(resolve("emucoreh_flush_saves"));
     g_core.serialize_size = reinterpret_cast<size_t (*)()>(resolve("retro_serialize_size"));
     g_core.serialize = reinterpret_cast<bool (*)(void*, size_t)>(resolve("retro_serialize"));
     g_core.unserialize = reinterpret_cast<bool (*)(const void*, size_t)>(resolve("retro_unserialize"));
@@ -2009,6 +2012,11 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_getPadState(JNIEnv*, jobject, jlong
     const int strong = g_frontend.rumble_strong[port].load();
     const int weak = g_frontend.rumble_weak[port].load();
     return (analog << 16) | (strong << 8) | weak;
+}
+
+JNIEXPORT void JNICALL
+Java_com_sbro_emucoreh_core_NativeCoreBridge_flushSaves(JNIEnv*, jobject, jlong handle) {
+    if (handle != 0 && g_core.flush_saves != nullptr) g_core.flush_saves();
 }
 
 JNIEXPORT jint JNICALL

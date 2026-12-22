@@ -1,4 +1,4 @@
 {
- global: retro_*; supermodel_boot_error; supermodel_input_flags; supermodel_game_name;
+ global: retro_*; supermodel_boot_error; supermodel_input_flags; supermodel_game_name; emucoreh_flush_saves;
  local: *;
 };

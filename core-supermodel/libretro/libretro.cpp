@@ -30,8 +30,11 @@ extern bool g_model3FixedRtc;
 #include <vector>
 #include <string>
 #include <array>
+#include <chrono>
 #include <cstdio>
 #include <exception>
+#include <future>
+#include <unistd.h>
 namespace fs=std::filesystem;
 using namespace model3retro;
 namespace {
@@ -98,6 +101,10 @@ struct Host {
   Resolution resolution;
   unsigned graphics_scale=0;
   bool loaded=false;
+  // Last NVRAM image handed to the writer, and the write in progress.
+  std::vector<unsigned char> stored_nvram;
+  std::future<bool> nvram_write;
+  unsigned nvram_age=0;
   std::vector<int16_t> pcm;
 #if !defined(MODEL3_RELEASE_SILENT_LOGS)
   bool fingerprint_audio=false;
@@ -184,27 +191,50 @@ std::vector<unsigned char> read_file(const fs::path& path){
 }
 bool write_file(const fs::path& path,const unsigned char* data,size_t size){std::ofstream f(path,std::ios::binary|std::ios::trunc);return f&&static_cast<bool>(f.write(reinterpret_cast<const char*>(data),static_cast<std::streamsize>(size)));}
 struct TempFile {fs::path path;~TempFile(){std::error_code ec;fs::remove(path,ec);}};
-void nvram(bool save){
-  if(!host||!host->model)return;
+constexpr unsigned nvram_interval=30*60; // guest frames between checks
+bool sync_file(const fs::path& path){
+  std::unique_ptr<FILE,int(*)(FILE*)> file(std::fopen(path.c_str(),"rb"),std::fclose);
+  return file&&fsync(fileno(file.get()))==0;
+}
+// Collects the result of the previous write. A failed one is forgotten, so the next check retries it.
+bool nvram_settled(bool wait){
+  if(!host->nvram_write.valid())return true;
+  if(!wait&&host->nvram_write.wait_for(std::chrono::seconds(0))!=std::future_status::ready)return false;
+  if(!host->nvram_write.get()){host->stored_nvram.clear();if(logger)logger(RETRO_LOG_ERROR,"Unable to persist NVRAM\n");}
+  return true;
+}
+// High scores and operator settings. The image is captured on the frame thread; the sync and
+// the atomic replace of the previous file, which can stall for a while, run in the background.
+void save_nvram()try{
+  if(!host||!host->model||!host->loaded||!nvram_settled(false))return;
+  host->nvram_age=0;
+  const auto path=host->directory/"nvram.bin",staged=host->directory/"nvram.tmp";
+  CBlockFile file;
+  if(file.Create(staged.string(),"Supermodel NVRAM State","Model3 libretro")!=OKAY)return;
+  const int32_t version=0;file.Write(&version,sizeof(version));file.Write(host->game.name);host->model->SaveNVRAM(&file);file.Close();
+  auto image=read_file(staged);
+  // A full disk truncates the image; never let that replace a good file.
+  const bool complete=image.size()>0x20000&&valid_state_scalars(image.data(),image.size());
+  if(!complete||image==host->stored_nvram){TempFile discard{staged};return;}
+  host->stored_nvram=std::move(image);
+  host->nvram_write=std::async(std::launch::async,[staged,path]{
+    TempFile cleanup{staged};
+    return sync_file(staged)&&std::rename(staged.c_str(),path.c_str())==0;
+  });
+}catch(...){if(host)host->stored_nvram.clear();}
+void load_nvram(){
   const auto path=host->directory/"nvram.bin";
   CBlockFile file;
-  if(save){
-    TempFile tmp{host->directory/"nvram.tmp"};
-    if(file.Create(tmp.path.string(),"Supermodel NVRAM State","Model3 libretro")!=OKAY)return;
-    const int32_t version=0;file.Write(&version,sizeof(version));file.Write(host->game.name);host->model->SaveNVRAM(&file);file.Close();
-    if(read_file(tmp.path).empty())return;
-    // POSIX rename atomically replaces the previous NVRAM; no process-global cwd change.
-    if(std::rename(tmp.path.string().c_str(),path.string().c_str())!=0)fail("Unable to persist NVRAM");
-  }else{
-    auto bytes=read_file(path);if(bytes.empty()||!valid_state_scalars(bytes.data(),bytes.size()))return;
-    if(file.Load(path.string())!=OKAY||file.FindBlock("Supermodel NVRAM State")!=OKAY)return;
-    int32_t version=-1;if(file.Read(&version,sizeof(version))!=sizeof(version)||version!=0)return;
-    host->model->LoadNVRAM(&file);
-  }
+  auto bytes=read_file(path);if(bytes.empty()||!valid_state_scalars(bytes.data(),bytes.size()))return;
+  if(file.Load(path.string())!=OKAY||file.FindBlock("Supermodel NVRAM State")!=OKAY)return;
+  int32_t version=-1;if(file.Read(&version,sizeof(version))!=sizeof(version)||version!=0)return;
+  host->model->LoadNVRAM(&file);
+  host->stored_nvram=std::move(bytes);
 }
 void unload(){
   if(!host)return;
-  if(host->loaded)nvram(true);destroy_graphics();CRender2D::SetAndroidTileBlit(nullptr);
+  if(host->loaded){nvram_settled(true);save_nvram();nvram_settled(true);}
+  destroy_graphics();CRender2D::SetAndroidTileBlit(nullptr);
   host.reset();descriptors.clear();
 }
 int16_t state(unsigned p,unsigned device,unsigned index,unsigned id){return input_state&&p<2&&controller_types[p]!=RETRO_DEVICE_NONE?input_state(p,device,index,id):0;}
@@ -343,7 +373,7 @@ RETRO_API bool retro_load_game(const retro_game_info* game_info){
     {retro_variable fixed{"supermodel_emucoreh_fixed_rtc",nullptr};g_model3FixedRtc=environment(RETRO_ENVIRONMENT_GET_VARIABLE,&fixed)&&fixed.value&&std::string(fixed.value)=="enabled";}
     host->model=std::make_unique<CModel3>(host->config);
     if(host->model->Init()!=OKAY||host->model->LoadGame(host->game,roms)!=OKAY){host.reset();return fail("Model 3 initialization failed");}
-    host->outputs.SetGame(host->game);host->model->AttachInputs(&host->inputs);host->model->AttachOutputs(&host->outputs);host->model->AttachRenderers(&host->render2d,&host->null3d);host->model->Reset();host->loaded=true;nvram(false);
+    host->outputs.SetGame(host->game);host->model->AttachInputs(&host->inputs);host->model->AttachOutputs(&host->outputs);host->model->AttachRenderers(&host->render2d,&host->null3d);host->model->Reset();host->loaded=true;load_nvram();
     hw={};hw.context_type=RETRO_HW_CONTEXT_OPENGLES3;hw.context_reset=context_reset;hw.context_destroy=context_destroy;hw.depth=true;hw.stencil=true;hw.bottom_left_origin=true;hw.version_major=3;hw.version_minor=0;
 #ifdef MODEL3_ENABLE_EXPERIMENTAL_VULKAN
     unsigned preferred=RETRO_HW_CONTEXT_OPENGLES3;
@@ -394,7 +424,10 @@ RETRO_API void retro_run(){
     if(host->render2d.HasTopSurface()){host->presenter.UpdateFrameARGB(host->render2d.GetTopSurfaceARGB(),host->render2d.GetFrameWidth(),host->render2d.GetFrameHeight());host->presenter.Render(true);}
     if(video)video(RETRO_HW_FRAME_BUFFER_VALID,geometry.base_width,geometry.base_height,0);
   },fatal_runtime);
+  if(host&&++host->nvram_age>=nvram_interval)save_nvram();
 }
+// Called by the host while emulation is paused: Android may end the process without unloading the game.
+RETRO_API void emucoreh_flush_saves(){save_nvram();}
 RETRO_API size_t retro_serialize_size(){try{if(!host)return 0;if(!host->state_size){auto data=capture_state();if(!data.empty()&&data.size()<=max_state_size-state_header_size)host->state_size=data.size()+state_header_size;}return host->state_size;}catch(...){return 0;}}
 RETRO_API bool retro_serialize(void* data,size_t size){try{if(!host||size<retro_serialize_size()||!host->state_size)return false;auto bytes=capture_state();return pack_state(data,size,host->game.name,bytes.data(),bytes.size());}catch(...){return false;}}
 RETRO_API bool retro_unserialize(const void* data,size_t size){

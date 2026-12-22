@@ -282,6 +282,12 @@ class Model3RuntimeInstrumentedTest {
                         val after = requireNotNull(bridge.audioOutputStats(0))
                         assertTrue("Guest video callbacks must advance", after[9] > before[9])
                         assertTrue("Guest must produce PCM source frames", after[5] > before[5])
+                        val nvram = File(qa, "save/supermodel/$nativeSet/nvram.bin")
+                        assertTrue(!nvram.exists() || nvram.delete())
+                        bridge.flushSaves(handle)
+                        val nvramDeadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
+                        while (!nvram.isFile && System.nanoTime() < nvramDeadline) Thread.sleep(20)
+                        report += "nvramFlushedBytes=${nvram.length()}"
                         verifyStateRoundTrip(handle, qa,
                             Model3Romsets.find("$nativeSet.zip")?.inputs?.contains("shift4") == true)
                         report += "result=PASS"

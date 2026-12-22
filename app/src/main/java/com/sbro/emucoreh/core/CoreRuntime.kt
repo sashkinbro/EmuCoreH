@@ -1132,6 +1132,7 @@ internal object CoreRuntime {
         var metricsMaxIntervalNanos = 0L
         var metricsMaxCoreNanos = 0L
         var resetMetrics = true
+        var savesFlushed = true
         // ADPF session for this thread and the cores' worker threads; opened by
         // the first completed frame, closed while paused or without a surface.
         val frameHint = createFramePerformanceHint(context, android.os.Process.myTid())
@@ -1164,6 +1165,11 @@ internal object CoreRuntime {
                 }
                 drainFrameTasks()
                 if (paused || !hostPlayback.isForeground) {
+                    if (!savesFlushed) {
+                        // Android may end a paused process without closing the game.
+                        savesFlushed = true
+                        sessionLock.withLock { if (session != 0L) bridge.flushSaves(session) }
+                    }
                     frameHint.close()
                     framePacer.reset()
                     resetMetrics = true
@@ -1250,6 +1256,7 @@ internal object CoreRuntime {
                         skippedPausedFrame = true
                         null
                     } else {
+                        savesFlushed = false
                         for (port in 0..1) {
                             val device = ArcadeInputPolicy.controllerDevice(requestedInputDevices.get(port), arcadeInputMode, platform)
                             if (appliedInputDevices[port] != device) {

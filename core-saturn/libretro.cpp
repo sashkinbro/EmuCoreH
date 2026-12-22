@@ -15,10 +15,12 @@
 #include "libretro_settings.h"
 #include "input.h"
 #include "disc.h"
+#include "save_writer.h"
 
 #include "mednafen/settings.h"
 #include "mednafen/cdrom/cdromif.h"
 #include "mednafen/FileStream.h"
+#include "mednafen/MemoryStream.h"
 #include "mednafen/hash/sha256.h"
 #include "mednafen/hash/md5.h"
 #include "mednafen/ss/ss.h"
@@ -32,7 +34,10 @@ static INLINE bool DBG_NeedCPUHooks(void) { return false; } // <-- replaces debu
 #include <ctype.h>
 #include <time.h>
 
+#include <algorithm>
 #include <bitset>
+#include <string>
+#include <vector>
 
 struct retro_perf_callback perf_cb;
 retro_get_cpu_features_t perf_get_cpu_features_cb = NULL;
@@ -178,6 +183,7 @@ static uint8 BackupRAM[32768];
 static bool BackupRAM_Dirty;
 static int64 BackupRAM_SaveDelay;
 static int64 CartNV_SaveDelay;
+static SaveWriter save_writer;
 
 #define SH7095_EXT_MAP_GRAN_BITS 16
 static uintptr_t SH7095_FastMap[1U << (32 - SH7095_EXT_MAP_GRAN_BITS)];
@@ -892,6 +898,22 @@ static sscpu_timestamp_t MidSync(const sscpu_timestamp_t timestamp)
  return SS_EVENT_DISABLED_TS;
 }
 
+static int64 SaveDelayCycles(const unsigned seconds)
+{
+ return (int64)seconds * (EmulatedSS.MasterClock / MDFN_MASTERCLOCK_FIXED(1));
+}
+
+// The background writer reports a failed write here; try again in 60 seconds.
+static void RetryFailedSave(const SaveWriter::Slot slot, int64& delay)
+{
+ if(!save_writer.TakeFailure(slot))
+  return;
+
+ MDFN_DispMessage("Unable to write the Saturn save memory; retrying in 60 seconds");
+ if(delay <= 0)
+  delay = SaveDelayCycles(60);
+}
+
 static void Emulate(EmulateSpecStruct* espec_arg)
 {
  int32 end_ts;
@@ -960,7 +982,7 @@ static void Emulate(EmulateSpecStruct* espec_arg)
  //
  if(BackupRAM_Dirty)
  {
-  BackupRAM_SaveDelay = (int64)3 * (EmulatedSS.MasterClock / MDFN_MASTERCLOCK_FIXED(1));  // 3 second delay
+  BackupRAM_SaveDelay = SaveDelayCycles(3);
   BackupRAM_Dirty = false;
  }
  else if(BackupRAM_SaveDelay > 0)
@@ -968,36 +990,21 @@ static void Emulate(EmulateSpecStruct* espec_arg)
   BackupRAM_SaveDelay -= espec->MasterCycles;
 
   if(BackupRAM_SaveDelay <= 0)
-  {
-   try
-   {
-    SaveBackupRAM();
-   }
-   catch(std::exception& e)
-   {
-    BackupRAM_SaveDelay = (int64)60 * (EmulatedSS.MasterClock / MDFN_MASTERCLOCK_FIXED(1));  // 60 second retry delay.
-   }
-  }
+   SaveBackupRAM();
  }
 
  if(CART_GetClearNVDirty())
-  CartNV_SaveDelay = (int64)3 * (EmulatedSS.MasterClock / MDFN_MASTERCLOCK_FIXED(1));  // 3 second delay
+  CartNV_SaveDelay = SaveDelayCycles(3);
  else if(CartNV_SaveDelay > 0)
  {
   CartNV_SaveDelay -= espec->MasterCycles;
 
   if(CartNV_SaveDelay <= 0)
-  {
-   try
-   {
-    SaveCartNV();
-   }
-   catch(std::exception& e)
-   {
-    CartNV_SaveDelay = (int64)60 * (EmulatedSS.MasterClock / MDFN_MASTERCLOCK_FIXED(1));  // 60 second retry delay.
-   }
-  }
+   SaveCartNV();
  }
+
+ RetryFailedSave(SaveWriter::INTERNAL_MEMORY, BackupRAM_SaveDelay);
+ RetryFailedSave(SaveWriter::CARTRIDGE, CartNV_SaveDelay);
 }
 
 //
@@ -1245,9 +1252,12 @@ static bool InitCommon(const unsigned cpucache_emumode, const unsigned cart_type
 
 static MDFN_COLD void CloseGame(void)
 {
+ // Unchanged memory is skipped; the rest must be on disk before the disc is gone.
  SaveBackupRAM();
  SaveCartNV();
  SaveRTC();
+ if(!save_writer.Finish())
+  log_cb(RETRO_LOG_ERROR, "Unable to write the Saturn save memory\n");
 
  Cleanup();
 }
@@ -1257,26 +1267,41 @@ void MDFN_BackupSavFile(const uint8 max_backup_count, const char* sav_ext)
    // stub for libretro port
 }
 
+static MDFN_COLD std::vector<uint8_t> ReadSaveFile(const std::string& path)
+{
+ std::vector<uint8_t> data;
+ RFILE* file = filestream_open(path.c_str(), RETRO_VFS_FILE_ACCESS_READ, RETRO_VFS_FILE_ACCESS_HINT_NONE);
+
+ if(!file)
+  return data;
+
+ const int64_t size = filestream_get_size(file);
+
+ if(size > 0 && size <= 0x100000)
+ {
+  data.resize(size);
+
+  const int64_t got = filestream_read(file, data.data(), size);
+
+  data.resize(got > 0 ? got : 0);
+ }
+ filestream_close(file);
+
+ return data;
+}
+
 static MDFN_COLD void SaveBackupRAM(void)
 {
- FileStream brs(MDFN_MakeFName(MDFNMKF_SAV, 0, "bkr"), MODE_WRITE_INPLACE);
-
- brs.write(BackupRAM, sizeof(BackupRAM));
-
- brs.close();
+ save_writer.Post(SaveWriter::INTERNAL_MEMORY, MDFN_MakeFName(MDFNMKF_SAV, 0, "bkr"),
+  std::vector<uint8_t>(BackupRAM, BackupRAM + sizeof(BackupRAM)));
 }
 
 static MDFN_COLD void LoadBackupRAM(void)
 {
- RFILE *brs = filestream_open(MDFN_MakeFName(MDFNMKF_SAV, 0, "bkr"),
-       RETRO_VFS_FILE_ACCESS_READ,
-       RETRO_VFS_FILE_ACCESS_HINT_NONE);
+ std::vector<uint8_t> data = ReadSaveFile(MDFN_MakeFName(MDFNMKF_SAV, 0, "bkr"));
 
- if (!brs)
-    return;
-
- filestream_read(brs, BackupRAM, sizeof(BackupRAM));
- filestream_close(brs);
+ memcpy(BackupRAM, data.data(), std::min<size_t>(data.size(), sizeof(BackupRAM)));
+ save_writer.SetStored(SaveWriter::INTERNAL_MEMORY, std::move(data));
 }
 
 static MDFN_COLD void BackupBackupRAM(void)
@@ -1299,8 +1324,6 @@ static MDFN_COLD void BackupCartNV(void)
 
 static MDFN_COLD void LoadCartNV(void)
 {
-   uint64_t i;
-   RFILE *nvs      = NULL;
    const char* ext = nullptr;
    void* nv_ptr    = nullptr;
    bool nv16       = false;
@@ -1311,21 +1334,17 @@ static MDFN_COLD void LoadCartNV(void)
    if (!ext)
       return;
 
-   nvs = filestream_open(
-         MDFN_MakeFName(MDFNMKF_CART, 0, ext),
-         RETRO_VFS_FILE_ACCESS_READ,
-         RETRO_VFS_FILE_ACCESS_HINT_NONE);
+   std::vector<uint8_t> data = ReadSaveFile(MDFN_MakeFName(MDFNMKF_CART, 0, ext));
 
-   if (!nvs)
+   const bool loaded = !data.empty();
+
+   memcpy(nv_ptr, data.data(), std::min<size_t>(data.size(), nv_size));
+   save_writer.SetStored(SaveWriter::CARTRIDGE, std::move(data));
+
+   if (!loaded || !nv16)
       return;
 
-   filestream_read(nvs, nv_ptr, nv_size);
-   filestream_close(nvs);
-
-   if (!nv16)
-      return;
-
-   for(i = 0; i < nv_size; i += 2)
+   for(uint64 i = 0; i < nv_size; i += 2)
    {
       void* p = (uint8*)nv_ptr + i;
 
@@ -1342,31 +1361,27 @@ static MDFN_COLD void SaveCartNV(void)
 
    CART_GetNVInfo(&ext, &nv_ptr, &nv16, &nv_size);
 
-   if(ext)
+   if (!ext)
+      return;
+
+   std::vector<uint8_t> data((uint8*)nv_ptr, (uint8*)nv_ptr + nv_size);
+
+   if (nv16)
    {
-      FileStream nvs(MDFN_MakeFName(MDFNMKF_CART, 0, ext), MODE_WRITE_INPLACE);
-
-      if(nv16)
-      {
-         uint64_t i;
-         /* Slow... */
-         for(i = 0; i < nv_size; i += 2)
-            nvs.put_BE<uint16>(MDFN_densb<uint16>((uint8*)nv_ptr + i));
-      }
-      else
-         nvs.write(nv_ptr, nv_size);
-
-      nvs.close();
+      for(uint64 i = 0; i < nv_size; i += 2)
+         MDFN_en16msb(&data[i], MDFN_densb<uint16>((uint8*)nv_ptr + i));
    }
+
+   save_writer.Post(SaveWriter::CARTRIDGE, MDFN_MakeFName(MDFNMKF_CART, 0, ext), std::move(data));
 }
 
 static MDFN_COLD void SaveRTC(void)
 {
-   FileStream sds(MDFN_MakeFName(MDFNMKF_SAV, 0, "smpc"), MODE_WRITE_INPLACE);
+   MemoryStream clock;
 
-   SMPC_SaveNV(&sds);
-
-   sds.close();
+   SMPC_SaveNV(&clock);
+   save_writer.Post(SaveWriter::CLOCK, MDFN_MakeFName(MDFNMKF_SAV, 0, "smpc"),
+      std::vector<uint8_t>(clock.map(), clock.map() + clock.size()));
 }
 
 static MDFN_COLD void LoadRTC(void)
@@ -1374,6 +1389,27 @@ static MDFN_COLD void LoadRTC(void)
    FileStream sds(MDFN_MakeFName(MDFNMKF_SAV, 0, "smpc"), MODE_READ);
 
    SMPC_LoadNV(&sds);
+}
+
+// Called by the host while emulation is paused, because Android may end a background
+// process without closing the game. Hands pending save memory to the writer right away.
+extern "C" RETRO_API void emucoreh_flush_saves(void)
+{
+   if (!MDFNGameInfo)
+      return;
+
+   if (BackupRAM_Dirty || BackupRAM_SaveDelay > 0)
+   {
+      BackupRAM_Dirty = false;
+      BackupRAM_SaveDelay = 0;
+      SaveBackupRAM();
+   }
+
+   if (CART_GetClearNVDirty() || CartNV_SaveDelay > 0)
+   {
+      CartNV_SaveDelay = 0;
+      SaveCartNV();
+   }
 }
 
 struct EventsPacker

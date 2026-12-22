@@ -100,6 +100,8 @@ class NativeCoreBridge {
     // ---------------------------------------------------------------------
     // Save states.
     // ---------------------------------------------------------------------
+    /** Writes changed battery saves now. Call on the frame worker while no guest frame runs. */
+    external fun flushSaves(handle: Long)
     external fun saveState(handle: Long, path: String): Int
     /** Last Sega software image, top-down [width, height, opaque ARGB pixels...]. No GL/window readback. */
     external fun captureSoftwareFrame(handle: Long): IntArray?

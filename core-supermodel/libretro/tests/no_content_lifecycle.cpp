@@ -39,7 +39,7 @@ int main(int argc,char** argv){
     std::ofstream(std::filesystem::path(directory)/"supermodel"/"Games.xml")<<"<games/>";
     auto invalid=(std::filesystem::path(directory)/"invalid.zip").string();std::ofstream(invalid)<<"This is not a ROM set";
     retro_game_info bad{};bad.path=invalid.c_str();check(!load(&bad),"must reject invalid ZIP");
-    run();reset();check(state_size()==0,"no unloaded state allocation");
+    run();reset();symbol<void(*)()>(lib,"emucoreh_flush_saves")();check(state_size()==0,"no unloaded state allocation");
     unsigned char data[128]{};check(!serialize(data,sizeof(data))&&!unserialize(data,sizeof(data)),"no unloaded state success");
     unload();unload();deinit();deinit();
   }

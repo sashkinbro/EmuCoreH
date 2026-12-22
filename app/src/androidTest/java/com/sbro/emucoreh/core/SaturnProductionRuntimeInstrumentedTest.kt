@@ -145,6 +145,16 @@ class SaturnProductionRuntimeInstrumentedTest {
             first = presented.get()
             CoreRuntime.resume()
             awaitFrames(first)
+
+            // Loading the state changed the console's memory. Android may end a paused process, so the
+            // pause has to store it without waiting for the usual three seconds.
+            fun saveFiles(extension: String) = root.walk().filter { it.isFile && it.extension == extension }.toList()
+            assertEquals("Nothing to store yet", emptyList<File>(), saveFiles("bkr"))
+            CoreRuntime.pause()
+            val deadline = SystemClock.uptimeMillis() + 5_000
+            while (saveFiles("bkr").isEmpty() && SystemClock.uptimeMillis() < deadline) SystemClock.sleep(20)
+            assertEquals("Pause stores the internal memory", listOf(32_768L), saveFiles("bkr").map { it.length() })
+            assertEquals("No unfinished save is left", emptyList<File>(), saveFiles("tmp"))
             CoreRuntime.shutdown()
 
             // A subsequent boot without per-game overrides must retain the separate global profile.

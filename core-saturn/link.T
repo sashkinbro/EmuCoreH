@@ -5,5 +5,6 @@
       saturn_probe_disc;
       saturn_probe_disc_fd;
       saturn_disc_metadata;
+      emucoreh_flush_saves;
    local: *;
 };
