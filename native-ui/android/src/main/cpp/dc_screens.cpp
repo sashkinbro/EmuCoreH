@@ -533,7 +533,7 @@ void DcRenderer::DrawMainMenu(const LayoutMetrics& m, float alpha) {
         DrawSwirl(sIconX, infoTop + cardH * 0.5f, 18.0f, 1.0f, -spin_angle_ * 0.25f, alpha * 0.9f, SecondaryAccentColor(1.0f));
         const float rtx = rxCard + 56.0f;
         const float rtw = cardW - 66.0f;
-        DrawText(TextOr("dcui_hub_systems_title", "Sega BIOS Hub"), rtx, infoTop + cardH * 0.5f - 18.0f,
+        DrawText(TextOr("dcui_hub_systems_title", "Sega Systems"), rtx, infoTop + cardH * 0.5f - 18.0f,
                  15.0f, STYLE_BODY_BOLD, PrimaryTextColor(alpha), rtw, 1, 0);
         DrawText(status_.biosSummary.empty() ? "Dreamcast · Saturn · Mega Drive · Arcade" : status_.biosSummary,
                  rtx, infoTop + cardH * 0.5f + 4.0f, 11.8f, STYLE_BODY,
@@ -558,7 +558,7 @@ void DcRenderer::DrawMainMenu(const LayoutMetrics& m, float alpha) {
             DrawPanel(cxCard, y2, cardW, pCardH, 16.0f, 1.2f,
                       PanelTopColor(0.85f * alpha), PanelBotColor(0.92f * alpha), PanelBorderColor(0.75f * alpha));
             DrawSwirl(cxCard + 36.0f, y2 + pCardH * 0.5f, 18.0f, 1.0f, -spin_angle_ * 0.25f, alpha * 0.9f, SecondaryAccentColor(1.0f));
-            DrawText(TextOr("dcui_hub_systems_title", "Sega BIOS Hub"), cxCard + 68.0f, y2 + pCardH * 0.5f - 18.0f,
+            DrawText(TextOr("dcui_hub_systems_title", "Sega Systems"), cxCard + 68.0f, y2 + pCardH * 0.5f - 18.0f,
                      15.5f, STYLE_BODY_BOLD, PrimaryTextColor(alpha), cardW - 82.0f, 1, 0);
             DrawText(status_.biosSummary.empty() ? "Dreamcast · Saturn · Mega Drive · Arcade" : status_.biosSummary,
                      cxCard + 68.0f, y2 + pCardH * 0.5f + 4.0f, 12.0f, STYLE_BODY,
@@ -1911,7 +1911,7 @@ void DcRenderer::DrawOverlay(const LayoutMetrics& m, float alpha) {
 
         const std::string tips[4] = {
             TextOr("dcui_touch_tip_1", "Tap an orb or row to select; tap again to launch or open."),
-            TextOr("dcui_touch_tip_2", "Swipe horizontally on the Hub or console tabs to switch."),
+            TextOr("dcui_touch_tip_2", "Swipe horizontally on the main menu or console tabs to switch."),
             TextOr("dcui_touch_tip_3", "Long-press a game or quick save for options & delete."),
             TextOr("dcui_touch_tip_4", "Two-finger tap anywhere returns to the previous screen."),
         };

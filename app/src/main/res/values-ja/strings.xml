@@ -2575,7 +2575,7 @@ Sega 32X: 32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin</string>
     <string name="dcui_menu_saves">クイックセーブ</string>
     <string name="dcui_menu_settings">設定</string>
     <string name="dcui_menu_settings_sub">テーマ・画面・音声 &amp; BIOS</string>
-    <string name="dcui_hub_systems_title">Sega BIOS ハブ</string>
+    <string name="dcui_hub_systems_title">Sega システム</string>
     <string name="dcui_tab_recent">最近</string>
     <string name="dcui_games_word">ゲーム</string>
     <string name="dcui_systems_word">機種</string>
@@ -2689,7 +2689,7 @@ Sega 32X: 32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin</string>
     <string name="dcui_sys_bios">BIOS状態</string>
     <string name="dcui_touch_guide_title">タッチジェスチャー</string>
     <string name="dcui_touch_tip_1">球体やリスト行をタップで選択、もう一度タップで起動します。</string>
-    <string name="dcui_touch_tip_2">ハブや機種タブを横スワイプして切り替えられます。</string>
+    <string name="dcui_touch_tip_2">メインメニューや機種タブを横スワイプして切り替えられます。</string>
     <string name="dcui_touch_tip_3">ゲーム・クイックセーブ・VMUファイルを長押しするとオプションが開きます。</string>
     <string name="dcui_touch_tip_4">画面のどこかを2本指でタップすると前の画面に戻ります。</string>
     <string name="dcui_got_it">了解</string>

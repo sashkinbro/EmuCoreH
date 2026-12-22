@@ -2591,7 +2591,7 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="dcui_menu_saves">ذخیره سریع</string>
     <string name="dcui_menu_settings">تنظیمات</string>
     <string name="dcui_menu_settings_sub">پوسته، نمایشگر، صدا و BIOS</string>
-    <string name="dcui_hub_systems_title">مرکز Sega BIOS</string>
+    <string name="dcui_hub_systems_title">سیستم‌های Sega</string>
     <string name="dcui_tab_recent">اخیر</string>
     <string name="dcui_games_word">بازی‌ها</string>
     <string name="dcui_systems_word">سیستم‌ها</string>
@@ -2705,7 +2705,7 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="dcui_sys_bios">وضعیت BIOS</string>
     <string name="dcui_touch_guide_title">اشاره‌های لمسی</string>
     <string name="dcui_touch_tip_1">برای انتخاب روی گوی یا سطر ضربه بزنید؛ برای اجرا دوباره ضربه بزنید.</string>
-    <string name="dcui_touch_tip_2">برای جابه‌جایی در مرکز یا زبانه‌های کنسول به صورت افقی بکشید.</string>
+    <string name="dcui_touch_tip_2">برای جابه‌جایی در منوی اصلی یا زبانه‌های کنسول به صورت افقی بکشید.</string>
     <string name="dcui_touch_tip_3">برای گزینه‌ها روی هر بازی، ذخیره سریع یا فایل VMU نگه دارید.</string>
     <string name="dcui_touch_tip_4">ضربه دو انگشتی در هر جا به صفحه قبلی بازمی‌گرداند.</string>
     <string name="dcui_got_it">متوجه شدم</string>

@@ -2578,7 +2578,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="dcui_menu_saves">Schnellspeicherungen</string>
     <string name="dcui_menu_settings">Einstellungen</string>
     <string name="dcui_menu_settings_sub">Design, Anzeige, Audio &amp; BIOS</string>
-    <string name="dcui_hub_systems_title">Sega BIOS-Hub</string>
+    <string name="dcui_hub_systems_title">Sega-Systeme</string>
     <string name="dcui_tab_recent">Zuletzt</string>
     <string name="dcui_games_word">Spiele</string>
     <string name="dcui_systems_word">Systeme</string>
@@ -2692,7 +2692,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="dcui_sys_bios">BIOS-Status</string>
     <string name="dcui_touch_guide_title">Touch-Gesten</string>
     <string name="dcui_touch_tip_1">Tippe eine Kugel oder Listenreihe zur Auswahl an; erneut tippen zum Starten.</string>
-    <string name="dcui_touch_tip_2">Wische horizontal im Hub oder in den Konsolenreitern zum Wechseln.</string>
+    <string name="dcui_touch_tip_2">Wische horizontal im Hauptmenü oder in den Konsolenreitern zum Wechseln.</string>
     <string name="dcui_touch_tip_3">Halte ein Spiel, einen Speicherstand oder eine VMU-Datei für Optionen gedrückt.</string>
     <string name="dcui_touch_tip_4">Tippen mit zwei Fingern führt überall zum vorherigen Bildschirm zurück.</string>
     <string name="dcui_got_it">Verstanden</string>

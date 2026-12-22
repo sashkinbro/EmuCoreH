@@ -2590,7 +2590,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="dcui_menu_saves">Simpan Cepat</string>
     <string name="dcui_menu_settings">Pengaturan</string>
     <string name="dcui_menu_settings_sub">Tema, Layar, Audio &amp; BIOS</string>
-    <string name="dcui_hub_systems_title">Hub BIOS Sega</string>
+    <string name="dcui_hub_systems_title">Sistem Sega</string>
     <string name="dcui_tab_recent">Terbaru</string>
     <string name="dcui_games_word">Game</string>
     <string name="dcui_systems_word">Sistem</string>
@@ -2704,7 +2704,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="dcui_sys_bios">Status BIOS</string>
     <string name="dcui_touch_guide_title">Gestur Sentuh</string>
     <string name="dcui_touch_tip_1">Ketuk bola atau baris daftar untuk memilih; ketuk lagi untuk meluncurkan.</string>
-    <string name="dcui_touch_tip_2">Usap mendatar di Hub atau tab konsol untuk berpindah.</string>
+    <string name="dcui_touch_tip_2">Usap mendatar di menu utama atau tab konsol untuk berpindah.</string>
     <string name="dcui_touch_tip_3">Tekan lama game, simpanan cepat, atau berkas VMU mana saja untuk opsi.</string>
     <string name="dcui_touch_tip_4">Ketuk dua jari di mana saja untuk kembali ke layar sebelumnya.</string>
     <string name="dcui_got_it">Mengerti</string>

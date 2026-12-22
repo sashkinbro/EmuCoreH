@@ -2598,7 +2598,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="dcui_menu_saves">Rychlé pozice</string>
     <string name="dcui_menu_settings">Nastavení</string>
     <string name="dcui_menu_settings_sub">Motiv, obraz, zvuk a BIOS</string>
-    <string name="dcui_hub_systems_title">Centrum Sega BIOS</string>
+    <string name="dcui_hub_systems_title">Systémy Sega</string>
     <string name="dcui_tab_recent">Nedávné</string>
     <string name="dcui_games_word">Hry</string>
     <string name="dcui_systems_word">Systémy</string>
@@ -2712,7 +2712,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="dcui_sys_bios">Stav BIOS</string>
     <string name="dcui_touch_guide_title">Dotyková gesta</string>
     <string name="dcui_touch_tip_1">Klepnutím na kouli nebo řádek vyberete; druhým klepnutím spustíte.</string>
-    <string name="dcui_touch_tip_2">Vodorovným přejetím v centru nebo na kartách konzolí přepnete.</string>
+    <string name="dcui_touch_tip_2">Vodorovným přejetím v hlavní nabídce nebo na kartách konzolí přepnete.</string>
     <string name="dcui_touch_tip_3">Podržením hry, rychlé pozice nebo souboru VMU otevřete možnosti.</string>
     <string name="dcui_touch_tip_4">Klepnutí dvěma prsty kdekoli vás vrátí na předchozí obrazovku.</string>
     <string name="dcui_got_it">Rozumím</string>

@@ -2576,7 +2576,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="dcui_menu_saves">क्विक सेव</string>
     <string name="dcui_menu_settings">सेटिंग्स</string>
     <string name="dcui_menu_settings_sub">थीम, डिस्प्ले, ऑडियो और BIOS</string>
-    <string name="dcui_hub_systems_title">Sega BIOS हब</string>
+    <string name="dcui_hub_systems_title">Sega सिस्टम</string>
     <string name="dcui_tab_recent">हाल ही के</string>
     <string name="dcui_games_word">गेम्स</string>
     <string name="dcui_systems_word">सिस्टम</string>
@@ -2690,7 +2690,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="dcui_sys_bios">BIOS स्थिति</string>
     <string name="dcui_touch_guide_title">टच जेस्चर</string>
     <string name="dcui_touch_tip_1">चुनने के लिए ऑर्ब या सूची पंक्ति पर टैप करें; लॉन्च करने के लिए फिर टैप करें।</string>
-    <string name="dcui_touch_tip_2">बदलने के लिए हब या कंसोल टैब पर क्षैतिज स्वाइप करें।</string>
+    <string name="dcui_touch_tip_2">बदलने के लिए मुख्य मेनू या कंसोल टैब पर क्षैतिज स्वाइप करें।</string>
     <string name="dcui_touch_tip_3">विकल्पों के लिए किसी गेम, क्विक सेव या VMU फ़ाइल को देर तक दबाएँ।</string>
     <string name="dcui_touch_tip_4">कहीं भी दो उंगलियों से टैप करने पर पिछली स्क्रीन पर वापस जाते हैं।</string>
     <string name="dcui_got_it">समझ गया</string>

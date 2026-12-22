@@ -2575,7 +2575,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="dcui_menu_saves">빠른 저장</string>
     <string name="dcui_menu_settings">설정</string>
     <string name="dcui_menu_settings_sub">테마, 화면, 오디오 및 BIOS</string>
-    <string name="dcui_hub_systems_title">Sega BIOS 허브</string>
+    <string name="dcui_hub_systems_title">Sega 시스템</string>
     <string name="dcui_tab_recent">최근</string>
     <string name="dcui_games_word">게임</string>
     <string name="dcui_systems_word">기종</string>
@@ -2689,7 +2689,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="dcui_sys_bios">BIOS 상태</string>
     <string name="dcui_touch_guide_title">터치 제스처</string>
     <string name="dcui_touch_tip_1">오브나 목록 행을 탭해 선택하고 다시 탭해 실행하세요.</string>
-    <string name="dcui_touch_tip_2">허브나 콘솔 탭에서 가로로 밀어 전환하세요.</string>
+    <string name="dcui_touch_tip_2">메인 메뉴나 콘솔 탭에서 가로로 밀어 전환하세요.</string>
     <string name="dcui_touch_tip_3">게임, 빠른 저장 또는 VMU 파일을 길게 눌러 옵션을 여세요.</string>
     <string name="dcui_touch_tip_4">어디서나 두 손가락으로 탭하면 이전 화면으로 돌아갑니다.</string>
     <string name="dcui_got_it">확인</string>

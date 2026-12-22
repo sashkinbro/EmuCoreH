@@ -2576,7 +2576,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="dcui_menu_saves">Hızlı Kayıtlar</string>
     <string name="dcui_menu_settings">Ayarlar</string>
     <string name="dcui_menu_settings_sub">Tema, Ekran, Ses ve BIOS</string>
-    <string name="dcui_hub_systems_title">Sega BIOS Merkezi</string>
+    <string name="dcui_hub_systems_title">Sega Sistemleri</string>
     <string name="dcui_tab_recent">Son Oynananlar</string>
     <string name="dcui_games_word">Oyunlar</string>
     <string name="dcui_systems_word">Sistemler</string>
@@ -2690,7 +2690,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="dcui_sys_bios">BIOS Durumu</string>
     <string name="dcui_touch_guide_title">Dokunma Hareketleri</string>
     <string name="dcui_touch_tip_1">Seçmek için bir küreye veya satıra dokunun; başlatmak için tekrar dokunun.</string>
-    <string name="dcui_touch_tip_2">Geçiş yapmak için merkezde veya konsol sekmelerinde yatay kaydırın.</string>
+    <string name="dcui_touch_tip_2">Geçiş yapmak için ana menüde veya konsol sekmelerinde yatay kaydırın.</string>
     <string name="dcui_touch_tip_3">Seçenekler için herhangi bir oyuna, hızlı kayda veya VMU dosyasına uzun basın.</string>
     <string name="dcui_touch_tip_4">Herhangi bir yere iki parmakla dokunmak önceki ekrana döner.</string>
     <string name="dcui_got_it">Anladım</string>
