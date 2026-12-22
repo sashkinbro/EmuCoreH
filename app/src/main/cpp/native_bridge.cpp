@@ -51,6 +51,7 @@
 #include <string>
 #include <thread>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 #include "libretro.h"
@@ -195,7 +196,11 @@ struct FrontendState {
     // Core option overrides plus the defaults registered by the core.
     std::unordered_map<std::string, std::string> options;
     std::unordered_map<std::string, CoreOption> registered_options;
+    // Values handed to the core by GET_VARIABLE. The app may change an option while the core still
+    // reads the previous value, so these strings are never modified or freed (there are few).
+    std::unordered_set<std::string> option_values;
     std::atomic<bool> options_dirty{false};
+    std::atomic<bool> options_display_dirty{false};  // update_display_callback is due on the frame thread
     retro_core_options_update_display_callback update_display_callback{};
     // Negotiated during environment setup; snapshot before invoking core callbacks.
     retro_disk_control_ext_callback disk_control{};
@@ -458,12 +463,12 @@ bool EnvironmentCallback(unsigned cmd, void* data) {
             std::lock_guard<std::mutex> lock(g_frontend.mutex);
             auto override_it = g_frontend.options.find(variable->key);
             if (override_it != g_frontend.options.end()) {
-                variable->value = override_it->second.c_str();
+                variable->value = g_frontend.option_values.insert(override_it->second).first->c_str();
                 return true;
             }
             auto default_it = g_frontend.registered_options.find(variable->key);
             if (default_it != g_frontend.registered_options.end()) {
-                variable->value = default_it->second.default_value.c_str();
+                variable->value = g_frontend.option_values.insert(default_it->second.default_value).first->c_str();
                 return true;
             }
             return false;
@@ -1076,6 +1081,11 @@ bool CreatePresentFramebuffer() {
     return true;
 }
 
+bool WindowIsCurrent(uint32_t generation) {
+    std::lock_guard<std::mutex> lock(g_frontend.mutex);
+    return g_frontend.window != nullptr && g_frontend.window_generation == generation;
+}
+
 bool EnsureHardwareContextLocked() {
     if (g_gl.failed) return false;
     if (g_gl.ready && g_gl.window_generation == g_frontend.window_generation && g_gl.surface != EGL_NO_SURFACE) {
@@ -1092,16 +1102,22 @@ bool EnsureHardwareContextLocked() {
     }
     if (window == nullptr) return false;
 
+    const EGLContext previous_context = g_gl.context;
+    const bool was_ready = g_gl.ready;
     const bool created = CreateEglContext(window) && CreatePresentFramebuffer();
     ANativeWindow_release(window);
     if (!created) {
-        g_gl.failed = true;
+        // A window that disappeared meanwhile says nothing about the renderer.
+        g_gl.failed = WindowIsCurrent(generation);
         return false;
     }
     g_gl.window_generation = generation;
     g_gl.ready = true;
 
-    if (g_gl.hw_registered && g_gl.hw.context_reset != nullptr) {
+    // Only the window surface is new after a return from the background: textures, shaders and the
+    // framebuffer live in the context, and a reset would make the core build all of them again.
+    const bool same_context = was_ready && previous_context != EGL_NO_CONTEXT && previous_context == g_gl.context;
+    if (!same_context && g_gl.hw_registered && g_gl.hw.context_reset != nullptr) {
         g_gl.hw.context_reset();
         LOGI("Core context_reset completed");
     }
@@ -1143,6 +1159,11 @@ bool EnsureHardwareContext() {
 }
 
 bool HardwareContextFailed() {
+    {
+        // Without a window nothing can be created; that is no reason to give up on the renderer.
+        std::lock_guard<std::mutex> lock(g_frontend.mutex);
+        if (g_frontend.window == nullptr) return false;
+    }
     if (vulkan::IsRequested()) return vulkan::HasFailed();
     return g_gl.failed;
 }
@@ -1759,6 +1780,16 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_runFrame(JNIEnv* env, jobject, jlon
                 return;
             }
         }
+        if (g_frontend.options_display_dirty.exchange(false)) {
+            // Queries options through the environment interface, so not under the options lock, and
+            // writes core globals that retro_run uses, so on this thread.
+            retro_core_options_update_display_callback_t update_display = nullptr;
+            {
+                std::lock_guard<std::mutex> lock(g_frontend.mutex);
+                update_display = g_frontend.update_display_callback.callback;
+            }
+            if (update_display != nullptr) update_display();
+        }
         const int64_t audio_before = g_frontend.audio_source_frames.load();
         if (g_core.run != nullptr) g_core.run();
         const int32_t audio_run = static_cast<int32_t>(
@@ -1862,7 +1893,6 @@ JNIEXPORT void JNICALL
 Java_com_sbro_emucoreh_core_NativeCoreBridge_nativeSetOption(JNIEnv* env, jobject, jstring key,
                                                              jstring value) {
     if (key == nullptr || value == nullptr) return;
-    retro_core_options_update_display_callback_t update_display = nullptr;
     {
         std::lock_guard<std::mutex> lock(g_frontend.mutex);
         auto [option, added] = g_frontend.options.try_emplace(ToString(env, key));
@@ -1870,13 +1900,10 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_nativeSetOption(JNIEnv* env, jobjec
         // Setting the same value again must not make the core read all of its options.
         if (!added && option->second == new_value) return;
         option->second = std::move(new_value);
-        update_display = g_frontend.update_display_callback.callback;
     }
     g_frontend.options_dirty.store(true);
+    g_frontend.options_display_dirty.store(true);
     g_frontend.av_info_refresh_pending.store(true);
-    // The callback re-queries options through the environment interface, so it
-    // must not run while the options lock is held.
-    if (update_display != nullptr) update_display();
 }
 
 JNIEXPORT void JNICALL
@@ -1912,7 +1939,8 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_loadBiosOnly(JNIEnv*, jobject, jlon
     bool loaded = false;
     {
         // Unnamed worker threads started here are named for the ADPF session.
-        emucoreh::CoreThreadNameScope core_threads;
+        // Saturn frames wait for the VDP2 renderer and the disc reader that are started here.
+        emucoreh::CoreThreadNameScope core_threads(g_core_id.load() == 3);
         loaded = g_core.load_game(&info);
     }
     if (!loaded) {
@@ -1954,7 +1982,8 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_loadDisc(JNIEnv* env, jobject, jlon
     bool loaded = false;
     {
         // Unnamed worker threads started here are named for the ADPF session.
-        emucoreh::CoreThreadNameScope core_threads;
+        // Saturn frames wait for the VDP2 renderer and the disc reader that are started here.
+        emucoreh::CoreThreadNameScope core_threads(g_core_id.load() == 3);
         loaded = g_core.load_game(&info);
     }
     if (!loaded) {
@@ -1995,7 +2024,8 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_changeDisc(JNIEnv* env, jobject, jl
     }
     int result = emucoreh::kDiscInvalidPath;
     {
-        emucoreh::CoreThreadNameScope core_threads;
+        // Saturn frames wait for the VDP2 renderer and the disc reader that are started here.
+        emucoreh::CoreThreadNameScope core_threads(g_core_id.load() == 3);
         result = emucoreh::ChangeDisc(callbacks, path_string);
     }
     if (result == emucoreh::kDiscChanged) LOGI("Changed disc: %s", path_string.c_str());
