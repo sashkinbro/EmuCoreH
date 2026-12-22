@@ -96,6 +96,8 @@ struct Host {
   Game game;
   fs::path directory;
   size_t state_size=0;
+  std::string state_layout;
+  unsigned cleared_width=0,cleared_height=0;
   int gear=1;
   bool gl_ready=false;
   Resolution resolution;
@@ -182,7 +184,7 @@ bool create_graphics(){
   CRender2D::SetAndroidTileBlit(tile_blit);return true;
 }
 const char* graphics_error(){return create_graphics()?nullptr:error.c_str();}
-void context_reset(){context_alive=true;runtime_guard.Run(host&&host->model,graphics_error,[]{},fatal_runtime);}
+void context_reset(){context_alive=true;if(host)host->cleared_width=host->cleared_height=0;runtime_guard.Run(host&&host->model,graphics_error,[]{},fatal_runtime);}
 void context_destroy(){destroy_graphics();context_alive=false;}
 std::vector<unsigned char> read_file(const fs::path& path){
   std::ifstream stream(path,std::ios::binary|std::ios::ate);if(!stream)return {};
@@ -304,15 +306,16 @@ void describe_inputs(){
 }
 std::vector<unsigned char> capture_state(){
   if(!host||!host->model)return {};
-  TempFile tmp{host->directory/"serialize.tmp"};CBlockFile file;
-  if(file.Create(tmp.path.string(),"Supermodel Save State","Model3 libretro v1")!=OKAY)return {};
+  std::vector<unsigned char> data;data.reserve(host->state_size?host->state_size:32u*1024u*1024u);
+  data.resize(4);write32(data.data(),static_cast<uint32_t>(host->gear));
+  CBlockFile file;file.CreateInMemory(&data,"Supermodel Save State","Model3 libretro v1");
   host->model->SaveState(&file);
   // These previous button levels suppress duplicate gear edges after restore.
   const uint32_t shifts[2]={host->inputs.gearShiftUp->value,host->inputs.gearShiftDown->value};
   file.NewBlock("Libretro Input Latches",__FILE__);file.Write(shifts,sizeof(shifts));
-  file.Close();auto data=read_file(tmp.path);
-  if(!valid_blocks(data.data(),data.size()))return {};
-  data.insert(data.begin(),4,0);write32(data.data(),static_cast<uint32_t>(host->gear));return data;
+  file.Close();
+  if(!valid_blocks(data.data()+4,data.size()-4))return {};
+  return data;
 }
 }
 void model3_log(int level,const char* message){
@@ -416,14 +419,22 @@ RETRO_API void retro_run(){
       return;
     }
 #endif
-    poll_inputs();glBindFramebuffer(GL_FRAMEBUFFER,SupermodelFrontendFramebuffer());glViewport(0,0,geometry.base_width,geometry.base_height);glDisable(GL_SCISSOR_TEST);glClearColor(0,0,0,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT|GL_STENCIL_BUFFER_BIT);
+    poll_inputs();glBindFramebuffer(GL_FRAMEBUFFER,SupermodelFrontendFramebuffer());glViewport(0,0,geometry.base_width,geometry.base_height);
+    // The framebuffer is made for the highest resolution (4x): clear only the part in use, and
+    // everything once after a change, because scaling reads the texels next to the picture.
+    glScissor(0,0,geometry.base_width,geometry.base_height);
+    if(host->cleared_width==geometry.base_width&&host->cleared_height==geometry.base_height)glEnable(GL_SCISSOR_TEST);
+    host->cleared_width=geometry.base_width;host->cleared_height=geometry.base_height;glClearColor(0,0,0,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT|GL_STENCIL_BUFFER_BIT);glEnable(GL_SCISSOR_TEST);
 #ifdef MODEL3_TEST_ACCURATE_GLES
     // Offscreen opaque/transparency surfaces use zero alpha to represent no
     // geometry. Preserve the frontend's opaque black clear above.
     glClearColor(0,0,0,0);
 #endif
     host->model->RunFrame();
-    if(host->render2d.HasTopSurface()){host->presenter.UpdateFrameARGB(host->render2d.GetTopSurfaceARGB(),host->render2d.GetFrameWidth(),host->render2d.GetFrameHeight());host->presenter.Render(true);}
+    if(host->render2d.HasTopSurface()){host->presenter.UpdateFrameARGB(host->render2d.GetTopSurfaceARGB(),host->render2d.GetFrameWidth(),host->render2d.GetFrameHeight(),true);host->presenter.Render(true);}
+    // Depth and stencil start every frame cleared: a tiled GPU need not write them to memory.
+    glDisable(GL_SCISSOR_TEST);glBindFramebuffer(GL_FRAMEBUFFER,SupermodelFrontendFramebuffer());
+    {const GLenum unused=GL_DEPTH_STENCIL_ATTACHMENT;glInvalidateFramebuffer(GL_FRAMEBUFFER,1,&unused);}
     if(video)video(RETRO_HW_FRAME_BUFFER_VALID,geometry.base_width,geometry.base_height,0);
   },fatal_runtime);
   if(host&&++host->nvram_age>=nvram_interval)save_nvram();
@@ -435,10 +446,13 @@ RETRO_API bool retro_serialize(void* data,size_t size){try{if(!host||size<retro_
 RETRO_API bool retro_unserialize(const void* data,size_t size){
   try{if(!host||!host->model)return false;const unsigned char* payload=nullptr;size_t length=0;
     if(!unpack_state(data,size,host->game.name,payload,length)||length<4||!valid_gear(read32(payload))||!valid_blocks(payload+4,length-4))return false;
-    const auto expected=capture_state();
-    if(expected.size()<4||!same_block_layout(payload+4,length-4,expected.data()+4,expected.size()-4)||!valid_state_scalars(payload+4,length-4))return false;
-    TempFile tmp{host->directory/"unserialize.tmp"};if(!write_file(tmp.path,payload+4,length-4))return false;
-    CBlockFile file;if(file.Load(tmp.path.string())!=OKAY||file.FindBlock("Model 3")!=OKAY)return false;
+    if(host->state_layout.empty()){
+      // The blocks of a game do not change while it runs, so one look at them is enough.
+      const auto expected=capture_state();if(expected.size()<4)return false;
+      host->state_layout=block_layout(expected.data()+4,expected.size()-4);
+    }
+    if(host->state_layout.empty()||block_layout(payload+4,length-4)!=host->state_layout||!valid_state_scalars(payload+4,length-4))return false;
+    CBlockFile file;file.LoadFromMemory(payload+4,length-4);if(file.FindBlock("Model 3")!=OKAY)return false;
     host->model->LoadState(&file);host->gear=static_cast<int>(read32(payload));
     if(file.FindBlock("Libretro Input Latches")!=OKAY)return false;
     uint32_t shifts[2]{};file.Read(shifts,sizeof(shifts));

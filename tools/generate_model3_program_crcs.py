@@ -39,6 +39,12 @@ def generate():
         effective.update(local[name])
         assert len(effective) == 4 and len(set(effective.values())) == 4, name
         lines.append(f'        Model3ProgramFingerprint("{name}", "{parent}", {crc_set(local[name].values())}, {crc_set(effective.values())}),')
+        # Another accepted dump of a program ROM: a second fingerprint with the same name.
+        alternatives = {int(f.attrib["crc32"], 0): int(f.attrib["crc32_alt"], 0)
+                        for f in game.findall(".//region[@name='crom']/file") if "crc32_alt" in f.attrib}
+        if alternatives:
+            swap = lambda values: [alternatives.get(value, value) for value in values]
+            lines.append(f'        Model3ProgramFingerprint("{name}", "{parent}", {crc_set(swap(local[name].values()))}, {crc_set(swap(effective.values()))}),')
     lines.extend(["    )", "}", ""])
     return "\n".join(lines)
 

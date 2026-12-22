@@ -47,8 +47,8 @@ bool GameLoader::FileExistsInZipArchive(const File::ptr_t &file, const ZipArchiv
 {
   if (file->has_crc32)
   {
-    auto it = zip.files_by_crc.find(file->crc32);
-    return it != zip.files_by_crc.end();
+    return zip.files_by_crc.count(file->crc32) != 0 ||
+      (file->crc32_alt != 0 && zip.files_by_crc.count(file->crc32_alt) != 0);
   }
 
   // Try to lookup by name
@@ -65,6 +65,8 @@ const GameLoader::ZippedFile *GameLoader::LookupFile(const File::ptr_t &file, co
   if (file->has_crc32)
   {
     auto it = zip.files_by_crc.find(file->crc32);
+    if (it == zip.files_by_crc.end() && file->crc32_alt != 0)
+      it = zip.files_by_crc.find(file->crc32_alt);
     if (it == zip.files_by_crc.end())
     {
       if (zip.zfs.size() == 1)
@@ -142,6 +144,7 @@ GameLoader::File::ptr_t GameLoader::File::Create(const GameLoader &loader, const
   file->filename = Util::ToLower(file_node["name"].ValueAs<std::string>());
   file->has_crc32 = file_node["crc32"].Exists();
   file->crc32 = file->has_crc32 ? file_node["crc32"].ValueAs<uint32_t>() : 0;
+  file->crc32_alt = file_node["crc32_alt"].Exists() ? file_node["crc32_alt"].ValueAs<uint32_t>() : 0;
   return file;
 }
 

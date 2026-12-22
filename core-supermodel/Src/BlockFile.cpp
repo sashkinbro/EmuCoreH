@@ -38,9 +38,57 @@
  Output Functions
 ******************************************************************************/
 
+// EmuCoreH: a block file is either a FILE or a buffer in memory, so that a save state does not
+// have to pass through the storage of the device.
+bool CBlockFile::IsOpen(void) const
+{
+  return fp != NULL || memOut != nullptr || memIn != nullptr;
+}
+
+size_t CBlockFile::RawRead(void *data, size_t numBytes)
+{
+  if (memIn != nullptr)
+  {
+    const size_t left = memPos < memInSize ? memInSize - memPos : 0;
+    const size_t n = numBytes < left ? numBytes : left;
+    if (n != 0)
+      memcpy(data, memIn + memPos, n);
+    memPos += n;
+    return n;
+  }
+  return fp != NULL ? fread(data, 1, numBytes, fp) : 0;
+}
+
+void CBlockFile::RawWrite(const void *data, size_t numBytes)
+{
+  if (memOut != nullptr)
+  {
+    if (memPos + numBytes > memOut->size())
+      memOut->resize(memPos + numBytes);
+    if (numBytes != 0)
+      memcpy(memOut->data() + memPos, data, numBytes);
+    memPos += numBytes;
+  }
+  else if (fp != NULL)
+    fwrite(data, 1, numBytes, fp);
+}
+
+long int CBlockFile::RawTell(void)
+{
+  return fp != NULL ? ftell(fp) : (long int)memPos;
+}
+
+void CBlockFile::RawSeek(long int pos)
+{
+  if (fp != NULL)
+    fseek(fp, pos, SEEK_SET);
+  else
+    memPos = (size_t)pos;
+}
+
 void CBlockFile::ReadString(std::string *str, uint32_t length)
 {
-  if (NULL == fp)
+  if (!IsOpen())
     return;
   str->clear();
   //TODO: use fstream to get rid of this ugly hack
@@ -48,7 +96,8 @@ void CBlockFile::ReadString(std::string *str, uint32_t length)
   for (uint32_t i = 0; i < length; i++)
   {
     char c;
-    fread(&c, sizeof(char), 1, fp);
+    c = 0;
+    RawRead(&c, sizeof(char));
     if (keep_loading)
     {
       if (!c)
@@ -61,16 +110,16 @@ void CBlockFile::ReadString(std::string *str, uint32_t length)
 
 unsigned CBlockFile::ReadBytes(void *data, uint32_t numBytes)
 {
-  if (NULL == fp)
+  if (!IsOpen())
     return 0;
-  return fread(data, sizeof(uint8_t), numBytes, fp);
+  return RawRead(data, numBytes);
 }
 
 unsigned CBlockFile::ReadDWord(uint32_t *data)
 {
-  if (NULL == fp)
+  if (!IsOpen())
     return 0;
-  fread(data, sizeof(uint32_t), 1, fp);
+  RawRead(data, sizeof(uint32_t));
   return 4;
 }
   
@@ -79,46 +128,46 @@ void CBlockFile::UpdateBlockSize(void)
   long int  curPos;
   unsigned  newBlockSize;
   
-  if (NULL == fp)
+  if (!IsOpen())
     return;
-  curPos = ftell(fp);       // save current file position
-  fseek(fp, blockStartPos, SEEK_SET);
+  curPos = RawTell();       // save current file position
+  RawSeek(blockStartPos);
   newBlockSize = curPos - blockStartPos;
-  fwrite(&newBlockSize, sizeof(uint32_t), 1, fp);
-  fseek(fp, curPos, SEEK_SET);  // go back
+  RawWrite(&newBlockSize, sizeof(uint32_t));
+  RawSeek(curPos);  // go back
 }
 
 void CBlockFile::WriteByte(uint8_t data)
 {
-  if (NULL == fp)
+  if (!IsOpen())
     return;
-  fwrite(&data, sizeof(uint8_t), 1, fp);
+  RawWrite(&data, sizeof(uint8_t));
   UpdateBlockSize();
 }
 
 void CBlockFile::WriteDWord(uint32_t data)
 {
-  if (NULL == fp)
+  if (!IsOpen())
     return;
-  fwrite(&data, sizeof(uint32_t), 1, fp);
+  RawWrite(&data, sizeof(uint32_t));
   UpdateBlockSize();
 }
 
 void CBlockFile::WriteBytes(const void *data, uint32_t numBytes)
 {
-  if (NULL == fp)
+  if (!IsOpen())
     return;
-  fwrite(data, sizeof(uint8_t), numBytes, fp);
+  RawWrite(data, numBytes);
   UpdateBlockSize();
 }
 
 void CBlockFile::WriteBlockHeader(const std::string &name, const std::string &comment)
 {
-  if (NULL == fp)
+  if (!IsOpen())
     return;
   
   // Record current block starting position
-  blockStartPos = ftell(fp);
+  blockStartPos = RawTell();
 
   // Write the total block length field
   WriteDWord(0);  // will be automatically updated as we write the file
@@ -130,7 +179,7 @@ void CBlockFile::WriteBlockHeader(const std::string &name, const std::string &co
   Write(comment);
   
   // Record the start of the current data section
-  dataStartPos = ftell(fp);
+  dataStartPos = RawTell();
 } 
 
 
@@ -195,7 +244,7 @@ bool CBlockFile::FindBlock(const std::string &name)
   if (mode != 'r')
     return FAIL;
     
-  fseek(fp, 0, SEEK_SET);
+  RawSeek(0);
   
   long int  curPos = 0;
   while (curPos < fileSize)
@@ -215,13 +264,13 @@ bool CBlockFile::FindBlock(const std::string &name)
     // Is this the block we want?
     if (block_name == name)
     {
-      fseek(fp, blockStartPos + 12 + name_length + comment_length, SEEK_SET); // move to beginning of data
-      dataStartPos = ftell(fp);
+      RawSeek(blockStartPos + 12 + name_length + comment_length); // move to beginning of data
+      dataStartPos = RawTell();
       return OKAY;
     }
     
     // Move to next block
-    fseek(fp, blockStartPos + block_length, SEEK_SET);
+    RawSeek(blockStartPos + block_length);
     curPos = blockStartPos + block_length;
     if (block_length == 0)  // this would never advance
       break;
@@ -262,7 +311,28 @@ void CBlockFile::Close(void)
   if (fp != NULL)
     fclose(fp);
   fp = NULL;
+  memOut = nullptr;
+  memIn = nullptr;
   mode = 0;
+}
+
+void CBlockFile::CreateInMemory(std::vector<uint8_t> *out, const std::string &headerName, const std::string &comment)
+{
+  Close();
+  memOut = out;
+  memPos = out->size();
+  mode = 'w';
+  WriteBlockHeader(headerName, comment);
+}
+
+void CBlockFile::LoadFromMemory(const uint8_t *data, size_t size)
+{
+  Close();
+  memIn = data;
+  memInSize = size;
+  memPos = 0;
+  fileSize = (long int)size;
+  mode = 'r';
 }
 
 CBlockFile::CBlockFile(void)

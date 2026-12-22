@@ -77,12 +77,15 @@ bool GlesPresenter::Init()
     const auto* extensions = reinterpret_cast<const char*>(glGetString(GL_EXTENSIONS));
     m_bgraUpload = extensions && std::strstr(extensions, "GL_EXT_texture_format_BGRA8888");
   }
-  glGenTextures(1, &m_tex);
-  glBindTexture(GL_TEXTURE_2D, m_tex);
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+  glGenTextures(2, m_texLayers);
+  m_tex = m_texLayers[0];
+  for (const unsigned tex : m_texLayers) {
+    glBindTexture(GL_TEXTURE_2D, tex);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+  }
   glBindTexture(GL_TEXTURE_2D, 0);
 
   return true;
@@ -90,7 +93,7 @@ bool GlesPresenter::Init()
 
 void GlesPresenter::Shutdown()
 {
-  if (m_tex) { glDeleteTextures(1, &m_tex); m_tex = 0; }
+  if (m_texLayers[0]) { glDeleteTextures(2, m_texLayers); m_texLayers[0] = m_texLayers[1] = m_tex = 0; }
   if (m_vbo) { glDeleteBuffers(1, &m_vbo); m_vbo = 0; }
   if (m_vao) { glDeleteVertexArrays(1, &m_vao); m_vao = 0; }
   if (m_program) { glDeleteProgram(m_program); m_program = 0; }
@@ -260,20 +263,23 @@ void GlesPresenter::Resize(int outputW, int outputH)
   UpdateQuadVerts();
 }
 
-void GlesPresenter::UpdateFrameARGB(const uint32_t* pixelsARGB, int width, int height)
+void GlesPresenter::UpdateFrameARGB(const uint32_t* pixelsARGB, int width, int height, bool top)
 {
   if (!pixelsARGB || width <= 0 || height <= 0)
     return;
 
+  m_tex = m_texLayers[top ? 1 : 0];
   if (m_srcW != width || m_srcH != height)
   {
     m_srcW = width;
     m_srcH = height;
-    glBindTexture(GL_TEXTURE_2D, m_tex);
-    if (m_bgraUpload)
-      glTexImage2D(GL_TEXTURE_2D, 0, GL_BGRA_EXT, m_srcW, m_srcH, 0, GL_BGRA_EXT, GL_UNSIGNED_BYTE, nullptr);
-    else
-      glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, m_srcW, m_srcH, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+    for (const unsigned tex : m_texLayers) {
+      glBindTexture(GL_TEXTURE_2D, tex);
+      if (m_bgraUpload)
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_BGRA_EXT, m_srcW, m_srcH, 0, GL_BGRA_EXT, GL_UNSIGNED_BYTE, nullptr);
+      else
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, m_srcW, m_srcH, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+    }
     glBindTexture(GL_TEXTURE_2D, 0);
     UpdateQuadVerts();
   }

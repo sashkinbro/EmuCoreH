@@ -30,6 +30,20 @@ class Model3ContentIdentityTest {
         assertNull(Model3ContentIdentity.identify("base", emptySet(), catalog) { parent.effective })
     }
 
+    @Test fun eitherDumpOfTheSameRomIdentifiesTheSet() {
+        val redump = listOf(parent, Model3ProgramFingerprint("base", "", setOf(1, 2, 3, 40), setOf(1, 2, 3, 40)), clone)
+        for (name in listOf("base", "clone")) {
+            assertEquals("base", Model3ContentIdentity.identify(name, setOf(1, 2, 3, 4), redump) { null })
+            assertEquals("base", Model3ContentIdentity.identify(name, setOf(1, 2, 3, 40), redump) { null })
+            assertEquals("base", Model3ContentIdentity.identify(name, setOf(1, 2, 3, 4, 40), redump) { null })
+        }
+        assertNull(Model3ContentIdentity.identify("base", setOf(1, 2, 3), redump) { null })
+        val sets = Model3ProgramCrcs.fingerprints
+        for (crc in listOf(0xC3BBB270L, 0x969E4BDAL)) {
+            assertEquals("vs298", Model3ContentIdentity.identify("vs298", setOf(0x0E9CDC5BL, 0x428D05FCL, 0x7A0713D2L, crc), sets) { null })
+        }
+    }
+
     @Test fun zipInspectionReadsAuthoredCentralDirectoryWithoutExtractingEntries() {
         val file = Files.createTempFile("model3-crcs", ".zip").toFile()
         try {
@@ -45,7 +59,8 @@ class Model3ContentIdentityTest {
     @Test fun generatedMetadataCoversEveryRegisteredGameWithFourEffectiveProgramCrcs() {
         val generated = Model3ProgramCrcs.fingerprints
         assertEquals(Model3Romsets.games.map { it.name }.toSet(), generated.map { it.name }.toSet())
-        assertEquals(generated.size, generated.map { it.name }.distinct().size)
+        // Only vs298 has two accepted dumps of a program ROM, so two fingerprints.
+        assertEquals(mapOf("vs298" to 2), generated.groupingBy { it.name }.eachCount().filterValues { it > 1 })
         generated.forEach { game ->
             assertEquals(4, game.effective.size)
             assertTrue(game.effective.containsAll(game.local))

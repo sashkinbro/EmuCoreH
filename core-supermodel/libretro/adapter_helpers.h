@@ -25,7 +25,8 @@ inline uint32_t checksum(const unsigned char* data,size_t n) {
 }
 inline bool pack_state(void* data,size_t size,const std::string& game,const unsigned char* payload,size_t length) {
   if(!data||!payload||size>max_state_size||game.size()>59||length>max_state_size-state_header_size||size<state_header_size+length)return false;
-  auto p=static_cast<unsigned char*>(data); std::memset(p,0,size);
+  auto p=static_cast<unsigned char*>(data); std::memset(p,0,state_header_size);
+  std::memset(p+state_header_size+length,0,size-state_header_size-length);
   std::memcpy(p,"M3RETRO1",8);write32(p+8,1);write32(p+12,static_cast<uint32_t>(length));write32(p+16,checksum(payload,length));
   std::memcpy(p+20,game.c_str(),game.size()+1);std::memcpy(p+state_header_size,payload,length);return true;
 }
@@ -58,5 +59,12 @@ inline bool same_block_layout(const unsigned char* a,size_t a_size,const unsigne
     offset+=length;
   }
   return true;
+}
+// The length and header of every block: what same_block_layout compares, without the 28 MB of data.
+inline std::string block_layout(const unsigned char* data,size_t size) {
+  std::string layout;if(!valid_blocks(data,size))return layout;
+  for(size_t offset=0;offset<size;offset+=read32(data+offset))
+    layout.append(reinterpret_cast<const char*>(data+offset),12u+read32(data+offset+4)+read32(data+offset+8));
+  return layout;
 }
 }

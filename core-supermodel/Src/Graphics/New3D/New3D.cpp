@@ -472,14 +472,16 @@ void CNew3D::RenderFrame(void)
 
  	// Draw to default framebuffer.
  	glDisable(GL_STENCIL_TEST);
-	// Android compositor draws TileGen bottom surface first; keep color, clear depth for 3D.
-	glClear(GL_DEPTH_BUFFER_BIT);
+	// Android compositor draws TileGen bottom surface first; keep color. It does not write depth,
+	// which retro_run cleared for this frame.
+	bool depthClean = true;
 
 	for (int pri = 0; pri <= 3; pri++) {
 		if (SkipLayer(pri)) continue;
 
 		// Reset depth per priority so layer ordering matches the hardware behavior.
-		glClear(GL_DEPTH_BUFFER_BIT);
+		if (!depthClean) glClear(GL_DEPTH_BUFFER_BIT);
+		depthClean = false;
 
 		// Opaque pass (non-overlay).
 		SetRenderStates();

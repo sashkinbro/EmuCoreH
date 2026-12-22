@@ -322,6 +322,8 @@ unsigned SupermodelFrontendFramebuffer() { return 0; }
 int main(int argc, char** argv) {
   std::string rom, xml, label = "m3", json, input, dump, profile;
   int frames = 600, every = 300;
+  int reload_at = 0;
+  bool reload_file = false;
   bool scene_hash = true;
   for (int i = 1; i < argc; i++) {
     const std::string a = argv[i];
@@ -332,6 +334,8 @@ int main(int argc, char** argv) {
     else if (a == "--every") every = std::stoi(next());
     else if (a == "--input") input = next();
     else if (a == "--label") label = next();
+    else if (a == "--reload-at") reload_at = std::stoi(next());  // save and load a state after this frame
+    else if (a == "--reload-from") reload_file = next() == "file";  // memory (default) or file
     else if (a == "--json") json = next();
     else if (a == "--dump-state") dump = next();
     else if (a == "--profile") profile = next();
@@ -409,6 +413,20 @@ int main(int argc, char** argv) {
       tiles.i(w); tiles.i(h);
       if (render2d.HasFrame()) tiles.pod(bulk_hash(reinterpret_cast<const unsigned char*>(render2d.GetFrameBufferARGB()), size_t(w) * h * 4));
       if (render2d.HasTopSurface()) tiles.pod(bulk_hash(reinterpret_cast<const unsigned char*>(render2d.GetTopSurfaceARGB()), size_t(w) * h * 4));
+    }
+    if (frame == reload_at) {
+      std::vector<uint8_t> state;
+      {
+        CBlockFile out;
+        if (reload_file) { if (out.Create(temp.string(), "Supermodel Save State", "reload") != OKAY) return 3; }
+        else out.CreateInMemory(&state, "Supermodel Save State", "reload");
+        model->SaveState(&out);
+      }
+      CBlockFile in;
+      if (reload_file) { if (in.Load(temp.string()) != OKAY) return 3; }
+      else in.LoadFromMemory(state.data(), state.size());
+      if (in.FindBlock("Model 3") != OKAY) return 3;
+      model->LoadState(&in);
     }
     if (frame % every == 0 || frame == frames) {
       CBlockFile file;

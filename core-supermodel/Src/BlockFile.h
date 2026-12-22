@@ -29,7 +29,9 @@
 #define INCLUDED_BLOCKFILE_H
 
 #include <cstdint>
+#include <cstdio>
 #include <string>
+#include <vector>
 
 /*
  * CBlockFile:
@@ -168,6 +170,15 @@ public:
   bool Load(const std::string &file);
 
   /*
+   * CreateInMemory(out, headerName, comment), LoadFromMemory(data, size):
+   *
+   * The same as Create() and Load(), without a file. Blocks are appended to
+   * what is already in the vector. Both buffers must outlive the block file.
+   */
+  void CreateInMemory(std::vector<uint8_t> *out, const std::string &headerName, const std::string &comment);
+  void LoadFromMemory(const uint8_t *data, size_t size);
+
+  /*
    * Close(void):
    *
    * Closes the file.
@@ -185,6 +196,11 @@ public:
 
 private:
   // Helper functions
+  bool      IsOpen(void) const;
+  size_t    RawRead(void *data, size_t numBytes);
+  void      RawWrite(const void *data, size_t numBytes);
+  long int  RawTell(void);
+  void      RawSeek(long int pos);
   void      ReadString(std::string *str, uint32_t length);
   unsigned  ReadBytes(void *data, uint32_t numBytes);
   unsigned  ReadDWord(uint32_t *data);
@@ -196,6 +212,10 @@ private:
 
   // File state data
   FILE      *fp;
+  std::vector<uint8_t> *memOut = nullptr;
+  const uint8_t *memIn = nullptr;
+  size_t    memInSize = 0;
+  size_t    memPos = 0;
   int       mode;           // 'r' for read, 'w' for write
   long int  fileSize;       // size of file in bytes
   long int  blockStartPos;  // points to beginning of current block (or file) header

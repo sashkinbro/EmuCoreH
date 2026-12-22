@@ -653,6 +653,12 @@ CDSB1::CDSB1(const Util::Config::Node &config)
 	loopStart	= 0;
 	loopEnd		= 0;
 
+	// EmuCoreH: saved in states, but only set when the Z80 program writes them
+	startLatch	= 0;
+	endLatch	= 0;
+	cmdLatch	= 0;
+	stereo		= 0;
+
 	DebugLog("Built DSB1 Board\n");
 }
 

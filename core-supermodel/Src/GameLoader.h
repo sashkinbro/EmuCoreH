@@ -19,6 +19,7 @@ private:
     std::string filename;
     uint32_t crc32;
     bool has_crc32;
+    uint32_t crc32_alt = 0; // EmuCoreH: another accepted dump of the same ROM, 0 if none
     static ptr_t Create(const GameLoader &loader, const Util::Config::Node &file_node);
     bool Matches(const std::string &filename, uint32_t crc32) const;
     bool operator==(const File &rhs) const;

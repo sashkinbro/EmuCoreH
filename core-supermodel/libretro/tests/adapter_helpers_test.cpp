@@ -29,6 +29,7 @@ int main() {
   assert(same_block_layout(block.data(),block.size(),block.data(),block.size()));
   auto other=block;other[12]=1;
   assert(!same_block_layout(block.data(),block.size(),other.data(),other.size()));
+  assert(block_layout(block.data(),block.size()).size()==14 && block_layout(block.data(),13).empty());
   write32(block.data(),0);assert(!valid_blocks(block.data(),block.size()));
   write32(block.data(),15);assert(!valid_blocks(block.data(),block.size()));
   write32(block.data(),14);block[12]=1;assert(!valid_blocks(block.data(),block.size()));

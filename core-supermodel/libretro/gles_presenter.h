@@ -18,7 +18,9 @@ public:
   void SetStretch(bool stretch) { m_stretch = stretch; }
 
   // pixelsARGB: 0xAARRGGBB packed.
-  void UpdateFrameARGB(const uint32_t* pixelsARGB, int width, int height);
+  // The bottom and the top 2D layer have a texture each: writing one that the GPU still reads for
+  // this frame makes the driver wait or copy.
+  void UpdateFrameARGB(const uint32_t* pixelsARGB, int width, int height, bool top = false);
   void Render(bool alphaBlend);
   void RenderCrosshair(float xNorm, float yNorm, float r, float g, float b, float aspect, int viewX, int viewY, int viewW, int viewH);
 
@@ -38,7 +40,8 @@ private:
   unsigned m_program = 0;
   unsigned m_vao = 0;
   unsigned m_vbo = 0;
-  unsigned m_tex = 0;
+  unsigned m_texLayers[2] = {0, 0};
+  unsigned m_tex = 0;  // the layer uploaded last
   int m_uTex = -1;
 
   unsigned m_crossProgram = 0;

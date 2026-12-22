@@ -41,8 +41,9 @@ internal object Model3ContentIdentity {
                 parentCrcs(game.parent).also { parents[game.parent] = it }
             return parent != null && (selected + parent).containsAll(game.effective)
         }
-        fingerprints.firstOrNull { it.name == namedSet }?.takeIf(::matches)?.let { return it.name }
-        return fingerprints.filter(::matches).singleOrNull()?.name
+        // A set with two accepted dumps of a ROM has a fingerprint for each.
+        if (fingerprints.any { it.name == namedSet && matches(it) }) return namedSet
+        return fingerprints.filter(::matches).map { it.name }.distinct().singleOrNull()
     }
 
     fun resolve(file: File, named: Model3Game, parentFile: (Model3Game) -> File?): Model3Game? {
