@@ -4416,20 +4416,22 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
         playTimeSessionTracker.flush(_activePlayTimeMs.value)
         com.sbro.emucoreh.core.CoreRuntime.setHostForeground(false)
         viewModelScope.launch(Dispatchers.IO) {
-            lifecycleMutex.withLock {
+            val paused = lifecycleMutex.withLock {
                 val state = _uiState.value
                 if (hostForeground || !state.isRunning || state.isStarting || state.isPaused || state.showMenu || isShuttingDown) {
-                    return@withLock
+                    return@withLock false
                 }
                 try {
                     EmulatorBridge.pause()
                     pausedForBackground = true
-                    _uiState.value = state.copy(isPaused = true)
+                    _uiState.update { it.copy(isPaused = true) }
                     DiscordIntegration.setPaused(true)
-                    syncPendingPlayTime(forceCloud = false)
                     updateCrashContext(launchState = "paused")
                 } catch (_: Exception) { }
+                true
             }
+            // Outside the lock: this may wait for the network, and the return to the game would wait with it.
+            if (paused) syncPendingPlayTime(forceCloud = false)
         }
     }
 
@@ -4451,7 +4453,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
                 try {
                     EmulatorBridge.resume()
                     pausedForBackground = false
-                    _uiState.value = state.copy(isPaused = false)
+                    _uiState.update { it.copy(isPaused = false) }
                     DiscordIntegration.setPaused(false)
                     updateCrashContext(launchState = "running")
                 } catch (_: Exception) { }
