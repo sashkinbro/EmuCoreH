@@ -2897,6 +2897,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="controls_touch_stick_response_help">Presisi memberi kontrol lebih dekat pusat untuk membidik. Cepat mencapai kemiringan penuh lebih cepat, cocok untuk berlari dan mengemudi.</string>
     <string name="controls_touch_stick_response_linear">Linear</string>
     <string name="controls_touch_stick_response_precise">Presisi</string>
+    <string name="controls_touch_stick_smooth_deadzone">Zona mati stik yang halus</string>
+    <string name="controls_touch_stick_smooth_deadzone_desc">Zona mati berbentuk bulat dan kemiringan naik dari nol setelahnya, jadi bisa membelok sedikit. Mati: tiap sumbu mulai dari tepi zona.</string>
     <string name="controls_touch_stick_snap8">Stik terkunci 8 arah</string>
     <string name="controls_touch_stick_snap8_desc">Stik layar tetap memiliki kemiringan tetapi hanya mengarah lurus atau diagonal, seperti D-pad.</string>
     <string name="controls_trigger_deadzone">Zona mati pemicu</string>

@@ -1,6 +1,8 @@
 package com.sbro.emucoreh.ui.emulation
 
+import androidx.compose.ui.geometry.Offset
 import com.sbro.emucoreh.data.AppPreferences
+import com.sbro.emucoreh.ui.common.applyStickDeadZone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -47,5 +49,17 @@ class TouchStickFeelTest {
         assertEquals(0.12f, TouchStickFeel().deadzone, 1e-4f)
         assertEquals(AppPreferences.MAX_TOUCH_STICK_DEADZONE / 100f, TouchStickFeel(deadzonePercent = 999).deadzone, 1e-4f)
         assertEquals(0f, TouchStickFeel(deadzonePercent = -5).deadzone, 1e-4f)
+    }
+
+    @Test fun stickDeadZoneCutsEachAxisUnlessSmooth() {
+        assertEquals(Offset(0.5f, 0f), applyStickDeadZone(0.5f, 0.1f, 0.12f, smooth = false))
+        assertEquals(Offset(0.13f, 0f), applyStickDeadZone(0.13f, 0f, 0.12f, smooth = false))
+        // Smooth: starts at zero, keeps the direction, still reaches full tilt.
+        assertEquals(Offset.Zero, applyStickDeadZone(0.08f, 0.08f, 0.12f, smooth = true))
+        assertEquals(0.0114f, applyStickDeadZone(0.13f, 0f, 0.12f, smooth = true).x, 1e-3f)
+        val value = applyStickDeadZone(0.5f, 0.1f, 0.12f, smooth = true)
+        assertEquals(5f, value.x / value.y, 1e-3f)
+        assertEquals(1f, applyStickDeadZone(0f, -1f, 0.12f, smooth = true).getDistance(), 1e-4f)
+        assertEquals(1f, applyStickDeadZone(0.8f, 0.6f, 0f, smooth = true).getDistance(), 1e-4f)
     }
 }

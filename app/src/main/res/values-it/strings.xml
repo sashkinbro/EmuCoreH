@@ -2883,6 +2883,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="controls_touch_stick_response_help">Precisa offre più controllo vicino al centro per mirare. Rapida raggiunge prima l’inclinazione massima, ottima per correre e guidare.</string>
     <string name="controls_touch_stick_response_linear">Lineare</string>
     <string name="controls_touch_stick_response_precise">Precisa</string>
+    <string name="controls_touch_stick_smooth_deadzone">Zona morta graduale della levetta</string>
+    <string name="controls_touch_stick_smooth_deadzone_desc">La zona morta è rotonda e poi l’inclinazione cresce da zero, così puoi sterzare di poco. Disattivato: ogni asse parte dal bordo della zona.</string>
     <string name="controls_touch_stick_snap8">Levetta a 8 direzioni</string>
     <string name="controls_touch_stick_snap8_desc">Le levette su schermo mantengono l’inclinazione ma puntano solo dritte o in diagonale, come un D-pad.</string>
     <string name="controls_trigger_deadzone">Zona morta dei grilletti</string>

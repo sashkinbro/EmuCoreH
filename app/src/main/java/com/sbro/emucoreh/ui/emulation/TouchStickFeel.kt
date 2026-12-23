@@ -15,7 +15,9 @@ data class TouchStickFeel(
     val floatingRight: Boolean = false,
     val deadzonePercent: Int = AppPreferences.DEFAULT_TOUCH_STICK_DEADZONE,
     val response: Int = AppPreferences.TOUCH_STICK_RESPONSE_LINEAR,
-    val snap8: Boolean = false
+    val snap8: Boolean = false,
+    /** A round dead zone with the tilt growing from zero after it, instead of one cut off per axis. */
+    val smoothDeadzone: Boolean = false
 ) {
     val deadzone: Float get() = deadzonePercent.coerceIn(0, AppPreferences.MAX_TOUCH_STICK_DEADZONE) / 100f
 

@@ -2884,6 +2884,8 @@ Sega 32X：32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin</string>
     <string name="controls_touch_stick_response_help">精准模式在中心附近更易控制，适合瞄准。快速模式更早达到满幅，适合奔跑和驾驶。</string>
     <string name="controls_touch_stick_response_linear">线性</string>
     <string name="controls_touch_stick_response_precise">精准</string>
+    <string name="controls_touch_stick_smooth_deadzone">平滑摇杆死区</string>
+    <string name="controls_touch_stick_smooth_deadzone_desc">死区为圆形，超出后倾斜从零开始增大，可以轻微转向。关闭：每个轴从死区边缘的数值开始。</string>
     <string name="controls_touch_stick_snap8">摇杆八向吸附</string>
     <string name="controls_touch_stick_snap8_desc">屏幕摇杆保留推动幅度，但只朝正向或斜向，如同方向键。</string>
     <string name="controls_trigger_deadzone">扳机死区</string>

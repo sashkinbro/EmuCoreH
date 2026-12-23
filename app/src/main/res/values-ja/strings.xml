@@ -2882,6 +2882,8 @@ Sega 32X: 32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin</string>
     <string name="controls_touch_stick_response_help">精密は中心付近の操作がしやすく狙いに向きます。高速は早く最大まで倒れ、走行や運転に向きます。</string>
     <string name="controls_touch_stick_response_linear">リニア</string>
     <string name="controls_touch_stick_response_precise">精密</string>
+    <string name="controls_touch_stick_smooth_deadzone">スティックのなめらかなデッドゾーン</string>
+    <string name="controls_touch_stick_smooth_deadzone_desc">デッドゾーンが円形になり、その外側で傾きが0から増えるため、細かい操作ができます。オフ：各軸がゾーンの端の値から始まります。</string>
     <string name="controls_touch_stick_snap8">スティックを8方向に吸着</string>
     <string name="controls_touch_stick_snap8_desc">画面スティックは倒し具合を保ったまま、十字キーのように上下左右と斜めだけを向きます。</string>
     <string name="controls_trigger_deadzone">トリガーのデッドゾーン</string>

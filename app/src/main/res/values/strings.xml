@@ -2911,6 +2911,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="controls_touch_stick_response_help">Precise gives more control near the centre for aiming. Fast reaches full tilt sooner, good for running and driving.</string>
     <string name="controls_touch_stick_response_linear">Linear</string>
     <string name="controls_touch_stick_response_precise">Precise</string>
+    <string name="controls_touch_stick_smooth_deadzone">Smooth stick dead zone</string>
+    <string name="controls_touch_stick_smooth_deadzone_desc">The dead zone is round and tilt grows from zero after it, so small steering is possible. Off: each axis starts at the edge of the zone.</string>
     <string name="controls_touch_stick_snap8">8-way stick snapping</string>
     <string name="controls_touch_stick_snap8_desc">On-screen sticks keep their tilt but point straight or diagonally, like a D-pad.</string>
     <string name="controls_trigger_deadzone">Trigger dead zone</string>

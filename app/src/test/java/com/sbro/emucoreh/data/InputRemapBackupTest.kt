@@ -43,7 +43,7 @@ class InputRemapBackupTest {
 
     @Test fun newControlOptionsTravelWithCloudProfiles() {
         listOf(
-            "touchStickDeadzone", "overlayAutoDimSeconds", "gamepadHotkeys", "gameMenuEdgeHandle",
+            "touchStickDeadzone", "touchStickSmoothDeadzone", "overlayAutoDimSeconds", "gamepadHotkeys", "gameMenuEdgeHandle",
             "gameMenuHandleStyle", "gameMenuHandleGestures", "quickDockActions"
         ).forEach { assertTrue(it, it in AppPreferences.EMULATOR_CLOUD_KEYS) }
     }

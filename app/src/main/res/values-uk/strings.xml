@@ -2888,6 +2888,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="controls_touch_stick_response_help">«Точний» дає більше контролю біля центру для прицілювання. «Швидкий» раніше доходить до повного нахилу — добре для бігу й водіння.</string>
     <string name="controls_touch_stick_response_linear">Лінійний</string>
     <string name="controls_touch_stick_response_precise">Точний</string>
+    <string name="controls_touch_stick_smooth_deadzone">Плавна мертва зона стіка</string>
+    <string name="controls_touch_stick_smooth_deadzone_desc">Мертва зона кругла, і нахил після неї росте від нуля, тож можна легко підкермовувати. Вимкнено: кожна вісь починається одразу з краю зони.</string>
     <string name="controls_touch_stick_snap8">Прилипання стіка до 8 напрямків</string>
     <string name="controls_touch_stick_snap8_desc">Екранні стіки зберігають нахил, але вказують лише прямо або по діагоналі, як D-pad.</string>
     <string name="controls_trigger_deadzone">Мертва зона тригерів</string>

@@ -85,11 +85,14 @@ object InputRemapper {
         }
     }
 
+    /** True if [key] is not touched here now: with no profile only the walk modifier acts, on the left stick. */
+    fun passesThrough(key: Int): Boolean =
+        profile.isDefault && key != PadKeys.WALK && (!walkActive || key !in PadKeys.LEFT_STICK)
+
     /** Returns false when the profile is empty, so callers can forward the event untouched. */
     fun process(padIndex: Int, key: Int, range: Int, pressed: Boolean, source: Int): Boolean {
         val current = profile
-        // With no profile only the walk modifier needs the remapper, and it only touches the left stick.
-        if (current.isDefault && key != PadKeys.WALK && (!walkActive || key !in PadKeys.LEFT_STICK)) return false
+        if (passesThrough(key)) return false
         val out = ArrayList<Triple<Int, Value, Int>>(4)
         synchronized(lock) {
             val channel = Channel(padIndex, source)

@@ -1155,15 +1155,7 @@ object GamepadManager {
             .let { if (invertLeftStick) -it else it }
         val useLeftStickForGun = padIndex in lightGunPorts && lightGunAimSource == 1
         if (!(activePlatform.isSega || activePlatform.isSaturn) && !useLeftStickForGun && (leftX != state.prevLeftX || leftY != state.prevLeftY)) {
-            dispatchAnalogStick(
-                padIndex = padIndex,
-                x = leftX,
-                y = leftY,
-                upKey = PadKey.LeftStickUp,
-                rightKey = PadKey.LeftStickRight,
-                downKey = PadKey.LeftStickDown,
-                leftKey = PadKey.LeftStickLeft
-            )
+            dispatchAnalogStick(padIndex, right = false, leftX, leftY)
             state.prevLeftX = leftX
             state.prevLeftY = leftY
         }
@@ -1196,15 +1188,7 @@ object GamepadManager {
             lightGunStickByPad = lightGunStickByPad + (padIndex to vector)
         }
         if (!(activePlatform.isSega || activePlatform.isSaturn) && !useRightStickForGun && (rightX != state.prevRightX || rightStickY != state.prevRightY)) {
-            dispatchAnalogStick(
-                padIndex = padIndex,
-                x = rightX,
-                y = rightStickY,
-                upKey = PadKey.RightStickUp,
-                rightKey = PadKey.RightStickRight,
-                downKey = PadKey.RightStickDown,
-                leftKey = PadKey.RightStickLeft
-            )
+            dispatchAnalogStick(padIndex, right = true, rightX, rightStickY)
             state.prevRightX = rightX
             state.prevRightY = rightStickY
         }
@@ -1438,19 +1422,12 @@ object GamepadManager {
         }
     }
 
-    private fun dispatchAnalogStick(
-        padIndex: Int,
-        x: Float,
-        y: Float,
-        upKey: Int,
-        rightKey: Int,
-        downKey: Int,
-        leftKey: Int
-    ) {
-        dispatchAnalogButton(padIndex, upKey, (-y).coerceAtLeast(0f))
-        dispatchAnalogButton(padIndex, rightKey, x.coerceAtLeast(0f))
-        dispatchAnalogButton(padIndex, downKey, y.coerceAtLeast(0f))
-        dispatchAnalogButton(padIndex, leftKey, (-x).coerceAtLeast(0f))
+    private fun dispatchAnalogStick(padIndex: Int, right: Boolean, x: Float, y: Float) {
+        EmulatorBridge.setStick(
+            padIndex, right,
+            (x.coerceIn(-1f, 1f) * 255f).roundToInt(),
+            (y.coerceIn(-1f, 1f) * 255f).roundToInt()
+        )
     }
 
     private fun dispatchAnalogButton(padIndex: Int, key: Int, value: Float) {

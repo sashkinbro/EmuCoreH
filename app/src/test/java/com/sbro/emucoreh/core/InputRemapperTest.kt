@@ -52,6 +52,20 @@ class InputRemapperTest {
         assertTrue(take().isEmpty())
     }
 
+    @Test fun sticksPassThroughOnlyWhileNothingActsOnThem() {
+        assertTrue(InputRemapper.passesThrough(PadKeys.LEFT_STICK_UP))
+        press(PadKeys.WALK)
+        assertFalse(InputRemapper.passesThrough(PadKeys.LEFT_STICK_UP))
+        assertTrue(InputRemapper.passesThrough(PadKeys.RIGHT_STICK_UP))
+        release(PadKeys.WALK)
+        assertTrue(InputRemapper.passesThrough(PadKeys.LEFT_STICK_UP))
+        profile(InputRemapProfile(swapSticks = true))
+        assertFalse(InputRemapper.passesThrough(PadKeys.RIGHT_STICK_UP))
+        // EmulatorBridge.setStick sends the directions as four keys that follow each other.
+        assertEquals((110..113).toList(), PadKeys.LEFT_STICK)
+        assertEquals((120..123).toList(), PadKeys.RIGHT_STICK)
+    }
+
     @Test fun swapConfirmSendsCircleForCross() {
         profile(InputRemapProfile(swapConfirm = true))
         assertTrue(press(PadKeys.CROSS))

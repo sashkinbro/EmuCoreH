@@ -2885,6 +2885,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="controls_touch_stick_response_help">Präzise gibt nahe der Mitte mehr Kontrolle zum Zielen. Schnell erreicht früher den vollen Ausschlag – gut zum Laufen und Fahren.</string>
     <string name="controls_touch_stick_response_linear">Linear</string>
     <string name="controls_touch_stick_response_precise">Präzise</string>
+    <string name="controls_touch_stick_smooth_deadzone">Weiche Totzone des Sticks</string>
+    <string name="controls_touch_stick_smooth_deadzone_desc">Die Totzone ist rund und der Ausschlag wächst danach von null an, sodass feines Lenken möglich ist. Aus: Jede Achse beginnt am Rand der Zone.</string>
     <string name="controls_touch_stick_snap8">Stick rastet in 8 Richtungen ein</string>
     <string name="controls_touch_stick_snap8_desc">Bildschirm-Sticks behalten den Ausschlag, zeigen aber nur gerade oder diagonal – wie ein Steuerkreuz.</string>
     <string name="controls_trigger_deadzone">Trigger-Totzone</string>

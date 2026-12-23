@@ -16,7 +16,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
@@ -59,6 +58,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEvent
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.layout.ContentScale
@@ -81,6 +82,7 @@ import com.sbro.emucoreh.data.AppPreferences
 import com.sbro.emucoreh.data.TouchControlPressEffect
 import com.sbro.emucoreh.data.TouchControlVisualStyle
 import com.sbro.emucoreh.data.store.StoreControlSkins
+import kotlin.math.hypot
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -836,6 +838,27 @@ private fun AlternativeControlGlyph(
     }
 }
 
+/** A finger other than [gone] that is down inside the control and not taken by a button above it. */
+private fun PointerEvent.nextPressedInside(gone: PointerInputChange?, width: Float, height: Float): PointerInputChange? =
+    changes.firstOrNull { change ->
+        change.id != gone?.id && change.pressed && !change.isConsumed &&
+            change.position.x in 0f..width && change.position.y in 0f..height
+    }
+
+/**
+ * Takes the dead zone out of a stick position in [-1, 1]. By default each axis is cut off on its own
+ * and starts at the edge of the zone; [smooth] makes the zone round and lets the tilt grow from zero.
+ */
+internal fun applyStickDeadZone(x: Float, y: Float, deadZone: Float, smooth: Boolean): Offset {
+    val nx = x.coerceIn(-1f, 1f)
+    val ny = y.coerceIn(-1f, 1f)
+    if (!smooth) return Offset(if (abs(nx) < deadZone) 0f else nx, if (abs(ny) < deadZone) 0f else ny)
+    val tilt = hypot(nx, ny)
+    if (tilt <= deadZone) return Offset.Zero
+    val scale = (tilt.coerceAtMost(1f) - deadZone) / (1f - deadZone) / tilt
+    return Offset(nx * scale, ny * scale)
+}
+
 @Composable
 fun VectorDpadCluster(
     size: Dp,
@@ -903,32 +926,42 @@ fun VectorDpadCluster(
     val pointerModifier = if (interactive && onDirectionsChange != null) {
         Modifier.pointerInput(Unit) {
             try {
-                awaitEachGesture {
-                    while (activePointerId == null) {
-                        val event = awaitPointerEvent()
-                        val down = event.changes.firstOrNull { change ->
-                            change.pressed &&
-                                !change.previousPressed &&
-                                !change.isConsumed &&
-                                change.position.x in 0f..bounds.width &&
-                                change.position.y in 0f..bounds.height
+                awaitPointerEventScope {
+                    while (true) {
+                        while (activePointerId == null) {
+                            val event = awaitPointerEvent()
+                            val down = event.changes.firstOrNull { change ->
+                                change.pressed &&
+                                    !change.previousPressed &&
+                                    !change.isConsumed &&
+                                    change.position.x in 0f..bounds.width &&
+                                    change.position.y in 0f..bounds.height
+                            }
+                            if (down != null) {
+                                activePointerId = down.id.value
+                                setDirections(directionsFromPosition(down.position.x, down.position.y))
+                                down.consume()
+                            }
                         }
-                        if (down != null) {
-                            activePointerId = down.id.value
-                            setDirections(directionsFromPosition(down.position.x, down.position.y))
-                            down.consume()
-                        }
-                    }
 
-                    while (activePointerId != null) {
-                        val event = awaitPointerEvent()
-                        val change = event.changes.firstOrNull { it.id.value == activePointerId }
-                        if (change == null || !change.pressed) {
-                            resetDirections()
-                            continue
+                        while (activePointerId != null) {
+                            val event = awaitPointerEvent()
+                            val change = event.changes.firstOrNull { it.id.value == activePointerId }
+                            if (change == null || !change.pressed) {
+                                // Another finger that already rests on the D-pad takes it over.
+                                val next = event.nextPressedInside(change, bounds.width, bounds.height)
+                                if (next == null) {
+                                    resetDirections()
+                                } else {
+                                    activePointerId = next.id.value
+                                    setDirections(directionsFromPosition(next.position.x, next.position.y))
+                                    next.consume()
+                                }
+                                continue
+                            }
+                            setDirections(directionsFromPosition(change.position.x, change.position.y))
+                            change.consume()
                         }
-                        setDirections(directionsFromPosition(change.position.x, change.position.y))
-                        change.consume()
                     }
                 }
             } finally {
@@ -1061,8 +1094,9 @@ fun VectorAnalogStick(
     pressed: Boolean = false,
     onClick: (() -> Unit)? = null,
     onTouchStart: (() -> Unit)? = null,
-    /** Per-axis dead zone as a fraction of full tilt. */
+    /** Dead zone as a fraction of full tilt; per axis, or round with [smoothDeadZone], see [applyStickDeadZone]. */
     deadZone: Float = 0.12f,
+    smoothDeadZone: Boolean = false,
     /** The stick centres itself where the finger lands inside its panel instead of at the panel centre. */
     floating: Boolean = false,
     onValueChange: ((Float, Float) -> Unit)? = null
@@ -1072,6 +1106,7 @@ fun VectorAnalogStick(
     /** Floating mode: where the current touch started, or null while idle (stick drawn at its home). */
     var floatingCenter by remember { mutableStateOf<Offset?>(null) }
     val currentDeadZone by rememberUpdatedState(deadZone.coerceIn(0f, 0.5f))
+    val currentSmoothDeadZone by rememberUpdatedState(smoothDeadZone)
     val currentFloating by rememberUpdatedState(floating)
     val currentOnTouchStart by rememberUpdatedState(onTouchStart)
     val currentOnValueChange by rememberUpdatedState(onValueChange)
@@ -1105,7 +1140,6 @@ fun VectorAnalogStick(
         val maxDistance = minOf(size.width, size.height) * 0.5f * stickVisualScale
         if (maxDistance <= 0f) return
 
-        val deadZone = currentDeadZone
         val raw = position - center
         val distance = raw.getDistance()
         val clamped = if (distance > maxDistance) {
@@ -1114,9 +1148,8 @@ fun VectorAnalogStick(
             raw
         }
         thumbOffset = clamped
-        val nx = (clamped.x / maxDistance).coerceIn(-1f, 1f).let { if (abs(it) < deadZone) 0f else it }
-        val ny = (clamped.y / maxDistance).coerceIn(-1f, 1f).let { if (abs(it) < deadZone) 0f else it }
-        dispatchStickValue(nx, ny)
+        val value = applyStickDeadZone(clamped.x / maxDistance, clamped.y / maxDistance, currentDeadZone, currentSmoothDeadZone)
+        dispatchStickValue(value.x, value.y)
     }
 
     fun resetStick() {
@@ -1156,9 +1189,17 @@ fun VectorAnalogStick(
                             val change = event.changes.firstOrNull { it.id.value == pointerId }
                                 ?: continue
                             if (!change.pressed) {
-                                pointerId = null
-                                activePointerId = null
-                                resetStick()
+                                // Another finger that already rests on the stick takes it over.
+                                val next = event.nextPressedInside(change, size.width, size.height)
+                                pointerId = next?.id?.value
+                                activePointerId = pointerId
+                                if (next == null) {
+                                    resetStick()
+                                } else {
+                                    floatingCenter = if (currentFloating) next.position else null
+                                    updateStickFromPosition(next.position)
+                                    next.consume()
+                                }
                                 continue
                             }
 

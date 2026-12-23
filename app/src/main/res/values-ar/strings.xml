@@ -2891,6 +2891,8 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="controls_touch_stick_response_help">الوضع الدقيق يمنح تحكمًا أكبر قرب المركز للتصويب. الوضع السريع يصل إلى الإمالة الكاملة أسرع، وهو جيد للجري والقيادة.</string>
     <string name="controls_touch_stick_response_linear">خطي</string>
     <string name="controls_touch_stick_response_precise">دقيق</string>
+    <string name="controls_touch_stick_smooth_deadzone">منطقة ميتة سلسة للعصا</string>
+    <string name="controls_touch_stick_smooth_deadzone_desc">المنطقة الميتة دائرية ويزداد الميل بعدها من الصفر، فيمكنك التوجيه قليلًا. عند الإيقاف: يبدأ كل محور من حافة المنطقة.</string>
     <string name="controls_touch_stick_snap8">تثبيت العصا على 8 اتجاهات</string>
     <string name="controls_touch_stick_snap8_desc">تحتفظ العصي على الشاشة بمقدار الإمالة لكنها تشير مباشرة أو قطريًا فقط، مثل لوحة الاتجاهات.</string>
     <string name="controls_trigger_deadzone">المنطقة الميتة للزناد</string>

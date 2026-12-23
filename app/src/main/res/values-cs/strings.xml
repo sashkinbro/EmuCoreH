@@ -2905,6 +2905,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="controls_touch_stick_response_help">Přesná dává víc kontroly u středu pro míření. Rychlá dosáhne plného vychýlení dřív, vhodná pro běh a řízení.</string>
     <string name="controls_touch_stick_response_linear">Lineární</string>
     <string name="controls_touch_stick_response_precise">Přesná</string>
+    <string name="controls_touch_stick_smooth_deadzone">Plynulá mrtvá zóna páčky</string>
+    <string name="controls_touch_stick_smooth_deadzone_desc">Mrtvá zóna je kruhová a výchylka za ní roste od nuly, takže lze jemně zatáčet. Vypnuto: každá osa začíná na okraji zóny.</string>
     <string name="controls_touch_stick_snap8">Přichycení páčky do 8 směrů</string>
     <string name="controls_touch_stick_snap8_desc">Páčky na obrazovce si drží vychýlení, ale míří jen rovně nebo šikmo, jako D-pad.</string>
     <string name="controls_trigger_deadzone">Mrtvá zóna spouští</string>

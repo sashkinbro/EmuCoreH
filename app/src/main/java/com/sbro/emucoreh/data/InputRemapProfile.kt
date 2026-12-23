@@ -206,7 +206,8 @@ data class ControlFeelOverride(
     val response: Int = AppPreferences.TOUCH_STICK_RESPONSE_LINEAR,
     val snap8: Boolean = false,
     val autoDimSeconds: Int = AppPreferences.DEFAULT_OVERLAY_AUTO_DIM_SECONDS,
-    val dimOpacity: Int = AppPreferences.DEFAULT_OVERLAY_DIM_OPACITY
+    val dimOpacity: Int = AppPreferences.DEFAULT_OVERLAY_DIM_OPACITY,
+    val smoothDeadzone: Boolean = false
 ) {
     fun sanitized() = copy(
         deadzonePercent = deadzonePercent.coerceIn(0, AppPreferences.MAX_TOUCH_STICK_DEADZONE),

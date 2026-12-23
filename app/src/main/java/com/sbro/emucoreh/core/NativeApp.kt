@@ -296,6 +296,18 @@ object NativeApp {
         CoreRuntime.setPadButtons(padIndex, mergedPadButtons(padIndex))
     }
 
+    /** Both axes of a stick at once ([x], [y] in -255..255), so no frame sees one axis moved without the other. */
+    @JvmStatic @Synchronized fun setStick(padIndex: Int, right: Boolean, x: Int, y: Int) {
+        if (padIndex !in 0..1) return
+        val axes = padAnalogHalfAxes[padIndex]
+        val first = if (right) 4 else 0
+        axes[first] = (-y).coerceIn(0, 255)
+        axes[first + 1] = x.coerceIn(0, 255)
+        axes[first + 2] = y.coerceIn(0, 255)
+        axes[first + 3] = (-x).coerceIn(0, 255)
+        dispatchPadAnalog(padIndex)
+    }
+
     private fun mergedPadButtons(padIndex: Int): Int =
         padButtons[padIndex] and padKeyboardButtons[padIndex] and padMouseButtons[padIndex]
 

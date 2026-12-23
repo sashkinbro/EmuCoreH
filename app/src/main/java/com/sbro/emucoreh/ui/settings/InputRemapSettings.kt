@@ -77,6 +77,7 @@ internal fun ControlsRemapSettingsSection(platform: EmulationPlatform) {
     val deadzone by preferences.touchStickDeadzone.collectAsState(initial = AppPreferences.DEFAULT_TOUCH_STICK_DEADZONE)
     val response by preferences.touchStickResponse.collectAsState(initial = AppPreferences.TOUCH_STICK_RESPONSE_LINEAR)
     val snap8 by preferences.touchStickSnap8.collectAsState(initial = false)
+    val smoothDeadzone by preferences.touchStickSmoothDeadzone.collectAsState(initial = false)
     val autoDim by preferences.overlayAutoDimSeconds.collectAsState(initial = AppPreferences.DEFAULT_OVERLAY_AUTO_DIM_SECONDS)
     val dimOpacity by preferences.overlayDimOpacity.collectAsState(initial = AppPreferences.DEFAULT_OVERLAY_DIM_OPACITY)
     val hotkeysEnabled by preferences.gamepadHotkeysEnabled.collectAsState(initial = false)
@@ -92,7 +93,7 @@ internal fun ControlsRemapSettingsSection(platform: EmulationPlatform) {
         )
         ControlFeelEditor(
             sticks = PadKeys.hasAnalog(platform),
-            feel = ControlFeelOverride(floatingLeft, floatingRight, deadzone, response, snap8, autoDim, dimOpacity),
+            feel = ControlFeelOverride(floatingLeft, floatingRight, deadzone, response, snap8, autoDim, dimOpacity, smoothDeadzone),
             onChange = { next ->
                 scope.launch {
                     if (next.floatingLeft != floatingLeft) preferences.setTouchStickFloatingLeft(next.floatingLeft)
@@ -100,6 +101,7 @@ internal fun ControlsRemapSettingsSection(platform: EmulationPlatform) {
                     if (next.deadzonePercent != deadzone) preferences.setTouchStickDeadzone(next.deadzonePercent)
                     if (next.response != response) preferences.setTouchStickResponse(next.response)
                     if (next.snap8 != snap8) preferences.setTouchStickSnap8(next.snap8)
+                    if (next.smoothDeadzone != smoothDeadzone) preferences.setTouchStickSmoothDeadzone(next.smoothDeadzone)
                     if (next.autoDimSeconds != autoDim) preferences.setOverlayAutoDimSeconds(next.autoDimSeconds)
                     if (next.dimOpacity != dimOpacity) preferences.setOverlayDimOpacity(next.dimOpacity)
                 }
@@ -174,6 +176,13 @@ private fun ControlStickFeelEditor(feel: ControlFeelOverride, onChange: (Control
         onValueChange = { onChange(feel.copy(deadzonePercent = it.roundToInt())) },
         helpText = stringResource(R.string.controls_touch_stick_deadzone_help),
         onResetToDefault = { onChange(feel.copy(deadzonePercent = AppPreferences.DEFAULT_TOUCH_STICK_DEADZONE)) }
+    )
+    ToggleItem(
+        icon = Icons.Rounded.TrackChanges,
+        title = stringResource(R.string.controls_touch_stick_smooth_deadzone),
+        subtitle = stringResource(R.string.controls_touch_stick_smooth_deadzone_desc),
+        checked = feel.smoothDeadzone,
+        onCheckedChange = { onChange(feel.copy(smoothDeadzone = it)) }
     )
     ChoiceSection(
         title = stringResource(R.string.controls_touch_stick_response),
@@ -259,7 +268,8 @@ private fun PerGameControlFeelDialog(gameKey: String, platform: EmulationPlatfor
             response = preferences.touchStickResponse.first(),
             snap8 = preferences.touchStickSnap8.first(),
             autoDimSeconds = preferences.overlayAutoDimSeconds.first(),
-            dimOpacity = preferences.overlayDimOpacity.first()
+            dimOpacity = preferences.overlayDimOpacity.first(),
+            smoothDeadzone = preferences.touchStickSmoothDeadzone.first()
         )
         feel = withContext(Dispatchers.IO) { repository.read().feel[gameKey] }
         loaded = true

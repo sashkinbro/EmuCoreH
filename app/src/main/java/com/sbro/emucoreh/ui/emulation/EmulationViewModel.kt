@@ -2788,10 +2788,17 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
      * Re-reads the installed cheats from storage so changes made in the cheat
      * manager (or a freshly installed pack) are reflected in the in-game menu.
      */
+    /** What the header of the running game says, by its path: the cheats tab asks on every opening. */
+    @Volatile
+    private var cheatMetadata: Pair<String, com.sbro.emucoreh.core.GameMetadata>? = null
+
     fun refreshAvailableCheats() {
         viewModelScope.launch(Dispatchers.IO) {
             val path = currentGamePath
-            val metadata = path?.takeIf { it.isNotBlank() }?.let { EmulatorBridge.getGameMetadata(it) }
+            val metadata = path?.takeIf { it.isNotBlank() }?.let {
+                cheatMetadata?.takeIf { known -> known.first == path }?.second
+                    ?: EmulatorBridge.getGameMetadata(it).also { read -> cheatMetadata = path to read }
+            }
             val learned = currentSegaCheatKey() ?: learnedSerialForCurrentGame()
             val serial = currentSegaCheatKey() ?: currentGameSerial.takeIf { it.isNotBlank() }
                 ?: learned
@@ -4548,6 +4555,9 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
             EmulatorBridge.setPadButton(padIndex, keyCode, range, pressed)
         } catch (_: Exception) { }
     }
+
+    /** Moves an on-screen stick; [x] and [y] are -255..255, right and down positive. */
+    fun onStick(padIndex: Int, right: Boolean, x: Int, y: Int) = EmulatorBridge.setStick(padIndex, right, x, y)
 
     override fun onCleared() {
         playTimeSessionTracker.finish(_activePlayTimeMs.value)

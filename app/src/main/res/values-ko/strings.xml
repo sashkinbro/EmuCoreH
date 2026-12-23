@@ -2882,6 +2882,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="controls_touch_stick_response_help">정밀은 중심 근처에서 더 세밀해 조준에 좋습니다. 빠름은 최대 기울기에 더 빨리 도달해 달리기와 운전에 좋습니다.</string>
     <string name="controls_touch_stick_response_linear">선형</string>
     <string name="controls_touch_stick_response_precise">정밀</string>
+    <string name="controls_touch_stick_smooth_deadzone">부드러운 스틱 데드존</string>
+    <string name="controls_touch_stick_smooth_deadzone_desc">데드존이 원형이고 그 바깥에서 기울기가 0부터 커지므로 살짝 조향할 수 있습니다. 끔: 각 축이 데드존 가장자리 값에서 시작합니다.</string>
     <string name="controls_touch_stick_snap8">스틱 8방향 고정</string>
     <string name="controls_touch_stick_snap8_desc">화면 스틱은 기울기는 유지하되 방향키처럼 직선이나 대각선으로만 향합니다.</string>
     <string name="controls_trigger_deadzone">트리거 데드존</string>

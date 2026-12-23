@@ -2885,6 +2885,8 @@ Sega 32X : 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="controls_touch_stick_response_help">Précise offre plus de contrôle près du centre pour viser. Rapide atteint plus tôt l’inclinaison maximale, idéal pour courir et conduire.</string>
     <string name="controls_touch_stick_response_linear">Linéaire</string>
     <string name="controls_touch_stick_response_precise">Précise</string>
+    <string name="controls_touch_stick_smooth_deadzone">Zone morte douce du stick</string>
+    <string name="controls_touch_stick_smooth_deadzone_desc">La zone morte est ronde et l’inclinaison part de zéro ensuite, ce qui permet de braquer légèrement. Désactivé : chaque axe commence au bord de la zone.</string>
     <string name="controls_touch_stick_snap8">Stick aimanté sur 8 directions</string>
     <string name="controls_touch_stick_snap8_desc">Les sticks à l’écran gardent leur inclinaison mais pointent seulement droit ou en diagonale, comme une croix directionnelle.</string>
     <string name="controls_trigger_deadzone">Zone morte des gâchettes</string>

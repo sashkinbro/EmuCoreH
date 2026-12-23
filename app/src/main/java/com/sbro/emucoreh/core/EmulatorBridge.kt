@@ -11,6 +11,7 @@ import android.util.Log
 import android.view.PixelCopy
 import android.view.Surface
 import com.sbro.emucoreh.data.AppPreferences
+import com.sbro.emucoreh.data.PadKeys
 import com.sbro.emucoreh.data.DisplayCrop
 import com.sbro.emucoreh.data.LearnedSerialRepository
 import com.sbro.emucoreh.ui.common.invalidateCoverImage
@@ -980,6 +981,23 @@ object EmulatorBridge {
         if (!isNativeLoaded) return
         if (InputRemapper.process(padIndex, index, range, pressed, InputRemapper.SOURCE_DIRECT)) return
         sendPadButton(padIndex, index, range, pressed)
+    }
+
+    /** Moves a stick; [x] and [y] are -255..255, right and down positive. */
+    fun setStick(padIndex: Int, right: Boolean, x: Int, y: Int) {
+        if (!isNativeLoaded) return
+        val up = if (right) PadKeys.RIGHT_STICK_UP else PadKeys.LEFT_STICK_UP
+        if (InputRemapper.passesThrough(up)) {
+            try {
+                NativeApp.setStick(padIndex, right, x, y)
+            } catch (_: Exception) { }
+            return
+        }
+        // Up, right, down and left follow each other.
+        setPadButton(padIndex, up, maxOf(-y, 0), y < 0)
+        setPadButton(padIndex, up + 1, maxOf(x, 0), x > 0)
+        setPadButton(padIndex, up + 2, maxOf(y, 0), y > 0)
+        setPadButton(padIndex, up + 3, maxOf(-x, 0), x < 0)
     }
 
     private fun sendPadButton(padIndex: Int, index: Int, range: Int, pressed: Boolean) {

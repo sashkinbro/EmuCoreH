@@ -2883,6 +2883,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="controls_touch_stick_response_help">सटीक मोड निशाना लगाने के लिए केंद्र के पास अधिक नियंत्रण देता है। तेज़ मोड जल्दी पूरा झुकाव देता है, दौड़ने और ड्राइविंग के लिए अच्छा।</string>
     <string name="controls_touch_stick_response_linear">रेखीय</string>
     <string name="controls_touch_stick_response_precise">सटीक</string>
+    <string name="controls_touch_stick_smooth_deadzone">स्टिक का सहज डेड ज़ोन</string>
+    <string name="controls_touch_stick_smooth_deadzone_desc">डेड ज़ोन गोल होता है और उसके बाद झुकाव शून्य से बढ़ता है, इसलिए हल्का मोड़ना संभव है। बंद: हर अक्ष ज़ोन के किनारे से शुरू होता है।</string>
     <string name="controls_touch_stick_snap8">स्टिक 8 दिशाओं में स्नैप</string>
     <string name="controls_touch_stick_snap8_desc">ऑन-स्क्रीन स्टिक झुकाव बनाए रखते हैं पर केवल सीधे या तिरछे दिशा में जाते हैं, D-pad की तरह।</string>
     <string name="controls_trigger_deadzone">ट्रिगर डेड ज़ोन</string>

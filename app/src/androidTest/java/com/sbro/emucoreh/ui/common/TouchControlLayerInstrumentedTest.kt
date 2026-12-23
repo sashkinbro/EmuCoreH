@@ -95,4 +95,37 @@ class TouchControlLayerInstrumentedTest {
         assertEquals(emptySet<OverlayDpadDirection>(), pressed)
         release()
     }
+
+    @Test fun aFingerThatRestsOnTheStickTakesItOver() {
+        var value = 0f to 0f
+        compose.setContent {
+            MaterialTheme { VectorAnalogStick(analogSize = 140.dp, modifier = Modifier.testTag("stick"), onValueChange = { x, y -> value = x to y }) }
+        }
+        val stick = compose.onNodeWithTag("stick")
+        stick.performTouchInput { down(0, Offset(width * 0.95f, height * 0.5f)) }
+        assertTrue("$value", value.first > 0.9f)
+        stick.performTouchInput { down(1, Offset(width * 0.05f, height * 0.5f)) }
+        assertTrue("the first finger keeps it: $value", value.first > 0.9f)
+        stick.performTouchInput { up(0) }
+        assertTrue("$value", value.first < -0.9f)
+        stick.performTouchInput { moveTo(1, Offset(width * 0.5f, height * 0.05f)) }
+        assertTrue("$value", value.second < -0.9f)
+        stick.performTouchInput { up(1) }
+        assertEquals(0f to 0f, value)
+    }
+
+    @Test fun aFingerThatRestsOnTheDpadTakesItOver() {
+        var pressed = emptySet<OverlayDpadDirection>()
+        compose.setContent {
+            MaterialTheme { VectorDpadCluster(size = 150.dp, modifier = Modifier.testTag("dpad"), onDirectionsChange = { pressed = it }) }
+        }
+        val dpad = compose.onNodeWithTag("dpad")
+        dpad.performTouchInput { down(0, Offset(width * 0.1f, height * 0.5f)); down(1, Offset(width * 0.9f, height * 0.5f)) }
+        assertEquals(setOf(OverlayDpadDirection.Left), pressed)
+        dpad.performTouchInput { up(0) }
+        assertEquals(setOf(OverlayDpadDirection.Right), pressed)
+        // A new finger is taken at once, even if the old one stays down outside.
+        dpad.performTouchInput { up(1) }
+        assertEquals(emptySet<OverlayDpadDirection>(), pressed)
+    }
 }

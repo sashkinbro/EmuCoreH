@@ -2898,6 +2898,8 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="controls_touch_stick_response_help">حالت دقیق نزدیک مرکز کنترل بیشتری برای نشانه‌گیری می‌دهد. حالت سریع زودتر به حداکثر شیب می‌رسد؛ برای دویدن و رانندگی مناسب است.</string>
     <string name="controls_touch_stick_response_linear">خطی</string>
     <string name="controls_touch_stick_response_precise">دقیق</string>
+    <string name="controls_touch_stick_smooth_deadzone">ناحیه مرده نرم آنالوگ</string>
+    <string name="controls_touch_stick_smooth_deadzone_desc">ناحیه مرده گرد است و شیب پس از آن از صفر زیاد می‌شود، پس می‌توانید کمی فرمان بدهید. خاموش: هر محور از لبه ناحیه شروع می‌شود.</string>
     <string name="controls_touch_stick_snap8">قفل آنالوگ روی ۸ جهت</string>
     <string name="controls_touch_stick_snap8_desc">آنالوگ‌های صفحه میزان شیب را حفظ می‌کنند اما فقط مستقیم یا مورب جهت می‌گیرند، مانند D-pad.</string>
     <string name="controls_trigger_deadzone">ناحیه مرده ماشه</string>

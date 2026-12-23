@@ -45,6 +45,9 @@ internal class TouchButtonDispatcher(
 
     fun pointerMove(pointerId: Long, x: Float, y: Float): Boolean {
         if (pointerId !in downTargets) return false
+        // Most moves stay on the same buttons.
+        val active = activeTargets[pointerId].orEmpty()
+        if (targets.all { it.contains(x, y) == (it.id in active) }) return true
         updatePointerTargets(pointerId, hitTargets(x, y))
         return true
     }

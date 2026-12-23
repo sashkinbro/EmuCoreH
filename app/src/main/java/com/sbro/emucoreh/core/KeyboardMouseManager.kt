@@ -7,12 +7,14 @@ import android.hardware.input.InputManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
 import com.sbro.emucoreh.data.AppPreferences
 import com.sbro.emucoreh.data.KeyboardMouseSettings
+import com.sbro.emucoreh.data.PadKeys
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -147,6 +149,7 @@ object KeyboardMouseManager {
     private val heldMouse = mutableMapOf<Int, HeldBinding>()
     private val aimRanges = mutableMapOf<Int, Int>()
     private var aimReleaseJob: Job? = null
+    private var aimReleaseAt = 0L
     private val wheelPulses = mutableMapOf<Int, WheelPulse>()
 
     private var lastAbsoluteX = Float.NaN
@@ -619,53 +622,40 @@ object KeyboardMouseManager {
     }
 
     private fun dispatchAimAxes(x: Float, y: Float, aimMode: Int) {
-        val prefix = when (aimMode) {
-            KeyboardMouseBindings.MOUSE_AIM_RIGHT_STICK -> "right_stick"
-            KeyboardMouseBindings.MOUSE_AIM_LEFT_STICK -> "left_stick"
+        // Up, right, down and left of a stick follow each other.
+        val up = when (aimMode) {
+            KeyboardMouseBindings.MOUSE_AIM_RIGHT_STICK -> PadKeys.RIGHT_STICK_UP
+            KeyboardMouseBindings.MOUSE_AIM_LEFT_STICK -> PadKeys.LEFT_STICK_UP
             else -> return
         }
         val padIndex = _settings.value.mouseTargetPad.coerceIn(0, 1)
-        val desired = mapOf(
-            "${prefix}_up" to (-y).coerceAtLeast(0f),
-            "${prefix}_down" to y.coerceAtLeast(0f),
-            "${prefix}_left" to (-x).coerceAtLeast(0f),
-            "${prefix}_right" to x.coerceAtLeast(0f)
-        )
-        val desiredByPadKey = buildMap {
-            for ((actionId, value) in desired) {
-                val padKey = actionsById[actionId]?.padKey ?: continue
-                put(padKey, value)
-            }
+        if (aimRanges.keys.any { it !in up..up + 3 }) {
+            aimRanges.keys.filter { it !in up..up + 3 }.forEach { sendAimAxis(padIndex, it, 0f) }
+            aimRanges.keys.removeAll { it !in up..up + 3 }
         }
-        for ((padKey, value) in desiredByPadKey) {
-            val range = (value * 255f).roundToInt().coerceIn(0, 255)
-            if (aimRanges[padKey] == range) continue
-            aimRanges[padKey] = range
-            EmulatorBridge.setPadButtonFromSource(
-                padIndex,
-                padKey,
-                range,
-                range > 0,
-                KeyboardMouseBindings.PAD_SOURCE_MOUSE
-            )
-        }
-        val staleKeys = aimRanges.keys.filter { it !in desiredByPadKey }
-        for (padKey in staleKeys) {
-            if (aimRanges.remove(padKey) == null) continue
-            EmulatorBridge.setPadButtonFromSource(
-                padIndex,
-                padKey,
-                0,
-                false,
-                KeyboardMouseBindings.PAD_SOURCE_MOUSE
-            )
-        }
+        sendAimAxis(padIndex, up, -y)
+        sendAimAxis(padIndex, up + 1, x)
+        sendAimAxis(padIndex, up + 2, y)
+        sendAimAxis(padIndex, up + 3, -x)
     }
 
+    private fun sendAimAxis(padIndex: Int, padKey: Int, value: Float) {
+        val range = (value * 255f).roundToInt().coerceIn(0, 255)
+        if (aimRanges[padKey] == range) return
+        aimRanges[padKey] = range
+        EmulatorBridge.setPadButtonFromSource(padIndex, padKey, range, range > 0, KeyboardMouseBindings.PAD_SOURCE_MOUSE)
+    }
+
+    /** One waiting job serves a whole movement: every new delta only puts its end off. */
     private fun scheduleAimRelease() {
-        aimReleaseJob?.cancel()
+        aimReleaseAt = SystemClock.uptimeMillis() + MOUSE_AIM_IDLE_RELEASE_MS
+        if (aimReleaseJob?.isActive == true) return
         aimReleaseJob = scope.launch {
-            delay(MOUSE_AIM_IDLE_RELEASE_MS.milliseconds)
+            while (true) {
+                val left = aimReleaseAt - SystemClock.uptimeMillis()
+                if (left <= 0) break
+                delay(left.milliseconds)
+            }
             releaseAimAxes()
         }
     }

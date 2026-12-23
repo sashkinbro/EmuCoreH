@@ -769,6 +769,7 @@ class AppPreferences(private val context: Context) {
         private val TOUCH_STICK_DEADZONE = intPreferencesKey("touch_stick_deadzone")
         private val TOUCH_STICK_RESPONSE = intPreferencesKey("touch_stick_response")
         private val TOUCH_STICK_SNAP8 = booleanPreferencesKey("touch_stick_snap8")
+        private val TOUCH_STICK_SMOOTH_DEADZONE = booleanPreferencesKey("touch_stick_smooth_deadzone")
         private val OVERLAY_AUTO_DIM_SECONDS = intPreferencesKey("overlay_auto_dim_seconds")
         private val OVERLAY_DIM_OPACITY = intPreferencesKey("overlay_dim_opacity")
         private val GAMEPAD_HOTKEYS_ENABLED = booleanPreferencesKey("gamepad_hotkeys_enabled")
@@ -895,7 +896,7 @@ class AppPreferences(private val context: Context) {
             "touchControlPressEffect", "localMultiplayerMode",
             // Touch feel, idle dimming, gamepad hotkeys and the game-menu edge handle / quick dock.
             "touchStickFloatingLeft", "touchStickFloatingRight", "touchStickDeadzone",
-            "touchStickResponse", "touchStickSnap8", "overlayAutoDimSeconds", "overlayDimOpacity",
+            "touchStickResponse", "touchStickSnap8", "touchStickSmoothDeadzone", "overlayAutoDimSeconds", "overlayDimOpacity",
             "gamepadHotkeysEnabled", "gamepadHotkeys", "holdStartFastForward", "gameMenuEdgeHandle", "gameMenuHandleStyle",
             "gameMenuHandleSize", "gameMenuHandleOpacity", "gameMenuHandleLeft", "gameMenuHandlePosition",
             "gameMenuHandleGestures", "quickDockActions", "gameMenuMotion", "gameMenuMotionJson", "gameMenuHandleSkin"
@@ -2314,6 +2315,7 @@ class AppPreferences(private val context: Context) {
     val touchStickDeadzone: Flow<Int> = context.dataStore.data.map { it[TOUCH_STICK_DEADZONE] ?: DEFAULT_TOUCH_STICK_DEADZONE }
     val touchStickResponse: Flow<Int> = context.dataStore.data.map { it[TOUCH_STICK_RESPONSE] ?: TOUCH_STICK_RESPONSE_LINEAR }
     val touchStickSnap8: Flow<Boolean> = context.dataStore.data.map { it[TOUCH_STICK_SNAP8] ?: false }
+    val touchStickSmoothDeadzone: Flow<Boolean> = context.dataStore.data.map { it[TOUCH_STICK_SMOOTH_DEADZONE] ?: false }
     val overlayAutoDimSeconds: Flow<Int> = context.dataStore.data.map { it[OVERLAY_AUTO_DIM_SECONDS] ?: DEFAULT_OVERLAY_AUTO_DIM_SECONDS }
     val overlayDimOpacity: Flow<Int> = context.dataStore.data.map { it[OVERLAY_DIM_OPACITY] ?: DEFAULT_OVERLAY_DIM_OPACITY }
     val gamepadHotkeysEnabled: Flow<Boolean> = context.dataStore.data.map { it[GAMEPAD_HOTKEYS_ENABLED] ?: false }
@@ -2343,6 +2345,7 @@ class AppPreferences(private val context: Context) {
     suspend fun setTouchStickDeadzone(percent: Int) { context.dataStore.edit { it[TOUCH_STICK_DEADZONE] = percent.coerceIn(0, MAX_TOUCH_STICK_DEADZONE) } }
     suspend fun setTouchStickResponse(mode: Int) { context.dataStore.edit { it[TOUCH_STICK_RESPONSE] = mode.coerceIn(TOUCH_STICK_RESPONSE_LINEAR, TOUCH_STICK_RESPONSE_FAST) } }
     suspend fun setTouchStickSnap8(enabled: Boolean) { context.dataStore.edit { it[TOUCH_STICK_SNAP8] = enabled } }
+    suspend fun setTouchStickSmoothDeadzone(enabled: Boolean) { context.dataStore.edit { it[TOUCH_STICK_SMOOTH_DEADZONE] = enabled } }
     suspend fun setOverlayAutoDimSeconds(seconds: Int) { context.dataStore.edit { it[OVERLAY_AUTO_DIM_SECONDS] = seconds.coerceIn(0, MAX_OVERLAY_AUTO_DIM_SECONDS) } }
     suspend fun setOverlayDimOpacity(percent: Int) { context.dataStore.edit { it[OVERLAY_DIM_OPACITY] = percent.coerceIn(MIN_OVERLAY_DIM_OPACITY, 90) } }
     suspend fun setGamepadHotkeysEnabled(enabled: Boolean) { context.dataStore.edit { it[GAMEPAD_HOTKEYS_ENABLED] = enabled } }
@@ -3940,6 +3943,7 @@ class AppPreferences(private val context: Context) {
             put("touchStickDeadzone", prefs[TOUCH_STICK_DEADZONE] ?: DEFAULT_TOUCH_STICK_DEADZONE)
             put("touchStickResponse", prefs[TOUCH_STICK_RESPONSE] ?: TOUCH_STICK_RESPONSE_LINEAR)
             put("touchStickSnap8", prefs[TOUCH_STICK_SNAP8] ?: false)
+            put("touchStickSmoothDeadzone", prefs[TOUCH_STICK_SMOOTH_DEADZONE] ?: false)
             put("overlayAutoDimSeconds", prefs[OVERLAY_AUTO_DIM_SECONDS] ?: DEFAULT_OVERLAY_AUTO_DIM_SECONDS)
             put("overlayDimOpacity", prefs[OVERLAY_DIM_OPACITY] ?: DEFAULT_OVERLAY_DIM_OPACITY)
             put("gamepadHotkeysEnabled", prefs[GAMEPAD_HOTKEYS_ENABLED] ?: false)
@@ -4291,6 +4295,7 @@ class AppPreferences(private val context: Context) {
             prefs[TOUCH_STICK_DEADZONE] = json.optInt("touchStickDeadzone", DEFAULT_TOUCH_STICK_DEADZONE).coerceIn(0, MAX_TOUCH_STICK_DEADZONE)
             prefs[TOUCH_STICK_RESPONSE] = json.optInt("touchStickResponse", TOUCH_STICK_RESPONSE_LINEAR).coerceIn(TOUCH_STICK_RESPONSE_LINEAR, TOUCH_STICK_RESPONSE_FAST)
             prefs[TOUCH_STICK_SNAP8] = json.optBoolean("touchStickSnap8", false)
+            prefs[TOUCH_STICK_SMOOTH_DEADZONE] = json.optBoolean("touchStickSmoothDeadzone", false)
             prefs[OVERLAY_AUTO_DIM_SECONDS] = json.optInt("overlayAutoDimSeconds", DEFAULT_OVERLAY_AUTO_DIM_SECONDS).coerceIn(0, MAX_OVERLAY_AUTO_DIM_SECONDS)
             prefs[OVERLAY_DIM_OPACITY] = json.optInt("overlayDimOpacity", DEFAULT_OVERLAY_DIM_OPACITY).coerceIn(MIN_OVERLAY_DIM_OPACITY, 90)
             prefs[GAMEPAD_HOTKEYS_ENABLED] = json.optBoolean("gamepadHotkeysEnabled", false)

@@ -2883,6 +2883,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="controls_touch_stick_response_help">Hassas, nişan için merkez yakınında daha fazla kontrol sağlar. Hızlı, tam eğime daha erken ulaşır; koşmak ve sürmek için iyidir.</string>
     <string name="controls_touch_stick_response_linear">Doğrusal</string>
     <string name="controls_touch_stick_response_precise">Hassas</string>
+    <string name="controls_touch_stick_smooth_deadzone">Çubukta yumuşak ölü bölge</string>
+    <string name="controls_touch_stick_smooth_deadzone_desc">Ölü bölge yuvarlaktır ve eğim ondan sonra sıfırdan artar, böylece hafifçe yönlendirebilirsiniz. Kapalı: her eksen bölgenin kenarından başlar.</string>
     <string name="controls_touch_stick_snap8">Çubuğu 8 yöne kilitle</string>
     <string name="controls_touch_stick_snap8_desc">Ekran çubukları eğimi korur ama yön tuşları gibi yalnızca düz veya çapraz yönü gösterir.</string>
     <string name="controls_trigger_deadzone">Tetik ölü bölgesi</string>

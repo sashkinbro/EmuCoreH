@@ -2904,6 +2904,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="controls_touch_stick_response_help">Precyzyjna daje więcej kontroli przy środku do celowania. Szybka szybciej osiąga pełne wychylenie – dobra do biegania i jazdy.</string>
     <string name="controls_touch_stick_response_linear">Liniowa</string>
     <string name="controls_touch_stick_response_precise">Precyzyjna</string>
+    <string name="controls_touch_stick_smooth_deadzone">Płynna martwa strefa gałki</string>
+    <string name="controls_touch_stick_smooth_deadzone_desc">Martwa strefa jest okrągła, a wychylenie rośnie za nią od zera, więc można lekko skręcać. Wyłączone: każda oś zaczyna się od krawędzi strefy.</string>
     <string name="controls_touch_stick_snap8">Przyciąganie gałki do 8 kierunków</string>
     <string name="controls_touch_stick_snap8_desc">Gałki ekranowe zachowują wychylenie, ale wskazują tylko prosto lub po przekątnej, jak krzyżak.</string>
     <string name="controls_trigger_deadzone">Martwa strefa spustów</string>
