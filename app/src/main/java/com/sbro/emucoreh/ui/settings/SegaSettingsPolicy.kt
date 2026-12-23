@@ -10,11 +10,8 @@ internal fun segaSettingsTabAvailable(tab: String): Boolean = tab !in setOf("Net
 
 internal fun EmulationPlatform.supportsAnalogControlSettings(): Boolean = coreId == 0 || isModel3
 
-internal fun settingsCoreOptionSectionVisible(platform: EmulationPlatform, category: String): Boolean {
-    val options = if (platform.isSaturn) com.sbro.emucoreh.core.SaturnCoreOptions.options(platform)
-        else com.sbro.emucoreh.core.SegaCoreOptions.options(platform)
-    return options.any { it.category == category }
-}
+internal fun settingsCoreOptionSectionVisible(platform: EmulationPlatform, category: String): Boolean =
+    com.sbro.emucoreh.core.ConsoleCoreOptions.options(platform, category).isNotEmpty()
 
 internal fun gameMenuCustomizationTabAvailable(platform: EmulationPlatform, tab: GameMenuTabId): Boolean =
     when (tab) {
@@ -26,6 +23,7 @@ internal fun gameMenuCustomizationTabAvailable(platform: EmulationPlatform, tab:
 /** Search must expose the same core capabilities as the settings rows it opens. */
 internal fun settingsSearchEntryAvailable(platform: EmulationPlatform, tab: String, title: Int): Boolean {
     if (title in saturnSearchSettings) return platform.isSaturn
+    if (title == R.string.model3_cpu_jit) return platform.isModel3
     if (platform.coreId == 0) return true
     if (title == R.string.settings_upscale) return segaSettingsTabAvailable(tab) && platform.supportsInternalResolution
     if (!segaSettingsTabAvailable(tab) || title in flycastOnlySearchSettings) return false

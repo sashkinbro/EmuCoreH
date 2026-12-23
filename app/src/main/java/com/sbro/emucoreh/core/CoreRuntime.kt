@@ -499,30 +499,19 @@ internal object CoreRuntime {
                 val displayName = if (identity.startsWith("content://"))
                     DocumentPathResolver.getDisplayName(app, identity) else File(identity).name
                 bridge.nativeSetOption("jgenesis_save_id", SegaContentIdentity.batteryKey(identity, displayName))
-                val values = SegaCoreOptions.persistedEntries(app) + launchCoreOptions
-                SegaCoreOptions.options(platform).forEach { option ->
-                    val value = values[option.key]?.takeIf { candidate -> option.choices.any { it.value == candidate } }
-                        ?: option.defaultValue
-                    bridge.nativeSetOption(option.key, value)
-                }
             }
+            pushConsoleOptions()
         } else if (platform.isSaturn) {
             pushAspectRatio(displayAspectRatioPreference() ?: ASPECT_RATIO_AUTO)
             pushShaderEffect()
             pushShaderPreset()
-            context?.let { app ->
-                val values = SaturnCoreOptions.persistedEntries(app) + launchCoreOptions
-                SaturnCoreOptions.options().forEach { option ->
-                    val value = values[option.key]?.takeIf { candidate -> option.choices.any { it.value == candidate } }
-                        ?: option.defaultValue
-                    bridge.nativeSetOption(option.key, value)
-                }
-            }
+            pushConsoleOptions()
         } else if (platform.isModel3) {
             pushAspectRatio(displayAspectRatioPreference() ?: ASPECT_RATIO_AUTO)
             pushShaderEffect()
             pushShaderPreset()
             pushInternalResolution(startUpscalePreference())
+            pushConsoleOptions()
         } else applyStartOptions(coreRenderer)
         val handle = bridge.createSession()
         if (handle == 0L) {
@@ -549,6 +538,11 @@ internal object CoreRuntime {
         session = handle
         activeCoreRenderer = coreRenderer
         SessionFailure.NONE
+    }
+
+    private fun pushConsoleOptions() {
+        val app = context ?: return
+        ConsoleCoreOptions.launchValues(app, platform, launchCoreOptions).forEach { (key, value) -> bridge.nativeSetOption(key, value) }
     }
 
     private fun applyStartOptions(coreRenderer: Int) {
@@ -599,11 +593,9 @@ internal object CoreRuntime {
 
     /** Persists and forwards a Flycast core option. */
     fun setCoreOption(key: String, value: String) {
-        if (key.startsWith("jgenesis_")) {
-            context?.let { SegaCoreOptions.set(it, key, value) }
-        } else if (key.startsWith("beetle_saturn_")) {
-            context?.let { SaturnCoreOptions.set(it, key, value) }
-        } else CoreOptionStore.set(key, value)
+        val owner = ConsoleCoreOptions.ownerOf(key, platform)
+        if (owner != null) context?.let { ConsoleCoreOptions.set(it, key, value, owner) }
+        else CoreOptionStore.set(key, value)
         applyCoreOption(key, value)
     }
 
@@ -616,12 +608,12 @@ internal object CoreRuntime {
     }
 
     /** Effective value of a core option (user override or core default). */
-    fun coreOptionValue(key: String): String? =
-        if (key == FlycastCoreOptions.HLE_BIOS_KEY) "disabled"
-        else if (key.startsWith("jgenesis_")) context?.let { SegaCoreOptions.value(it, key) }
-            ?: SegaCoreOptions.options(platform).firstOrNull { it.key == key }?.defaultValue
-        else if (key.startsWith("beetle_saturn_")) context?.let { SaturnCoreOptions.value(it, key) }
-            ?: SaturnCoreOptions.options().firstOrNull { it.key == key }?.defaultValue
+    fun coreOptionValue(key: String): String? {
+        ConsoleCoreOptions.ownerOf(key, platform)?.let { owner ->
+            return context?.let { ConsoleCoreOptions.value(it, key, owner) }
+                ?: ConsoleCoreOptions.options(owner).firstOrNull { it.key == key }?.defaultValue
+        }
+        return if (key == FlycastCoreOptions.HLE_BIOS_KEY) "disabled"
         else CoreOptionStore.value(key) ?: when (key) {
             "reicast_custom_textures" -> settings["EmuCoreH/Runtime:LoadTextureReplacements"]
             "reicast_preload_custom_textures" -> settings["EmuCoreH/Runtime:PrecacheTextureReplacements"]
@@ -629,6 +621,7 @@ internal object CoreRuntime {
             else -> null
         }?.toBooleanStrictOrNull()?.let { if (it) "enabled" else "disabled" }
             ?: FlycastCoreOptions.option(key)?.defaultValue
+    }
 
     /**
      * Forwards a core option without persisting it. Used for per-game overrides
@@ -639,7 +632,7 @@ internal object CoreRuntime {
             if (platform.coreId == 0) bridge.nativeSetOption(key, "disabled")
             return
         }
-        if (platform.isModel3) return
+        if (platform.isModel3) return // read when the game is loaded
         if (platform.isSaturn) {
             if (key.startsWith("beetle_saturn_") && !SaturnCoreOptions.requiresRestart(key)) bridge.nativeSetOption(key, value)
             return

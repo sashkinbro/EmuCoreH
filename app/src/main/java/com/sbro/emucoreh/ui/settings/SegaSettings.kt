@@ -18,8 +18,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sbro.emucoreh.R
 import com.sbro.emucoreh.ui.common.premiumFilterChipColors
+import com.sbro.emucoreh.core.ConsoleCoreOptions
 import com.sbro.emucoreh.core.EmulationPlatform
-import com.sbro.emucoreh.core.SegaCoreOptions
 import com.sbro.emucoreh.core.NativeApp
 import com.sbro.emucoreh.core.SegaPlatformDetector
 import kotlinx.coroutines.Dispatchers
@@ -84,15 +84,14 @@ internal fun SegaCoreOptionRows(
 ) {
     val context = LocalContext.current
     var version by remember { mutableIntStateOf(0) }
-    val options = if (platform.isSaturn) com.sbro.emucoreh.core.SaturnCoreOptions.options(platform, liveOnly) else SegaCoreOptions.options(platform, liveOnly)
-    options.filter { category == null || it.category == category }.forEach { option ->
+    ConsoleCoreOptions.options(platform, liveOnly).filter { category == null || it.category == category }.forEach { option ->
         val current = remember(platform, option.key, overrides, version) {
-            overrides[option.key] ?: (if (platform.isSaturn) com.sbro.emucoreh.core.SaturnCoreOptions.value(context, option.key, platform) else SegaCoreOptions.value(context, option.key, platform)) ?: option.defaultValue
+            overrides[option.key] ?: ConsoleCoreOptions.value(context, option.key, platform) ?: option.defaultValue
         }
         val help = buildList {
             val description = stringResource(option.descriptionRes)
             if (description.isNotBlank()) add(description)
-            if (!liveOnly && option.key == "beetle_saturn_cdimagecache") {
+            if (!liveOnly && ConsoleCoreOptions.needsRestartNote(option.key)) {
                 add(stringResource(R.string.sega_restart_required))
             }
         }.distinct().joinToString("\n\n")
@@ -103,8 +102,7 @@ internal fun SegaCoreOptionRows(
             onSelect = { value ->
                 if (onChange != null) onChange(option.key, value)
                 else {
-                    if (platform.isSaturn) com.sbro.emucoreh.core.SaturnCoreOptions.set(context, option.key, value, platform)
-                    else SegaCoreOptions.set(context, option.key, value, platform)
+                    ConsoleCoreOptions.set(context, option.key, value, platform)
                     if (com.sbro.emucoreh.core.CoreRuntime.platform == platform) NativeApp.setCoreOption(option.key, value)
                 }
                 version++

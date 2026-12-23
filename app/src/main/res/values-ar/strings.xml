@@ -2479,6 +2479,8 @@ Saturn: sega_101.bin، mpr-17933.bin (512 KiB)</string>
     <string name="sega_sh2_clock_help">السرعة الأقل تخفّف ألعاب 32X على الأجهزة البطيئة. تعمل ألعاب كثيرة بالسرعة نفسها، لكن بعضها يتباطأ أو يتصرف بشكل مختلف. 100% تطابق الجهاز الأصلي.</string>
     <string name="sega_sh2_jit">مُعيد ترجمة 32X</string>
     <string name="sega_sh2_jit_help">يحوّل شيفرة معالجات 32X إلى شيفرة لهذا الجهاز، وهذا أسرع بكثير. أوقفه فقط إذا لم تعمل لعبة ما كما يجب.</string>
+    <string name="model3_cpu_jit">مُعيد ترجمة Model 3</string>
+    <string name="model3_cpu_jit_help">يحوّل شفرة المعالج الرئيسي في Model 3 إلى شفرة لهذا الجهاز، مما يخفف الحمل عنه. ميزة تجريبية: أوقفها إذا لم تعمل إحدى الألعاب كما ينبغي.</string>
     <string name="sega_fm_audio_help">يحاكي وحدة الصوت FM في Master System. يمكن للألعاب الداعمة تشغيل موسيقى ومؤثرات FM.</string>
     <string name="sega_crop_border_help">يخفي الحدين العلوي والسفلي لصورة Master System، فيغير المساحة الظاهرة.</string>
     <string name="sega_gg_resolution_help">يعرض صورة Game Gear أوسع من مساحة شاشة LCD المعتادة. قد تظهر رسومات غير مكتملة في بعض الألعاب.</string>

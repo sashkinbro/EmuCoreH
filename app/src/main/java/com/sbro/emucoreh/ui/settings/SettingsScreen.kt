@@ -3375,7 +3375,7 @@ private fun GameMenuSettingsTab(
     }
 
     supportedTabs.forEach { tab ->
-        val sections = uiState.gameMenuSectionOrder.filter { it.tab == tab && (platform.coreId == 0 || platform.isSega || platform.isSaturn || it != GameMenuSectionId.EMULATION_CPU) }
+        val sections = uiState.gameMenuSectionOrder.filter { it.tab == tab }
         SettingsSection(
             title = stringResource(
                 R.string.settings_game_menu_tab_content_format,
@@ -4682,6 +4682,7 @@ private fun rememberSettingsSearchEntries(hasSecondaryDisplay: Boolean): List<Se
         entry(SettingsTab.Emulation, R.string.flycast_opt_language_label),
         entry(SettingsTab.Graphics, R.string.saturn_cd_image_cache),
         entry(SettingsTab.Emulation, R.string.saturn_midsync),
+        entry(SettingsTab.Emulation, R.string.model3_cpu_jit),
         entry(SettingsTab.General, R.string.settings_language),
         entry(SettingsTab.General, R.string.settings_tv_interface),
         entry(SettingsTab.General, R.string.settings_theme),

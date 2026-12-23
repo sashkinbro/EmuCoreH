@@ -364,6 +364,21 @@ extern void ppc_set_timer_ratio(int ratio);
 extern void ppc_attach_bus(class IBus *BusPtr);		// must be called first!
 extern void ppc_set_idle_skip(UINT32 ramSize);		// skip idle loops polling RAM below ramSize (0 = off)
 extern void ppc_set_fast_ram(UINT8 *ramPtr);
+
+// Optional recompiler (ARM64 only) with the same results as the interpreter. Enable it after the bus, the fetch
+// regions and the fast RAM are set; attaching a bus turns it off. Returns whether it is in use.
+extern bool ppc_set_jit(bool enable);
+extern class IBus *ppc_watched_bus(class IBus *bus);	// for DMA devices: writes through it are seen by the recompiler
+typedef struct
+{
+	unsigned long long	blocks;			// translated
+	unsigned long long	invalidated;	// dropped because their code changed
+	unsigned long long	flushes;
+	unsigned long long	interpreted;	// instructions done by the interpreter near events
+	unsigned long long	executed;		// all instructions, skipped idle loops included
+	unsigned long long	handlers;		// interpreter handlers called by translated code
+} PPC_JIT_STATS;
+extern void ppc_get_jit_stats(PPC_JIT_STATS *out);
 extern void ppc_save_state(class CBlockFile *SaveState);
 extern void ppc_load_state(class CBlockFile *SaveState);
 extern UINT32 ppc_get_gpr(unsigned num);

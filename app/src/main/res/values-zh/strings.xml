@@ -2472,6 +2472,8 @@ Saturn：sega_101.bin、mpr-17933.bin（512 KiB）</string>
     <string name="sega_sh2_clock_help">降低速度可减轻低性能设备运行 32X 游戏的负担。许多游戏速度不变，但有些会变慢或表现不同。100% 与原机一致。</string>
     <string name="sega_sh2_jit">32X 重编译器</string>
     <string name="sega_sh2_jit_help">将 32X 处理器的代码转换为本设备的代码，速度快得多。仅在游戏运行异常时关闭。</string>
+    <string name="model3_cpu_jit">Model 3 重编译器</string>
+    <string name="model3_cpu_jit_help">将 Model 3 主处理器的代码转换为本设备的代码，从而减轻设备负担。实验性功能：如果游戏运行异常，请将其关闭。</string>
     <string name="sega_fm_audio_help">模拟 Master System 的 FM 音源。支持的游戏可播放 FM 音乐和音效。</string>
     <string name="sega_crop_border_help">隐藏 Master System 画面的上下边框，改变可见画面范围。</string>
     <string name="sega_gg_resolution_help">显示 Game Gear 正常 LCD 区域以外的更宽画面，某些游戏可能露出未完成的图像。</string>

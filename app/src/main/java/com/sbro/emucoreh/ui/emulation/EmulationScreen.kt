@@ -244,7 +244,7 @@ import com.sbro.emucoreh.core.FlycastCoreOptions
 import com.sbro.emucoreh.core.EmulationPlatform
 import com.sbro.emucoreh.ui.settings.supportsAnalogControlSettings
 import com.sbro.emucoreh.ui.settings.rememberGamePlatform
-import com.sbro.emucoreh.core.SegaCoreOptions
+import com.sbro.emucoreh.core.ConsoleCoreOptions
 import com.sbro.emucoreh.data.AchievementItem
 import com.sbro.emucoreh.data.SegaTouchLayouts
 import com.sbro.emucoreh.data.segaCustomControlBounds
@@ -4660,7 +4660,7 @@ private fun EmulationSidebarMenu(
                                     GameMenuSectionId.EMULATION_CPU,
                                     GameMenuSectionId.EMULATION_AUDIO -> {
 
-                        if (section == GameMenuSectionId.EMULATION_CPU && (platform.coreId == 0 || platform.isSega || platform.isSaturn)) {
+                        if (section == GameMenuSectionId.EMULATION_CPU) {
                             SidebarSectionTitle(
                                 text = stringResource(R.string.settings_emulation_tab).uppercase(),
                                 color = sectionTitleColor,
@@ -4668,11 +4668,8 @@ private fun EmulationSidebarMenu(
                                 horizontalInset = sectionLabelInset
                             )
                             CoreOptionRows(
-                                options = when {
-                                    platform.isSega -> SegaCoreOptions.options(platform).filter { it.category == "system" }
-                                    platform.isSaturn -> com.sbro.emucoreh.core.SaturnCoreOptions.options(platform).filter { it.category == "system" }
-                                    else -> FlycastCoreOptions.gameMenuEmulationOptions()
-                                },
+                                options = if (platform.coreId == 0) FlycastCoreOptions.gameMenuEmulationOptions()
+                                    else ConsoleCoreOptions.options(platform, "system"),
                                 version = coreOptionsVersion,
                                 perGameOverrides = uiState.perGameCoreOptions,
                                 onValueChange = onCoreOptionChange
@@ -4707,7 +4704,7 @@ private fun EmulationSidebarMenu(
                         )
 
                         if (platform.isSega) CoreOptionRows(
-                            options = SegaCoreOptions.options(platform, liveOnly = true).filter { it.category == "audio" },
+                            options = ConsoleCoreOptions.options(platform, "audio", liveOnly = true),
                             version = coreOptionsVersion, perGameOverrides = uiState.perGameCoreOptions, onValueChange = onCoreOptionChange)
                         }
 
@@ -4864,7 +4861,7 @@ private fun EmulationSidebarMenu(
                         )
 
                         CoreOptionRows(
-                            options = when { platform.isSaturn -> com.sbro.emucoreh.core.SaturnCoreOptions.options(platform, liveOnly = true).filter { it.category == "video" }; platform.isSega -> SegaCoreOptions.options(platform, liveOnly = true).filter { it.category == "video" }; platform.coreId == 0 -> FlycastCoreOptions.gameMenuGraphicsOptions(); else -> emptyList() },
+                            options = if (platform.coreId == 0) FlycastCoreOptions.gameMenuGraphicsOptions() else ConsoleCoreOptions.options(platform, "video", liveOnly = true),
                             version = coreOptionsVersion,
                             perGameOverrides = uiState.perGameCoreOptions,
                             onValueChange = onCoreOptionChange
@@ -6038,7 +6035,7 @@ private fun CoreOptionRows(
         val currentIndex = values.indexOf(current).let { if (it >= 0) it else 0 }
         val title = stringResource(option.labelRes)
         val description = stringResource(option.descriptionRes)
-        val help = if (option.key == "beetle_saturn_cdimagecache")
+        val help = if (ConsoleCoreOptions.needsRestartNote(option.key))
             listOf(description, stringResource(R.string.sega_restart_required)).filter { it.isNotBlank() }.joinToString("\n\n")
         else description.takeIf { it.isNotBlank() }
         val choiceLabels = option.choices.map { stringResource(it.labelRes) }

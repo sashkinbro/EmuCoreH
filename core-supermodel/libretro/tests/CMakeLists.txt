@@ -68,3 +68,10 @@ target_include_directories(release_logging_test PRIVATE .. ../../Src)
 target_compile_definitions(release_logging_test PRIVATE MODEL3_RELEASE_SILENT_LOGS=1)
 target_link_libraries(release_logging_test PRIVATE Threads::Threads)
 add_test(NAME release_logging COMMAND release_logging_test)
+
+# Recompiler against interpreter; for a device: ppc_jit_test [programs] [first seed]
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64")
+    add_executable(ppc_jit_test ppc_jit_test.cpp)
+    target_include_directories(ppc_jit_test PRIVATE ../.. ../../Src)
+    add_test(NAME ppc_jit COMMAND ppc_jit_test 2000)
+endif()

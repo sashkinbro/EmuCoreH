@@ -3006,6 +3006,8 @@ bool CModel3::LoadGame(const Game &game, const ROMSet &rom_set)
   PPCFetchRegions[2].end = 0;
   PPCFetchRegions[2].ptr = NULL;
   ppc_set_fetch(PPCFetchRegions);
+  if (m_config["PowerPCJIT"].ValueAsDefault<bool>(false) && !ppc_set_jit(true))
+    ErrorLog("PowerPC recompiler is not available, using the interpreter.");
 
   // Initialize Real3D
   m_stepping = ((game.stepping[0] - '0') << 4) | (game.stepping[2] - '0');
@@ -3218,12 +3220,13 @@ bool CModel3::Init(void)
   IRQ.Init();
   PCIBridge.Init();
   PCIBus.Init();
-  SCSI.Init(this,&IRQ,0x100); // SCSI is actually a non-maskable interrupt, so we give it a bit number outside of 8-bit range
+  IBus *dmaBus = m_config["PowerPCJIT"].ValueAsDefault<bool>(false) ? ppc_watched_bus(this) : this;
+  SCSI.Init(dmaBus,&IRQ,0x100); // SCSI is actually a non-maskable interrupt, so we give it a bit number outside of 8-bit range
   RTC.Init();
   EEPROM.Init();
   if (OKAY != TileGen.Init(&IRQ))
     return FAIL;
-  if (OKAY != GPU.Init(vrom,this,&IRQ,0x100)) // same for Real3D DMA interrupt
+  if (OKAY != GPU.Init(vrom,dmaBus,&IRQ,0x100)) // same for Real3D DMA interrupt
     return FAIL;
   if (OKAY != SoundBoard.Init(soundROM,sampleROM))
     return FAIL;
@@ -3374,6 +3377,7 @@ CModel3::~CModel3(void)
 #endif
 
   // Free memory
+  ppc_set_jit(false);
   if (memoryPool != NULL)
   {
     delete [] memoryPool;

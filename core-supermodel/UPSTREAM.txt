@@ -20,6 +20,10 @@ Modified upstream files:
   board's guest protocol independent of optional physical motor output; preserve
   initialization, status/read-mode, DIP and vibration-command state on save/load.
 - Src/CPU/PowerPC/ppc.cpp: preserve pending interrupts across save/load.
+- Src/CPU/PowerPC/ppc.cpp, ppc.h, ppc603.c and Src/Model3/Model3.cpp: hooks for
+  the optional PowerPC to ARM64 recompiler. The recompiler itself,
+  Src/CPU/PowerPC/ppc_jit_arm64.h, is original work for this port (SBRO, 2026)
+  under Supermodel's GPL-3.0-or-later; no code of another recompiler is in it.
 - Src/Model3/DSB.cpp and DSB.h: preserve sound-board timer progress,
   resampler phase and buffered MPEG samples; reset and restore decoder history.
 - Src/Model3/SoundBoard.cpp: preserve the SCSP interrupt latch.
@@ -54,7 +58,8 @@ repository has every single change):
 - Src/CPU/68K/Musashi/m68kconf.h (2026-12-22)
 - Src/CPU/PowerPC/ppc.cpp (2026-12-23)
 - Src/CPU/PowerPC/ppc.h (2026-12-23)
-- Src/CPU/PowerPC/ppc603.c (2026-12-22)
+- Src/CPU/PowerPC/ppc603.c (2026-12-23)
+- Src/CPU/PowerPC/ppc_jit_arm64.h (2026-12-23)
 - Src/CPU/PowerPC/ppc_ops.c (2026-12-23)
 - Src/CPU/Z80/Z80.cpp (2026-12-22)
 - Src/CPU/Z80/Z80.h (2026-12-22)

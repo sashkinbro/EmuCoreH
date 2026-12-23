@@ -376,6 +376,7 @@ RETRO_API bool retro_load_game(const retro_game_info* game_info){
     if(host->game.name.rfind("scud",0)==0)host->config.Set("MusicVolume","200");
     {retro_variable accurate{"supermodel_emucoreh_accurate",nullptr};if(environment(RETRO_ENVIRONMENT_GET_VARIABLE,&accurate)&&accurate.value&&std::string(accurate.value)=="enabled")host->config.Set("New3DAccurate",true);}
     {retro_variable idle{"supermodel_emucoreh_idle_skip",nullptr};if(environment(RETRO_ENVIRONMENT_GET_VARIABLE,&idle)&&idle.value&&std::string(idle.value)=="disabled")host->config.Set("IdleSkip",false);}
+    {retro_variable jit{"supermodel_emucoreh_ppc_jit",nullptr};if(environment(RETRO_ENVIRONMENT_GET_VARIABLE,&jit)&&jit.value&&std::string(jit.value)=="enabled")host->config.Set("PowerPCJIT",true);}
     {retro_variable fixed{"supermodel_emucoreh_fixed_rtc",nullptr};g_model3FixedRtc=environment(RETRO_ENVIRONMENT_GET_VARIABLE,&fixed)&&fixed.value&&std::string(fixed.value)=="enabled";}
     host->model=std::make_unique<CModel3>(host->config);
     if(host->model->Init()!=OKAY||host->model->LoadGame(host->game,roms)!=OKAY){host.reset();return fail("Model 3 initialization failed");}

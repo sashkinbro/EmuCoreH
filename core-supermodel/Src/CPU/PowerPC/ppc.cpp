@@ -269,6 +269,11 @@ typedef struct {
 #if HAS_PPC602
 	int is602;
 #endif
+
+	// Recompiler (ppc_jit_arm64.h)
+	int jit_guard;			// icount at which translated code has to stop, for the next event
+	UINT32 jit_fprf_pending;	// FPSCR[FPRF] still has to be set from the class of jit_fprf
+	FPR jit_fprf;
 } PPC_REGS;
 
 
@@ -700,7 +705,22 @@ static void (* optable[64])(UINT32);
 
 #include "ppc_ops.c"
 #include "ppc_ops.h"
+
+static bool ppc_jit_enabled = false;
+static int ppc_jit_execute(int cycles);
+static void ppc_jit_flush(void);
+
 #include "ppc603.c"
+
+#if defined(__aarch64__)
+#include "ppc_jit_arm64.h"
+#else
+static int ppc_jit_execute(int cycles)			{ return 0; }
+static void ppc_jit_flush(void)					{}
+bool ppc_set_jit(bool enable)					{ return false; }
+IBus *ppc_watched_bus(IBus *bus)				{ return bus; }
+void ppc_get_jit_stats(PPC_JIT_STATS *out)		{ *out = PPC_JIT_STATS{}; }
+#endif
 
 /* Initialization and shutdown */
 
@@ -948,6 +968,7 @@ int ppc_get_timer_ratio()
 
 void ppc_attach_bus(IBus *BusPtr)
 {
+	ppc_set_jit(false);
 	Bus = BusPtr;
 	ppc_fast_ram = nullptr;
 	ppc_saved_fast_ram = nullptr;
@@ -1047,6 +1068,8 @@ void ppc_save_state(CBlockFile *SaveState)
 
 void ppc_load_state(CBlockFile *SaveState)
 {	
+	ppc_jit_flush();		// main RAM was loaded, too
+
 	if (OKAY != SaveState->FindBlock("PowerPC"))
 	{
 		ErrorLog("Unable to load PowerPC state. Save state file is corrupt.");

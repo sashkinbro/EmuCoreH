@@ -12,10 +12,12 @@ class SegaSettingsPolicyTest {
         assertTrue(settingsCoreOptionSectionVisible(EmulationPlatform.SG_1000, "system"))
         assertTrue(settingsCoreOptionSectionVisible(EmulationPlatform.GENESIS, "video"))
         assertTrue(settingsCoreOptionSectionVisible(EmulationPlatform.SATURN, "video"))
+        assertTrue(settingsCoreOptionSectionVisible(EmulationPlatform.MODEL_3, "system"))
+        for (platform in EmulationPlatform.entries)
+            assertEquals("$platform", platform.isModel3, settingsSearchEntryAvailable(platform, "Emulation", R.string.model3_cpu_jit))
         for (platform in EmulationPlatform.entries) {
             for (category in listOf("video", "system", "audio")) {
-                val options = if (platform.isSaturn) com.sbro.emucoreh.core.SaturnCoreOptions.options(platform)
-                    else com.sbro.emucoreh.core.SegaCoreOptions.options(platform)
+                val options = com.sbro.emucoreh.core.ConsoleCoreOptions.options(platform)
                 assertEquals("$platform $category", options.any { it.category == category },
                     settingsCoreOptionSectionVisible(platform, category))
             }

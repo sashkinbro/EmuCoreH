@@ -10,8 +10,8 @@ object SegaSettingsBackup {
         put("inputRemap", com.sbro.emucoreh.data.InputRemapRepository(context).exportJson())
         put("flycastCoreOptions", CoreOptionStore.exportJson(context))
         put("coreOptions", JSONObject().apply {
-            EmulationPlatform.entries.filter { it.isSega || it.isSaturn }.forEach { platform ->
-                put(platform.name, JSONObject(if (platform.isSaturn) SaturnCoreOptions.persistedEntries(context, platform) else SegaCoreOptions.persistedEntries(context, platform)))
+            EmulationPlatform.entries.filter { it.coreId != 0 }.forEach { platform ->
+                put(platform.name, JSONObject(ConsoleCoreOptions.persistedEntries(context, platform)))
             }
         })
         put("touchLayouts", com.sbro.emucoreh.data.SegaTouchLayoutPreferences(context).exportJson())
@@ -27,8 +27,7 @@ object SegaSettingsBackup {
     }
 
     fun resetAll(context: Context) {
-        SegaCoreOptions.resetAll(context)
-        SaturnCoreOptions.resetAll(context)
+        ConsoleCoreOptions.resetAll(context)
         SegaControlProfiles.resetAll(context)
         com.sbro.emucoreh.data.SegaTouchLayoutPreferences(context).restoreJson(JSONObject())
     }
@@ -40,10 +39,9 @@ object SegaSettingsBackup {
         json.optJSONObject("flycastCoreOptions")?.let { CoreOptionStore.importJson(context, it) }
         com.sbro.emucoreh.data.SegaTouchLayoutPreferences(context).restoreJson(json.optJSONObject("touchLayouts"))
         json.optJSONObject("coreOptions")?.let { options ->
-            EmulationPlatform.entries.filter { it.isSega || it.isSaturn }.forEach { platform ->
+            EmulationPlatform.entries.filter { it.coreId != 0 }.forEach { platform ->
                 options.optJSONObject(platform.name)?.let { values ->
-                    values.keys().forEach { key -> if (platform.isSaturn) SaturnCoreOptions.set(context, key, values.optString(key), platform)
-                        else SegaCoreOptions.set(context, key, values.optString(key), platform) }
+                    values.keys().forEach { key -> ConsoleCoreOptions.set(context, key, values.optString(key), platform) }
                 }
             }
         }

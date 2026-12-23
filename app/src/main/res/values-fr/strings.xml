@@ -2473,6 +2473,8 @@ Saturn : sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="sega_sh2_clock_help">Une vitesse réduite allège les jeux 32X sur un appareil lent. Beaucoup de jeux restent aussi rapides, mais certains ralentissent ou se comportent autrement. 100% correspond à la console d’origine.</string>
     <string name="sega_sh2_jit">Recompilateur 32X</string>
     <string name="sega_sh2_jit_help">Convertit le code des processeurs 32X en code pour cet appareil, ce qui est bien plus rapide. À désactiver seulement si un jeu fonctionne mal.</string>
+    <string name="model3_cpu_jit">Recompilateur Model 3</string>
+    <string name="model3_cpu_jit_help">Convertit le code du processeur principal du Model 3 en code pour cet appareil, ce qui réduit sa charge. Fonction expérimentale : désactivez-la si un jeu fonctionne mal.</string>
     <string name="sega_fm_audio_help">Émule le module sonore FM de la Master System. Les jeux compatibles peuvent jouer de la musique et des effets FM.</string>
     <string name="sega_crop_border_help">Masque les bordures supérieure et inférieure de la Master System et modifie la zone visible.</string>
     <string name="sega_gg_resolution_help">Affiche une image Game Gear plus large que la zone LCD normale. Des zones graphiques inachevées peuvent apparaître.</string>

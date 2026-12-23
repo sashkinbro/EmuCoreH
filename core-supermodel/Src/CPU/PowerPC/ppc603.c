@@ -234,6 +234,7 @@ static void ppc603_check_interrupts(void)
 void ppc_reset(void)
 {
 	ppc.fatalError = false;	// reset the fatal error flag
+	ppc_jit_flush();
 	
 	ppc.pc = ppc.npc = 0xfff00100;
 
@@ -254,6 +255,9 @@ void ppc_reset(void)
 
 int ppc_execute(int cycles)
 {
+	if (ppc_jit_enabled)
+		return ppc_jit_execute(cycles);
+
 	UINT32 opcode;
 
 	ppc.cur_cycles = cycles;

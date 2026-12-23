@@ -2502,6 +2502,8 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="sega_sh2_clock_help">A lower speed makes 32X games easier for a slow device. Many games run just as fast, but some slow down or behave differently. 100% matches the original console.</string>
     <string name="sega_sh2_jit">32X recompiler</string>
     <string name="sega_sh2_jit_help">Turns the code of the 32X processors into code for this device, which is much faster. Turn it off only if a game misbehaves.</string>
+    <string name="model3_cpu_jit">Model 3 recompiler</string>
+    <string name="model3_cpu_jit_help">Turns the code of the Model 3 main processor into code for this device, which takes load off it. Experimental: turn it off if a game misbehaves.</string>
     <string name="sega_sh2_clock_100" translatable="false" formatted="false">100%</string>
     <string name="sega_sh2_clock_67" translatable="false" formatted="false">67%</string>
     <string name="sega_sh2_clock_33" translatable="false" formatted="false">33%</string>

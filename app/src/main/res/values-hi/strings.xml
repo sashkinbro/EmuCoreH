@@ -2471,6 +2471,8 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="sega_sh2_clock_help">कम गति धीमे डिवाइस पर 32X गेम को हल्का बनाती है। कई गेम उतनी ही तेज़ी से चलते हैं, लेकिन कुछ धीमे हो जाते हैं या अलग तरह से चलते हैं। 100% मूल कंसोल के बराबर है।</string>
     <string name="sega_sh2_jit">32X रीकंपाइलर</string>
     <string name="sega_sh2_jit_help">32X प्रोसेसर के कोड को इस डिवाइस के कोड में बदलता है, जो बहुत तेज़ है। इसे तभी बंद करें जब कोई गेम ठीक से न चले।</string>
+    <string name="model3_cpu_jit">Model 3 रीकंपाइलर</string>
+    <string name="model3_cpu_jit_help">Model 3 के मुख्य प्रोसेसर के कोड को इस डिवाइस के कोड में बदलता है, जिससे डिवाइस पर भार घटता है। प्रायोगिक सुविधा: अगर कोई गेम ठीक से न चले, तो इसे बंद करें।</string>
     <string name="sega_fm_audio_help">Master System की FM ध्वनि इकाई का अनुकरण करता है। समर्थित गेम FM संगीत और प्रभाव चला सकते हैं।</string>
     <string name="sega_crop_border_help">Master System चित्र के ऊपर और नीचे के बॉर्डर छिपाता है और दिखने वाला क्षेत्र बदलता है।</string>
     <string name="sega_gg_resolution_help">Game Gear की सामान्य LCD सीमा से बाहर का चौड़ा चित्र दिखाता है। कुछ गेम में अधूरे ग्राफ़िक्स दिख सकते हैं।</string>

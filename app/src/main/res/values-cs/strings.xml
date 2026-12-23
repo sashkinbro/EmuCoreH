@@ -2493,6 +2493,8 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="sega_sh2_clock_help">Nižší rychlost ulehčí pomalému zařízení u her pro 32X. Mnoho her běží stejně rychle, některé se ale zpomalí nebo se chovají jinak. 100% odpovídá původní konzoli.</string>
     <string name="sega_sh2_jit">Rekompilátor 32X</string>
     <string name="sega_sh2_jit_help">Převádí kód procesorů 32X na kód pro toto zařízení, což je mnohem rychlejší. Vypněte ho jen tehdy, když se hra chová špatně.</string>
+    <string name="model3_cpu_jit">Rekompilátor Model 3</string>
+    <string name="model3_cpu_jit_help">Převádí kód hlavního procesoru Model 3 na kód tohoto zařízení, a tím snižuje jeho zatížení. Experimentální funkce: vypněte ji, pokud se některá hra chová nesprávně.</string>
     <string name="sega_fm_audio_help">Emuluje zvukovou jednotku FM konzole Master System. Podporované hry mohou přehrávat FM hudbu a efekty.</string>
     <string name="sega_crop_border_help">Skryje horní a dolní okraj obrazu Master System a změní viditelnou oblast.</string>
     <string name="sega_gg_resolution_help">Zobrazí širší obraz Game Gear mimo běžnou oblast LCD. Mohou být vidět nedokončené části grafiky.</string>
