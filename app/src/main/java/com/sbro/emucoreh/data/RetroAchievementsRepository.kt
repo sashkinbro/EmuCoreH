@@ -359,6 +359,12 @@ class RetroAchievementsRepository private constructor(context: Context) {
         cachedAchievements = emptyList()
     }
 
+    /** Handles the answers of the server that have arrived. */
+    fun pump() {
+        ensureInitialized()
+        val _ = NativeApp.achievementsPump()
+    }
+
     fun pollEvents(): List<RetroAchievementsEvent> {
         ensureInitialized()
         val raw = NativeApp.achievementsPollEventsJson()

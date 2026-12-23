@@ -757,6 +757,14 @@ fun HomeScreen(
                     }
                 }
             }
+    // Only after a purchase was asked for here: the store also reports at every start.
+    var proPurchaseAsked by remember { mutableStateOf(false) }
+    val proPurchaseMessage = uiState.proPurchaseMessageResId?.let { stringResource(it) }
+    LaunchedEffect(proPurchaseAsked, proPurchaseMessage) {
+        val message = proPurchaseMessage?.takeIf { proPurchaseAsked } ?: return@LaunchedEffect
+        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+        viewModel.clearProPurchaseMessage()
+    }
     val canShowWelcomeDialog = !uiState.isBootstrapping &&
         !uiState.isLoading &&
         !uiState.isRefreshing
@@ -768,6 +776,7 @@ fun HomeScreen(
                 showWelcomeSupportOptions = false
                 viewModel.dismissWelcomeDialog()
                 (context as? Activity)?.let { activity ->
+                    proPurchaseAsked = true
                     viewModel.purchasePro(activity, tier, "welcome")
                 }
             },
@@ -788,7 +797,10 @@ fun HomeScreen(
             onDismiss = viewModel::dismissWelcomeDialog,
             onPurchase = {
                 viewModel.dismissWelcomeDialog()
-                (context as? Activity)?.let { viewModel.purchasePro(it, source = "welcome") }
+                (context as? Activity)?.let {
+                    proPurchaseAsked = true
+                    viewModel.purchasePro(it, source = "welcome")
+                }
             },
             onShowSupportOptions = if (supportOffers.isNotEmpty()) {
                 { showWelcomeSupportOptions = true }

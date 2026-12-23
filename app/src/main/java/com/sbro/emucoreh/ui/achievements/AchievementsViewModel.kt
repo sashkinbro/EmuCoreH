@@ -82,7 +82,8 @@ class AchievementsViewModel(application: Application) : AndroidViewModel(applica
             while (isActive) {
                 _state.value = withContext(Dispatchers.IO) { repository.state() }
                 _achievements.value = withContext(Dispatchers.IO) { repository.achievements() }
-                val _ = withContext(Dispatchers.IO) { repository.pollEvents() }
+                // The events stay in the queue: the game screen shows them.
+                withContext(Dispatchers.IO) { repository.pump() }
 
                 if (_state.value.loggedIn && _state.value.enabled && !wasLoggedIn) {
                     refreshLibrary()

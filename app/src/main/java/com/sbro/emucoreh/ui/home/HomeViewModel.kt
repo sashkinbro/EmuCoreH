@@ -101,7 +101,8 @@ data class HomeUiState(
     val ownedProProductIds: Set<String> = emptySet(),
     val isProPurchaseStatusVerified: Boolean = false,
     val isProProductLoading: Boolean = false,
-    val isProPurchaseInProgress: Boolean = false
+    val isProPurchaseInProgress: Boolean = false,
+    val proPurchaseMessageResId: Int? = null
 )
 
 private data class DeferredLibraryScan(
@@ -229,7 +230,8 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                     ownedProProductIds = proState.ownedProductIds,
                     isProPurchaseStatusVerified = proState.isPurchaseStatusVerified,
                     isProProductLoading = proState.isProductLoading,
-                    isProPurchaseInProgress = proState.isPurchaseInProgress
+                    isProPurchaseInProgress = proState.isPurchaseInProgress,
+                    proPurchaseMessageResId = proState.messageResId
                 )
             }
         }
@@ -1181,6 +1183,10 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         source: String = "other"
     ) {
         proPurchaseManager.purchase(activity, tier, source)
+    }
+
+    fun clearProPurchaseMessage() {
+        proPurchaseManager.clearMessage()
     }
 }
 
