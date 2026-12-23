@@ -1,7 +1,6 @@
 package com.sbro.emucoreh.ui.common.helppreview
 
 import android.graphics.Canvas
-import android.graphics.Paint
 import android.graphics.RectF
 import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.AMBER
 import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.BLACK
@@ -23,7 +22,6 @@ import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.ring
 import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.rr
 import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.rrStroke
 import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.text
-import kotlin.math.max
 import kotlin.math.min
 
 /**
@@ -251,56 +249,6 @@ internal object XaKit {
         if (kind == TOAST_ACHIEVEMENT && k < 0.98f) {
             glow(c, cx, cy, bs * 1.2f, accent, (1f - k) * 1.5f)
         }
-    }
-
-    /** A slim console seen from the front: the PS2 in the network diagrams. */
-    fun console(c: Canvas, x: Float, y: Float, s: Float, lit: Float = 0f) {
-        val hw = s * 0.62f
-        val hh = s * 0.2f
-        rr(c, x - hw, y - hh + s * 0.04f, x + hw, y + hh + s * 0.04f, s * 0.05f, 0x55000000)
-        rr(c, x - hw, y - hh, x + hw, y + hh, s * 0.05f, 0xFF1C2230.toInt())
-        rrStroke(c, x - hw, y - hh, x + hw, y + hh, s * 0.05f, 0xFF4A5668.toInt(), AudioAppKit.dp)
-        // Disc tray line and the ports.
-        line(c, x - hw * 0.8f, y - hh * 0.25f, x + hw * 0.35f, y - hh * 0.25f, 0xFF39455A.toInt(), max(AudioAppKit.dp, s * 0.03f))
-        rr(c, x - hw * 0.8f, y + hh * 0.2f, x - hw * 0.62f, y + hh * 0.55f, s * 0.01f, 0xFF39455A.toInt())
-        rr(c, x - hw * 0.55f, y + hh * 0.2f, x - hw * 0.37f, y + hh * 0.55f, s * 0.01f, 0xFF39455A.toInt())
-        val led = mix(0xFF2E5E9E.toInt(), 0xFF7FD8FF.toInt(), lit)
-        if (lit > 0.01f) glow(c, x + hw * 0.72f, y, s * 0.12f, 0xFF7FD8FF.toInt(), lit)
-        dot(c, x + hw * 0.72f, y, s * 0.035f, led)
-    }
-
-    /** A small rounded token pill ("DHCP", "?", "IP") travelling along a wire. */
-    fun packet(c: Canvas, s: String, x: Float, y: Float, size: Float, color: Int, a: Float = 1f) {
-        if (a <= 0.01f) return
-        text.textSize = size
-        val tw = text.measureText(s)
-        val pw = size * 0.5f
-        glow(c, x, y, size * 1.6f, color, 0.6f * a)
-        rr(c, x - tw / 2f - pw, y - size * 0.75f, x + tw / 2f + pw, y + size * 0.75f, size * 0.75f, alpha(mix(color, BLACK, 0.6f), a))
-        rrStroke(c, x - tw / 2f - pw, y - size * 0.75f, x + tw / 2f + pw, y + size * 0.75f, size * 0.75f, alpha(color, a), AudioAppKit.dp)
-        label(c, s, x, y, size, alpha(color, a))
-    }
-
-    /** A dashed wire between two nodes. */
-    fun wire(c: Canvas, x0: Float, y0: Float, x1: Float, y1: Float, color: Int) {
-        val s = AudioAppKit.stroke
-        s.pathEffect = Ck.dashed()
-        s.color = color
-        s.strokeWidth = AudioAppKit.dp * 1.4f
-        c.drawLine(x0, y0, x1, y1, s)
-        s.pathEffect = null
-    }
-
-    /** A value tag aligned [align] at (x, y). */
-    fun tagAt(c: Canvas, s: String, x: Float, y: Float, size: Float, color: Int, align: Paint.Align) {
-        text.textSize = size
-        val tw = text.measureText(s)
-        val cx = when (align) {
-            Paint.Align.LEFT -> x + tw / 2f + size * 0.55f
-            Paint.Align.RIGHT -> x - tw / 2f - size * 0.55f
-            else -> x
-        }
-        Ck.tag(c, s, cx, y, size, color)
     }
 
     /** Ripple-free amber burst lines around (x, y) while [k] goes 0..1. */

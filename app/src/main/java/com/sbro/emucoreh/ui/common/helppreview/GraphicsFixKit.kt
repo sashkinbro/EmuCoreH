@@ -40,17 +40,8 @@ internal object GfxKit {
 
     /** Bitmap paint for colour filters and blend modes; [fxDone] puts it back to plain. */
     val fx = Paint(Paint.FILTER_BITMAP_FLAG)
-    /** Paint for colour-filtered layers; set its filter right before each saveLayer and leave it. */
-    val layer = Paint()
-
-    /** Draws the following content through [filter] until the matching restore. */
-    fun saveFiltered(c: Canvas, w: Float, h: Float, filter: android.graphics.ColorFilter) {
-        layer.colorFilter = filter
-        c.saveLayer(0f, 0f, w, h, layer)
-    }
 
     val path = Path()
-    val path2 = Path()
     val rect = RectF()
     val rect2 = RectF()
     val src = Rect()
@@ -121,14 +112,6 @@ internal object GfxKit {
     fun tint(r: Float, g: Float, b: Float) =
         ColorMatrix(floatArrayOf(r, 0f, 0f, 0f, 0f, 0f, g, 0f, 0f, 0f, 0f, 0f, b, 0f, 0f, 0f, 0f, 0f, 1f, 0f))
 
-    /** Colours turned inside out: the look of a palette read from the wrong place. */
-    val wrongPalette = colorMatrix(
-        -1.1f, 0f, 0f, 0f, 270f,
-        0f, -1f, 0.15f, 0f, 250f,
-        0f, 0.1f, -1.05f, 0f, 250f,
-        0f, 0f, 0f, 1f, 0f
-    )
-
     /** Keeps only the brightest parts of a picture: the source of a bloom glow. */
     val brightPass = colorMatrix(
         2.4f, 0f, 0f, 0f, -380f,
@@ -189,11 +172,8 @@ internal class GfxShot(private val factor: Float) {
 
 /** The offscreen scene pictures, by role. */
 internal object GfxShots {
-    val full = GfxShot(1f)
     val halfA = GfxShot(0.5f)
-    val halfB = GfxShot(0.5f)
     val third = GfxShot(0.34f)
-    val stale = GfxShot(0.5f)
     val small = GfxShot(0.25f)
     val tiny = GfxShot(0.125f)
     val micro = GfxShot(0.0625f)
@@ -226,59 +206,6 @@ internal object GfxPost {
             if (blocky) break
         }
         GfxKit.fxDone()
-    }
-
-    /**
-     * Bloom drawn as a grid of sprites. Tiles marked broken by [broken] are drawn shifted with a seam, the
-     * way split post-process sprites look when upscaled.
-     */
-    fun bloomTiles(
-        c: Canvas, scene: MiniScene, w: Float, h: Float, t: Float, alpha: Float,
-        cols: Int, rows: Int, d: Float, brokenShare: Float, seed: Int
-    ) {
-        val b = GfxShots.tiny.get(scene, w, h, t)
-        val p = GfxKit.fx
-        p.colorFilter = GfxKit.brightPass
-        p.xfermode = GfxKit.addMode
-        p.alpha = (alpha * 255).toInt()
-        val flick = floor(t * 12f).toInt()
-        for (j in 0 until rows) for (i in 0 until cols) {
-            val sx0 = b.width * i / cols
-            val sx1 = b.width * (i + 1) / cols
-            val sy0 = b.height * j / rows
-            val sy1 = b.height * (j + 1) / rows
-            val x0 = w * i / cols
-            val x1 = w * (i + 1) / cols
-            val y0 = h * j / rows
-            val y1 = h * (j + 1) / rows
-            val broken = GfxKit.hash(seed + j * cols + i) < brokenShare
-            if (broken) {
-                // The sprite samples a little past its edge and lands a little off: a duplicated strip and a gap.
-                val sh = (if ((flick + i + j) % 2 == 0) 2.5f else 1.5f) * d
-                GfxKit.src.set(max(0, sx0 - 1), sy0, sx1, sy1)
-                GfxKit.dst.set(x0 + sh, y0 + sh * 0.6f, x1 + sh * 0.4f, y1 + sh * 0.3f)
-            } else {
-                GfxKit.src.set(sx0, sy0, sx1, sy1)
-                GfxKit.dst.set(x0, y0, x1, y1)
-            }
-            c.drawBitmap(b, GfxKit.src, GfxKit.dst, p)
-        }
-        GfxKit.fxDone()
-        // Seams around the broken tiles.
-        val s = GfxKit.stroke
-        s.strokeCap = Paint.Cap.BUTT
-        s.strokeWidth = 1.2f * d
-        for (j in 0 until rows) for (i in 0 until cols) {
-            if (GfxKit.hash(seed + j * cols + i) >= brokenShare) continue
-            val x0 = w * i / cols
-            val x1 = w * (i + 1) / cols
-            val y0 = h * j / rows
-            val y1 = h * (j + 1) / rows
-            s.color = if ((flick + i) % 3 == 0) 0x70FFFFFF else 0x60000000
-            c.drawLine(x1, y0, x1, y1, s)
-            c.drawLine(x0, y1, x1, y1, s)
-        }
-        s.strokeCap = Paint.Cap.ROUND
     }
 
     private var scanShader: Shader? = null
@@ -354,23 +281,6 @@ internal object GfxPost {
         c.drawBitmapMesh(b, MESH_X, MESH_Y, meshVerts, 0, null, 0, GfxKit.smooth)
     }
 
-    /**
-     * Displaces [b] with a shimmering heat haze that grows towards the bottom of the panel.
-     */
-    fun heatHaze(c: Canvas, b: Bitmap, w: Float, h: Float, t: Float, amount: Float) {
-        var i = 0
-        for (y in 0..MESH_Y) for (x in 0..MESH_X) {
-            val u = x.toFloat() / MESH_X
-            val v = y.toFloat() / MESH_Y
-            val edge = if (x == 0 || x == MESH_X || y == 0 || y == MESH_Y) 0f else 1f
-            val strength = MiniScene.smooth(0.35f, 1f, v) * amount * edge
-            meshVerts[i++] = u * w + sin(v * 23f - t * 7f + u * 5f) * strength * w
-            meshVerts[i++] = v * h + sin(u * 19f + t * 5.3f) * strength * h * 0.6f
-        }
-        meshKey = 0L
-        c.drawBitmapMesh(b, MESH_X, MESH_Y, meshVerts, 0, null, 0, GfxKit.smooth)
-    }
-
     private var vignette: Shader? = null
     private var vignetteKey = 0L
 
@@ -411,27 +321,6 @@ internal object GfxPost {
 
 /** Glitches drawn over the picture: seams between sprite tiles, garbage blocks, static noise. */
 internal object GfxGlitch {
-    /** Thin flickering seam lines across the picture where post-process sprites meet. */
-    fun seams(c: Canvas, w: Float, h: Float, t: Float, d: Float, cols: Int, rows: Int, strength: Float) {
-        val s = GfxKit.stroke
-        s.strokeCap = Paint.Cap.BUTT
-        s.strokeWidth = max(1f, 0.9f * d)
-        val frame = floor(t * 15f).toInt()
-        for (i in 1 until cols) {
-            val x = w * i / cols
-            val on = GfxKit.hash(i * 31 + frame)
-            s.color = GfxKit.withAlpha(if (i % 2 == 0) 0xFFFFFFFF.toInt() else 0xFF000000.toInt(), strength * (0.35f + 0.65f * on))
-            c.drawLine(x, 0f, x, h, s)
-        }
-        for (j in 1 until rows) {
-            val y = h * j / rows
-            val on = GfxKit.hash(j * 57 + frame)
-            s.color = GfxKit.withAlpha(if (j % 2 == 0) 0xFF000000.toInt() else 0xFFFFFFFF.toInt(), strength * (0.35f + 0.65f * on))
-            c.drawLine(0f, y, w, y, s)
-        }
-        s.strokeCap = Paint.Cap.ROUND
-    }
-
     /** A flickering mosaic of wrong colours over [r]: data read in the wrong format. */
     fun garbage(c: Canvas, r: RectF, t: Float, cols: Int, rows: Int, seed: Int) {
         val frame = floor(t * 10f).toInt()
@@ -560,22 +449,6 @@ internal object GfxIcons {
         c.drawLine(cx - a, cy + a, cx + a, cy - a, GfxKit.stroke)
     }
 
-    /** A toothed gear turned by [angle] radians. */
-    fun gear(c: Canvas, cx: Float, cy: Float, r: Float, angle: Float, color: Int) {
-        val f = GfxKit.fill
-        f.color = color
-        c.save()
-        c.rotate(angle * 180f / PI.toFloat(), cx, cy)
-        for (k in 0 until 8) {
-            c.drawRect(cx - r * 0.17f, cy - r * 1.18f, cx + r * 0.17f, cy - r * 0.7f, f)
-            c.rotate(45f, cx, cy)
-        }
-        c.restore()
-        c.drawCircle(cx, cy, r * 0.86f, f)
-        f.color = 0xFF18202C.toInt()
-        c.drawCircle(cx, cy, r * 0.34f, f)
-    }
-
     /** A game disc. */
     fun disc(c: Canvas, cx: Float, cy: Float, r: Float, color: Int) {
         val f = GfxKit.fill
@@ -609,38 +482,6 @@ internal object GfxIcons {
         c.drawLine(cx - r * 0.86f, cy + r * 0.5f, cx + r * 0.86f, cy + r * 0.5f, s)
     }
 
-    /** A database cylinder (the game database of fixes). */
-    fun database(c: Canvas, cx: Float, cy: Float, s: Float, color: Int) {
-        val f = GfxKit.fill
-        val hw = s * 0.42f
-        val eh = s * 0.14f
-        for (k in 2 downTo 0) {
-            val y = cy - s * 0.32f + k * s * 0.3f
-            f.color = GfxKit.withAlpha(color, 0.55f + 0.15f * (2 - k))
-            GfxKit.rect.set(cx - hw, y, cx + hw, y + s * 0.26f)
-            c.drawRect(GfxKit.rect, f)
-            GfxKit.rect.set(cx - hw, y + s * 0.26f - eh, cx + hw, y + s * 0.26f + eh)
-            c.drawOval(GfxKit.rect, f)
-        }
-        f.color = color
-        GfxKit.rect.set(cx - hw, cy - s * 0.32f - eh, cx + hw, cy - s * 0.32f + eh)
-        c.drawOval(GfxKit.rect, f)
-    }
-
-    /** A wrench. */
-    fun wrench(c: Canvas, cx: Float, cy: Float, s: Float, color: Int) {
-        c.save()
-        c.rotate(-45f, cx, cy)
-        val f = GfxKit.fill
-        f.color = color
-        GfxKit.rect.set(cx - s * 0.09f, cy - s * 0.18f, cx + s * 0.09f, cy + s * 0.5f)
-        c.drawRoundRect(GfxKit.rect, s * 0.09f, s * 0.09f, f)
-        c.drawCircle(cx, cy - s * 0.3f, s * 0.24f, f)
-        f.color = 0xFF18202C.toInt()
-        c.drawRect(cx - s * 0.08f, cy - s * 0.58f, cx + s * 0.08f, cy - s * 0.3f, f)
-        c.restore()
-    }
-
     /** A horizontal meter with a rounded track. */
     fun meter(c: Canvas, x: Float, y: Float, w: Float, h: Float, value: Float, color: Int) {
         val r = GfxKit.rect
@@ -669,22 +510,6 @@ internal object GfxIcons {
         c.drawCircle(cx, cy, r * 0.12f, GfxKit.fill)
     }
 
-    /** A strip of palette swatches; [order] picks which colour goes in each slot (null = in order). */
-    fun palette(c: Canvas, x: Float, y: Float, w: Float, h: Float, colors: IntArray, order: IntArray?, filled: Float = 1f) {
-        val n = colors.size
-        val sw = w / n
-        val f = GfxKit.fill
-        for (i in 0 until n) {
-            if (i >= n * filled) {
-                f.color = 0x22FFFFFF
-            } else {
-                f.color = colors[order?.get(i) ?: i]
-            }
-            GfxKit.rect.set(x + i * sw + sw * 0.08f, y, x + (i + 1) * sw - sw * 0.08f, y + h)
-            c.drawRoundRect(GfxKit.rect, sw * 0.2f, sw * 0.2f, f)
-        }
-    }
-
     /** Arrow from (x0,y0) to (x1,y1) with a head. */
     fun arrow(c: Canvas, x0: Float, y0: Float, x1: Float, y1: Float, width: Float, color: Int) {
         val s = GfxKit.stroke
@@ -695,87 +520,6 @@ internal object GfxIcons {
         val hl = width * 2.6f
         c.drawLine(x1, y1, x1 - cos(a - 0.6f) * hl, y1 - sin(a - 0.6f) * hl, s)
         c.drawLine(x1, y1, x1 - cos(a + 0.6f) * hl, y1 - sin(a + 0.6f) * hl, s)
-    }
-
-    /** Three stacked layers (render passes). */
-    fun layers(c: Canvas, cx: Float, cy: Float, s: Float, color: Int) {
-        val p = GfxKit.path
-        val f = GfxKit.fill
-        for (k in 2 downTo 0) {
-            val y = cy + (k - 1) * s * 0.24f
-            p.reset()
-            p.moveTo(cx, y - s * 0.22f)
-            p.lineTo(cx + s * 0.48f, y)
-            p.lineTo(cx, y + s * 0.22f)
-            p.lineTo(cx - s * 0.48f, y)
-            p.close()
-            f.color = GfxKit.withAlpha(color, 0.45f + 0.27f * (2 - k))
-            c.drawPath(p, f)
-        }
-    }
-}
-
-/**
- * A lap/quest timer HUD panel at the top centre, built like a game HUD from sprite tiles: the sprite fixes
- * show their seams and gaps on it.
- */
-internal object GfxHud {
-    private val chars = CharArray(7)
-
-    fun bounds(w: Float, h: Float, out: RectF) {
-        val pw = w * 0.36f
-        val ph = h * 0.17f
-        out.set((w - pw) / 2f, h * 0.05f, (w + pw) / 2f, h * 0.05f + ph)
-    }
-
-    /** Draws the panel in [r] (normally [bounds]); [outline] is the frame stroke width. */
-    fun draw(c: Canvas, r: RectF, t: Float, outline: Float) {
-        val f = GfxKit.fill
-        val ph = r.height()
-        val rad = ph * 0.28f
-        f.color = 0xD90E1621.toInt()
-        c.drawRoundRect(r, rad, rad, f)
-        GfxKit.stroke.color = 0xCC5FD0C5.toInt()
-        GfxKit.stroke.strokeWidth = outline
-        c.drawRoundRect(r, rad, rad, GfxKit.stroke)
-        // Stopwatch with a sweeping hand.
-        val sx = r.left + ph * 0.5f
-        val sy = r.top + ph * 0.5f
-        val sr = ph * 0.26f
-        GfxKit.stroke.strokeWidth = ph * 0.06f
-        GfxKit.stroke.color = GfxKit.AMBER
-        c.drawCircle(sx, sy, sr, GfxKit.stroke)
-        c.drawLine(sx, sy - sr * 1.15f, sx, sy - sr * 1.4f, GfxKit.stroke)
-        val a = t * 2.4f
-        c.drawLine(sx, sy, sx + sin(a) * sr * 0.75f, sy - cos(a) * sr * 0.75f, GfxKit.stroke)
-        // Running time m:ss.cc.
-        val total = 84.37f + t
-        val m = (total / 60f).toInt() % 10
-        val sec = (total % 60f).toInt()
-        val cs = ((total - floor(total)) * 100f).toInt()
-        chars[0] = '0' + m
-        chars[1] = ':'
-        chars[2] = '0' + sec / 10
-        chars[3] = '0' + sec % 10
-        chars[4] = '.'
-        chars[5] = '0' + cs / 10
-        chars[6] = '0' + cs % 10
-        val tp = GfxKit.text
-        tp.textAlign = Paint.Align.LEFT
-        tp.textSize = ph * 0.4f
-        tp.color = GfxKit.INK
-        c.drawText(chars, 0, 7, r.left + ph * 0.95f, r.top + ph * 0.52f, tp)
-        // Progress bar with checkpoints.
-        val bx = r.left + ph * 0.95f
-        val bw = r.right - ph * 0.3f - bx
-        val by = r.top + ph * 0.7f
-        val prog = (t / 6f) - floor(t / 6f)
-        GfxIcons.meter(c, bx, by, bw, ph * 0.1f, prog, GfxKit.TEAL)
-        for (k in 1..4) {
-            val x = bx + bw * k / 5f
-            f.color = if (prog * 5f >= k) GfxKit.INK else 0xFF3A4656.toInt()
-            c.drawCircle(x, by + ph * 0.05f, ph * 0.065f, f)
-        }
     }
 }
 

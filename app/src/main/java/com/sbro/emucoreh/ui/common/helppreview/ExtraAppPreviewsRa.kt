@@ -3,7 +3,6 @@ package com.sbro.emucoreh.ui.common.helppreview
 import android.graphics.Canvas
 import android.graphics.Paint
 import com.sbro.emucoreh.R
-import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.AMBER
 import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.BLACK
 import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.GREEN
 import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.INK
@@ -17,14 +16,11 @@ import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.glow
 import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.label
 import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.line
 import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.mix
-import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.ring
 import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.rr
 import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.rrStroke
 import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.smooth
-import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.stroke
 import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.text
 import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.window
-import kotlin.math.PI
 import kotlin.math.sin
 
 /*
@@ -135,99 +131,6 @@ private val raHardcore = PreviewDrawer { c, w, h, t, on, scene, d ->
 private fun raWand(c: Canvas, x: Float, y: Float, s: Float, color: Int) {
     line(c, x - s * 0.32f, y + s * 0.32f, x + s * 0.12f, y - s * 0.12f, color, s * 0.11f)
     AudioAppKit.star(c, x + s * 0.2f, y - s * 0.2f, s * 0.42f, color)
-}
-
-/** Achievement notifications: the popup on unlock; when off the unlock is still counted, silently. */
-private val raAchievementNotifications = PreviewDrawer { c, w, h, t, on, scene, d ->
-    raBegin(c, w, h, t, scene, d)
-    val p = raPhase(t)
-    if (on) XaKit.toast(c, w, h, raToastK(p), XaKit.TOAST_ACHIEVEMENT, "+10")
-    raCounter(c, w, h, p)
-}
-
-/** Leaderboard notifications: a popup when an attempt starts, then one with the submitted result. */
-private val raLeaderboardNotifications = PreviewDrawer { c, w, h, t, on, scene, d ->
-    raBegin(c, w, h, t, scene, d)
-    val p = frac(t / 5.2f) * 5.2f
-    if (on) {
-        val start = smooth(0.3f, 0.65f, p) * (1f - smooth(1.9f, 2.25f, p))
-        val done = smooth(2.6f, 2.95f, p) * (1f - smooth(4.6f, 4.95f, p))
-        XaKit.toast(c, w, h, start, XaKit.TOAST_LB_START, "▶")
-        XaKit.toast(c, w, h, done, XaKit.TOAST_LB_SUBMIT, "1:23.4")
-    }
-}
-
-/** Indicators: a challenge badge and a measured-progress ring that fills step by step. */
-private val raIndicators = PreviewDrawer { c, w, h, t, on, scene, d ->
-    raBegin(c, w, h, t, scene, d)
-    if (!on) return@PreviewDrawer
-    val s = h * 0.14f
-    val y = h * 0.84f
-    // Challenge: a badge with a pulsing outline while the challenge is active.
-    val cx = w - s * 2.7f
-    val pulse = 0.5f + 0.5f * sin(t * 4f)
-    glow(c, cx, y, s * 1.1f, AMBER, 0.4f + 0.4f * pulse)
-    rr(c, cx - s * 0.6f, y - s * 0.6f, cx + s * 0.6f, y + s * 0.6f, s * 0.16f, 0xFF2A1F0E.toInt())
-    rrStroke(c, cx - s * 0.6f, y - s * 0.6f, cx + s * 0.6f, y + s * 0.6f, s * 0.16f, alpha(AMBER, 0.6f + 0.4f * pulse), d * 1.6f)
-    AudioAppKit.star(c, cx, y, s * 0.8f, AMBER)
-    // Measured progress: 6/10 to 10/10, one step every 0.9 s.
-    val px = w - s * 1.1f
-    val step = ((t / 0.9f).toInt() % 5) + 6
-    val fill = (step - 1 + smooth(0f, 0.35f, frac(t / 0.9f))) / 10f
-    dot(c, px, y, s * 0.62f, 0xCC0E151F.toInt())
-    ring(c, px, y, s * 0.5f, 0xFF2A3442.toInt(), s * 0.14f)
-    stroke.color = TEAL
-    stroke.strokeWidth = s * 0.14f
-    AudioAppKit.rect.set(px - s * 0.5f, y - s * 0.5f, px + s * 0.5f, y + s * 0.5f)
-    c.drawArc(AudioAppKit.rect, -90f, 360f * fill, false, stroke)
-    label(c, "$step", px, y - s * 0.08f, s * 0.42f, INK)
-    label(c, "10", px, y + s * 0.26f, s * 0.22f, MUTED)
-}
-
-/** Trackers: the live time of a leaderboard attempt in the top corner, counting up. */
-private val raTrackers = PreviewDrawer { c, w, h, t, on, scene, d ->
-    raBegin(c, w, h, t, scene, d)
-    if (!on) return@PreviewDrawer
-    val run = frac(t / 30f) * 30f + 12f
-    val secs = run.toInt()
-    val tenths = ((run - secs) * 10f).toInt()
-    val time = "0:" + (if (secs < 10) "0" else "") + secs + "." + tenths
-    val s = h * 0.07f
-    text.textSize = s
-    val tw = text.measureText("0:00.0")
-    val r = w - h * 0.04f
-    val l = r - tw - s * 2.9f
-    val top = h * 0.05f
-    rr(c, l, top, r, top + s * 2f, s, 0xCC0E151F.toInt())
-    rrStroke(c, l, top, r, top + s * 2f, s, alpha(TEAL, 0.55f), d)
-    AudioAppKit.clock(c, l + s * 1.15f, top + s, s * 1.4f, TEAL, t * 4f)
-    label(c, time, l + s * 2.2f, top + s, s, INK, Paint.Align.LEFT)
-}
-
-/** Sound effects: the unlock popup appears either way; on, the speaker plays a chime with it. */
-private val raSoundEffects = PreviewDrawer { c, w, h, t, on, scene, d ->
-    raBegin(c, w, h, t, scene, d)
-    val p = raPhase(t)
-    XaKit.toast(c, w, h, raToastK(p), XaKit.TOAST_ACHIEVEMENT, "+10")
-    val x = w * 0.88f
-    val y = h * 0.82f
-    val s = h * 0.15f
-    dot(c, x, y, s * 0.75f, 0xCC0E151F.toInt())
-    val chime = window(p, RA_UNLOCK, RA_UNLOCK + 0.15f, 2.4f, 3f)
-    if (on) {
-        glow(c, x, y, s * 1.2f, GOLD, chime)
-        AudioAppKit.speaker(c, x - s * 0.12f, y, s * 0.7f, INK)
-        AudioAppKit.soundArcs(c, x - s * 0.05f, y, s * 0.75f, GOLD, 3, frac(t * 2.2f), 0.25f + 0.75f * chime)
-        // Notes rising from the speaker during the chime.
-        for (i in 0 until 3) {
-            val k = frac(p / 1.2f + i / 3f)
-            val a = chime * sin(k * PI.toFloat())
-            if (a > 0.01f) AudioAppKit.note(c, x - s * 0.3f + i * s * 0.35f, y - s * (0.7f + 1.4f * k), s * 0.32f, alpha(GOLD, a))
-        }
-    } else {
-        AudioAppKit.speaker(c, x - s * 0.12f, y, s * 0.7f, MUTED)
-        AudioAppKit.cross(c, x + s * 0.28f, y, s * 0.34f, RED, d * 2f)
-    }
 }
 
 /**

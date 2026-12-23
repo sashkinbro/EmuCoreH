@@ -1,6 +1,5 @@
 package com.sbro.emucoreh.ui.common.helppreview
 
-import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import com.sbro.emucoreh.R
@@ -11,7 +10,6 @@ import com.sbro.emucoreh.ui.common.helppreview.EmuKit.CORAL
 import com.sbro.emucoreh.ui.common.helppreview.EmuKit.GREEN
 import com.sbro.emucoreh.ui.common.helppreview.EmuKit.INK
 import com.sbro.emucoreh.ui.common.helppreview.EmuKit.MUTED
-import com.sbro.emucoreh.ui.common.helppreview.EmuKit.SURFACE_HI
 import com.sbro.emucoreh.ui.common.helppreview.EmuKit.TEAL
 import com.sbro.emucoreh.ui.common.helppreview.EmuKit.alpha
 import com.sbro.emucoreh.ui.common.helppreview.EmuKit.ease
@@ -23,7 +21,6 @@ import com.sbro.emucoreh.ui.common.helppreview.EmuKit.rect
 import com.sbro.emucoreh.ui.common.helppreview.EmuKit.sideX
 import com.sbro.emucoreh.ui.common.helppreview.EmuKit.stroke
 import kotlin.math.PI
-import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
@@ -546,9 +543,6 @@ internal val sgVibrationDrawer = PreviewDrawer { c, w, h, t, on, _, d ->
         }
     }
 }
-
-/** Region of the Dreamcast: the same region lock, shown as the Flycast region choice. */
-internal val fcRegionLabelText = flycastChoices("reicast_region", "Japan", "Europe")
 
 internal val segaPreviews: List<Pair<Int, CustomPreview>> by lazy {
     val side = PreviewLayout.SideBySide

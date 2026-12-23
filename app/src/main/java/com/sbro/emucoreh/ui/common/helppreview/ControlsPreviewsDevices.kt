@@ -209,60 +209,6 @@ internal class PadRumbleDrawer(
     }
 }
 
-/** Rumble test: the controller rumbles first, then the phone as the fallback. */
-internal val padTestDrawer = PreviewDrawer { c, w, h, t, after, _, density ->
-    Ck.begin(c, w, h, density, panel = true)
-    val cycle = 3.4f
-    val p = Ck.frac(t / cycle) * cycle
-    val tap = if (after) Ck.window(p, 0.15f, 0.45f, 0.05f) else 0f
-    val padEnv = if (after) Ck.window(p, 0.45f, 1.4f, 0.1f) else 0f
-    val phoneEnv = if (after) Ck.window(p, 1.6f, 2.5f, 0.1f) else 0f
-    // Test button.
-    val bx = w * 0.11f
-    val by = h * 0.5f
-    val br = h * 0.09f
-    Ck.glow(c, bx, by, br, Ck.TEAL, tap)
-    Ck.fill.color = 0xFF1B2533.toInt()
-    c.drawCircle(bx, by, br, Ck.fill)
-    Ck.stroke.color = Ck.TEAL
-    Ck.stroke.strokeWidth = 1.6f * Ck.d
-    c.drawCircle(bx, by, br, Ck.stroke)
-    Ck.icon(c, Ck.ICON_PLAY, bx - br * 0.08f, by, br * 0.5f, Ck.TEAL)
-    if (after) Ck.finger(c, bx + br * 0.2f, by + br * 0.3f - (1f - tap) * br * 0.6f, br * 0.7f, tap)
-    // Controller first.
-    val s = h * 0.2f
-    val px = w * 0.38f + padEnv * sin(t * 170f) * h * 0.016f
-    Ck.buzz(c, px, by, s * 1.12f, s * 0.32f, padEnv, t)
-    Ck.gamepad(c, px, by, s)
-    Ck.badge(c, w * 0.38f, by - s * 1.05f, h * 0.055f, 1, Ck.TEAL, if (after) 0.4f + 0.6f * padEnv else 0.35f)
-    // Then the phone.
-    Ck.arrow(c, w * 0.56f, by, w * 0.64f, by, Ck.alpha(Ck.WHITE, if (after) 0.25f + 0.5f * phoneEnv else 0.2f), 2f * Ck.d)
-    val phx = w * 0.8f + phoneEnv * sin(t * 170f) * h * 0.016f
-    val pw = h * 0.48f
-    val ph = pw * 0.46f
-    Ck.buzz(c, phx, by, pw / 2f, ph * 0.35f, phoneEnv, t)
-    val save = Ck.phoneBegin(c, phx, by, pw, ph, 0f)
-    Ck.miniGame(c, Ck.screen, 0.7f)
-    c.restoreToCount(save)
-    Ck.badge(c, w * 0.8f, by - s * 1.05f, h * 0.055f, 2, Ck.AMBER, if (after) 0.4f + 0.6f * phoneEnv else 0.35f)
-}
-
-/** Vibration fallback: a handheld whose rumble only works through the device vibrator. */
-internal val fallbackDrawer = PreviewDrawer { c, w, h, t, after, _, density ->
-    Ck.begin(c, w, h, density, panel = true)
-    val cycle = 2.4f
-    val p = Ck.frac(t / cycle) * cycle
-    val hit = if (p >= 0.3f) exp(-(p - 0.3f) * 3.2f) else 0f
-    val e = if (after) hit else 0f
-    val s = h * 0.2f
-    val cx = w * 0.5f + e * sin(t * 170f) * h * 0.016f
-    val cy = h * 0.52f
-    Ck.buzz(c, cx, cy, s * 2.3f, s * 0.9f, e * 1.4f, t)
-    Ck.handheld(c, cx, cy, s)
-    burst(c, Ck.screen.centerX() + s * 0.2f, Ck.screen.centerY(), s * 0.5f, if (p >= 0.3f) exp(-(p - 0.3f) * 5f) else 0f)
-    if (!after) Ck.ban(c, cx + s * 2.45f, cy - s * 1.15f, h * 0.05f)
-}
-
 /** Player numbers on three controllers: automatic order vs. a hand-picked Player 1 and one pad turned off. */
 internal val assignmentDrawer = PreviewDrawer { c, w, h, t, after, _, density ->
     Ck.begin(c, w, h, density, panel = true)
@@ -356,42 +302,6 @@ internal val gamepadModeDrawer = PreviewDrawer { c, w, h, t, second, _, density 
         Ck.gamepad(c, gx, py, h * 0.19f)
         Ck.badge(c, gx, by, h * 0.06f, 2, Ck.AMBER)
     }
-}
-
-/** Auto gamepad: when a pad connects, input switches to it and the touch controls step back. */
-internal val autoGamepadDrawer = PreviewDrawer { c, w, h, t, after, _, density ->
-    Ck.begin(c, w, h, density, panel = true)
-    val cycle = 5f
-    val p = Ck.frac(t / cycle) * cycle
-    val connected = Ck.window(p, 0.8f, 4.5f, 0.3f)
-    val switched = if (after) Ck.window(p, 1.3f, 4.5f, 0.3f) else 0f
-    val phx = w * 0.3f
-    val py = h * 0.55f
-    val pw = h * 0.72f
-    val gx = w * 0.77f
-    // The active input wears a glowing frame.
-    activeFrame(c, phx, py, pw * 0.58f, pw * 0.3f, 1f - switched)
-    activeFrame(c, gx, py, h * 0.27f, h * 0.2f, switched)
-    touchPhone(c, phx, py, pw, 0.95f - 0.75f * switched)
-    Ck.gamepad(c, gx, py, h * 0.19f, 0.25f + 0.75f * connected)
-    // Connection pulse.
-    val since = p - 0.8f
-    if (since in 0f..0.8f) {
-        Ck.stroke.color = Ck.alpha(Ck.TEAL, 1f - since / 0.8f)
-        Ck.stroke.strokeWidth = 2f * Ck.d
-        c.drawCircle(gx, py, h * (0.2f + since * 0.25f), Ck.stroke)
-    }
-    if (connected > 0.5f) Ck.check(c, gx + h * 0.2f, py - h * 0.17f, h * 0.035f, Ck.GREEN, connected)
-}
-
-private fun activeFrame(c: Canvas, cx: Float, cy: Float, hw: Float, hh: Float, k: Float) {
-    if (k <= 0.01f) return
-    Ck.rect.set(cx - hw, cy - hh, cx + hw, cy + hh)
-    Ck.fill.color = Ck.alpha(Ck.TEAL, 0.1f * k)
-    c.drawRoundRect(Ck.rect, hh * 0.3f, hh * 0.3f, Ck.fill)
-    Ck.stroke.color = Ck.alpha(Ck.TEAL, 0.8f * k)
-    Ck.stroke.strokeWidth = 2f * Ck.d
-    c.drawRoundRect(Ck.rect, hh * 0.3f, hh * 0.3f, Ck.stroke)
 }
 
 /** Hotkeys: Select + R1 either reaches the game, or fires an action (fast-forward) the game never sees. */
