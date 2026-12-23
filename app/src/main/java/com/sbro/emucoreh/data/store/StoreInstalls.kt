@@ -1,6 +1,8 @@
 package com.sbro.emucoreh.data.store
 
 import android.content.Context
+import com.sbro.emucoreh.data.HomeBackgroundRepository
+import com.sbro.emucoreh.data.HomeBackgroundType
 import com.sbro.emucoreh.data.theme.ThemePackageRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -110,6 +112,19 @@ class StoreInstalls private constructor(context: Context) {
     }
 }
 
+/** The installed item of [kind] whose [source] file has the same contents as its applied [copy]. */
+private fun findCopied(context: Context, kind: StoreKind, copy: File, source: (String) -> File?): String? {
+    val candidates = StoreInstalls.getInstance(context).installed.value.values
+        .filter { it.kind == kind }
+        .mapNotNull { pack -> source(pack.id)?.let { pack.id to it } }
+        .filter { (_, file) -> file.length() == copy.length() }
+    if (candidates.isEmpty()) return null
+    return runCatching {
+        val bytes = copy.readBytes()
+        candidates.firstOrNull { (_, file) -> file.readBytes().contentEquals(bytes) }?.first
+    }.getOrNull()
+}
+
 /** Resolves the files of an installed Store sound pack; used by UiSoundManager. */
 object StoreSoundPacks {
     val KEYS = listOf("click", "menu_open", "menu_close", "menu_select", "music", "achievement")
@@ -132,6 +147,25 @@ object StoreSoundPacks {
         if (file(context, packId, "click") != null) add("click")
         if (listOf("menu_open", "menu_close", "menu_select").any { file(context, packId, it) != null }) add("menu")
         if (file(context, packId, "achievement") != null) add("achievement")
+    }
+}
+
+/** Resolves the picture of an installed Store wallpaper. */
+object StoreWallpapers {
+    fun image(context: Context, id: String): File? {
+        if (!StoreInstalls.ID_PATTERN.matches(id)) return null
+        val directory = File(StoreInstalls.kindDirectory(context, StoreKind.WALLPAPER), id)
+        return StorePackageInstaller.WALLPAPER_IMAGES.map { File(directory, it) }.firstOrNull { it.isFile && it.length() > 0L }
+    }
+
+    /**
+     * The installed wallpaper that is the home background now, for the Store and the settings alike. The
+     * background is a copy of the package's picture, so it is found by its contents, not by a saved id.
+     */
+    suspend fun appliedId(context: Context, type: HomeBackgroundType): String? = withContext(Dispatchers.IO) {
+        if (type != HomeBackgroundType.IMAGE) return@withContext null
+        val current = HomeBackgroundRepository(context).existingFile(type) ?: return@withContext null
+        findCopied(context, StoreKind.WALLPAPER, current) { id -> image(context, id) }
     }
 }
 

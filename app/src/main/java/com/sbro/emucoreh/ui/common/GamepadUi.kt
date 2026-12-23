@@ -128,6 +128,7 @@ fun RequestFocusOnResume(
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
 
+    ProvideGamepadFirstFocus(focusRequester, enabled)
     DisposableEffect(lifecycleOwner, focusRequester, enabled) {
         if (!enabled) {
             onDispose { }

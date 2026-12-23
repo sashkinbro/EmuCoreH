@@ -678,6 +678,13 @@ object GamepadManager {
             mappableActions.filterNot { it.id in TRIGGER_ONLY_ACTION_IDS }
         }
 
+    /** True when the key is bound to some action for the pad that owns the event's device. */
+    fun isKeyBound(event: KeyEvent): Boolean {
+        val padIndex = resolvePadIndexForDevice(event.deviceId) ?: return false
+        val code = physicalKeyCode(event.keyCode, event.scanCode)
+        return customBindingsByPad[normalizePadIndex(padIndex)]?.containsValue(code) == true
+    }
+
     /** The key's Android code, or one made of its scan code when Android has none for it. */
     internal fun physicalKeyCode(keyCode: Int, scanCode: Int): Int =
         if (keyCode == KeyEvent.KEYCODE_UNKNOWN && scanCode > 0) -(SCAN_CODE_BASE or (scanCode and 0xFFFF)) else keyCode

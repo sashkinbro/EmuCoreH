@@ -31,7 +31,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -43,6 +45,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.sbro.emucoreh.data.hub.HubItem
 import com.sbro.emucoreh.ui.common.gamepadFocusableCard
 import com.sbro.emucoreh.ui.theme.neon.neonShape
 import com.sbro.emucoreh.ui.theme.style.Surface
@@ -65,6 +68,20 @@ internal fun rememberMotionEnabled(): Boolean {
 internal class HubMotionState(val enabled: Boolean, val direction: Int, val shown: HashSet<String>)
 
 internal val LocalHubMotion = staticCompositionLocalOf { HubMotionState(false, 1, HashSet()) }
+
+/** The card whose article was opened last: the gamepad focus goes back to it when the article closes. */
+internal class HubOpenedCard {
+    var id by mutableStateOf<String?>(null)
+    val focus = FocusRequester()
+}
+
+internal val LocalHubOpenedCard = staticCompositionLocalOf { HubOpenedCard() }
+
+@Composable
+internal fun Modifier.focusedOnReturn(item: HubItem): Modifier {
+    val opened = LocalHubOpenedCard.current
+    return if (opened.id == item.id) focusRequester(opened.focus) else this
+}
 
 /** Fade + short rise (and a sideways slide in the navigation direction) the first time [key] appears. */
 @Composable

@@ -23,7 +23,8 @@ internal fun EmulationUiState.withRuntimeFailure(failure: RuntimeFailure?): Emul
 data class EmulationPerformance(
     val fps: String = "0",
     val overlayText: String = "",
-    val speedPercent: Float = 100f
+    val speedPercent: Float = 100f,
+    val speedLevel: EmulationSpeedLevel = EmulationSpeedLevel.Full
 )
 
 internal fun EmulationPerformance.withRuntimeFailure(failure: RuntimeFailure?): EmulationPerformance =

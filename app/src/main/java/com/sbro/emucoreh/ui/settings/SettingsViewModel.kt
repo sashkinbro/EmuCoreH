@@ -626,8 +626,10 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         preferences.setEmulationSideArtworkDim(dim)
     }
 
+    /** Picking a built-in style takes off a Hub skin, which would cover it. */
     fun setTouchControlVisualStyle(style: TouchControlVisualStyle) = viewModelScope.launch {
         preferences.setTouchControlVisualStyle(style)
+        preferences.setTouchControlSkinPack(null)
     }
 
     fun setGameMenuLayoutStyle(style: GameMenuLayoutStyle) = viewModelScope.launch {
@@ -895,6 +897,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         preferences.clearCustomFont()
         preferences.setAppFontScale(AppPreferences.DEFAULT_APP_FONT_SCALE)
         preferences.setTouchControlVisualStyle(TouchControlVisualStyle.CLASSIC)
+        preferences.setTouchControlSkinPack(null)
         preferences.setTouchControlPressEffect(TouchControlPressEffect.GROW)
         preferences.setDrawerVisualStyle(DrawerVisualStyle.CLASSIC)
         preferences.setHiddenDrawerItems(emptySet())

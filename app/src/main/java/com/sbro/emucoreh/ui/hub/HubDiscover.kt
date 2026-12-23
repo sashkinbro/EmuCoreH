@@ -321,6 +321,7 @@ private fun DiscoverHeroCard(item: HubItem, compact: Boolean, onOpen: () -> Unit
     val open = rememberDebouncedClick(onClick = onOpen)
     Surface(
         modifier = Modifier
+            .focusedOnReturn(item)
             .fillMaxWidth()
             .widthIn(max = 720.dp)
             .pressScale(interactionSource)
@@ -401,6 +402,7 @@ private fun ArticleShelfCard(item: HubItem, onOpen: () -> Unit) {
     val open = rememberDebouncedClick(onClick = onOpen)
     Surface(
         modifier = Modifier
+            .focusedOnReturn(item)
             .width(200.dp)
             .pressScale(interactionSource)
             .gamepadFocusableCard(shape = shape, interactionSource = interactionSource, addFocusTarget = false),
@@ -443,6 +445,7 @@ private fun VideoShelfCard(item: HubItem, onOpen: () -> Unit) {
     val open = rememberDebouncedClick(onClick = onOpen)
     Surface(
         modifier = Modifier
+            .focusedOnReturn(item)
             .width(240.dp)
             .pressScale(interactionSource)
             .gamepadFocusableCard(shape = shape, interactionSource = interactionSource, addFocusTarget = false),

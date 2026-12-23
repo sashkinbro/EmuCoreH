@@ -517,6 +517,8 @@ internal class EditorLayoutHistory(initial: EditorLayoutSnapshot) {
  * The editor is a dark overlay drawn over gameplay with its own fixed palette, so it gets a fixed dark color scheme:
  * theme-aware widgets inside it (chips, buttons, switches) would otherwise take a light theme's dark text and vanish
  * on the dark panels. Shapes and UI style still follow the active theme.
+ *
+ * The controls look as they do in the game: the host provides the applied Hub skin through LocalControlSkin.
  */
 @Composable
 fun ControlsEditorScreen(

@@ -1203,7 +1203,8 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
         _performance.value = EmulationPerformance(
             fps = "%.1f".format(fps),
             overlayText = overlayText,
-            speedPercent = speedPercent
+            speedPercent = speedPercent,
+            speedLevel = emulationSpeedLevel(speedPercent, overlayText, _performance.value.speedLevel)
         )
     }
 

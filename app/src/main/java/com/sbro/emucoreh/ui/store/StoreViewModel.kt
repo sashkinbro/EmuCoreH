@@ -25,6 +25,7 @@ import com.sbro.emucoreh.data.store.StorePackageInstaller
 import com.sbro.emucoreh.data.store.StoreRepository
 import com.sbro.emucoreh.data.store.StoreSnapshot
 import com.sbro.emucoreh.data.store.storeScriptForLanguage
+import com.sbro.emucoreh.data.store.StoreWallpapers
 import com.sbro.emucoreh.data.UiSoundSettings
 import com.sbro.emucoreh.data.GameMenuMotions
 import com.sbro.emucoreh.ui.theme.ThemeMode
@@ -201,14 +202,21 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
         setOfNotNull(handle, GameMenuMotions.storeId(motion))
     }
 
-    /** Ids of items that are currently in use: the applied theme, controls skin, sound pack(s), font and game-menu items. */
+    /** The Store wallpaper that is the home background now. */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    private val appliedWallpaperId = combine(
+        preferences.homeBackgroundType, preferences.homeBackgroundRevision, installs.installed
+    ) { type, _, _ -> type }.mapLatest { type -> StoreWallpapers.appliedId(application, type) }
+
+    /** Ids of items that are currently in use: the applied theme, controls skin, sound pack(s), font, wallpaper and game-menu items. */
     val appliedIds: StateFlow<Set<String>> = combine(
         preferences.themeMode,
         preferences.themePackageId,
         preferences.touchControlSkinPack,
         preferences.uiSoundSettings,
         appliedFontId,
-        appliedGameMenuIds
+        appliedGameMenuIds,
+        appliedWallpaperId
     ) { values ->
         val mode = values[0] as ThemeMode
         val themeId = values[1] as String?
@@ -226,6 +234,7 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
                 if (!setting.usesCustom) UiSoundPresets.packIdOf(setting.preset)?.let(::add)
             }
             if (fontId != null) add(fontId)
+            (values[6] as String?)?.let(::add)
         }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
 
