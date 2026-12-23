@@ -392,15 +392,10 @@ object NativeApp {
     @JvmStatic fun applyCoreOption(key: String, value: String) {
         CoreRuntime.applyCoreOption(key, value)
     }
-    @JvmStatic fun setFrameSkip(frames: Int) {
-        val clamped = frames.coerceIn(0, 4)
-        CoreRuntime.updateSetting("EmuCoreH/Runtime", "FrameSkip", clamped.toString())
-        val _ = runCatching { CoreRuntime.bridge.setFrameSkip(clamped) }
-    }
     @JvmStatic fun setDisplayCrop(crop: com.sbro.emucoreh.data.DisplayCrop) {
         val value = crop.sanitized()
         val _ = runCatching {
-            CoreRuntime.bridge.setDisplayCrop(value.left, value.top, value.right, value.bottom)
+            CoreRuntime.setDisplayCrop(value.left, value.top, value.right, value.bottom)
         }
     }
     @JvmStatic fun loadCheats(path: String) = CoreRuntime.loadCheats(path)

@@ -15,6 +15,7 @@ import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicIntegerArray
+import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.thread
 import kotlin.concurrent.withLock
@@ -79,6 +80,7 @@ internal object CoreRuntime {
     @Volatile private var surfaceWidth = 0
     @Volatile private var surfaceHeight = 0
     @Volatile private var renderedFirstFrame = false
+    private const val STATE_PENDING = -1L
     @Volatile private var sessionStartedAtNanos = 0L
     @Volatile private var frameWidth = DEFAULT_FRAME_WIDTH
     @Volatile private var frameHeight = DEFAULT_FRAME_HEIGHT
@@ -659,6 +661,7 @@ internal object CoreRuntime {
     private fun pushAspectRatio(type: Int) {
         val normalized = if (type in ASPECT_RATIO_STRETCH..ASPECT_RATIO_CUSTOM) type else ASPECT_RATIO_AUTO
         bridge.setDisplayAspectRatio(normalized)
+        redrawHeldPicture()
     }
 
     private fun currentShaderEffect(): Int {
@@ -672,11 +675,14 @@ internal object CoreRuntime {
             .onFailure { if (com.sbro.emucoreh.BuildConfig.DEBUG) Log.w(TAG, "Unable to apply shader effect", it) }
     }
 
+    fun shaderPresetFailed(): Boolean = runCatching { bridge.nativeShaderPresetFailed() }.getOrDefault(false)
+
     private fun pushShaderPreset() {
         val enabled = settings["EmuCoreH/Runtime:ShaderChainEnabled"]?.toBooleanStrictOrNull() == true
         val preset = settings["EmuCoreH/Runtime:ShaderChainPreset"].orEmpty()
         runCatching { bridge.nativeSetShaderPreset(if (enabled) preset else "", enabled) }
             .onFailure { if (com.sbro.emucoreh.BuildConfig.DEBUG) Log.w(TAG, "Unable to apply shader preset", it) }
+        redrawHeldPicture()
     }
 
     // Host intent must reach startup even while the VM is copying SAF content or
@@ -687,6 +693,7 @@ internal object CoreRuntime {
             clearModel3TriggerPressure()
             audioOutput?.let { output -> val _ = runCatching { output.pause() } }
         }
+        wakeFrameThread()
     }
 
     fun pause() = lifecycleLock.withLock {
@@ -711,6 +718,7 @@ internal object CoreRuntime {
                 if (running) {
                     output.play()
                     paused = false
+                    wakeFrameThread()
                 }
             }
         }
@@ -802,18 +810,21 @@ internal object CoreRuntime {
     }
 
     fun saveState(path: String): Boolean {
-        val target = File(path)
-        target.parentFile?.mkdirs()
-        val temporary = File(target.parentFile, ".${target.name}.saving")
-        return try {
-            val saved = runOnFrameThread {
-                sessionLock.withLock {
-                    session != 0L && bridge.saveState(session, temporary.absolutePath) == 0
-                }
+        // The game stands still only while the core hands its state over, not while it is written.
+        val captured = AtomicLong(STATE_PENDING)
+        runOnFrameThread {
+            sessionLock.withLock {
+                val state = if (session != 0L) bridge.captureState(session) else 0L
+                // Nobody waits any more if the frame thread answers after the time limit.
+                captured.compareAndSet(STATE_PENDING, state).also { if (!it) bridge.releaseCapturedState(state) }
             }
-            saved && writeSaveStateFile(temporary, target)
+        }
+        val state = captured.getAndSet(0L)
+        if (state == 0L || state == STATE_PENDING) return false
+        return try {
+            writeSaveStateFile(state, File(path))
         } finally {
-            temporary.delete()
+            bridge.releaseCapturedState(state)
         }
     }
 
@@ -824,19 +835,14 @@ internal object CoreRuntime {
         paused = true
         try {
             audioOutput?.pause()
-            val raw = File(file.parentFile, ".${file.name}.loading")
-            val prepared = runCatching {
-                val bytes = file.readBytes()
-                val payload = CoreSaveState.unwrap(bytes, platform.coreId)
-                    ?: error("Save state belongs to a different core or has an invalid header")
-                raw.writeBytes(payload)
-            }.isSuccess
-            val loaded = prepared && runOnFrameThread {
+            val bytes = runCatching { file.readBytes() }.getOrNull()
+            // Null for a state of a different core and for an invalid header.
+            val offset = bytes?.let { CoreSaveState.payloadOffset(it, platform.coreId) }
+            val loaded = offset != null && runOnFrameThread {
                 sessionLock.withLock {
-                    session != 0L && bridge.loadState(session, raw.absolutePath) == 0
+                    session != 0L && bridge.loadStateBytes(session, bytes, offset) == 0
                 }
             }
-            raw.delete()
             if (loaded) {
                 audioOutput?.flush()
                 renderedFirstFrame = false
@@ -852,23 +858,13 @@ internal object CoreRuntime {
     }
 
     /** Writes the EmuCoreH state container (magic + version + libretro payload). */
-    private fun writeSaveStateFile(rawFile: File, target: File): Boolean {
-        val payload = runCatching { rawFile.readBytes() }.getOrNull() ?: return false
+    private fun writeSaveStateFile(captured: Long, target: File): Boolean {
+        target.parentFile?.mkdirs()
         val staging = File(target.parentFile, ".${target.name}.tmp")
-        return try {
-            staging.outputStream().use { output ->
-                output.write(CoreSaveState.wrap(payload, platform.coreId))
-            }
-            if (staging.renameTo(target)) {
-                true
-            } else {
-                staging.delete()
-                false
-            }
-        } catch (_: Exception) {
-            staging.delete()
-            false
-        }
+        val saved = bridge.writeCapturedState(captured, CoreSaveState.header(platform.coreId), staging.absolutePath) == 0 &&
+            staging.renameTo(target)
+        if (!saved) staging.delete()
+        return saved
     }
 
     @Volatile private var lastCheatFilePath: String? = null
@@ -982,12 +978,29 @@ internal object CoreRuntime {
     /** Nothing was drawn on the current surface yet; guarded by [sessionLock]. */
     private var surfaceIsEmpty = false
 
+    /** The held picture no longer looks as it was set up: the game menu changed how it is shown. */
+    private val pictureOutdated = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    private fun redrawHeldPicture() {
+        pictureOutdated.set(true)
+        wakeFrameThread()
+    }
+
+    /** The frame thread sleeps while the game is paused; whatever it should look at at once wakes it. */
+    private fun wakeFrameThread() = java.util.concurrent.locks.LockSupport.unpark(worker)
+
+    fun setDisplayCrop(left: Int, top: Int, right: Int, bottom: Int) {
+        bridge.setDisplayCrop(left, top, right, bottom)
+        redrawHeldPicture()
+    }
+
     fun attachSurface(value: Surface, width: Int, height: Int) {
         surface = value
         surfaceWidth = width
         surfaceHeight = height
         sessionLock.withLock {
             surfaceIsEmpty = true
+            wakeFrameThread()
             if (session != 0L && bridge.setSurface(session, value, activeCoreRenderer) != 0)
                 if (com.sbro.emucoreh.BuildConfig.DEBUG) Log.e(TAG, "Failed to attach ${RendererDefaults.coreRendererName(activeCoreRenderer)} presentation surface")
         }
@@ -1191,7 +1204,8 @@ internal object CoreRuntime {
                         sessionLock.withLock { if (session != 0L) bridge.flushSaves(session) }
                     }
                     if (hardwareReady && hostPlayback.isForeground) sessionLock.withLock {
-                        if (surfaceIsEmpty && session != 0L) {
+                        val outdated = pictureOutdated.getAndSet(false)
+                        if ((surfaceIsEmpty || outdated) && session != 0L) {
                             val result = bridge.repeatLastFrame(session)
                             surfaceIsEmpty = result == 0
                             // The screen stays covered until a frame is known to be on the surface.
@@ -1204,7 +1218,8 @@ internal object CoreRuntime {
                     timingClock.reset()
                     lastRunSourceFrames = 0L
                     lastRunRate = 0.0
-                    Thread.sleep(8)
+                    // Without a context the next try is soon; otherwise nothing happens until something wakes it.
+                    java.util.concurrent.locks.LockSupport.parkNanos(if (hardwareReady) 100_000_000L else 8_000_000L)
                     continue
                 }
                 // The frame limiter is mandatory: every game runs at the rate

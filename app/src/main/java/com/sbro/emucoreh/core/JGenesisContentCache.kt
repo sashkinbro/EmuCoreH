@@ -17,6 +17,9 @@ internal interface JGenesisContentSource {
     fun displayName(path: String): String
     fun open(path: String): InputStream?
     fun resolveReference(path: String, reference: String): String?
+
+    /** A path named [name] under which the core reads the file where it is, or null if it must be copied. */
+    fun inPlace(path: String, name: String): String? = null
 }
 
 /** A single emulator session owns its files, including previous discs needed for swap rollback. */
@@ -27,7 +30,8 @@ internal class JGenesisContentCache(
     private val root = File(cacheDirectory, "jgenesis-content")
     private var session: Session? = null
 
-    @Synchronized fun prepare(path: String, source: JGenesisContentSource): File {
+    /** With [disc] every format counts as a disc image; otherwise a lone file may be a cartridge. */
+    @Synchronized fun prepare(path: String, source: JGenesisContentSource, disc: Boolean = false): File {
         ensureRoot()
         val current = session ?: run {
             check(cleanupAbandoned()) { "Unable to remove abandoned Sega content cache" }
@@ -35,7 +39,7 @@ internal class JGenesisContentCache(
                 check(mkdir()) { "Unable to create Sega content cache" }
             }).also { session = it }
         }
-        return current.prepare(path, source)
+        return current.prepare(path, source, disc)
     }
 
     /** Caller must first unload/destroy the native core. */
@@ -83,15 +87,16 @@ internal class JGenesisContentCache(
 
     private inner class Session(val directory: File) {
         private val prepared = HashMap<String, File>()
+        private val inPlace = HashSet<File>()
         private var copiedBytes = 0L
 
-        fun prepare(path: String, source: JGenesisContentSource): File {
-            prepared[path]?.takeIf { it.isFile }?.let { return it }
+        fun prepare(path: String, source: JGenesisContentSource, disc: Boolean): File {
+            prepared[path]?.takeIf { it in inPlace || it.isFile }?.let { return it }
             val previous = prepared.toMap()
             val previousBytes = copiedBytes
             val created = LinkedHashSet<File>()
             return try {
-                materialize(path, source, HashSet(), 0, created)
+                materialize(path, source, HashSet(), 0, created, disc)
             } catch (failure: Exception) {
                 // A failed launch/swap must not remove the current disc or leak partial copies.
                 prepared.clear()
@@ -104,7 +109,7 @@ internal class JGenesisContentCache(
 
         private fun materialize(
             path: String, source: JGenesisContentSource, active: MutableSet<String>, depth: Int,
-            created: MutableSet<File>,
+            created: MutableSet<File>, disc: Boolean = true,
         ): File {
             require(depth <= MAX_DEPTH && active.add(path)) { "Recursive or overly nested descriptor" }
             try {
@@ -115,6 +120,13 @@ internal class JGenesisContentCache(
                 val safeExtension = extension.takeIf { it.matches(Regex("[a-z0-9]{1,8}")) } ?: "bin"
                 val hash = MessageDigest.getInstance("SHA-256").digest(path.toByteArray()).take(12).joinToString("") { "%02x".format(it) }
                 val destination = File(directory, "$hash.$safeExtension")
+                // Copying a whole disc before each start takes long and wears the storage.
+                if ((disc || extension == "chd") && extension != "cue" && extension != "m3u") {
+                    source.inPlace(path, destination.name)?.let { return File(it).also { file ->
+                        inPlace += file
+                        prepared[path] = file
+                    } }
+                }
                 source.open(path)?.use { input ->
                     if (extension == "cue" || extension == "m3u") {
                         val text = readDescriptor(input)
@@ -128,7 +140,9 @@ internal class JGenesisContentCache(
                             return first
                         }
                         val targets = resolved.mapValues { (_, target) -> materialize(target, source, active, depth + 1, created) }
-                        val rewritten = JGenesisContentPreparer.rewriteCue(text) { reference -> targets.getValue(reference).name }
+                        val rewritten = JGenesisContentPreparer.rewriteCue(text) { reference ->
+                            targets.getValue(reference).let { if (it in inPlace) it.path else it.name }
+                        }
                         rewritten.byteInputStream().use { copy(it, destination, created) }
                     } else copy(input, destination, created)
                 } ?: throw IOException("Cannot read content: $name")

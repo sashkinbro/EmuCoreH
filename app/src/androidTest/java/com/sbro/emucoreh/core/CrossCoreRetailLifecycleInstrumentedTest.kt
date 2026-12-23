@@ -44,7 +44,6 @@ class CrossCoreRetailLifecycleInstrumentedTest {
                 bridge.nativeInit(system.path, saves.path, sessionRoot.path)
                 bridge.nativeSetShaderPreset("", false)
                 bridge.nativeSetShaderEffect(0)
-                bridge.setFrameSkip(0)
                 bridge.setTimeControl(0)
                 bridge.setDisplayCrop(0, 0, 0, 0)
                 bridge.resetAudioQueue()

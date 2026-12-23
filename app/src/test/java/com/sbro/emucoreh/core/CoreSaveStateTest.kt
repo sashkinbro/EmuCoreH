@@ -32,6 +32,18 @@ class CoreSaveStateTest {
         assertNull(CoreSaveState.unwrap(encoded, 0))
     }
 
+    @Test fun headerAndOffsetDescribeTheSameFile() {
+        for (core in intArrayOf(0, 1, 3)) {
+            val file = CoreSaveState.header(core) + payload
+            assertArrayEquals(CoreSaveState.wrap(payload, core), file)
+            assertEquals(CoreSaveState.header(core).size, CoreSaveState.payloadOffset(file, core))
+        }
+        // A state of Flycast itself has no header of ours and is given to the core as a whole.
+        assertEquals(0, CoreSaveState.payloadOffset(payload, 0))
+        assertNull(CoreSaveState.payloadOffset(payload, 3))
+        assertNull(CoreSaveState.payloadOffset(CoreSaveState.header(1), 1))
+    }
+
     @Test fun rejectsTruncatedAndUnknownContainers() {
         val encoded = CoreSaveState.wrap(payload, 1)
         assertNull(CoreSaveState.unwrap(encoded.copyOf(9), 1))

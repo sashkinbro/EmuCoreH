@@ -643,7 +643,15 @@ private fun ShaderPresetPickerDialog(
     }
 
     Dialog(
-        onDismissRequest = onDismiss,
+        // Back leaves the open category first, like the button above its presets.
+        onDismissRequest = {
+            if (expandedCategoryKey != null) {
+                restoreCategoryScroll = true
+                expandedCategoryKey = null
+            } else {
+                onDismiss()
+            }
+        },
         properties = DialogProperties(
             usePlatformDefaultWidth = false,
             decorFitsSystemWindows = false

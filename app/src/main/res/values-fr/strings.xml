@@ -199,10 +199,10 @@
     <string name="settings_enable_cheats">Activer les codes de triche</string>
     <string name="emulation_cheats_title">Codes de triche</string>
     <string name="emulation_cheats_empty">Les cheats ne sont pas encore installés pour ce jeu.</string>
-    <string name="emulation_cheats_empty_hint">Installez un pack de cheats ci-dessus ou importez un fichier PNACH, puis activez les cheats souhaités.</string>
+    <string name="emulation_cheats_empty_hint">Installez un pack de cheats ci-dessus ou importez un fichier de cheats, puis activez les cheats souhaités.</string>
     <string name="emulation_cheat_packs_title">Packs de cheats</string>
     <string name="emulation_cheat_packs_hint">Installez un pack pour ce jeu, puis activez ci-dessous les cheats souhaités.</string>
-    <string name="emulation_cheat_packs_import">Importer un fichier PNACH</string>
+    <string name="emulation_cheat_packs_import">Importer un fichier de cheats</string>
     <string name="emulation_cheat_packs_installing">Installation…</string>
     <string name="emulation_cheat_packs_installed">Installé</string>
     <string name="emulation_cheat_packs_show">Afficher les packs de cheats</string>
@@ -929,8 +929,8 @@ Sega 32X : 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="cheat_manager_enable_desc">Permet d’appliquer les codes de triche activés au lancement d’un jeu.</string>
     <string name="cheat_manager_import_pnach">Importer un fichier de triche pour le jeu sélectionné</string>
     <string name="cheat_manager_detected_identity">%1$s • CRC %2$s</string>
-    <string name="cheat_manager_crc_unavailable">%1$s • CRC non détecté. Les révisions disponibles sont associées par numéro de série et titre.</string>
-    <string name="cheat_manager_download_failed">Le fichier n’a pas pu être téléchargé ou ne contient aucun bloc PNACH compatible.</string>
+    <string name="cheat_manager_crc_unavailable">%1$s • Les révisions disponibles sont associées par numéro de série et titre.</string>
+    <string name="cheat_manager_download_failed">Le fichier n’a pas pu être téléchargé ou ne contient aucun code compatible.</string>
     <string name="cheat_manager_import_success">Fichier de triche importé. Choisissez ci-dessous les codes à activer.</string>
     <string name="cheat_manager_import_failed">Le fichier sélectionné ne contient aucun code de triche compatible.</string>
     <string name="cheat_catalog_install_failed">Impossible d’installer le pack de triche sélectionné.</string>
@@ -1267,6 +1267,7 @@ Sega 32X : 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_shader_pack_import_desc">Choisissez un .zip contenant des fichiers .slangp et .slang</string>
     <string name="settings_shader_pack_installed">Pack de shaders installé</string>
     <string name="settings_shader_pack_failed">Impossible d’installer le pack de shaders</string>
+    <string name="emulation_shader_failed">Ce shader ne fonctionne pas ici. Le jeu est affiché sans lui.</string>
     <string name="emulation_shaders_tab">Shaders</string>
     <string name="emulation_shaders_title">Shaders RetroArch</string>
     <string name="emulation_shaders_pack_title">Pack de shaders</string>
@@ -2525,6 +2526,8 @@ Sega 32X : 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="sega_low_pass_help">Atténue les hautes fréquences du son Mega Drive pour un rendu plus doux, proche de la console.</string>
     <string name="sega_sh2_clock">Vitesse des processeurs 32X</string>
     <string name="sega_sh2_clock_help">Une vitesse réduite allège les jeux 32X sur un appareil lent. Beaucoup de jeux restent aussi rapides, mais certains ralentissent ou se comportent autrement. 100% correspond à la console d’origine.</string>
+    <string name="sega_sh2_jit">Recompilateur 32X</string>
+    <string name="sega_sh2_jit_help">Convertit le code des processeurs 32X en code pour cet appareil, ce qui est bien plus rapide. À désactiver seulement si un jeu fonctionne mal.</string>
     <string name="sega_fm_audio_help">Émule le module sonore FM de la Master System. Les jeux compatibles peuvent jouer de la musique et des effets FM.</string>
     <string name="sega_crop_border_help">Masque les bordures supérieure et inférieure de la Master System et modifie la zone visible.</string>
     <string name="sega_gg_resolution_help">Affiche une image Game Gear plus large que la zone LCD normale. Des zones graphiques inachevées peuvent apparaître.</string>

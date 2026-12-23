@@ -466,10 +466,10 @@
     <string name="settings_enable_cheats">Povolit cheaty</string>
     <string name="emulation_cheats_title">Cheaty</string>
     <string name="emulation_cheats_empty">Pro tuto hru zatím nejsou nainstalovány žádné cheaty.</string>
-    <string name="emulation_cheats_empty_hint">Nainstalujte balíček cheatů výše nebo importujte soubor PNACH a poté zapněte požadované cheaty.</string>
+    <string name="emulation_cheats_empty_hint">Nainstalujte balíček cheatů výše nebo importujte soubor s cheaty a poté zapněte požadované cheaty.</string>
     <string name="emulation_cheat_packs_title">Balíčky cheatů</string>
     <string name="emulation_cheat_packs_hint">Nainstalujte balíček pro tuto hru a níže zapněte požadované cheaty.</string>
-    <string name="emulation_cheat_packs_import">Importovat soubor PNACH</string>
+    <string name="emulation_cheat_packs_import">Importovat soubor s cheaty</string>
     <string name="emulation_cheat_packs_installing">Instalace…</string>
     <string name="emulation_cheat_packs_installed">Nainstalováno</string>
     <string name="emulation_cheat_packs_show">Zobrazit balíčky cheatů</string>
@@ -949,8 +949,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="cheat_manager_enable_desc">Umožňuje použít povolené cheaty při spuštění hry.</string>
     <string name="cheat_manager_import_pnach">Importovat soubor cheatů pro vybranou hru</string>
     <string name="cheat_manager_detected_identity">%1$s • CRC %2$s</string>
-    <string name="cheat_manager_crc_unavailable">%1$s • CRC se nepodařilo detekovat. Dostupné revize jsou spárovány podle sériového čísla a názvu.</string>
-    <string name="cheat_manager_download_failed">Soubor s cheaty se nepodařilo stáhnout nebo neobsahoval podporované PNACH bloky.</string>
+    <string name="cheat_manager_crc_unavailable">%1$s • Dostupné revize jsou spárovány podle sériového čísla a názvu.</string>
+    <string name="cheat_manager_download_failed">Soubor s cheaty se nepodařilo stáhnout nebo neobsahoval podporované kódy.</string>
     <string name="cheat_manager_import_success">Soubor cheatů byl importován. Níže vyberte, které cheaty chcete povolit.</string>
     <string name="cheat_manager_import_failed">Vybraný soubor neobsahuje podporované cheaty.</string>
     <string name="cheat_catalog_install_failed">Vybranou sadu cheatů se nepodařilo nainstalovat.</string>
@@ -1287,6 +1287,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_shader_pack_import_desc">Vyberte .zip se soubory .slangp a .slang</string>
     <string name="settings_shader_pack_installed">Balíček shaderů nainstalován</string>
     <string name="settings_shader_pack_failed">Balíček shaderů se nepodařilo nainstalovat</string>
+    <string name="emulation_shader_failed">Tento shader zde nefunguje. Hra se zobrazuje bez něj.</string>
     <string name="emulation_shaders_tab">Shadery</string>
     <string name="emulation_shaders_title">Shadery RetroArch</string>
     <string name="emulation_shaders_pack_title">Balíček shaderů</string>
@@ -2545,6 +2546,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="sega_low_pass_help">Tlumí vysoké frekvence zvuku Mega Drive a vytváří jemnější zvuk bližší konzoli.</string>
     <string name="sega_sh2_clock">Rychlost procesorů 32X</string>
     <string name="sega_sh2_clock_help">Nižší rychlost ulehčí pomalému zařízení u her pro 32X. Mnoho her běží stejně rychle, některé se ale zpomalí nebo se chovají jinak. 100% odpovídá původní konzoli.</string>
+    <string name="sega_sh2_jit">Rekompilátor 32X</string>
+    <string name="sega_sh2_jit_help">Převádí kód procesorů 32X na kód pro toto zařízení, což je mnohem rychlejší. Vypněte ho jen tehdy, když se hra chová špatně.</string>
     <string name="sega_fm_audio_help">Emuluje zvukovou jednotku FM konzole Master System. Podporované hry mohou přehrávat FM hudbu a efekty.</string>
     <string name="sega_crop_border_help">Skryje horní a dolní okraj obrazu Master System a změní viditelnou oblast.</string>
     <string name="sega_gg_resolution_help">Zobrazí širší obraz Game Gear mimo běžnou oblast LCD. Mohou být vidět nedokončené části grafiky.</string>

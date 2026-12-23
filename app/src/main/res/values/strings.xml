@@ -470,10 +470,10 @@
     <string name="settings_enable_cheats">Enable Cheats</string>
     <string name="emulation_cheats_title">Cheats</string>
     <string name="emulation_cheats_empty">No cheats are installed for this game yet.</string>
-    <string name="emulation_cheats_empty_hint">Install a cheat pack above or import a PNACH file, then enable the cheats you want.</string>
+    <string name="emulation_cheats_empty_hint">Install a cheat pack above or import a cheat file, then enable the cheats you want.</string>
     <string name="emulation_cheat_packs_title">Cheat packs</string>
     <string name="emulation_cheat_packs_hint">Install a pack for this game, then enable the cheats you want below.</string>
-    <string name="emulation_cheat_packs_import">Import PNACH file</string>
+    <string name="emulation_cheat_packs_import">Import cheat file</string>
     <string name="emulation_cheat_packs_installing">Installing…</string>
     <string name="emulation_cheat_packs_installed">Installed</string>
     <string name="emulation_cheat_packs_show">Show cheat packs</string>
@@ -977,8 +977,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="cheat_manager_enable_desc">Allows enabled cheat codes to be applied when a game starts.</string>
     <string name="cheat_manager_import_pnach">Import cheat file for selected game</string>
     <string name="cheat_manager_detected_identity">%1$s • CRC %2$s</string>
-    <string name="cheat_manager_crc_unavailable">%1$s • CRC could not be detected. Available revisions are matched by serial and title.</string>
-    <string name="cheat_manager_download_failed">The cheat file could not be downloaded or did not contain supported PNACH blocks.</string>
+    <string name="cheat_manager_crc_unavailable">%1$s • Available revisions are matched by serial and title.</string>
+    <string name="cheat_manager_download_failed">The cheat file could not be downloaded or did not contain supported codes.</string>
     <string name="cheat_manager_import_success">Cheat file imported. Choose which cheats to enable below.</string>
     <string name="cheat_manager_import_failed">The selected file does not contain supported cheat codes.</string>
     <string name="cheat_catalog_title">Online cheats</string>
@@ -1319,6 +1319,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_shader_pack_import_desc">Choose a .zip containing .slangp and .slang files</string>
     <string name="settings_shader_pack_installed">Shader pack installed</string>
     <string name="settings_shader_pack_failed">Shader pack could not be installed</string>
+    <string name="emulation_shader_failed">This shader does not work here. The game is shown without it.</string>
     <string name="emulation_shaders_tab">Shaders</string>
     <string name="emulation_shaders_title">RetroArch shaders</string>
     <string name="emulation_shaders_pack_title">Shader pack</string>
@@ -2554,6 +2555,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="sega_low_pass_help">Filters high frequencies in Mega Drive audio to give it a softer, more console-like sound.</string>
     <string name="sega_sh2_clock">32X processor speed</string>
     <string name="sega_sh2_clock_help">A lower speed makes 32X games easier for a slow device. Many games run just as fast, but some slow down or behave differently. 100% matches the original console.</string>
+    <string name="sega_sh2_jit">32X recompiler</string>
+    <string name="sega_sh2_jit_help">Turns the code of the 32X processors into code for this device, which is much faster. Turn it off only if a game misbehaves.</string>
     <string name="sega_sh2_clock_100" translatable="false" formatted="false">100%</string>
     <string name="sega_sh2_clock_67" translatable="false" formatted="false">67%</string>
     <string name="sega_sh2_clock_33" translatable="false" formatted="false">33%</string>

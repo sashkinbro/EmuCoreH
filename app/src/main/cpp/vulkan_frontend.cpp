@@ -38,6 +38,10 @@ namespace {
 
 constexpr uint32_t kPreferredQueueFamilyNone = UINT32_MAX;
 constexpr uint64_t kFenceWaitTimeoutNs = 2'000'000'000ull;
+constexpr uint64_t kAcquireTimeoutNs = 200'000'000ull;
+// Where the acquired image is first written, and so where its semaphore is waited for.
+constexpr VkPipelineStageFlags kSwapchainStages =
+    VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_TRANSFER_BIT;
 constexpr int kMaxSwapchainFailures = 3;
 
 // User-requested source-pixel crop.
@@ -1053,13 +1057,13 @@ bool EnsureShaderChain() {
     if (path.empty()) return false;
 
     const uint64_t generation = shader_chain::Generation();
-    if (g_vk.shader_chain != nullptr && g_vk.shader_chain_preset == path &&
-        g_vk.shader_chain_generation == generation) {
-        return true;
-    }
     if (g_vk.shader_chain_failed && g_vk.shader_chain_preset == path &&
         g_vk.shader_chain_generation == generation) {
         return false;
+    }
+    if (g_vk.shader_chain != nullptr && g_vk.shader_chain_preset == path &&
+        g_vk.shader_chain_generation == generation) {
+        return true;
     }
 
     DestroyShaderChain();
@@ -1070,6 +1074,7 @@ bool EnsureShaderChain() {
     if (libra_error_t err = libra_preset_create(path.c_str(), &preset)) {
         ReportShaderChainError("preset load", err);
         g_vk.shader_chain_failed = true;
+        shader_chain::MarkFailed(g_vk.shader_chain_generation);
         return false;
     }
 
@@ -1081,9 +1086,14 @@ bool EnsureShaderChain() {
     vk.entry = vkGetInstanceProcAddr;
 
     libra_vk_filter_chain_t chain = nullptr;
-    if (libra_error_t err = libra_vk_filter_chain_create(&preset, vk, nullptr, &chain)) {
+    // The chain uploads its lookup textures on the queue the core submits to from its own threads.
+    std::unique_lock<std::mutex> queue_lock(g_queue_mutex);
+    libra_error_t create_error = libra_vk_filter_chain_create(&preset, vk, nullptr, &chain);
+    queue_lock.unlock();
+    if (libra_error_t err = create_error) {
         ReportShaderChainError("chain create", err);
         g_vk.shader_chain_failed = true;
+        shader_chain::MarkFailed(g_vk.shader_chain_generation);
         return false;
     }
     g_vk.shader_chain = chain;
@@ -1627,7 +1637,7 @@ bool RecordPresentBlit(uint32_t swapchain_index, uint32_t source_width, uint32_t
     target_barrier.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1};
     target_barrier.srcAccessMask = 0;
     target_barrier.dstAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
-    vkCmdPipelineBarrier(command_buffer, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 0,
+    vkCmdPipelineBarrier(command_buffer, kSwapchainStages, VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 0,
                          nullptr, 0, nullptr, 1, &target_barrier);
 
     VkClearColorValue clear{};
@@ -1710,7 +1720,7 @@ bool RecordPresentEffect(uint32_t swapchain_index, uint32_t source_width, uint32
     target_barrier.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1};
     target_barrier.srcAccessMask = 0;
     target_barrier.dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
-    vkCmdPipelineBarrier(command_buffer, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT,
+    vkCmdPipelineBarrier(command_buffer, kSwapchainStages,
                          VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT, 0, 0, nullptr, 0, nullptr, 1,
                          &target_barrier);
 
@@ -1793,7 +1803,7 @@ bool RecordPresentEffect(uint32_t swapchain_index, uint32_t source_width, uint32
 
 #if defined(EMUCOREA_HAVE_LIBRASHADER)
 bool RecordPresentShaderChain(uint32_t swapchain_index, uint32_t source_width, uint32_t source_height,
-                              const PresentRect& dst) {
+                              const PresentRect& dst, const CropRect& crop) {
     if (g_vk.shader_chain == nullptr || g_vk.chain_target_image == VK_NULL_HANDLE) return false;
     if (swapchain_index >= g_vk.swapchain_images.size()) return false;
 
@@ -1848,10 +1858,21 @@ bool RecordPresentShaderChain(uint32_t swapchain_index, uint32_t source_width, u
                                         nullptr, nullptr)) {
         ReportShaderChainError("frame", err);
         g_vk.shader_chain_failed = true;
+        shader_chain::MarkFailed(g_vk.shader_chain_generation);
         vkEndCommandBuffer(command_buffer);
         return false;
     }
     ++g_vk.shader_frame_count;
+
+    if (source_layout != VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL) {
+        // The core, and a repeat of this frame, expect the image as it was handed over.
+        source_barrier.oldLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+        source_barrier.newLayout = source_layout;
+        source_barrier.srcAccessMask = VK_ACCESS_SHADER_READ_BIT;
+        source_barrier.dstAccessMask = VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT;
+        vkCmdPipelineBarrier(command_buffer, VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
+                             VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, 0, 0, nullptr, 0, nullptr, 1, &source_barrier);
+    }
 
     target_barrier.oldLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
     target_barrier.newLayout = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
@@ -1871,7 +1892,7 @@ bool RecordPresentShaderChain(uint32_t swapchain_index, uint32_t source_width, u
     swapchain_barrier.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1};
     swapchain_barrier.srcAccessMask = 0;
     swapchain_barrier.dstAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
-    vkCmdPipelineBarrier(command_buffer, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 0,
+    vkCmdPipelineBarrier(command_buffer, kSwapchainStages, VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 0,
                          nullptr, 0, nullptr, 1, &swapchain_barrier);
 
     VkClearColorValue clear{};
@@ -1881,9 +1902,16 @@ bool RecordPresentShaderChain(uint32_t swapchain_index, uint32_t source_width, u
 
     VkImageBlit blit{};
     blit.srcSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1};
-    blit.srcOffsets[0] = {0, 0, 0};
-    blit.srcOffsets[1] = {static_cast<int32_t>(g_vk.chain_target_width),
-                          static_cast<int32_t>(g_vk.chain_target_height), 1};
+    // The chain has drawn the whole picture; only the part that is not cropped goes to the screen.
+    const auto target_x = [&](int x) {
+        return static_cast<int32_t>(static_cast<int64_t>(x) * g_vk.chain_target_width / source_width);
+    };
+    const auto target_y = [&](int y) {
+        return static_cast<int32_t>(static_cast<int64_t>(y) * g_vk.chain_target_height / source_height);
+    };
+    blit.srcOffsets[0] = {target_x(crop.left), target_y(crop.top), 0};
+    blit.srcOffsets[1] = {target_x(static_cast<int>(source_width) - crop.right),
+                          target_y(static_cast<int>(source_height) - crop.bottom), 1};
     blit.dstSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1};
     blit.dstOffsets[0] = {dst.x, dst.y, 0};
     blit.dstOffsets[1] = {dst.x + dst.width, dst.y + dst.height, 1};
@@ -2097,8 +2125,16 @@ bool Present(uint32_t source_width, uint32_t source_height, double display_aspec
     }
 
     uint32_t swapchain_index = 0;
-    VkResult result = g_vk.pfn_acquire(g_vk.device, g_vk.swapchain, UINT64_MAX, g_vk.acquire_semaphore,
+    // The core will draw its next frame with the resources of this one, which was not presented.
+    const auto drop_frame = [] {
+        std::lock_guard<std::mutex> queue_lock(g_queue_mutex);
+        vkDeviceWaitIdle(g_vk.device);
+        return false;
+    };
+    // Without a limit a surface that nobody consumes holds the game, its sound and its exit.
+    VkResult result = g_vk.pfn_acquire(g_vk.device, g_vk.swapchain, kAcquireTimeoutNs, g_vk.acquire_semaphore,
                                        VK_NULL_HANDLE, &swapchain_index);
+    if (result == VK_TIMEOUT || result == VK_NOT_READY) return drop_frame();
     if (result == VK_ERROR_OUT_OF_DATE_KHR) {
         RecreateSwapchain();
         return false;
@@ -2108,21 +2144,12 @@ bool Present(uint32_t source_width, uint32_t source_height, double display_aspec
     // correctly; rebuilding it there just burns a full swapchain per frame.
     if (result != VK_SUCCESS && result != VK_SUBOPTIMAL_KHR) {
         VK_LOGW("vkAcquireNextImageKHR failed (0x%x)", result);
-        return false;
+        return drop_frame();
     }
     if (swapchain_index >= g_vk.swapchain_images.size()) return false;
 
-#if defined(EMUCOREA_HAVE_LIBRASHADER)
-    const bool want_chain = shader_chain::IsEnabled() && !shader_chain::PresetPath().empty();
-#else
-    constexpr bool want_chain = false;
-#endif
-    // Shader chains sample the whole frame image (no sub-rect input), so the
-    // crop applies only to the direct present paths.
-    const CropRect crop = want_chain
-        ? CropRect{0, 0, 0, 0}
-        : ClampCrop(CropRect{g_vk.crop_left, g_vk.crop_top, g_vk.crop_right, g_vk.crop_bottom},
-                    source_width, source_height);
+    const CropRect crop = ClampCrop(CropRect{g_vk.crop_left, g_vk.crop_top, g_vk.crop_right, g_vk.crop_bottom},
+                                    source_width, source_height);
     if (adjust_aspect_for_crop && IsCropActive(crop)) {
         // The caller's aspect describes the full frame; rescale it for the
         // trimmed region so the fit stays undistorted.
@@ -2135,9 +2162,22 @@ bool Present(uint32_t source_width, uint32_t source_height, double display_aspec
     const PresentRect dst = FitDisplayRect(g_vk.swapchain_extent, display_aspect, stretch);
     bool recorded = false;
 #if defined(EMUCOREA_HAVE_LIBRASHADER)
-    if (want_chain && EnsureShaderChain() && EnsureShaderChainTarget(dst.width, dst.height)) {
-        recorded = RecordPresentShaderChain(swapchain_index, source_width, source_height, dst);
-        if (!recorded) VK_LOGW("librashader chain frame failed; falling back to shader effect");
+    if (!shader_chain::IsEnabled()) {
+        // The fence above was the last use of the chain.
+        if (g_vk.shader_chain != nullptr) DestroyShaderChain();
+    } else if (EnsureShaderChain()) {
+        // The chain takes the whole picture, so with a crop it draws a larger one and the crop
+        // is cut from the result at the size of the screen.
+        const auto with_crop = [](int shown, uint32_t source, int cut) {
+            const uint32_t size = static_cast<uint32_t>(
+                static_cast<uint64_t>(shown) * source / (source - static_cast<uint32_t>(cut)));
+            return std::min(size, std::max(4096u, static_cast<uint32_t>(shown)));
+        };
+        if (EnsureShaderChainTarget(with_crop(dst.width, source_width, crop.left + crop.right),
+                                    with_crop(dst.height, source_height, crop.top + crop.bottom))) {
+            recorded = RecordPresentShaderChain(swapchain_index, source_width, source_height, dst, crop);
+            if (!recorded) VK_LOGW("librashader chain frame failed; falling back to shader effect");
+        }
     }
 #endif
     if (!recorded) {
@@ -2157,7 +2197,8 @@ bool Present(uint32_t source_width, uint32_t source_height, double display_aspec
         return false;
     }
 
-    VkPipelineStageFlags wait_stage = VK_PIPELINE_STAGE_ALL_COMMANDS_BIT;
+    // Copies and shader passes before the first use of the screen image do not wait for it.
+    VkPipelineStageFlags wait_stage = kSwapchainStages;
     VkSubmitInfo submit_info{};
     submit_info.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
     submit_info.waitSemaphoreCount = 1;

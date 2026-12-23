@@ -463,10 +463,10 @@
     <string name="settings_enable_cheats">Włącz kody</string>
     <string name="emulation_cheats_title">Kody</string>
     <string name="emulation_cheats_empty">Dla tej gry nie zainstalowano jeszcze żadnych kodów.</string>
-    <string name="emulation_cheats_empty_hint">Zainstaluj pak kodów powyżej lub zaimportuj plik PNACH, a następnie włącz wybrane kody.</string>
+    <string name="emulation_cheats_empty_hint">Zainstaluj pak kodów powyżej lub zaimportuj plik z kodami, a następnie włącz wybrane kody.</string>
     <string name="emulation_cheat_packs_title">Paki kodów</string>
     <string name="emulation_cheat_packs_hint">Zainstaluj pakiet dla tej gry, a następnie włącz poniżej wybrane kody.</string>
-    <string name="emulation_cheat_packs_import">Importuj plik PNACH</string>
+    <string name="emulation_cheat_packs_import">Importuj plik z kodami</string>
     <string name="emulation_cheat_packs_installing">Instalowanie…</string>
     <string name="emulation_cheat_packs_installed">Zainstalowano</string>
     <string name="emulation_cheat_packs_show">Pokaż paki kodów</string>
@@ -946,8 +946,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="cheat_manager_enable_desc">Pozwala stosować włączone kody cheatów przy starcie gry.</string>
     <string name="cheat_manager_import_pnach">Importuj plik cheatów dla wybranej gry</string>
     <string name="cheat_manager_detected_identity">%1$s • CRC %2$s</string>
-    <string name="cheat_manager_crc_unavailable">%1$s • Kod CRC jest niemożliwy do wyciągnięcia. Powiązane wersje dobierane są wedle numeru seryjnego oraz tytułu.</string>
-    <string name="cheat_manager_download_failed">Kody nie zostały sprowadzone lub instalator nie posiadał powiązanych formacji PNACH.</string>
+    <string name="cheat_manager_crc_unavailable">%1$s • Powiązane wersje dobierane są wedle numeru seryjnego oraz tytułu.</string>
+    <string name="cheat_manager_download_failed">Nie udało się pobrać pliku z kodami lub nie zawiera on obsługiwanych kodów.</string>
     <string name="cheat_manager_import_success">Plik cheatów zaimportowany. Poniżej wybierz cheaty do włączenia.</string>
     <string name="cheat_manager_import_failed">Wybrany plik nie zawiera obsługiwanych kodów cheatów.</string>
     <string name="cheat_catalog_install_failed">Nie udało się zainstalować wybranej paczki cheatów.</string>
@@ -1286,6 +1286,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_shader_pack_import_desc">Wybierz .zip z plikami .slangp i .slang</string>
     <string name="settings_shader_pack_installed">Pakiet shaderów zainstalowany</string>
     <string name="settings_shader_pack_failed">Nie udało się zainstalować pakietu shaderów</string>
+    <string name="emulation_shader_failed">Ten shader tutaj nie działa. Gra jest wyświetlana bez niego.</string>
     <string name="emulation_shaders_tab">Shadery</string>
     <string name="emulation_shaders_title">Shadery RetroArch</string>
     <string name="emulation_shaders_pack_title">Pakiet shaderów</string>
@@ -2544,6 +2545,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="sega_low_pass_help">Tłumi wysokie częstotliwości dźwięku Mega Drive, nadając mu łagodniejsze brzmienie zbliżone do konsoli.</string>
     <string name="sega_sh2_clock">Szybkość procesorów 32X</string>
     <string name="sega_sh2_clock_help">Niższa szybkość odciąża wolne urządzenie w grach 32X. Wiele gier działa równie szybko, ale niektóre zwalniają lub zachowują się inaczej. 100% odpowiada oryginalnej konsoli.</string>
+    <string name="sega_sh2_jit">Rekompilator 32X</string>
+    <string name="sega_sh2_jit_help">Zamienia kod procesorów 32X na kod tego urządzenia, co jest znacznie szybsze. Wyłącz tylko wtedy, gdy gra działa nieprawidłowo.</string>
     <string name="sega_fm_audio_help">Emuluje układ dźwiękowy FM Master System. Zgodne gry mogą odtwarzać muzykę i efekty FM.</string>
     <string name="sega_crop_border_help">Ukrywa górny i dolny margines obrazu Master System, zmieniając widoczny obszar.</string>
     <string name="sega_gg_resolution_help">Pokazuje szerszy obraz Game Gear poza zwykłym obszarem ekranu LCD. Mogą pojawić się niedokończone fragmenty grafiki.</string>

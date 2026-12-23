@@ -59,6 +59,7 @@ import com.sbro.emucoreh.ui.common.premiumFilterChipColors
 import com.sbro.emucoreh.ui.theme.neon.neonChipShape
 import com.sbro.emucoreh.ui.theme.neon.neonShape
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 private enum class KeyboardMouseMappingSource {
     KEYBOARD,
@@ -749,7 +750,7 @@ private fun KeyboardMouseSliderItem(
         SyncedSlider(
             value = sliderValue,
             onValueChange = { sliderValue = it },
-            onValueChangeFinished = { onValueChange(sliderValue.toInt()) },
+            onValueChangeFinished = { onValueChange(sliderValue.roundToInt()) },
             valueRange = range,
             steps = 0,
             modifier = Modifier.padding(horizontal = 16.dp),

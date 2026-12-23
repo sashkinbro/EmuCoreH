@@ -343,10 +343,10 @@
     <string name="settings_enable_cheats">치트 활성화</string>
     <string name="emulation_cheats_title">치트</string>
     <string name="emulation_cheats_empty">이 게임에는 아직 치트가 설치되어 있지 않습니다.</string>
-    <string name="emulation_cheats_empty_hint">위에서 치트 팩을 설치하거나 PNACH 파일을 가져온 다음 원하는 치트를 활성화하세요.</string>
+    <string name="emulation_cheats_empty_hint">위에서 치트 팩을 설치하거나 치트 파일을 가져온 다음 원하는 치트를 활성화하세요.</string>
     <string name="emulation_cheat_packs_title">치트 팩</string>
     <string name="emulation_cheat_packs_hint">이 게임용 팩을 설치한 다음 아래에서 원하는 치트를 활성화하세요.</string>
-    <string name="emulation_cheat_packs_import">PNACH 파일 가져오기</string>
+    <string name="emulation_cheat_packs_import">치트 파일 가져오기</string>
     <string name="emulation_cheat_packs_installing">설치 중…</string>
     <string name="emulation_cheat_packs_installed">설치됨</string>
     <string name="emulation_cheat_packs_show">치트 팩 표시</string>
@@ -926,8 +926,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="cheat_manager_enable_desc">게임 시작 시 활성화된 치트 코드를 적용합니다.</string>
     <string name="cheat_manager_import_pnach">선택한 게임의 치트 파일 가져오기</string>
     <string name="cheat_manager_detected_identity">%1$s • CRC %2$s</string>
-    <string name="cheat_manager_crc_unavailable">%1$s • CRC를 찾지 못했습니다. 시리얼과 제목으로 리비전을 일치시킵니다.</string>
-    <string name="cheat_manager_download_failed">치트 파일을 받지 못했거나 지원되는 PNACH 블록이 없습니다.</string>
+    <string name="cheat_manager_crc_unavailable">%1$s • 시리얼과 제목으로 리비전을 일치시킵니다.</string>
+    <string name="cheat_manager_download_failed">치트 파일을 받지 못했거나 지원되는 코드가 없습니다.</string>
     <string name="cheat_manager_import_success">치트 파일을 가져왔습니다. 아래에서 활성화할 치트를 선택하세요.</string>
     <string name="cheat_manager_import_failed">선택한 파일에 지원되는 치트 코드가 없습니다.</string>
     <string name="cheat_catalog_install_failed">선택한 치트 팩을 설치할 수 없습니다.</string>
@@ -1264,6 +1264,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_shader_pack_import_desc">.slangp 및 .slang 파일이 포함된 .zip 선택</string>
     <string name="settings_shader_pack_installed">셰이더 팩을 설치했습니다</string>
     <string name="settings_shader_pack_failed">셰이더 팩을 설치할 수 없습니다</string>
+    <string name="emulation_shader_failed">이 셰이더는 여기서 작동하지 않습니다. 셰이더 없이 게임을 표시합니다.</string>
     <string name="emulation_shaders_tab">셰이더</string>
     <string name="emulation_shaders_title">RetroArch 셰이더</string>
     <string name="emulation_shaders_pack_title">셰이더 팩</string>
@@ -2522,6 +2523,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="sega_low_pass_help">Mega Drive 오디오의 고주파를 줄여 실제 콘솔에 가까운 부드러운 소리를 냅니다.</string>
     <string name="sega_sh2_clock">32X 프로세서 속도</string>
     <string name="sega_sh2_clock_help">속도를 낮추면 느린 기기에서 32X 게임의 부담이 줄어듭니다. 많은 게임이 같은 속도로 실행되지만 일부는 느려지거나 다르게 동작합니다. 100%는 실제 콘솔과 같습니다.</string>
+    <string name="sega_sh2_jit">32X 리컴파일러</string>
+    <string name="sega_sh2_jit_help">32X 프로세서의 코드를 이 기기용 코드로 변환하여 훨씬 빠르게 실행합니다. 게임이 제대로 작동하지 않을 때만 끄세요.</string>
     <string name="sega_fm_audio_help">Master System의 FM 사운드 장치를 에뮬레이션합니다. 지원 게임에서 FM 음악과 효과음을 재생할 수 있습니다.</string>
     <string name="sega_crop_border_help">Master System 화면의 위아래 테두리를 숨겨 보이는 영역을 변경합니다.</string>
     <string name="sega_gg_resolution_help">Game Gear의 일반 LCD 영역 밖까지 더 넓게 표시합니다. 완성되지 않은 그래픽이 보일 수 있습니다.</string>

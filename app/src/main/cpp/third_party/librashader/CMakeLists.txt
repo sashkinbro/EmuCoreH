@@ -5,7 +5,7 @@
 # commit and cargo-built for the Android ABI being built. Nothing lands in git.
 # Its C-ABI crate is a leaf crate, so it must be built from its own manifest.
 #
-# RUST IS OPTIONAL: without cargo the target is not created and the frontend
+# RUST IS OPTIONAL IN DEBUG BUILDS: without cargo the target is not created and the frontend
 # falls back to its built-in effect approximation.
 
 set(LIBRASHADER_PIN "87e8a97b50516d997defeaa168173dcd185d4022"
@@ -13,6 +13,10 @@ set(LIBRASHADER_PIN "87e8a97b50516d997defeaa168173dcd185d4022"
 
 find_program(CARGO_EXECUTABLE cargo HINTS "$ENV{USERPROFILE}/.cargo/bin" "$ENV{HOME}/.cargo/bin" "$ENV{CARGO_HOME}/bin")
 if(NOT CARGO_EXECUTABLE)
+    # An app for users without the shaders of its own menu must not be built by accident.
+    if(NOT CMAKE_BUILD_TYPE STREQUAL "Debug" AND NOT EMUCOREH_WITHOUT_SHADER_CHAINS)
+        message(FATAL_ERROR "librashader needs cargo (rustup). Pass -DEMUCOREH_WITHOUT_SHADER_CHAINS=ON to build without RetroArch shaders.")
+    endif()
     message(STATUS "librashader: cargo not found -> RetroArch shader chains DISABLED.")
     set(EMUCOREA_HAVE_LIBRASHADER OFF PARENT_SCOPE)
     return()

@@ -5,7 +5,7 @@ import android.net.Uri
 import java.io.File
 import java.io.IOException
 
-/** Materializes SAF content because jgenesis uses ordinary filesystem I/O. */
+/** Gives a core a path to SAF content: disc images are read in place, the rest is copied. */
 object JGenesisContentPreparer {
     private const val MAX_DESCRIPTOR_BYTES = 1024 * 1024
     private const val MAX_FILES = 256
@@ -13,7 +13,7 @@ object JGenesisContentPreparer {
     private val fileDirective = Regex("""^(\s*FILE\s+)(?:"([^"]+)"|(.+?))(\s+\S+\s*)$""", RegexOption.IGNORE_CASE)
     private val caches = HashMap<String, JGenesisContentCache>()
 
-    fun prepare(context: Context, path: String): String {
+    fun prepare(context: Context, path: String, disc: Boolean = false): String {
         if (!path.startsWith("content://")) return prepareFile(File(path))
         return try {
             cacheFor(context).prepare(path, object : JGenesisContentSource {
@@ -21,7 +21,8 @@ object JGenesisContentPreparer {
                 override fun open(path: String) = context.contentResolver.openInputStream(Uri.parse(path))
                 override fun resolveReference(path: String, reference: String): String? =
                     DocumentPathResolver.resolveTrackDocument(context, Uri.parse(path), reference)?.uri?.toString()
-            }).absolutePath
+                override fun inPlace(path: String, name: String): String? = SafStorageBridge.mountFile(context, path, name)
+            }, disc).path
         } catch (error: Exception) {
             throw IOException("Unable to prepare Sega content: ${error.message}", error)
         }

@@ -1467,7 +1467,7 @@ private fun SettingsContent(
                             value = uiState.overlayScale.toFloat(),
                             range = 50f..150f,
                             steps = 9,
-                            onValueChange = { viewModel.setOverlayScale(it.toInt()) },
+                            onValueChange = { viewModel.setOverlayScale(it.roundToInt()) },
                             helpText = stringResource(R.string.settings_help_overlay_scale),
                             onResetToDefault = { viewModel.setOverlayScale(overlayDefaults.overlayScale) }
                         )
@@ -1480,7 +1480,7 @@ private fun SettingsContent(
                                 AppPreferences.OVERLAY_OPACITY_MAX.toFloat(),
                             steps = AppPreferences.OVERLAY_OPACITY_MAX -
                                 AppPreferences.OVERLAY_OPACITY_MIN - 1,
-                            onValueChange = { viewModel.setOverlayOpacity(it.toInt()) },
+                            onValueChange = { viewModel.setOverlayOpacity(it.roundToInt()) },
                             helpText = stringResource(R.string.settings_help_overlay_opacity),
                             onResetToDefault = { viewModel.setOverlayOpacity(overlayDefaults.overlayOpacity) }
                         )
@@ -1752,7 +1752,7 @@ private fun SettingsContent(
                             value = uiState.leftStickSensitivity.toFloat(),
                             range = 50f..200f,
                             steps = 14,
-                            onValueChange = { viewModel.setLeftStickSensitivity(it.toInt()) },
+                            onValueChange = { viewModel.setLeftStickSensitivity(it.roundToInt()) },
                             helpText = stringResource(R.string.settings_help_left_stick_sensitivity),
                             onResetToDefault = { viewModel.setLeftStickSensitivity(overlayDefaults.leftStickSensitivity) }
                         )
@@ -1765,7 +1765,7 @@ private fun SettingsContent(
                             value = uiState.rightStickSensitivity.toFloat(),
                             range = 50f..200f,
                             steps = 14,
-                            onValueChange = { viewModel.setRightStickSensitivity(it.toInt()) },
+                            onValueChange = { viewModel.setRightStickSensitivity(it.roundToInt()) },
                             helpText = stringResource(R.string.settings_help_right_stick_sensitivity),
                             onResetToDefault = { viewModel.setRightStickSensitivity(overlayDefaults.rightStickSensitivity) }
                         )
@@ -1887,7 +1887,7 @@ private fun SettingsContent(
                             value = uiState.padVibrationStrength.toFloat(),
                             range = 0f..150f,
                             steps = 0,
-                            onValueChange = { viewModel.setPadVibrationStrength(it.toInt()) },
+                            onValueChange = { viewModel.setPadVibrationStrength(it.roundToInt()) },
                             helpText = stringResource(R.string.settings_help_pad_vibration_strength),
                             onResetToDefault = { viewModel.setPadVibrationStrength(defaults.padVibrationStrength) }
                         )
@@ -1921,7 +1921,7 @@ private fun SettingsContent(
                             value = uiState.gamepadStickDeadzone.toFloat(),
                             range = 0f..35f,
                             steps = 6,
-                            onValueChange = { viewModel.setGamepadStickDeadzone(it.toInt()) },
+                            onValueChange = { viewModel.setGamepadStickDeadzone(it.roundToInt()) },
                             helpText = stringResource(R.string.settings_help_gamepad_stick_deadzone),
                             onResetToDefault = { viewModel.setGamepadStickDeadzone(defaults.gamepadStickDeadzone) }
                         )
@@ -1932,7 +1932,7 @@ private fun SettingsContent(
                             value = uiState.gamepadLeftStickSensitivity.toFloat(),
                             range = 50f..200f,
                             steps = 14,
-                            onValueChange = { viewModel.setGamepadLeftStickSensitivity(it.toInt()) },
+                            onValueChange = { viewModel.setGamepadLeftStickSensitivity(it.roundToInt()) },
                             helpText = stringResource(R.string.settings_help_gamepad_left_stick_sensitivity),
                             onResetToDefault = { viewModel.setGamepadLeftStickSensitivity(defaults.gamepadLeftStickSensitivity) }
                         )
@@ -1944,7 +1944,7 @@ private fun SettingsContent(
                             value = uiState.gamepadRightStickSensitivity.toFloat(),
                             range = 50f..200f,
                             steps = 14,
-                            onValueChange = { viewModel.setGamepadRightStickSensitivity(it.toInt()) },
+                            onValueChange = { viewModel.setGamepadRightStickSensitivity(it.roundToInt()) },
                             helpText = stringResource(R.string.settings_help_gamepad_right_stick_sensitivity),
                             onResetToDefault = { viewModel.setGamepadRightStickSensitivity(defaults.gamepadRightStickSensitivity) }
                         )
@@ -2397,7 +2397,7 @@ private fun SettingsContent(
                             value = uiState.fpsOverlayScale.toFloat(),
                             range = AppPreferences.MIN_FPS_OVERLAY_SCALE.toFloat()..AppPreferences.MAX_FPS_OVERLAY_SCALE.toFloat(),
                             steps = 24,
-                            onValueChange = { viewModel.setFpsOverlayScale(it.toInt()) },
+                            onValueChange = { viewModel.setFpsOverlayScale(it.roundToInt()) },
                             valueLabel = { "${it.toInt()}%" },
                             helpText = stringResource(R.string.settings_help_fps_overlay_scale),
                             onResetToDefault = { viewModel.setFpsOverlayScale(defaults.fpsOverlayScale) }

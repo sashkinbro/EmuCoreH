@@ -97,8 +97,8 @@ bool EnsureChain() {
     const std::string path = emucoreh::shader_chain::PresetPath();
     if (path.empty() || !emucoreh::shader_chain::IsEnabled()) return false;
     const uint64_t generation = emucoreh::shader_chain::Generation();
-    if (state.chain != nullptr && state.preset == path && state.generation == generation) return true;
     if (state.failed && state.preset == path && state.generation == generation) return false;
+    if (state.chain != nullptr && state.preset == path && state.generation == generation) return true;
 
     Destroy();
     state.preset = path;
@@ -107,6 +107,7 @@ bool EnsureChain() {
     if (libra_error_t error = libra_preset_create(path.c_str(), &preset)) {
         ReportError("Preset load", error);
         state.failed = true;
+        emucoreh::shader_chain::MarkFailed(state.generation);
         return false;
     }
     filter_chain_gl_opt_t options{};
@@ -117,6 +118,7 @@ bool EnsureChain() {
     if (libra_error_t error = libra_gl_filter_chain_create(&preset, &GlLoader, &options, &state.chain)) {
         ReportError("Chain create", error);
         state.failed = true;
+        emucoreh::shader_chain::MarkFailed(state.generation);
         return false;
     }
     return true;
@@ -147,7 +149,11 @@ bool Present(GLuint source_fbo, int source_x, int source_y, int source_width, in
              int window_width, int window_height,
              int destination_x, int destination_y, int destination_width, int destination_height) {
 #if defined(EMUCOREA_HAVE_LIBRASHADER)
-    if (!emucoreh::shader_chain::IsEnabled() || !EnsureChain()) return false;
+    if (!emucoreh::shader_chain::IsEnabled()) {
+        if (state.chain != nullptr) Destroy();
+        return false;
+    }
+    if (!EnsureChain()) return false;
     if (!EnsureTexture(&state.input_texture, &state.input_fbo, &state.input_width,
                        &state.input_height, source_width, source_height) ||
         !EnsureTexture(&state.target_texture, &state.target_fbo, &state.target_width,
@@ -175,6 +181,7 @@ bool Present(GLuint source_fbo, int source_x, int source_y, int source_width, in
     if (error) {
         ReportError("Frame", error);
         state.failed = true;
+        emucoreh::shader_chain::MarkFailed(state.generation);
         return false;
     }
     ++state.frame_count;

@@ -67,6 +67,48 @@ class JGenesisContentCacheTest {
         assertEquals("outside", keep.readText())
     }
 
+    @Test fun discsAreReadWhereTheyAreAndCartridgesAreCopied() = withFixture { fixture ->
+        val source = fixture.localSource()
+        val chd = fixture.sourceFile("disc.chd", "disc bytes")
+        val prepared = fixture.cache.prepare(chd.path, source)
+        assertTrue(prepared.invariantSeparatorsPath.startsWith("/mounted/"))
+        assertEquals("chd", prepared.extension)
+        assertEquals(prepared, fixture.cache.prepare(chd.path, source))
+        assertFalse(fixture.opens.containsKey(chd.path))
+
+        // Only the caller knows that a lone BIN is a disc.
+        val bin = fixture.sourceFile("game.bin", "bytes")
+        assertEquals("bytes", fixture.cache.prepare(bin.path, source).readText())
+        val iso = fixture.sourceFile("game.iso", "bytes")
+        assertTrue(fixture.cache.prepare(iso.path, source, disc = true).invariantSeparatorsPath.startsWith("/mounted/"))
+        assertTrue(fixture.cache.release())
+        assertTrue(chd.isFile && bin.isFile && iso.isFile)
+    }
+
+    @Test fun cueNamesItsTracksWhereTheyAreAndKeepsItsOwnName() = withFixture { fixture ->
+        fixture.sourceFile("track 1.bin", "data")
+        fixture.sourceFile("track 2.bin", "audio")
+        val cue = fixture.sourceFile("game.cue", "FILE \"track 1.bin\" BINARY\n TRACK 01 MODE1/2352\nFILE \"track 2.bin\" BINARY\n TRACK 02 AUDIO")
+        val copied = fixture.cache.prepare(cue.path, fixture.source).name
+        fixture.cache.release()
+
+        val prepared = fixture.cache.prepare(cue.path, fixture.localSource())
+        // Saves are named after this file, so it must not depend on how the tracks are read.
+        assertEquals(copied, prepared.name)
+        val tracks = JGenesisContentPreparer.cueReferences(prepared.readText())
+        assertEquals(2, tracks.size)
+        assertTrue(tracks.all { it.replace('\\', '/').startsWith("/mounted/") && it.endsWith(".bin") })
+        assertEquals(listOf(prepared), prepared.parentFile!!.listFiles()!!.toList())
+    }
+
+    @Test fun aSourceThatCannotShareItsFileIsCopied() = withFixture { fixture ->
+        val disc = fixture.sourceFile("disc.chd", "remote")
+        val remote = object : JGenesisContentSource by fixture.source {
+            override fun inPlace(path: String, name: String): String? = null
+        }
+        assertEquals("remote", fixture.cache.prepare(disc.path, remote, disc = true).readText())
+    }
+
     private fun withFixture(maxBytes: Long = 1024, block: (Fixture) -> Unit) {
         val directory = Files.createTempDirectory("jgenesis-cache").toFile()
         try { block(Fixture(directory, maxBytes)) } finally { directory.deleteRecursively() }
@@ -85,6 +127,10 @@ class JGenesisContentCacheTest {
             }
             override fun resolveReference(path: String, reference: String): String? =
                 File(File(path).parentFile, reference).takeIf { it.isFile }?.path
+        }
+        /** Like a provider on the device itself, which hands out seekable descriptors. */
+        fun localSource() = object : JGenesisContentSource by source {
+            override fun inPlace(path: String, name: String): String = "/mounted/${File(path).nameWithoutExtension.hashCode()}/$name"
         }
         fun sourceFile(name: String, contents: String): File = File(sourceDirectory, name).apply { writeText(contents) }
     }

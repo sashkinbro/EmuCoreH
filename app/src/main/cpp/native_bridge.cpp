@@ -29,7 +29,9 @@
 #include <dlfcn.h>
 #include <EGL/egl.h>
 #include <EGL/eglext.h>
+#include <fcntl.h>
 #include <GLES3/gl3.h>
+#include <unistd.h>
 
 #ifndef GL_BGRA_EXT
 #define GL_BGRA_EXT 0x80E1
@@ -43,10 +45,12 @@
 #include <cstdarg>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <exception>
 #include <filesystem>
 #include <fstream>
+#include <memory>
 #include <mutex>
 #include <string>
 #include <thread>
@@ -117,6 +121,8 @@ struct CoreApi {
     void (*flush_saves)() = nullptr;
     size_t (*serialize_size)() = nullptr;
     bool (*serialize)(void*, size_t) = nullptr;
+    // Optional: size and content in one stop of the core.
+    bool (*save_state)(void* (*allocate)(void*, size_t), void*) = nullptr;
     bool (*unserialize)(const void*, size_t) = nullptr;
     void (*cheat_reset)() = nullptr;
     void (*cheat_set)(unsigned, bool, const char*) = nullptr;
@@ -246,7 +252,6 @@ struct FrontendState {
     std::atomic<int64_t> audio_source_frames{0};
     std::atomic<int64_t> video_frames{0};
 
-    std::atomic<int> frame_skip{0};
 
 #ifndef NDEBUG
     // Saturn QA audio fingerprint, mirroring the former native helper. It hashes
@@ -366,6 +371,7 @@ bool LoadCoreLocked() {
     g_core.flush_saves = reinterpret_cast<void (*)()>(resolve("emucoreh_flush_saves"));
     g_core.serialize_size = reinterpret_cast<size_t (*)()>(resolve("retro_serialize_size"));
     g_core.serialize = reinterpret_cast<bool (*)(void*, size_t)>(resolve("retro_serialize"));
+    g_core.save_state = reinterpret_cast<bool (*)(void* (*)(void*, size_t), void*)>(resolve("flycast_save_state"));
     g_core.unserialize = reinterpret_cast<bool (*)(const void*, size_t)>(resolve("retro_unserialize"));
     g_core.cheat_reset = reinterpret_cast<void (*)()>(resolve("retro_cheat_reset"));
     g_core.cheat_set = reinterpret_cast<void (*)(unsigned, bool, const char*)>(resolve("retro_cheat_set"));
@@ -380,6 +386,9 @@ bool LoadCoreLocked() {
     }
 
     g_core.handle = handle;
+    if (auto set_opener = reinterpret_cast<void (*)(int (*)(const char*))>(resolve("jgenesis_set_content_opener"))) {
+        set_opener(OpenContentDescriptor);
+    }
     g_core.set_environment(EnvironmentCallback);
     LOGI("%s loaded", library);
     return true;
@@ -968,6 +977,37 @@ RectF DisplayRectForMode(int win_width, int win_height, double core_aspect) {
     return FitDisplayRect(win_width, win_height, DisplayAspectForMode(mode, core_aspect));
 }
 
+// The cores draw into the framebuffer of the frontend, so the window itself needs neither depth nor
+// alpha. eglChooseConfig puts deeper colors first, hence the search for exactly 8 bits.
+EGLConfig ChooseOpaqueConfig(EGLDisplay display) {
+    const EGLint attributes[] = {
+        EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT_KHR,
+        EGL_SURFACE_TYPE, EGL_WINDOW_BIT,
+        EGL_RED_SIZE, 8,
+        EGL_GREEN_SIZE, 8,
+        EGL_BLUE_SIZE, 8,
+        EGL_NONE,
+    };
+    EGLConfig configs[128];
+    EGLint count = 0;
+    if (!eglChooseConfig(display, attributes, configs, 128, &count)) return nullptr;
+    const auto value = [display](EGLConfig config, EGLint name) {
+        EGLint result = -1;
+        eglGetConfigAttrib(display, config, name, &result);
+        return result;
+    };
+    for (EGLint i = 0; i < count; ++i) {
+        const EGLConfig config = configs[i];
+        if (value(config, EGL_RED_SIZE) == 8 && value(config, EGL_GREEN_SIZE) == 8 &&
+            value(config, EGL_BLUE_SIZE) == 8 && value(config, EGL_ALPHA_SIZE) == 0 &&
+            value(config, EGL_DEPTH_SIZE) == 0 && value(config, EGL_STENCIL_SIZE) == 0 &&
+            value(config, EGL_SAMPLES) <= 0) {
+            return config;
+        }
+    }
+    return nullptr;
+}
+
 bool CreateEglContext(ANativeWindow* window) {
     if (g_gl.display == EGL_NO_DISPLAY) {
         g_gl.display = eglGetDisplay(EGL_DEFAULT_DISPLAY);
@@ -978,6 +1018,9 @@ bool CreateEglContext(ANativeWindow* window) {
         }
     }
 
+    if (g_gl.config == nullptr) {
+        g_gl.config = ChooseOpaqueConfig(g_gl.display);
+    }
     if (g_gl.config == nullptr) {
         const EGLint config_attributes[] = {
             EGL_RENDERABLE_TYPE, EGL_OPENGL_ES2_BIT,
@@ -1067,7 +1110,13 @@ bool CreatePresentFramebuffer() {
     GLsizei height = info.geometry.max_height > 0 ? static_cast<GLsizei>(info.geometry.max_height) : 512;
     if (width < 64) width = 64;
     if (height < 64) height = 64;
-    if (g_gl.fbo != 0 && g_gl.fbo_width == width && g_gl.fbo_height == height) return true;
+    // Only Supermodel draws 3D into this framebuffer. Flycast copies a finished picture to it and
+    // the software cores upload one.
+    const bool needs_depth = g_core_id.load() == 2;
+    if (g_gl.fbo != 0 && g_gl.fbo_width == width && g_gl.fbo_height == height &&
+        needs_depth == (g_gl.fbo_depth != 0)) {
+        return true;
+    }
 
     DestroyFramebuffer();
     glGenTextures(1, &g_gl.fbo_texture);
@@ -1086,14 +1135,21 @@ bool CreatePresentFramebuffer() {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
-    glGenRenderbuffers(1, &g_gl.fbo_depth);
-    glBindRenderbuffer(GL_RENDERBUFFER, g_gl.fbo_depth);
-    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, width, height);
+    // The high byte of a libretro XRGB8888 pixel is unused and Saturn leaves zero there.
+    if (software_bgra) glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_A, GL_ONE);
+
+    if (needs_depth) {
+        glGenRenderbuffers(1, &g_gl.fbo_depth);
+        glBindRenderbuffer(GL_RENDERBUFFER, g_gl.fbo_depth);
+        glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, width, height);
+    }
 
     glGenFramebuffers(1, &g_gl.fbo);
     glBindFramebuffer(GL_FRAMEBUFFER, g_gl.fbo);
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, g_gl.fbo_texture, 0);
-    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, g_gl.fbo_depth);
+    if (needs_depth) {
+        glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, g_gl.fbo_depth);
+    }
     const GLenum status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
     if (status != GL_FRAMEBUFFER_COMPLETE) {
@@ -1362,8 +1418,11 @@ void PresentSoftwareFrame(const void* data, unsigned width, unsigned height, siz
         // writes zero there. Direct BGRA upload otherwise makes its entire
         // surface transparent on Android, unlike the RGBA conversion fallback.
         // Fix alpha on the GPU so the software rasterizer needs no extra
-        // per-pixel CPU conversion, and shader inputs/thumbnails are opaque too.
-        if (g_core_id.load() != 1) {
+        // per-pixel CPU conversion. A window without alpha does not need it, and shaders read
+        // alpha through the texture swizzle.
+        EGLint window_alpha = 8;
+        eglGetConfigAttrib(g_gl.display, g_gl.config, EGL_ALPHA_SIZE, &window_alpha);
+        if (window_alpha > 0 && g_core_id.load() != 1) {
             glBindFramebuffer(GL_DRAW_FRAMEBUFFER, g_gl.fbo);
             glDisable(GL_SCISSOR_TEST);
             glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_TRUE);
@@ -1443,16 +1502,6 @@ void RetroVideoRefresh(const void* data, unsigned width, unsigned height, size_t
     (void)pitch;
     // Null callbacks repeat an old image; they are not new game frames.
     if (data != nullptr) g_frontend.video_frames.fetch_add(1);
-    static thread_local int skip_counter = 0;
-    const int skip = g_frontend.frame_skip.load();
-    if (skip > 0) {
-        if (skip_counter > 0) {
-            skip_counter--;
-            return;
-        }
-        skip_counter = skip;
-    }
-
     if (data == RETRO_HW_FRAME_BUFFER_VALID) {
         g_frontend.frame_width = width;
         g_frontend.frame_height = height;
@@ -1973,6 +2022,11 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_nativeSetShaderPreset(JNIEnv* env, 
     emucoreh::shader_chain::SetPreset(ToString(env, path), enabled == JNI_TRUE);
 }
 
+JNIEXPORT jboolean JNICALL
+Java_com_sbro_emucoreh_core_NativeCoreBridge_nativeShaderPresetFailed(JNIEnv*, jobject) {
+    return emucoreh::shader_chain::HasFailed() ? JNI_TRUE : JNI_FALSE;
+}
+
 JNIEXPORT jint JNICALL
 Java_com_sbro_emucoreh_core_NativeCoreBridge_loadBiosOnly(JNIEnv*, jobject, jlong handle) {
     if (handle == 0) return -1;
@@ -2162,22 +2216,86 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_flushSaves(JNIEnv*, jobject, jlong 
     if (handle != 0 && g_core.flush_saves != nullptr) g_core.flush_saves();
 }
 
+// A state taken from the core, kept outside of it until a thread that may wait writes it down.
+struct CapturedState {
+    // calloc: a core may fill less than it asked for, and the rest of the file must be zeros.
+    std::unique_ptr<uint8_t, decltype(&std::free)> data{nullptr, &std::free};
+    size_t size = 0;
+};
+
+static void* AllocateState(void* context, size_t size) {
+    auto* state = static_cast<CapturedState*>(context);
+    state->size = size;
+    state->data.reset(size != 0 ? static_cast<uint8_t*>(std::calloc(size, 1)) : nullptr);
+    return state->data.get();
+}
+
+static int CaptureState(CapturedState& state) {
+    if (g_core.save_state != nullptr) {
+        if (g_core.save_state(AllocateState, &state)) return 0;
+        return state.data ? -3 : -2;
+    }
+    if (g_core.serialize == nullptr) return -1;
+    if (AllocateState(&state, g_core.serialize_size != nullptr ? g_core.serialize_size() : 0) == nullptr) return -2;
+    return g_core.serialize(state.data.get(), state.size) ? 0 : -3;
+}
+
+static bool WriteFully(int fd, const uint8_t* data, size_t size) {
+    while (size > 0) {
+        const ssize_t written = TEMP_FAILURE_RETRY(write(fd, data, size));
+        if (written <= 0) return false;
+        data += written;
+        size -= static_cast<size_t>(written);
+    }
+    return true;
+}
+
+static int WriteStateFile(const CapturedState& state, const uint8_t* header, size_t header_size,
+                          const std::string& path, bool durable) {
+    const int fd = TEMP_FAILURE_RETRY(open(path.c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0660));
+    if (fd < 0) return -4;
+    // A file renamed before its data is on the disk may be empty after a power loss.
+    const bool written = WriteFully(fd, header, header_size) &&
+                         WriteFully(fd, state.data.get(), state.size) && (!durable || fsync(fd) == 0);
+    return close(fd) == 0 && written ? 0 : -5;
+}
+
+static jint RestoreState(const uint8_t* data, size_t size) {
+    emucoreh::CoreThreadNameScope core_threads;
+    return g_core.unserialize(data, size) ? 0 : -3;
+}
+
 JNIEXPORT jint JNICALL
 Java_com_sbro_emucoreh_core_NativeCoreBridge_saveState(JNIEnv* env, jobject, jlong handle, jstring path) {
-    if (handle == 0 || path == nullptr || g_core.serialize == nullptr) return -1;
+    if (handle == 0 || path == nullptr) return -1;
     const std::string path_string = ToString(env, path);
     if (path_string.empty()) return -2;
+    CapturedState state;
+    const int captured = CaptureState(state);
+    return captured == 0 ? WriteStateFile(state, nullptr, 0, path_string, false) : captured;
+}
 
-    const size_t size = g_core.serialize_size != nullptr ? g_core.serialize_size() : 0;
-    if (size == 0) return -2;
-    std::vector<uint8_t> buffer(size);
-    if (!g_core.serialize(buffer.data(), buffer.size())) return -3;
+JNIEXPORT jlong JNICALL
+Java_com_sbro_emucoreh_core_NativeCoreBridge_captureState(JNIEnv*, jobject, jlong handle) {
+    if (handle == 0) return 0;
+    auto state = std::make_unique<CapturedState>();
+    return CaptureState(*state) == 0 ? reinterpret_cast<jlong>(state.release()) : 0;
+}
 
-    std::ofstream out(path_string, std::ios::binary | std::ios::trunc);
-    if (!out.is_open()) return -4;
-    out.write(reinterpret_cast<const char*>(buffer.data()), static_cast<std::streamsize>(buffer.size()));
-    if (!out.good()) return -5;
-    return 0;
+JNIEXPORT jint JNICALL
+Java_com_sbro_emucoreh_core_NativeCoreBridge_writeCapturedState(JNIEnv* env, jobject, jlong captured,
+                                                                jbyteArray header, jstring path) {
+    const auto* state = reinterpret_cast<const CapturedState*>(captured);
+    if (state == nullptr || header == nullptr || path == nullptr) return -1;
+    std::vector<uint8_t> header_bytes(static_cast<size_t>(env->GetArrayLength(header)));
+    env->GetByteArrayRegion(header, 0, static_cast<jsize>(header_bytes.size()),
+                            reinterpret_cast<jbyte*>(header_bytes.data()));
+    return WriteStateFile(*state, header_bytes.data(), header_bytes.size(), ToString(env, path), true);
+}
+
+JNIEXPORT void JNICALL
+Java_com_sbro_emucoreh_core_NativeCoreBridge_releaseCapturedState(JNIEnv*, jobject, jlong captured) {
+    delete reinterpret_cast<CapturedState*>(captured);
 }
 
 JNIEXPORT jintArray JNICALL
@@ -2209,13 +2327,21 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_loadState(JNIEnv* env, jobject, jlo
     in.seekg(0, std::ios::beg);
     std::vector<uint8_t> buffer(static_cast<size_t>(size));
     if (!in.read(reinterpret_cast<char*>(buffer.data()), size)) return -3;
-    bool restored = false;
-    {
-        emucoreh::CoreThreadNameScope core_threads;
-        restored = g_core.unserialize(buffer.data(), buffer.size());
-    }
-    if (!restored) return -3;
-    return 0;
+    return RestoreState(buffer.data(), buffer.size());
+}
+
+JNIEXPORT jint JNICALL
+Java_com_sbro_emucoreh_core_NativeCoreBridge_loadStateBytes(JNIEnv* env, jobject, jlong handle,
+                                                            jbyteArray bytes, jint offset) {
+    if (handle == 0 || bytes == nullptr || g_core.unserialize == nullptr) return -1;
+    const jsize size = env->GetArrayLength(bytes);
+    if (offset < 0 || offset >= size) return -2;
+    jbyte* data = env->GetByteArrayElements(bytes, nullptr);
+    if (data == nullptr) return -2;
+    const jint result = RestoreState(reinterpret_cast<const uint8_t*>(data) + offset,
+                                     static_cast<size_t>(size - offset));
+    env->ReleaseByteArrayElements(bytes, data, JNI_ABORT);
+    return result;
 }
 
 JNIEXPORT void JNICALL
@@ -2532,11 +2658,6 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_setAudioOutputLatencyMs(JNIEnv*, jo
 JNIEXPORT void JNICALL
 Java_com_sbro_emucoreh_core_NativeCoreBridge_setAudioLowLatency(JNIEnv*, jobject, jboolean enabled) {
     g_frontend.audio_low_latency.store(enabled == JNI_TRUE);
-}
-
-JNIEXPORT void JNICALL
-Java_com_sbro_emucoreh_core_NativeCoreBridge_setFrameSkip(JNIEnv*, jobject, jint frames) {
-    g_frontend.frame_skip.store(std::clamp(static_cast<int>(frames), 0, 4));
 }
 
 JNIEXPORT void JNICALL

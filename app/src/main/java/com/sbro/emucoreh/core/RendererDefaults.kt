@@ -6,9 +6,8 @@ object RendererDefaults {
     const val SOFTWARE = 13
     const val VULKAN = 14
 
-    // Flycast's libretro Vulkan context runs through the frontend's
-    // negotiation interface, which is not stable on every Android driver yet.
-    // OpenGL ES is the reliable default; Vulkan stays selectable per game.
+    // Vulkan is the faster path of Flycast and jgenesis. A device that cannot create
+    // its context goes on with OpenGL ES, and OpenGL ES stays selectable per game.
     const val DEFAULT = VULKAN
 
     /** Model 3 exposes only OpenGL in the app; its native Vulkan backend remains available for development. */

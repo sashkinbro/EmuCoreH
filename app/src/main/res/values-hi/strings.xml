@@ -303,10 +303,10 @@
     <string name="settings_enable_cheats">चीट्स सक्षम करें</string>
     <string name="emulation_cheats_title">चीट्स</string>
     <string name="emulation_cheats_empty">इस गेम के लिए अभी कोई चीट इंस्टॉल नहीं है।</string>
-    <string name="emulation_cheats_empty_hint">ऊपर एक चीट पैक इंस्टॉल करें या PNACH फ़ाइल आयात करें, फिर मनचाही चीट चालू करें।</string>
+    <string name="emulation_cheats_empty_hint">ऊपर एक चीट पैक इंस्टॉल करें या चीट फ़ाइल आयात करें, फिर मनचाही चीट चालू करें।</string>
     <string name="emulation_cheat_packs_title">चीट पैक</string>
     <string name="emulation_cheat_packs_hint">इस गेम के लिए एक पैक इंस्टॉल करें, फिर नीचे मनचाही चीट चालू करें।</string>
-    <string name="emulation_cheat_packs_import">PNACH फ़ाइल आयात करें</string>
+    <string name="emulation_cheat_packs_import">चीट फ़ाइल आयात करें</string>
     <string name="emulation_cheat_packs_installing">इंस्टॉल हो रहा है…</string>
     <string name="emulation_cheat_packs_installed">इंस्टॉल हो गया</string>
     <string name="emulation_cheat_packs_show">चीट पैक दिखाएँ</string>
@@ -927,8 +927,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="cheat_manager_enable_desc">गेम शुरू होने पर चालू चीट कोड लागू करता है।</string>
     <string name="cheat_manager_import_pnach">चुने गए गेम के लिए चीट फ़ाइल आयात करें</string>
     <string name="cheat_manager_detected_identity">%1$s • CRC %2$s</string>
-    <string name="cheat_manager_crc_unavailable">%1$s • CRC नहीं मिला। उपलब्ध संशोधन सीरियल और शीर्षक से मिलाए जाते हैं।</string>
-    <string name="cheat_manager_download_failed">चीट फ़ाइल डाउनलोड नहीं हुई या उसमें समर्थित PNACH ब्लॉक नहीं हैं।</string>
+    <string name="cheat_manager_crc_unavailable">%1$s • उपलब्ध संशोधन सीरियल और शीर्षक से मिलाए जाते हैं।</string>
+    <string name="cheat_manager_download_failed">चीट फ़ाइल डाउनलोड नहीं हुई या उसमें समर्थित कोड नहीं हैं।</string>
     <string name="cheat_manager_import_success">चीट फ़ाइल आयात हुई। नीचे चालू करने वाले चीट चुनें।</string>
     <string name="cheat_manager_import_failed">चुनी गई फ़ाइल में समर्थित चीट कोड नहीं हैं।</string>
     <string name="cheat_catalog_install_failed">चुना गया चीट पैक इंस्टॉल नहीं हो सका।</string>
@@ -1265,6 +1265,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_shader_pack_import_desc">.slangp और .slang फ़ाइलों वाला .zip चुनें</string>
     <string name="settings_shader_pack_installed">शेडर पैक इंस्टॉल हो गया</string>
     <string name="settings_shader_pack_failed">शेडर पैक इंस्टॉल नहीं हो सका</string>
+    <string name="emulation_shader_failed">यह शेडर यहाँ काम नहीं करता। गेम इसके बिना दिखाया जा रहा है।</string>
     <string name="emulation_shaders_tab">शेडर</string>
     <string name="emulation_shaders_title">RetroArch शेडर</string>
     <string name="emulation_shaders_pack_title">शेडर पैक</string>
@@ -2523,6 +2524,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="sega_low_pass_help">Mega Drive ऑडियो की ऊँची आवृत्तियाँ कम करता है, जिससे आवाज़ नरम और मूल कंसोल के करीब होती है।</string>
     <string name="sega_sh2_clock">32X प्रोसेसर की गति</string>
     <string name="sega_sh2_clock_help">कम गति धीमे डिवाइस पर 32X गेम को हल्का बनाती है। कई गेम उतनी ही तेज़ी से चलते हैं, लेकिन कुछ धीमे हो जाते हैं या अलग तरह से चलते हैं। 100% मूल कंसोल के बराबर है।</string>
+    <string name="sega_sh2_jit">32X रीकंपाइलर</string>
+    <string name="sega_sh2_jit_help">32X प्रोसेसर के कोड को इस डिवाइस के कोड में बदलता है, जो बहुत तेज़ है। इसे तभी बंद करें जब कोई गेम ठीक से न चले।</string>
     <string name="sega_fm_audio_help">Master System की FM ध्वनि इकाई का अनुकरण करता है। समर्थित गेम FM संगीत और प्रभाव चला सकते हैं।</string>
     <string name="sega_crop_border_help">Master System चित्र के ऊपर और नीचे के बॉर्डर छिपाता है और दिखने वाला क्षेत्र बदलता है।</string>
     <string name="sega_gg_resolution_help">Game Gear की सामान्य LCD सीमा से बाहर का चौड़ा चित्र दिखाता है। कुछ गेम में अधूरे ग्राफ़िक्स दिख सकते हैं।</string>

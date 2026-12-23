@@ -445,10 +445,10 @@
     <string name="settings_enable_cheats">فعال کردن تقلب‌ها</string>
     <string name="emulation_cheats_title">کدهای تقلب</string>
     <string name="emulation_cheats_empty">هنوز هیچ کد تقلبی برای این بازی نصب نشده است.</string>
-    <string name="emulation_cheats_empty_hint">یک بسته کد تقلب در بالا نصب کنید یا یک فایل PNACH وارد کنید و سپس کدهای تقلب دلخواه را فعال کنید.</string>
+    <string name="emulation_cheats_empty_hint">یک بسته کد تقلب در بالا نصب کنید یا یک فایل کد تقلب وارد کنید و سپس کدهای تقلب دلخواه را فعال کنید.</string>
     <string name="emulation_cheat_packs_title">بسته‌های کد تقلب</string>
     <string name="emulation_cheat_packs_hint">برای این بازی یک بسته نصب کنید و سپس کدهای تقلب دلخواه را در پایین فعال کنید.</string>
-    <string name="emulation_cheat_packs_import">ورود فایل PNACH</string>
+    <string name="emulation_cheat_packs_import">ورود فایل کد تقلب</string>
     <string name="emulation_cheat_packs_installing">در حال نصب…</string>
     <string name="emulation_cheat_packs_installed">نصب شد</string>
     <string name="emulation_cheat_packs_show">نمایش بسته‌های کد تقلب</string>
@@ -942,8 +942,8 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="cheat_manager_enable_desc">کدهای تقلب فعال را هنگام شروع بازی اعمال می‌کند.</string>
     <string name="cheat_manager_import_pnach">وارد کردن فایل تقلب برای بازی انتخاب‌شده</string>
     <string name="cheat_manager_detected_identity">%1$s • CRC %2$s</string>
-    <string name="cheat_manager_crc_unavailable">%1$s • CRC شناسایی نشد. نسخه‌ها با شماره سریال و عنوان تطبیق داده می‌شوند.</string>
-    <string name="cheat_manager_download_failed">فایل تقلب بارگیری نشد یا بلوک PNACH پشتیبانی‌شده ندارد.</string>
+    <string name="cheat_manager_crc_unavailable">%1$s • نسخه‌ها با شماره سریال و عنوان تطبیق داده می‌شوند.</string>
+    <string name="cheat_manager_download_failed">فایل تقلب بارگیری نشد یا کد پشتیبانی‌شده ندارد.</string>
     <string name="cheat_manager_import_success">فایل تقلب وارد شد. تقلب‌های دلخواه را در پایین فعال کنید.</string>
     <string name="cheat_manager_import_failed">فایل انتخاب‌شده کد تقلب پشتیبانی‌شده ندارد.</string>
     <string name="cheat_catalog_install_failed">نصب بستهٔ تقلب انتخاب‌شده ممکن نشد.</string>
@@ -1280,6 +1280,7 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="settings_shader_pack_import_desc">یک .zip دارای فایل‌های .slangp و .slang انتخاب کنید</string>
     <string name="settings_shader_pack_installed">بسته سایه‌زن نصب شد</string>
     <string name="settings_shader_pack_failed">نصب بسته سایه‌زن انجام نشد</string>
+    <string name="emulation_shader_failed">این شیدر اینجا کار نمی‌کند. بازی بدون آن نمایش داده می‌شود.</string>
     <string name="emulation_shaders_tab">سایه‌زن‌ها</string>
     <string name="emulation_shaders_title">سایه‌زن‌های RetroArch</string>
     <string name="emulation_shaders_pack_title">بسته سایه‌زن</string>
@@ -2538,6 +2539,8 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="sega_low_pass_help">فرکانس‌های بالای صدای Mega Drive را کاهش می‌دهد تا صدا نرم‌تر و به کنسول نزدیک‌تر شود.</string>
     <string name="sega_sh2_clock">سرعت پردازنده‌های 32X</string>
     <string name="sega_sh2_clock_help">سرعت کمتر، بازی‌های 32X را برای دستگاه‌های کند سبک‌تر می‌کند. بسیاری از بازی‌ها با همان سرعت اجرا می‌شوند، اما برخی کندتر می‌شوند یا رفتار متفاوتی دارند. 100% برابر با کنسول اصلی است.</string>
+    <string name="sega_sh2_jit">بازکامپایلر 32X</string>
+    <string name="sega_sh2_jit_help">کد پردازنده‌های 32X را به کد این دستگاه تبدیل می‌کند که بسیار سریع‌تر است. فقط اگر بازی درست کار نکرد خاموشش کنید.</string>
     <string name="sega_fm_audio_help">واحد صدای FM در Master System را شبیه‌سازی می‌کند. بازی‌های سازگار می‌توانند موسیقی و افکت‌های FM پخش کنند.</string>
     <string name="sega_crop_border_help">حاشیه‌های بالا و پایین تصویر Master System را پنهان می‌کند و محدودهٔ قابل مشاهده را تغییر می‌دهد.</string>
     <string name="sega_gg_resolution_help">تصویر گسترده‌تری از Game Gear خارج از محدودهٔ معمول LCD نشان می‌دهد. ممکن است بخش‌های ناتمام گرافیک دیده شوند.</string>

@@ -15,4 +15,8 @@ bool IsEnabled();
 std::string PresetPath();
 uint64_t Generation();
 
+/** The presenter could not build or run the chain of this generation and shows the plain picture. */
+void MarkFailed(uint64_t generation);
+bool HasFailed();
+
 }  // namespace emucoreh::shader_chain

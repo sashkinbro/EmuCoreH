@@ -74,7 +74,6 @@ class JgenesisRenderingPerformanceInstrumentedTest {
                 bridge.nativeSetShaderEffect(0)
                 bridge.nativeSetShaderPreset("", false)
                 bridge.setTimeControl(0)
-                bridge.setFrameSkip(0)
                 bridge.setDisplayAspectRatio(1)
                 bridge.setDisplayCrop(0, 0, 0, 0)
                 bridge.resetAudioQueue()

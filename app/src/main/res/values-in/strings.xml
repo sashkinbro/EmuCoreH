@@ -445,10 +445,10 @@
     <string name="settings_enable_cheats">Aktifkan Cheat</string>
     <string name="emulation_cheats_title">Cheat</string>
     <string name="emulation_cheats_empty">Belum ada cheat yang terinstal untuk game ini.</string>
-    <string name="emulation_cheats_empty_hint">Instal pak cheat di atas atau impor file PNACH, lalu aktifkan cheat yang diinginkan.</string>
+    <string name="emulation_cheats_empty_hint">Instal pak cheat di atas atau impor file cheat, lalu aktifkan cheat yang diinginkan.</string>
     <string name="emulation_cheat_packs_title">Pak cheat</string>
     <string name="emulation_cheat_packs_hint">Instal pak untuk game ini, lalu aktifkan cheat yang diinginkan di bawah.</string>
-    <string name="emulation_cheat_packs_import">Impor file PNACH</string>
+    <string name="emulation_cheat_packs_import">Impor file cheat</string>
     <string name="emulation_cheat_packs_installing">Menginstal…</string>
     <string name="emulation_cheat_packs_installed">Terinstal</string>
     <string name="emulation_cheat_packs_show">Tampilkan pak cheat</string>
@@ -941,8 +941,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="cheat_manager_enable_desc">Menerapkan kode cheat yang diaktifkan saat game dimulai.</string>
     <string name="cheat_manager_import_pnach">Impor file cheat untuk game yang dipilih</string>
     <string name="cheat_manager_detected_identity">%1$s • CRC %2$s</string>
-    <string name="cheat_manager_crc_unavailable">%1$s • CRC tidak dapat dideteksi. Revisi dicocokkan berdasarkan nomor seri dan judul.</string>
-    <string name="cheat_manager_download_failed">File cheat tidak dapat diunduh atau tidak berisi blok PNACH yang didukung.</string>
+    <string name="cheat_manager_crc_unavailable">%1$s • Revisi dicocokkan berdasarkan nomor seri dan judul.</string>
+    <string name="cheat_manager_download_failed">File cheat tidak dapat diunduh atau tidak berisi kode yang didukung.</string>
     <string name="cheat_manager_import_success">File cheat berhasil diimpor. Pilih cheat yang ingin diaktifkan di bawah.</string>
     <string name="cheat_manager_import_failed">File yang dipilih tidak berisi kode cheat yang didukung.</string>
     <string name="cheat_catalog_install_failed">Paket cheat yang dipilih tidak dapat dipasang.</string>
@@ -1279,6 +1279,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_shader_pack_import_desc">Pilih .zip berisi file .slangp dan .slang</string>
     <string name="settings_shader_pack_installed">Paket shader terpasang</string>
     <string name="settings_shader_pack_failed">Paket shader tidak dapat dipasang</string>
+    <string name="emulation_shader_failed">Shader ini tidak berfungsi di sini. Gim ditampilkan tanpanya.</string>
     <string name="emulation_shaders_tab">Shader</string>
     <string name="emulation_shaders_title">Shader RetroArch</string>
     <string name="emulation_shaders_pack_title">Paket shader</string>
@@ -2537,6 +2538,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="sega_low_pass_help">Meredam frekuensi tinggi pada audio Mega Drive agar terdengar lebih lembut dan menyerupai konsol.</string>
     <string name="sega_sh2_clock">Kecepatan prosesor 32X</string>
     <string name="sega_sh2_clock_help">Kecepatan yang lebih rendah meringankan game 32X di perangkat lambat. Banyak game tetap sama cepatnya, tetapi sebagian melambat atau berperilaku berbeda. 100% sama dengan konsol aslinya.</string>
+    <string name="sega_sh2_jit">Rekompiler 32X</string>
+    <string name="sega_sh2_jit_help">Mengubah kode prosesor 32X menjadi kode untuk perangkat ini sehingga jauh lebih cepat. Matikan hanya jika suatu gim bermasalah.</string>
     <string name="sega_fm_audio_help">Mengemulasikan unit suara FM Master System. Game yang mendukung dapat memutar musik dan efek FM.</string>
     <string name="sega_crop_border_help">Menyembunyikan batas atas dan bawah gambar Master System sehingga area yang terlihat berubah.</string>
     <string name="sega_gg_resolution_help">Menampilkan gambar Game Gear yang lebih lebar di luar area LCD normal. Bagian grafis yang belum selesai mungkin terlihat.</string>

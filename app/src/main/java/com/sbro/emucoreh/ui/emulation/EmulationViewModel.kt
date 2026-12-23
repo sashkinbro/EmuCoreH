@@ -410,6 +410,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
     private val _cheatPackBrowser = MutableStateFlow(CheatPackBrowserState())
     internal val cheatPackBrowser: StateFlow<CheatPackBrowserState> = _cheatPackBrowser.asStateFlow()
     private var cheatPackCatalogJob: Job? = null
+    private var shaderFailureJob: Job? = null
     private var cheatPackInstallJob: Job? = null
     // The in-game Shaders tab keeps its own state: effective selection is
     // resolved from the per-game profile plus the app-wide preference, and
@@ -1521,61 +1522,9 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
                 val overlaySnapshot = preferences.overlayLayoutSnapshot.first()
                 globalInterfaceSettings = preferences.readInterfaceSettings()
 
-                val runtimeState = _uiState.value.copy(
-                    audioVolume = config.audioVolume,
-                    audioMuted = config.audioMuted,
-                    showFps = liveRuntime.showFps,
-                    fpsOverlayMode = liveRuntime.fpsOverlayMode,
-                    confirmSaveLoadActions = liveRuntime.confirmSaveLoadActions,
-                    backButtonExitsGame = liveRuntime.backButtonExitsGame,
-                    renderer = liveRuntime.renderer,
-                    upscale = liveRuntime.upscale,
-                    aspectRatio = liveRuntime.aspectRatio,
-                    localMultiplayerMode = liveRuntime.localMultiplayerMode,
-                    displayCrop = liveRuntime.displayCrop,
-                    frameLimitEnabled = liveRuntime.frameLimitEnabled,
-                    fastForwardSpeed = liveRuntime.fastForwardSpeed,
-                    racingMode = liveRuntime.racingMode,
-                    stickyButtons = liveRuntime.stickyButtons,
-                    touchscreenRightStick = liveRuntime.touchscreenRightStick,
-                    touchscreenRightStickSensitivity = liveRuntime.touchscreenRightStickSensitivity,
-                    touchscreenLeftStick = liveRuntime.touchscreenLeftStick,
-                    touchscreenLeftStickSensitivity = liveRuntime.touchscreenLeftStickSensitivity,
-                    touchHaptics = liveRuntime.touchHaptics,
-                    touchHapticsPreset = liveRuntime.touchHapticsPreset,
-                    touchHapticsStrength = liveRuntime.touchHapticsStrength,
-                    touchControlVisualStyle = liveRuntime.touchControlVisualStyle,
-                    touchControlPressEffect = liveRuntime.touchControlPressEffect,
-                    gyroMode = liveRuntime.gyroMode,
-                    gyroStickTarget = liveRuntime.gyroStickTarget,
-                    lightGunAimSource = liveRuntime.lightGunAimSource,
-                    lightGunCursorEnabled = liveRuntime.lightGunCursorEnabled,
-                    arcadeDevice1 = liveRuntime.arcadeDevice1,
-                    arcadeDevice2 = liveRuntime.arcadeDevice2,
-                    gyroSensitivity = liveRuntime.gyroSensitivity,
-                    gyroSmoothing = liveRuntime.gyroSmoothing,
-                    gyroInvertX = liveRuntime.gyroInvertX,
-                    gyroInvertY = liveRuntime.gyroInvertY,
-                    gamepadRightStickUpToR2 = liveRuntime.gamepadRightStickUpToR2,
-                    gamepadRightStickDownToL2 = liveRuntime.gamepadRightStickDownToL2,
-                    gamepadButtonHaptics = liveRuntime.gamepadButtonHaptics,
-                    gamepadStickDeadzone = liveRuntime.gamepadStickDeadzone,
-                    gamepadLeftStickSensitivity = liveRuntime.gamepadLeftStickSensitivity,
-                    gamepadRightStickSensitivity = liveRuntime.gamepadRightStickSensitivity,
-                    gamepadLeftStickNegativeDeadzone = liveRuntime.gamepadLeftStickNegativeDeadzone,
-                    gamepadRightStickNegativeDeadzone = liveRuntime.gamepadRightStickNegativeDeadzone,
-                    gamepadLeftStickAntiDeadzone = liveRuntime.gamepadLeftStickAntiDeadzone,
-                    gamepadRightStickAntiDeadzone = liveRuntime.gamepadRightStickAntiDeadzone,
-                    gamepadLeftStickCurve = liveRuntime.gamepadLeftStickCurve,
-                    gamepadRightStickCurve = liveRuntime.gamepadRightStickCurve,
-                    gamepadBindingsByPad = liveRuntime.gamepadBindingsByPad,
-                    pressureModifierAmount = liveRuntime.pressureModifierAmount,
-                    autoSaveOnExit = liveRuntime.autoSaveOnExit,
-                    autoLoadOnStart = liveRuntime.autoLoadOnStart,
-                    targetFps = liveRuntime.targetFps,
-                    ntscFramerate = liveRuntime.ntscFramerate,
-                    palFramerate = liveRuntime.palFramerate,
-                )
+                val runtimeState = _uiState.value
+                    .copy(audioVolume = config.audioVolume, audioMuted = config.audioMuted)
+                    .withLiveRuntimeSnapshot(liveRuntime)
                 val overlayState = runtimeState.withOverlayLayoutSnapshot(overlaySnapshot)
                 _uiState.value = resolvedTouchState(overlayState)
                 syncNativePerformanceOverlayState(_uiState.value)
@@ -3082,6 +3031,13 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
                 message = if (succeeded) ShaderPackMessage.Installed else ShaderPackMessage.Failed
             )
         }
+        if (succeeded && selection.effectiveEnabled) {
+            // The files of the chosen preset are new, or are there again: read them once more.
+            shaderSelectionMutex.withLock {
+                EmulatorBridge.setSetting("EmuCoreH/Runtime", "ShaderChainEnabled", "bool", "false")
+                pushShaderChainToNative(loadShaderSelection())
+            }
+        }
     }
 
     /**
@@ -3176,6 +3132,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
                     val selection = loadShaderSelection()
                     _shaderBrowser.update { it.copy(selection = selection, message = null) }
                     pushShaderChainToNative(selection)
+                    if (selection.effectiveEnabled) reportFailedShader()
                 }.onFailure { error ->
                     Log.w(TAG, "Could not apply the in-game shader selection", error)
                 }
@@ -3183,18 +3140,35 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    /** Building a large preset takes seconds; a newer choice starts a new wait. */
+    private fun reportFailedShader() {
+        shaderFailureJob?.cancel()
+        shaderFailureJob = viewModelScope.launch {
+            repeat(40) {
+                delay(250.milliseconds)
+                if (com.sbro.emucoreh.core.CoreRuntime.shaderPresetFailed()) {
+                    _uiState.update { it.copy(toastMessage = "shader_failed") }
+                    delay(4000.milliseconds)
+                    _uiState.update { if (it.toastMessage == "shader_failed") it.copy(toastMessage = null) else it }
+                    return@launch
+                }
+            }
+        }
+    }
+
+    /** The preset goes first, so that switching shaders on never builds the previous preset. */
     private suspend fun pushShaderChainToNative(selection: ShaderChainSelection) {
-        EmulatorBridge.setSetting(
-            "EmuCoreH/Runtime",
-            "ShaderChainEnabled",
-            "bool",
-            selection.effectiveEnabled.toString()
-        )
         EmulatorBridge.setSetting(
             "EmuCoreH/Runtime",
             "ShaderChainPreset",
             "string",
             selection.effectivePreset
+        )
+        EmulatorBridge.setSetting(
+            "EmuCoreH/Runtime",
+            "ShaderChainEnabled",
+            "bool",
+            selection.effectiveEnabled.toString()
         )
     }
 
@@ -3607,26 +3581,34 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
         ) }
         viewModelScope.launch {
             val settings = preferences.settingsSnapshot.first()
+            val overlaySnapshot = preferences.overlayLayoutSnapshot.first()
+            // There is no profile now, so both hold the app-wide values.
+            val liveRuntime = loadLiveRuntimeSnapshot()
+            val config = loadLaunchConfig()
             globalInterfaceSettings = preferences.readInterfaceSettings()
             _uiState.value = _uiState.value
-                .withOverlayLayoutSnapshot(preferences.overlayLayoutSnapshot.first())
+                // The game goes on with the renderer it runs on; the app-wide one is for its next start.
+                .withLiveRuntimeSnapshot(liveRuntime.copy(renderer = _uiState.value.renderer))
+                .withOverlayLayoutSnapshot(overlaySnapshot)
                 .withInterfaceSettings(globalInterfaceSettings)
                 .copy(
-                    touchControlVisualStyle = settings.touchControlVisualStyle,
-                    touchControlPressEffect = settings.touchControlPressEffect,
+                    audioVolume = config.audioVolume,
+                    audioMuted = config.audioMuted,
                     customTouchControls = currentGlobalSegaTouchProfile?.customControls ?: settings.customTouchControls,
                     gameSettingsProfileActive = false,
-                    perGameCoreOptions = emptyMap(),
-                    gamepadStickDeadzone = settings.gamepadStickDeadzone,
-                    gamepadLeftStickSensitivity = settings.gamepadLeftStickSensitivity,
-                    gamepadRightStickSensitivity = settings.gamepadRightStickSensitivity,
-                    gamepadLeftStickNegativeDeadzone = settings.gamepadLeftStickNegativeDeadzone,
-                    gamepadRightStickNegativeDeadzone = settings.gamepadRightStickNegativeDeadzone,
-                    gamepadLeftStickAntiDeadzone = settings.gamepadLeftStickAntiDeadzone,
-                    gamepadRightStickAntiDeadzone = settings.gamepadRightStickAntiDeadzone,
-                    gamepadLeftStickCurve = settings.gamepadLeftStickCurve,
-                    gamepadRightStickCurve = settings.gamepadRightStickCurve
+                    perGameCoreOptions = emptyMap()
                 ).let(::resolvedTouchState)
+            syncNativePerformanceOverlayState(_uiState.value)
+            syncGamepadRuntimeSettings(_uiState.value)
+            EmulatorBridge.setUpscaleMultiplier(
+                normalizeUpscaleForPlatform(config.upscaleMultiplier, com.sbro.emucoreh.core.CoreRuntime.platform)
+            )
+            EmulatorBridge.setAspectRatio(config.aspectRatio)
+            EmulatorBridge.setLocalMultiplayerMode(config.localMultiplayerMode)
+            EmulatorBridge.setDisplayCrop(config.displayCrop)
+            EmulatorBridge.setTargetFps(config.targetFps, config.ntscFramerate, config.palFramerate)
+            EmulatorBridge.setSetting("EmuCoreH/Audio", "Volume", "int", config.audioVolume.toString())
+            EmulatorBridge.setSetting("EmuCoreH/Audio", "Mute", "bool", config.audioMuted.toString())
             // The deleted profile may have overridden the shader chain: fall
             // back to the app-wide selection and apply it to the live core.
             refreshShaderBrowserSelection()
@@ -3665,6 +3647,60 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
             pressureModifierAmount = settings.pressureModifierAmount,
         ).applyProfile(profile)
     }
+
+    private fun EmulationUiState.withLiveRuntimeSnapshot(snapshot: LiveRuntimeSnapshot): EmulationUiState = copy(
+        showFps = snapshot.showFps,
+        fpsOverlayMode = snapshot.fpsOverlayMode,
+        confirmSaveLoadActions = snapshot.confirmSaveLoadActions,
+        backButtonExitsGame = snapshot.backButtonExitsGame,
+        renderer = snapshot.renderer,
+        upscale = snapshot.upscale,
+        aspectRatio = snapshot.aspectRatio,
+        localMultiplayerMode = snapshot.localMultiplayerMode,
+        displayCrop = snapshot.displayCrop,
+        frameLimitEnabled = snapshot.frameLimitEnabled,
+        fastForwardSpeed = snapshot.fastForwardSpeed,
+        racingMode = snapshot.racingMode,
+        stickyButtons = snapshot.stickyButtons,
+        touchscreenRightStick = snapshot.touchscreenRightStick,
+        touchscreenRightStickSensitivity = snapshot.touchscreenRightStickSensitivity,
+        touchscreenLeftStick = snapshot.touchscreenLeftStick,
+        touchscreenLeftStickSensitivity = snapshot.touchscreenLeftStickSensitivity,
+        touchHaptics = snapshot.touchHaptics,
+        touchHapticsPreset = snapshot.touchHapticsPreset,
+        touchHapticsStrength = snapshot.touchHapticsStrength,
+        touchControlVisualStyle = snapshot.touchControlVisualStyle,
+        touchControlPressEffect = snapshot.touchControlPressEffect,
+        gyroMode = snapshot.gyroMode,
+        gyroStickTarget = snapshot.gyroStickTarget,
+        lightGunAimSource = snapshot.lightGunAimSource,
+        lightGunCursorEnabled = snapshot.lightGunCursorEnabled,
+        arcadeDevice1 = snapshot.arcadeDevice1,
+        arcadeDevice2 = snapshot.arcadeDevice2,
+        gyroSensitivity = snapshot.gyroSensitivity,
+        gyroSmoothing = snapshot.gyroSmoothing,
+        gyroInvertX = snapshot.gyroInvertX,
+        gyroInvertY = snapshot.gyroInvertY,
+        gamepadRightStickUpToR2 = snapshot.gamepadRightStickUpToR2,
+        gamepadRightStickDownToL2 = snapshot.gamepadRightStickDownToL2,
+        gamepadButtonHaptics = snapshot.gamepadButtonHaptics,
+        gamepadStickDeadzone = snapshot.gamepadStickDeadzone,
+        gamepadLeftStickSensitivity = snapshot.gamepadLeftStickSensitivity,
+        gamepadRightStickSensitivity = snapshot.gamepadRightStickSensitivity,
+        gamepadLeftStickNegativeDeadzone = snapshot.gamepadLeftStickNegativeDeadzone,
+        gamepadRightStickNegativeDeadzone = snapshot.gamepadRightStickNegativeDeadzone,
+        gamepadLeftStickAntiDeadzone = snapshot.gamepadLeftStickAntiDeadzone,
+        gamepadRightStickAntiDeadzone = snapshot.gamepadRightStickAntiDeadzone,
+        gamepadLeftStickCurve = snapshot.gamepadLeftStickCurve,
+        gamepadRightStickCurve = snapshot.gamepadRightStickCurve,
+        gamepadBindingsByPad = snapshot.gamepadBindingsByPad,
+        pressureModifierAmount = snapshot.pressureModifierAmount,
+        autoSaveOnExit = snapshot.autoSaveOnExit,
+        autoLoadOnStart = snapshot.autoLoadOnStart,
+        targetFps = snapshot.targetFps,
+        ntscFramerate = snapshot.ntscFramerate,
+        palFramerate = snapshot.palFramerate,
+    )
 
     private suspend fun loadLiveRuntimeSnapshot(): LiveRuntimeSnapshot {
         val profile = activePerGameKey()?.let(perGameSettingsRepository::get)

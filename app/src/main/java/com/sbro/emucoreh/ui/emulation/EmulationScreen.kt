@@ -64,6 +64,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -129,6 +130,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
@@ -1195,6 +1197,12 @@ fun EmulationScreen(
         }
     }
 
+    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) DisposableEffect(activity) {
+        // A TV leaves out the picture processing that adds tens of milliseconds to every press.
+        activity?.window?.setPreferMinimalPostProcessing(true)
+        onDispose { activity?.window?.setPreferMinimalPostProcessing(false) }
+    }
+
     DisposableEffect(uiState.keepScreenOn) {
         val previousValue = view.keepScreenOn
         view.keepScreenOn = uiState.keepScreenOn
@@ -1481,6 +1489,7 @@ fun EmulationScreen(
                 "bios_missing" -> stringResource(R.string.emulation_bios_missing)
                 "launch_failed" -> stringResource(R.string.emulation_launch_failed)
                 "launch_path_error" -> stringResource(R.string.emulation_launch_path_error)
+                "shader_failed" -> stringResource(R.string.emulation_shader_failed)
                 "disc_swap_success" -> stringResource(R.string.emulation_swap_disc_success)
                 "disc_swap_failed" -> stringResource(R.string.emulation_swap_disc_failed)
                 "disc_swap_invalid" -> stringResource(R.string.emulation_swap_disc_invalid)
@@ -3985,7 +3994,13 @@ private fun EmulationSidebarMenu(
                                             textStyle = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                                             modifier = Modifier
                                                 .width(108.dp)
-                                                .height(48.dp),
+                                                .height(48.dp)
+                                                .onFocusChanged { focus ->
+                                                    // An empty or zero field shows the interval in use again.
+                                                    if (!focus.isFocused) {
+                                                        autoSaveIntervalText = uiState.autoSaveIntervalMinutes.toString()
+                                                    }
+                                                },
                                             suffix = {
                                                 Text(stringResource(R.string.emulation_auto_save_interval_suffix))
                                             }
@@ -4674,9 +4689,6 @@ private fun EmulationSidebarMenu(
                         }
 
                         if (section == GameMenuSectionId.EMULATION_AUDIO) {
-                        if (platform.isSega) CoreOptionRows(
-                            options = SegaCoreOptions.options(platform, liveOnly = true).filter { it.category == "audio" },
-                            version = coreOptionsVersion, perGameOverrides = uiState.perGameCoreOptions, onValueChange = onCoreOptionChange)
                         SidebarSectionTitle(
                             text = stringResource(R.string.settings_audio_tab).uppercase(),
                             color = sectionTitleColor,
@@ -4702,6 +4714,10 @@ private fun EmulationSidebarMenu(
                             helpText = stringResource(R.string.settings_help_audio_volume),
                             onResetToDefault = { onSetAudioVolume(globalDefaults.audioVolume) }
                         )
+
+                        if (platform.isSega) CoreOptionRows(
+                            options = SegaCoreOptions.options(platform, liveOnly = true).filter { it.category == "audio" },
+                            version = coreOptionsVersion, perGameOverrides = uiState.perGameCoreOptions, onValueChange = onCoreOptionChange)
                         }
 
                                     }
@@ -5207,6 +5223,21 @@ private fun GameMenuHorizontalNavigation(
     onSelectTab: (EmulationMenuTab) -> Unit,
     onClose: () -> Unit
 ) {
+    val tabsState = rememberLazyListState()
+    val openedTab = remember { selectedMenuTab }
+    LaunchedEffect(selectedMenuTab, menuTabs) {
+        val index = menuTabs.indexOf(selectedMenuTab)
+        if (index < 0) return@LaunchedEffect
+        val layout = tabsState.layoutInfo
+        val inSight = layout.visibleItemsInfo.any {
+            it.index == index && it.offset >= 0 && it.offset + it.size <= layout.viewportEndOffset
+        }
+        if (!inSight) {
+            // A tab chosen with the shoulder buttons can be past the edge, where it cannot take the focus.
+            tabsState.animateScrollToItem((index - 1).coerceAtLeast(0))
+            if (selectedMenuTab != openedTab) railFocusRequesters[selectedMenuTab]?.requestFocus()
+        }
+    }
     if (pinClose) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -5216,6 +5247,7 @@ private fun GameMenuHorizontalNavigation(
                 modifier = Modifier
                     .weight(1f)
                     .tvFocusGroup(),
+                state = tabsState,
                 contentPadding = PaddingValues(start = 12.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -5249,6 +5281,7 @@ private fun GameMenuHorizontalNavigation(
         modifier = Modifier
             .fillMaxWidth()
             .tvFocusGroup(),
+        state = tabsState,
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -5673,6 +5706,12 @@ private fun LiveSelectionRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .fullBleedScrollViewport(contentInset),
+            // The chosen value is in sight at once, also when it is far down the row.
+            state = rememberLazyListState(
+                initialFirstVisibleItemIndex = remember {
+                    (options.indexOfFirst { it.value == currentValue } - 1).coerceAtLeast(0)
+                }
+            ),
             contentPadding = PaddingValues(horizontal = contentInset),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -6464,7 +6503,8 @@ private fun LiveSliderRow(
                 onValueChange = { sliderValue = it },
                 onValueChangeFinished = {
                     if (enabled) {
-                        onValueChange(sliderValue)
+                        // A tick can be 99.99999: the number that was shown is the one to store.
+                        onValueChange(if (valueLabelForFloat == null) displayValueOf(sliderValue) else sliderValue)
                     }
                 },
                 valueRange = range,
@@ -6478,6 +6518,8 @@ private fun LiveSliderRow(
         }
     }
 }
+
+private fun displayValueOf(sliderValue: Float): Float = sliderValue.roundToInt().toFloat()
 
 /** Text and icons of a row that cannot be used now, such as gamepad options without a gamepad. */
 private const val UNAVAILABLE_CONTENT_ALPHA = 0.48f

@@ -200,10 +200,10 @@
     <string name="settings_enable_cheats">Включить читы</string>
     <string name="emulation_cheats_title">Читы</string>
     <string name="emulation_cheats_empty">Для этой игры читы ещё не установлены.</string>
-    <string name="emulation_cheats_empty_hint">Установите пакет читов выше или импортируйте файл PNACH, затем включите нужные читы.</string>
+    <string name="emulation_cheats_empty_hint">Установите пакет читов выше или импортируйте файл читов, затем включите нужные читы.</string>
     <string name="emulation_cheat_packs_title">Паки читов</string>
     <string name="emulation_cheat_packs_hint">Установите пак для этой игры, затем включите нужные читы ниже.</string>
-    <string name="emulation_cheat_packs_import">Импортировать файл PNACH</string>
+    <string name="emulation_cheat_packs_import">Импортировать файл читов</string>
     <string name="emulation_cheat_packs_installing">Установка…</string>
     <string name="emulation_cheat_packs_installed">Установлено</string>
     <string name="emulation_cheat_packs_show">Показать паки читов</string>
@@ -931,8 +931,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="cheat_manager_enable_desc">Разрешает применять включённые коды читов при запуске игры.</string>
     <string name="cheat_manager_import_pnach">Импортировать файл читов для выбранной игры</string>
     <string name="cheat_manager_detected_identity">%1$s • CRC %2$s</string>
-    <string name="cheat_manager_crc_unavailable">%1$s • Не удалось определить CRC. Доступные ревизии сопоставляются по серийному номеру и названию.</string>
-    <string name="cheat_manager_download_failed">Не удалось скачать файл читов или он не содержит поддерживаемых блоков PNACH.</string>
+    <string name="cheat_manager_crc_unavailable">%1$s • Доступные ревизии сопоставляются по серийному номеру и названию.</string>
+    <string name="cheat_manager_download_failed">Не удалось скачать файл читов или он не содержит поддерживаемых кодов.</string>
     <string name="cheat_manager_import_success">Файл читов импортирован. Ниже выберите читы, которые нужно включить.</string>
     <string name="cheat_manager_import_failed">Выбранный файл не содержит поддерживаемых читов.</string>
     <string name="cheat_catalog_install_failed">Не удалось установить выбранный набор читов.</string>
@@ -1269,6 +1269,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_shader_pack_import_desc">Выберите .zip с файлами .slangp и .slang</string>
     <string name="settings_shader_pack_installed">Пакет шейдеров установлен</string>
     <string name="settings_shader_pack_failed">Не удалось установить пакет шейдеров</string>
+    <string name="emulation_shader_failed">Этот шейдер здесь не работает. Игра показана без него.</string>
     <string name="emulation_shaders_tab">Шейдеры</string>
     <string name="emulation_shaders_title">Шейдеры RetroArch</string>
     <string name="emulation_shaders_pack_title">Пакет шейдеров</string>
@@ -2527,6 +2528,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="sega_low_pass_help">Приглушает высокие частоты звука Mega Drive, делая звучание мягче и ближе к консоли.</string>
     <string name="sega_sh2_clock">Скорость процессоров 32X</string>
     <string name="sega_sh2_clock_help">Меньшая скорость облегчает игры 32X для слабого устройства. Многие игры идут так же быстро, но некоторые замедляются или ведут себя иначе. 100% соответствует настоящей консоли.</string>
+    <string name="sega_sh2_jit">Рекомпилятор 32X</string>
+    <string name="sega_sh2_jit_help">Переводит код процессоров 32X в код этого устройства, что намного быстрее. Выключайте, только если игра работает неправильно.</string>
     <string name="sega_fm_audio_help">Эмулирует FM-звуковой модуль Master System. Совместимые игры могут воспроизводить FM-музыку и эффекты.</string>
     <string name="sega_crop_border_help">Убирает верхние и нижние поля изображения Master System, изменяя видимую область кадра.</string>
     <string name="sega_gg_resolution_help">Показывает более широкое изображение Game Gear за пределами обычного экрана. В некоторых играх могут быть видны незавершённые области.</string>

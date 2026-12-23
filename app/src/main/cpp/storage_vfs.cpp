@@ -36,18 +36,22 @@ struct JavaScope {
     bool Failed() { if (!env) return true; if (!env->ExceptionCheck()) return false; env->ExceptionClear(); return true; }
 };
 
+int OpenSaf(const char *path) {
+    JavaScope j;
+    if (!j.env || !storageClass) return -1;
+    jstring name = j.env->NewStringUTF(path);
+    const int fd = j.env->CallStaticIntMethod(storageClass, openMethod, name);
+    j.env->DeleteLocalRef(name);
+    return j.Failed() ? -1 : fd;
+}
+
 retro_vfs_file_handle *Open(const char *path, unsigned mode, unsigned) {
     if (!path) return nullptr;
     int fd = -1;
     if (IsSaf(path)) {
         // Selected game resources are read in place. Saves use the ordinary writable data root.
         if (mode != RETRO_VFS_FILE_ACCESS_READ) return nullptr;
-        JavaScope j;
-        if (!j.env || !storageClass) return nullptr;
-        jstring name = j.env->NewStringUTF(path);
-        fd = j.env->CallStaticIntMethod(storageClass, openMethod, name);
-        j.env->DeleteLocalRef(name);
-        if (j.Failed()) return nullptr;
+        fd = OpenSaf(path);
     } else {
         int flags = (mode & RETRO_VFS_FILE_ACCESS_WRITE) ?
             ((mode & RETRO_VFS_FILE_ACCESS_READ) ? O_RDWR : O_WRONLY) : O_RDONLY;
@@ -181,6 +185,7 @@ bool InitializeStorageVfs(JavaVM *vm, JNIEnv *env) {
     listMethod = env->GetStaticMethodID(storageClass, "list", "(Ljava/lang/String;)[Ljava/lang/String;");
     return openMethod && statMethod && listMethod && !env->ExceptionCheck();
 }
+int OpenContentDescriptor(const char *path) { return IsSaf(path) ? OpenSaf(path) : -1; }
 bool GetStorageVfs(retro_vfs_interface_info *info) {
     if (!info || info->required_interface_version > 3) return false;
     info->required_interface_version = 3;

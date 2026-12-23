@@ -63,7 +63,6 @@ class DreamcastRegressionInstrumentedTest {
             bridge.nativeSetOption("reicast_linked_vmu_storage", "disabled")
             bridge.nativeSetShaderPreset("", false)
             bridge.nativeSetShaderEffect(0)
-            bridge.setFrameSkip(0)
             bridge.setDisplayCrop(0, 0, 0, 0)
             bridge.setDisplayAspectRatio(1)
             bridge.setTimeControl(0)

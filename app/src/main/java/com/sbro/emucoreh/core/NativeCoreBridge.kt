@@ -53,6 +53,9 @@ class NativeCoreBridge {
     /** RetroArch (.slangp) shader chain executed through librashader. */
     external fun nativeSetShaderPreset(path: String, enabled: Boolean)
 
+    /** The chosen preset could not be built or drawn, so the game is shown without it. */
+    external fun nativeShaderPresetFailed(): Boolean
+
     // ---------------------------------------------------------------------
     // Content.
     // ---------------------------------------------------------------------
@@ -112,6 +115,16 @@ class NativeCoreBridge {
     /** Last Sega software image, top-down [width, height, opaque ARGB pixels...]. No GL/window readback. */
     external fun captureSoftwareFrame(handle: Long): IntArray?
     external fun loadState(handle: Long, path: String): Int
+
+    /** Takes a state from the core on the frame thread; 0 if it failed. Ends with [releaseCapturedState]. */
+    external fun captureState(handle: Long): Long
+
+    /** Any thread: [header] and the state, on the disk when this returns 0. */
+    external fun writeCapturedState(captured: Long, header: ByteArray, path: String): Int
+    external fun releaseCapturedState(captured: Long)
+
+    /** Restores the state that starts at [offset] of [bytes]. */
+    external fun loadStateBytes(handle: Long, bytes: ByteArray, offset: Int): Int
 
     // ---------------------------------------------------------------------
     // Diagnostics.
@@ -191,8 +204,6 @@ class NativeCoreBridge {
     external fun setAudioLowLatency(enabled: Boolean)
     /** Announces how often the game shows a new picture, so the display can match it; 0 takes it back. */
     external fun setDisplayFrameRate(rate: Float)
-    /** Frontend presentation frame skip (0..4). */
-    external fun setFrameSkip(frames: Int)
     /** Display crop in source pixels, applied before aspect-ratio scaling. */
     external fun setDisplayCrop(left: Int, top: Int, right: Int, bottom: Int)
 

@@ -447,7 +447,6 @@ class Model3RuntimeInstrumentedTest {
         bridge.nativeInit(system.absolutePath, save.absolutePath, assets.absolutePath)
         bridge.nativeSetShaderPreset("", false)
         bridge.nativeSetShaderEffect(0)
-        bridge.setFrameSkip(0)
         bridge.setDisplayCrop(0, 0, 0, 0)
         bridge.setDisplayAspectRatio(1)
         bridge.setTimeControl(0)

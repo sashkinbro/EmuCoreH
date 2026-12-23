@@ -3,6 +3,8 @@ package com.sbro.emucoreh.core
 import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
+import android.system.Os
+import android.system.OsConstants
 import androidx.annotation.Keep
 import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
@@ -10,10 +12,13 @@ import java.util.concurrent.ConcurrentHashMap
 /** Maps SAF documents to native VFS paths. Only metadata is cached; game bytes stay in place. */
 @Keep
 object SafStorageBridge {
-    private const val PREFIX = "/__emucoreh_saf__/"
+    internal const val PREFIX = "/__emucoreh_saf__/"
     private data class Entry(val uri: Uri, val name: String, val directory: Boolean, val size: Long)
     private data class Mount(val context: Context, val root: Entry, val entries: ConcurrentHashMap<String, Entry>)
     private val mounts = ConcurrentHashMap<String, Mount>()
+    // Other providers may hand out a slow remote file, which is better copied first.
+    private val localAuthorities = setOf("com.android.externalstorage.documents",
+        "com.android.providers.downloads.documents", "com.android.providers.media.documents")
 
     fun prepare(context: Context, path: String): String? = runCatching {
         if (!path.startsWith("content://")) return path
@@ -60,6 +65,24 @@ object SafStorageBridge {
         val key = key(source.toString())
         mounts[key] = Mount(app, file, ConcurrentHashMap(mapOf(file.name to file)))
         "$PREFIX$key/${file.name}"
+    }.getOrNull()
+
+    /**
+     * Gives one document the file name [name] in a directory of its own, or returns null if its
+     * provider cannot be read at random. Any thread of a core may then open the path at any time.
+     */
+    fun mountFile(context: Context, path: String, name: String): String? = runCatching {
+        val app = context.applicationContext
+        val uri = Uri.parse(path)
+        if (uri.authority !in localAuthorities || !safeName(name)) return null
+        val size = app.contentResolver.openFileDescriptor(uri, "r")?.use { file ->
+            Os.lseek(file.fileDescriptor, 0, OsConstants.SEEK_SET)
+            Os.fstat(file.fileDescriptor).takeIf { OsConstants.S_ISREG(it.st_mode) }?.st_size
+        }?.takeIf { it > 0 } ?: return null
+        val key = key("file:$path")
+        val entry = Entry(uri, name, false, size)
+        mounts[key] = Mount(app, entry, ConcurrentHashMap(mapOf(name to entry)))
+        "$PREFIX$key/$name"
     }.getOrNull()
 
     private fun key(value: String) = MessageDigest.getInstance("SHA-256").digest(value.toByteArray())

@@ -201,10 +201,10 @@
     <string name="settings_enable_cheats">Увімкнути чіти</string>
     <string name="emulation_cheats_title">Чіти</string>
     <string name="emulation_cheats_empty">Для цієї гри чіти ще не встановлено.</string>
-    <string name="emulation_cheats_empty_hint">Встановіть пак читів вище або імпортуйте файл PNACH, а потім увімкніть потрібні чіти.</string>
+    <string name="emulation_cheats_empty_hint">Встановіть пак читів вище або імпортуйте файл чітів, а потім увімкніть потрібні чіти.</string>
     <string name="emulation_cheat_packs_title">Паки читів</string>
     <string name="emulation_cheat_packs_hint">Встановіть пак для цієї гри, а потім увімкніть потрібні чіти нижче.</string>
-    <string name="emulation_cheat_packs_import">Імпортувати файл PNACH</string>
+    <string name="emulation_cheat_packs_import">Імпортувати файл чітів</string>
     <string name="emulation_cheat_packs_installing">Встановлення…</string>
     <string name="emulation_cheat_packs_installed">Встановлено</string>
     <string name="emulation_cheat_packs_show">Показати паки читів</string>
@@ -947,8 +947,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="cheat_manager_enable_desc">Дозволяє застосовувати ввімкнені чіти під час запуску гри.</string>
     <string name="cheat_manager_import_pnach">Імпортувати файл чітів для вибраної гри</string>
     <string name="cheat_manager_detected_identity">%1$s • CRC %2$s</string>
-    <string name="cheat_manager_crc_unavailable">%1$s • Не вдалося визначити CRC. Доступні ревізії зіставляються за серійником і назвою.</string>
-    <string name="cheat_manager_download_failed">Не вдалося завантажити файл чітів або він не містить підтримуваних блоків PNACH.</string>
+    <string name="cheat_manager_crc_unavailable">%1$s • Доступні ревізії зіставляються за серійником і назвою.</string>
+    <string name="cheat_manager_download_failed">Не вдалося завантажити файл чітів або він не містить підтримуваних кодів.</string>
     <string name="cheat_manager_import_success">Файл чітів імпортовано. Нижче виберіть чіти, які потрібно ввімкнути.</string>
     <string name="cheat_manager_import_failed">Вибраний файл не містить підтримуваних чітів.</string>
     <string name="cheat_catalog_title">Онлайн-чіти</string>
@@ -1291,6 +1291,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_shader_pack_import_desc">Виберіть .zip із файлами .slangp і .slang</string>
     <string name="settings_shader_pack_installed">Пакет шейдерів встановлено</string>
     <string name="settings_shader_pack_failed">Не вдалося встановити пакет шейдерів</string>
+    <string name="emulation_shader_failed">Цей шейдер тут не працює. Гру показано без нього.</string>
     <string name="emulation_shaders_tab">Шейдери</string>
     <string name="emulation_shaders_title">Шейдери RetroArch</string>
     <string name="emulation_shaders_pack_title">Пакет шейдерів</string>
@@ -2534,6 +2535,8 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="sega_low_pass_help">Приглушує високі частоти звуку Mega Drive, роблячи звучання м’якшим і ближчим до консолі.</string>
     <string name="sega_sh2_clock">Швидкість процесорів 32X</string>
     <string name="sega_sh2_clock_help">Нижча швидкість полегшує ігри 32X для слабкого пристрою. Багато ігор ідуть так само швидко, але деякі сповільнюються або поводяться інакше. 100% відповідає справжній консолі.</string>
+    <string name="sega_sh2_jit">Рекомпілятор 32X</string>
+    <string name="sega_sh2_jit_help">Перетворює код процесорів 32X на код цього пристрою, що набагато швидше. Вимикайте, лише якщо гра працює неправильно.</string>
     <string name="sega_fm_audio_help">Емулює FM-звуковий модуль Master System. Сумісні ігри можуть відтворювати FM-музику та ефекти.</string>
     <string name="sega_crop_border_help">Прибирає верхні й нижні поля зображення Master System, змінюючи видиму область кадру.</string>
     <string name="sega_gg_resolution_help">Показує ширше зображення Game Gear за межами звичайного екрана. У деяких іграх можуть бути видимі незавершені області.</string>
