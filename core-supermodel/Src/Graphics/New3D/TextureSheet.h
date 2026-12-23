@@ -30,7 +30,7 @@ private:
 	// the key for the above maps is the x/y position in the 2048x2048 texture
 	// array of 8 planes for each texture type
 
-	std::vector<UINT8> m_temp;
+	std::vector<UINT32> m_temp;
 };
 
 } // New3D

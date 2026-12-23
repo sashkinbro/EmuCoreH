@@ -1,4 +1,5 @@
 #include "Texture.h"
+#include "TextureDecode.h"
 #include <stdio.h>
 #include <math.h>
 #include <algorithm>
@@ -50,232 +51,20 @@ void Texture::GetCoordinates(int width, int height, UINT16 uIn, UINT16 vIn, floa
 	vOut = (vIn*uvScale) / height;
 }
 
-void Texture::UploadTextureMip(int level, const UINT16* src, UINT8* scratch, int format, int x, int y, int width, int height)
+void Texture::UploadTextureMip(int level, const UINT16* src, UINT32* scratch, int format, int x, int y, int width, int height)
 {
-	int		xi, yi, i;
-	int		subWidth, subHeight;
-	GLubyte	texel;
-	GLubyte	c, a;
-	
-	i = 0;
+	// part of the mip inside the 2048x2048 sheet
+	const int subWidth	= std::min(width, 2048 - x);
+	const int subHeight	= std::min(height, 2048 - y);
 
-	subWidth = width;
-	subHeight = height;
-
-	if (subWidth + x > 2048) {
-		subWidth = 2048 - x;
+	for (int yi = 0; yi < subHeight; yi++) {
+		DecodeTexels(src + (y + yi) * 2048 + x, subWidth, format, scratch + yi * subWidth);
 	}
 
-	if (subHeight + y > 2048) {
-		subHeight = 2048 - y;
-	}
-
-	switch (format)
-	{
-	default:	// Debug texture
-		for (yi = y; yi < (y + subHeight); yi++)
-		{
-			for (xi = x; xi < (x + subWidth); xi++)
-			{
-				scratch[i++] = 255;	// R
-				scratch[i++] = 0;	// G
-				scratch[i++] = 0;	// B
-				scratch[i++] = 255;	// A
-			}
-		}
-		break;
-
-	case 0:	// T1RGB5 <- correct
-		for (yi = y; yi < (y + subHeight); yi++)
-		{
-			for (xi = x; xi < (x + subWidth); xi++)
-			{
-				scratch[i++] = ((src[yi * 2048 + xi] >> 10) & 0x1F) * 255 / 0x1F;	// R
-				scratch[i++] = ((src[yi * 2048 + xi] >> 5) & 0x1F) * 255 / 0x1F;	// G
-				scratch[i++] = ((src[yi * 2048 + xi] >> 0) & 0x1F) * 255 / 0x1F;	// B
-				scratch[i++] = ((src[yi * 2048 + xi] & 0x8000) ? 0 : 255);			// T
-			}
-		}
-		break;
-
-	case 1:	// Interleaved A4L4 (low byte)
-		for (yi = y; yi < (y + subHeight); yi++)
-		{
-			for (xi = x; xi < (x + subWidth); xi++)
-			{
-				// Interpret as A4L4
-				texel = src[yi * 2048 + xi] & 0xFF;
-				c = (texel & 0xF) * 17;
-				a = (texel >> 4) * 17;
-				scratch[i++] = c;
-				scratch[i++] = c;
-				scratch[i++] = c;
-				scratch[i++] = a;
-			}
-		}
-		break;
-
-	case 2:	// luminance alpha texture <- this one is correct
-		for (yi = y; yi < (y + subHeight); yi++)
-		{
-			for (xi = x; xi < (x + subWidth); xi++)
-			{
-				texel = src[yi * 2048 + xi] & 0xFF;
-				c = ((texel >> 4) & 0xF) * 17;
-				a = (texel & 0xF) * 17;
-				scratch[i++] = c;
-				scratch[i++] = c;
-				scratch[i++] = c;
-				scratch[i++] = a;
-			}
-		}
-		break;
-
-	case 3:	// 8-bit, A4L4 (high byte)
-		for (yi = y; yi < (y + subHeight); yi++)
-		{
-			for (xi = x; xi < (x + subWidth); xi++)
-			{
-				texel = src[yi * 2048 + xi] >> 8;
-				c = (texel & 0xF) * 17;
-				a = (texel >> 4) * 17;
-				scratch[i++] = c;
-				scratch[i++] = c;
-				scratch[i++] = c;
-				scratch[i++] = a;
-			}
-		}
-		break;
-
-	case 4: // 8-bit, L4A4 (high byte)
-
-		for (yi = y; yi < (y + subHeight); yi++)
-		{
-			for (xi = x; xi < (x + subWidth); xi++)
-			{
-				texel = src[yi * 2048 + xi] >> 8;
-				c = ((texel >> 4) & 0xF) * 17;
-				a = (texel & 0xF) * 17;
-				scratch[i++] = c;
-				scratch[i++] = c;
-				scratch[i++] = c;
-				scratch[i++] = a;
-			}
-		}
-		break;
-
-	case 5:	// 8-bit grayscale
-		for (yi = y; yi < (y + subHeight); yi++)
-		{
-			for (xi = x; xi < (x + subWidth); xi++)
-			{
-				texel = src[yi * 2048 + xi] & 0xFF;
-				scratch[i++] = texel;
-				scratch[i++] = texel;
-				scratch[i++] = texel;
-				scratch[i++] = (texel == 255 ? 0 : 255);
-			}
-		}
-		break;
-
-	case 6:	// 8-bit grayscale <-- this one is correct
-		for (yi = y; yi < (y + subHeight); yi++)
-		{
-			for (xi = x; xi < (x + subWidth); xi++)
-			{
-				texel = src[yi * 2048 + xi] >> 8;
-				scratch[i++] = texel;
-				scratch[i++] = texel;
-				scratch[i++] = texel;
-				scratch[i++] = (texel == 255 ? 0 : 255);
-			}
-		}
-		break;
-
-	case 7:	// RGBA4
-		for (yi = y; yi < (y + subHeight); yi++)
-		{
-			for (xi = x; xi < (x + subWidth); xi++)
-			{
-				scratch[i++] = ((src[yi * 2048 + xi] >> 12) & 0xF) * 17;// R
-				scratch[i++] = ((src[yi * 2048 + xi] >> 8) & 0xF) * 17;	// G
-				scratch[i++] = ((src[yi * 2048 + xi] >> 4) & 0xF) * 17;	// B
-				scratch[i++] = ((src[yi * 2048 + xi] >> 0) & 0xF) * 17;	// A
-			}
-		}
-		break;
-
-		//
-		// 4 bit texture types - all luminance textures (no alpha), only seem to be enabled when contour is enabled ( white = contour value )
-		//
-
-	case 8: // low byte, low nibble
-		for (yi = y; yi < (y + subHeight); yi++)
-		{
-			for (xi = x; xi < (x + subWidth); xi++)
-			{
-				texel = src[yi * 2048 + xi] & 0xFF;
-				c = (texel & 0xF) * 17;
-				scratch[i++] = c;
-				scratch[i++] = c;
-				scratch[i++] = c;
-				scratch[i++] = (c == 255 ? 0 : 255);
-			}
-		}
-		break;
-
-	case 9:	// low byte, high nibble
-		for (yi = y; yi < (y + subHeight); yi++)
-		{
-			for (xi = x; xi < (x + subWidth); xi++)
-			{
-				texel = src[yi * 2048 + xi] & 0xFF;
-				c = ((texel >> 4) & 0xF) * 17;
-				scratch[i++] = c;
-				scratch[i++] = c;
-				scratch[i++] = c;
-				scratch[i++] = (c == 255 ? 0 : 255);
-			}
-		}
-		break;
-
-	case 10:	// high byte, low nibble
-		for (yi = y; yi < (y + subHeight); yi++)
-		{
-			for (xi = x; xi < (x + subWidth); xi++)
-			{
-				texel = src[yi * 2048 + xi] >> 8;
-				c = (texel & 0xF) * 17;
-				scratch[i++] = c;
-				scratch[i++] = c;
-				scratch[i++] = c;
-				scratch[i++] = (c == 255 ? 0 : 255);
-			}
-		}
-		break;
-
-	case 11: // high byte, high nibble
-
-		for (yi = y; yi < (y + subHeight); yi++)
-		{
-			for (xi = x; xi < (x + subWidth); xi++)
-			{
-				texel = src[yi * 2048 + xi] >> 8;
-				c = ((texel >> 4) & 0xF) * 17;
-				scratch[i++] = c;
-				scratch[i++] = c;
-				scratch[i++] = c;
-				scratch[i++] = (c == 255 ? 0 : 255);
-			}
-		}
-		break;
-	}
-
-	glTexImage2D(GL_TEXTURE_2D, level, GL_RGBA8, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
 	glTexSubImage2D(GL_TEXTURE_2D, level, 0, 0, subWidth, subHeight, GL_RGBA, GL_UNSIGNED_BYTE, scratch);
 }
 
-UINT32 Texture::UploadTexture(const UINT16* src, UINT8* scratch, int format, int x, int y, int width, int height)
+UINT32 Texture::UploadTexture(const UINT16* src, UINT32* scratch, int format, int x, int y, int width, int height)
 {
 	const int mipXBase[] = { 0, 1024, 1536, 1792, 1920, 1984, 2016, 2032, 2040, 2044, 2046, 2047 };
 	const int mipYBase[] = { 0, 512, 768, 896, 960, 992, 1008, 1016, 1020, 1022, 1023 };
@@ -359,6 +148,7 @@ void Texture::CreateTextureObject(int format, int x, int y, int width, int heigh
 
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_BASE_LEVEL, 0);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, count);
+	glTexStorage2D(GL_TEXTURE_2D, count + 1, GL_RGBA8, width, height);
 
 	m_x = x;
 	m_y = y;
