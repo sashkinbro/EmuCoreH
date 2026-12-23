@@ -274,6 +274,7 @@ typedef struct {
 	int jit_guard;			// icount at which translated code has to stop, for the next event
 	UINT32 jit_fprf_pending;	// FPSCR[FPRF] still has to be set from the class of jit_fprf
 	FPR jit_fprf;
+	UINT32 idle_loop_pc;	// address of the backward branch being watched, see WatchBackwardBranch()
 } PPC_REGS;
 
 
@@ -977,7 +978,7 @@ void ppc_attach_bus(IBus *BusPtr)
 void ppc_set_idle_skip(UINT32 ramSize)
 {
 	idleRAMSize = ramSize;
-	idleLoopPC = 0;
+	ppc.idle_loop_pc = 0;
 	idleLoopPasses = 0;
 }
 

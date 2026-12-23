@@ -20,6 +20,8 @@ Modified upstream files:
   board's guest protocol independent of optional physical motor output; preserve
   initialization, status/read-mode, DIP and vibration-command state on save/load.
 - Src/CPU/PowerPC/ppc.cpp: preserve pending interrupts across save/load.
+- Src/CPU/PowerPC/ppc_ops.c: neg of 0x80000000 without signed overflow, so CR0
+  is right with every compiler.
 - Src/CPU/PowerPC/ppc.cpp, ppc.h, ppc603.c and Src/Model3/Model3.cpp: hooks for
   the optional PowerPC to ARM64 recompiler. The recompiler itself,
   Src/CPU/PowerPC/ppc_jit_arm64.h, is original work for this port (SBRO, 2026)

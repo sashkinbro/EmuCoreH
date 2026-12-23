@@ -426,6 +426,7 @@ Snapshot Take()
 	s.regs.jit_guard = 0;
 	s.regs.jit_fprf.id = 0;
 	s.regs.op = nullptr;
+	s.regs.idle_loop_pc = 0;
 	s.regs.dec_trigger_cycle = 0;
 	memset(&s.regs.cur_fetch, 0, sizeof(s.regs.cur_fetch));
 	if (ppc.fatalError)			// the machine has stopped at an address without memory
@@ -510,6 +511,55 @@ int Compare(UINT64 seed, int slices, bool verbose)
 	return -1;
 }
 
+// The shortest run of `slice` that ends differently in the two modes, or its whole length.
+int Shortest(UINT64 seed, int slice)
+{
+	const int all = Slice(seed, slice);
+	for (int cycles = 1; cycles < all; cycles++)
+	{
+		Snapshot want;
+		for (int jit = 0; jit < 2; jit++)
+		{
+			ppc_set_jit(jit != 0);
+			Start(seed);
+			for (int i = 0; i < slice; i++)
+				ppc_execute(Slice(seed, i));
+			ppc_execute(cycles);
+			if (!jit)
+				want = Take();
+		}
+		const Snapshot got = Take();
+		if (memcmp(&want, &got, sizeof(got)))
+		{
+			printf("differs after %d of %d cycles\n", cycles, all);
+			Difference(want, got);
+			return cycles;
+		}
+	}
+	return all;
+}
+
+// Prints the last instructions of the interpreter before that point, with the CR and the registers they touch.
+void Trace(UINT64 seed, int slice)
+{
+	const int cycles = Shortest(seed, slice);
+	ppc_set_jit(false);
+	Start(seed);
+	for (int i = 0; i < slice; i++)
+		ppc_execute(Slice(seed, i));
+	for (int done = 0; done < cycles; )
+	{
+		const UINT32 pc = ppc.npc;
+		const UINT32 op = pc < RAM ? ramWords[pc / 4] : 0;
+		const UINT32 cr = ppc.cr[0];
+		const int n = ppc_execute(1);
+		done += n > 0 ? n : 1;
+		if (cycles - done < 60)
+			printf("%5d %08X %08X cr0 %X -> %X  a %08X b %08X t/s %08X xer %08X dec %08X\n", done, pc, op, cr, ppc.cr[0],
+				(UINT32) ppc.r[op >> 16 & 31], (UINT32) ppc.r[op >> 11 & 31], (UINT32) ppc.r[op >> 21 & 31], (UINT32) ppc.xer, (UINT32) ppc.dec);
+	}
+}
+
 }	// namespace
 
 int main(int argc, char **argv)
@@ -528,6 +578,12 @@ int main(int argc, char **argv)
 	ppc_set_fast_ram(ram);
 	ppc_set_fetch(regions);
 	ppc.fatalError = false;
+
+	if (argc > 3)
+	{
+		Trace(first, atoi(argv[3]));
+		return 0;
+	}
 
 	int failed = 0;
 	unsigned long long fatal = 0;

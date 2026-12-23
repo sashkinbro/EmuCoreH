@@ -904,6 +904,7 @@ private:
 	// Branches
 
 	bool MayBeIdle(u32 target);
+	void OtherLoop(u32 from, u32 target);
 	void Branch();
 	void BranchConditional(int where);						// 0 = bc, 1 = bclr, 2 = bcctr
 
@@ -949,6 +950,16 @@ bool Compiler::MayBeIdle(u32 target)
 		}
 	}
 	return true;
+}
+
+// Any other backward branch ends the row of passes that WatchBackwardBranch() counts
+void Compiler::OtherLoop(u32 from, u32 target)
+{
+	if (target <= from)
+	{
+		MovImm(1, from);
+		Str(1, 19, PPC_OFS(idle_loop_pc));
+	}
 }
 
 void Compiler::Branch()
@@ -1009,7 +1020,10 @@ void Compiler::BranchConditional(int where)
 			ExitTo(target, 0);
 		}
 		else
+		{
+			OtherLoop(pc, target);
 			ExitTo(target, left);
+		}
 		ended = true;
 		return;
 	}
@@ -1511,6 +1525,7 @@ void Compiler::EmitStubs()
 			B(s.back);
 			break;
 		case STUB_EXIT:
+			OtherLoop(s.pc, s.target);
 			ExitTo(s.target, s.left);
 			break;
 		case STUB_INDIRECT:

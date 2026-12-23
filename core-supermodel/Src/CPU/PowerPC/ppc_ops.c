@@ -254,8 +254,7 @@ static void ppc_andis_rc(UINT32 op)
 
 static const int IDLE_LOOP_MIN_PASSES = 8;	// passes before a loop is examined
 static UINT32	idleRAMSize = 0;			// loads below this address are plain RAM; 0 disables idle skipping
-static UINT32	idleLoopPC = 0;				// address of the backward branch being watched
-static int		idleLoopPasses = 0;			// consecutive passes through it
+static int		idleLoopPasses = 0;			// consecutive passes through the branch at ppc.idle_loop_pc
 
 static bool __attribute__((noinline)) IsIdleLoop(const UINT32 *code, UINT32 n)
 {
@@ -445,9 +444,9 @@ static void __attribute__((noinline)) ExamineLoop(UINT32 op)
 
 static inline void WatchBackwardBranch(UINT32 op)
 {
-	if (ppc.pc != idleLoopPC)
+	if (ppc.pc != ppc.idle_loop_pc)
 	{
-		idleLoopPC = ppc.pc;
+		ppc.idle_loop_pc = ppc.pc;
 		idleLoopPasses = 0;
 	}
 	if (__builtin_expect(++idleLoopPasses == IDLE_LOOP_MIN_PASSES, 0))
@@ -1205,7 +1204,7 @@ static void ppc_nandx(UINT32 op)
 
 static void ppc_negx(UINT32 op)
 {
-	REG(RT) = -(INT32)(REG(RA));
+	REG(RT) = 0u - (UINT32) REG(RA);		/* unsigned: the negative of 0x80000000 is itself, and CR0 must say LT */
 
 	if( OEBIT ) {
 		if( REG(RT) == 0x80000000 )
