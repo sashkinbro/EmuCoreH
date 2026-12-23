@@ -204,7 +204,6 @@
     <string name="emulation_cheat_packs_hint">安装此游戏的金手指包，然后在下方启用你想要的金手指。</string>
     <string name="emulation_cheat_packs_import">导入 PNACH 文件</string>
     <string name="emulation_cheat_packs_installing">正在安装…</string>
-    <string name="emulation_cheat_packs_installed">已安装</string>
     <string name="emulation_cheat_packs_show">显示金手指包</string>
     <string name="emulation_cheat_packs_hide">隐藏金手指包</string>
     <string name="emulation_cheats_group_enable">启用群组中全部</string>
@@ -271,7 +270,6 @@
     <string name="onboarding_page_2_subtitle">Flycast / Supermodel和jgenesis将受支持的Sega主机与街机系统汇聚一处。</string>
     <string name="onboarding_page_3_title">您的游戏库</string>
     <string name="onboarding_page_3_subtitle">创建您的个人游戏库，拥有精美的封面、详细的信息，并能快速访问您的最爱。</string>
-    <string name="onboarding_page_4_title">准备游玩</string>
     <string name="onboarding_page_4_subtitle">选择游戏文件夹和模拟器数据存储位置即可开始。</string>
     <string name="onboarding_title">准备开始游玩</string>
     <string name="onboarding_subtitle">选择游戏文件夹并授予文件访问权限。</string>
@@ -437,7 +435,6 @@
     <string name="memory_card_loading">正在加载记忆卡…</string>
     <string name="shell_memory_cards">记忆卡</string>
     <string name="settings_bios_path">BIOS 文件夹</string>
-    <string name="settings_bios_picker_desc">选择包含 Dreamcast BIOS（dc_boot.bin、dc_flash.bin）和街机 BIOS 集（naomi.zip、naomi2.zip、awbios.zip）的文件夹。</string>
     <string name="settings_bios_picker_action">选择文件夹</string>
     <string name="onboarding_bios_desc">选择一个包含 BIOS 文件的文件夹。再次点击可添加其他文件夹；有效的 Dreamcast、街机、Sega CD 和 32X 文件会一起安装。</string>
     <string name="onboarding_bios_required">必须导入 BIOS</string>
@@ -505,11 +502,8 @@ Sega 32X：32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin</string>
     <string name="home_game_menu_custom_cover">选择封面</string>
     <string name="home_game_menu_custom_cover_applied">已应用自定义封面。</string>
     <string name="home_game_menu_custom_cover_failed">无法应用自定义封面。</string>
-    <string name="home_shelf_games_counter">%1$d / %2$d</string>
     <string name="home_view_shelf">显示封面书架</string>
     <string name="home_exit_shelf">退出封面书架</string>
-    <string name="home_shelf_enable_3d_title">在轮播中使用封面图</string>
-    <string name="home_shelf_enable_3d_action">启用</string>
     <string name="settings_language_italian">意大利语</string>
     <string name="settings_language_hindi">印地语</string>
     <string name="settings_language_native_italian">Italiano</string>
@@ -564,7 +558,6 @@ Sega 32X：32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin</string>
     <string name="onboarding_status_custom_folder">已选择自定义文件夹</string>
     <string name="settings_emulator_data_path">模拟器文件夹</string>
     <string name="settings_fetch_boxart">获取封面图</string>
-    <string name="settings_fetch_boxart_desc">从 EmuCoreH 目录、IGDB、光盘和街机图像以及 TheGamesDB 下载各平台专用封面。</string>
     <string name="shell_texture_manager">纹理管理器</string>
     <string name="texture_manager_title">纹理管理器</string>
     <string name="texture_manager_import_zip">导入 ZIP</string>
@@ -708,7 +701,6 @@ Sega 32X：32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin</string>
     <string name="onboarding_games_selected_count">已选择 %1$d 个文件夹。点击以添加其他文件夹。</string>
     <string name="settings_game_folders_count">已选择 %1$d 个文件夹</string>
     <string name="game_folders_remove">移除文件夹</string>
-    <string name="settings_gamepad_action_pressure">压力修饰键</string>
     <string name="settings_customization_tab">个性化</string>
     <string name="settings_customization_preview">实时预览</string>
     <string name="settings_customization_preview_caption">专为该设备适配的游戏库</string>
@@ -886,7 +878,6 @@ Sega 32X：32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin</string>
     <string name="settings_touchscreen_left_stick_sensitivity">触屏左摇杆灵敏度</string>
     <string name="settings_help_touchscreen_left_stick_sensitivity">调整屏幕拖动距离对虚拟左摇杆的驱动强度。不会改变可见左摇杆的灵敏度。</string>
     <string name="shell_cheat_manager">作弊管理器</string>
-    <string name="content_select_game">从游戏库中选择游戏</string>
     <string name="content_library_empty">游戏库中没有找到兼容的游戏。</string>
     <string name="content_serial_unknown">序列号未知</string>
     <string name="content_catalog_loading">正在加载在线目录…</string>
@@ -960,7 +951,6 @@ Sega 32X：32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin</string>
     <string name="cheat_manager_category_stats">统计与记录</string>
     <string name="cheat_manager_category_hotkeys">按键组合</string>
     <string name="cheat_manager_category_other">其他</string>
-    <string name="content_select_game_named">已选游戏：%1$s</string>
     <string name="settings_theme_manager">主题管理器</string>
     <string name="settings_theme_manager_desc">创建并预览完整的自定义界面主题</string>
     <string name="theme_manager_title">主题管理器</string>
@@ -1012,12 +1002,6 @@ Sega 32X：32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin</string>
     <string name="theme_manager_category_outlines">边框</string>
     <string name="theme_manager_category_errors">状态</string>
     <string name="theme_manager_category_shapes">形状</string>
-    <string name="theme_manager_group_actions">按钮和选中项</string>
-    <string name="theme_manager_group_accents">次要强调色和高亮</string>
-    <string name="theme_manager_group_surfaces">应用背景、卡片和面板</string>
-    <string name="theme_manager_group_text">标题、正文和说明</string>
-    <string name="theme_manager_group_outlines">边框和分隔线</string>
-    <string name="theme_manager_group_errors">错误和警告</string>
     <string name="theme_manager_hex_color">Hex 颜色</string>
     <string name="theme_manager_hex_hint">使用 #RRGGBB</string>
     <string name="theme_manager_color_primary">主要强调色</string>
@@ -1167,25 +1151,17 @@ Sega 32X：32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin</string>
     <string name="hub_tab_videos">视频</string>
     <string name="hub_tab_history">Sega历史</string>
     <string name="hub_tab_manuals">指南</string>
-    <string name="hub_tab_themes">主题</string>
-    <string name="hub_empty_themes">暂无可下载的主题。</string>
     <string name="hub_theme_filter_all">全部</string>
     <string name="hub_theme_filter_free">免费</string>
     <string name="hub_theme_filter_pro">Pro</string>
-    <string name="hub_theme_filter_dark">深色</string>
-    <string name="hub_theme_filter_light">浅色</string>
     <string name="hub_theme_installed">已安装</string>
     <string name="hub_theme_applied">已应用</string>
     <string name="hub_theme_update_available">有可用更新</string>
     <string name="hub_theme_requires_newer_app">需要更新的应用版本</string>
     <string name="hub_theme_action_install">安装</string>
-    <string name="hub_theme_action_install_apply">安装并应用</string>
     <string name="hub_theme_action_update">更新</string>
     <string name="hub_theme_action_apply">应用</string>
     <string name="hub_theme_action_remove">移除</string>
-    <string name="hub_theme_install_failed">主题安装失败</string>
-    <string name="hub_theme_installed_message">主题已安装</string>
-    <string name="hub_theme_requires_pro">此主题需要 Pro</string>
     <string name="hub_related_materials">相关资料</string>
     <string name="hub_tab_favorites">已保存</string>
     <string name="hub_mode_discover">发现</string>
@@ -1217,7 +1193,6 @@ Sega 32X：32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin</string>
     <string name="hub_image_save_failed">无法保存图片。</string>
     <string name="hub_source_count">%1$d 个来源</string>
     <string name="hub_image_counter">第 %1$d 张，共 %2$d 张</string>
-    <string name="hub_sort_and_filter">排序和筛选</string>
     <string name="hub_sort_by">排序方式</string>
     <string name="hub_filter_by">筛选方式</string>
     <string name="hub_featured_only">仅显示精选</string>
@@ -1350,8 +1325,6 @@ Sega 32X：32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin</string>
     <string name="save_manager_import_partial">已导入：%1$d。失败：%2$d。</string>
     <string name="settings_theme_neon">霓虹</string>
 
-    <string name="settings_frame_limit">帧率限制</string>
-    <string name="settings_frame_limit_desc">将模拟限制在主机的刷新率。关闭后以设备允许的最高速度运行。</string>
     <string name="settings_target_fps">目标帧率</string>
     <string name="settings_target_fps_desc">自动模式使用当前核心报告的帧率。手动值设置模拟速度；游戏实际渲染的帧数可能更少。 对于 50 Hz 游戏选择 25，或对于 60 Hz 游戏选择 30，模拟速度和声音将约为正常速度的一半。</string>
     <string name="settings_display_crop">画面裁切</string>
@@ -2312,7 +2285,6 @@ Sega 32X：32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin</string>
     <string name="library_disc_file">光盘镜像文件</string>
 
     <string name="settings_cover_art_style">封面样式</string>
-    <string name="settings_cover_art_style_desc">选择游戏库中封面的显示方式。3D样式会自动适配当前主题（深色或浅色）。</string>
     <string name="settings_cover_art_style_3d">3D</string>
     <string name="settings_cover_art_style_flat">平面</string>
     <string name="settings_cover_art_style_disabled">禁用</string>
@@ -2350,7 +2322,6 @@ Sega 32X：32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin</string>
     <string name="settings_mouse_aim_left_stick">左摇杆</string>
     <string name="settings_mouse_aim_mode_desc">使用鼠标移动模拟摇杆。</string>
     <string name="settings_mouse_sensitivity">鼠标灵敏度</string>
-    <string name="settings_mouse_sensitivity_desc">调整鼠标移动模拟摇杆的幅度。</string>
     <string name="settings_mouse_invert_y">反转鼠标 Y 轴</string>
     <string name="settings_mouse_invert_y_desc">反转鼠标垂直瞄准方向。</string>
     <string name="settings_mouse_capture">捕获鼠标光标</string>
@@ -2364,7 +2335,6 @@ Sega 32X：32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin</string>
     <string name="settings_keyboard_mouse_use_global">使用全局键盘/鼠标设置</string>
     <string name="settings_keyboard_mouse_use_global_desc">移除此游戏的键盘和鼠标覆盖设置。</string>
     <string name="settings_mouse_smoothing">鼠标平滑</string>
-    <string name="settings_mouse_smoothing_desc">平滑鼠标的小幅移动，使瞄准更稳定。</string>
     <string name="settings_mouse_invert_x">反转鼠标 X 轴</string>
     <string name="settings_mouse_invert_x_desc">反转鼠标水平瞄准方向。</string>
     <string name="settings_mouse_left_handed">左手鼠标</string>
@@ -2379,27 +2349,12 @@ Sega 32X：32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin</string>
     <string name="settings_mouse_wheel_pulse">滚轮按住时长</string>
     <string name="settings_mouse_vertical_sensitivity">垂直灵敏度</string>
     <string name="settings_mouse_wheel_shoulders">L1 / R1</string>
-    <string name="settings_gamepad_mapping_use_global_desc">移除此游戏的游戏手柄按键覆盖。</string>
 
     <!-- Sega systems: labels, firmware and supported core options. -->
     <string name="sega_flycast_systems">Dreamcast / 街机</string>
-    <string name="sega_six_button_controls">六键手柄：A、B、C、X、Y、Z、Start 和 Mode。</string>
-    <string name="sega_two_button_controls">双键手柄：1 和 2，以及对应系统的开始或暂停键。</string>
-    <string name="sega_bios_title">Sega CD BIOS</string>
-    <string name="sega_bios_description">选择区域并导入您自己的 128 KiB BIOS 文件。</string>
-    <string name="sega_bios_import">导入 BIOS</string>
-    <string name="sega_bios_installed">已安装 BIOS</string>
-    <string name="sega_bios_invalid">请选择大小恰好为 128 KiB 的 BIOS 文件。</string>
     <string name="sega_bios_missing">缺少 Sega CD BIOS。请打开设置的资料库并导入 BIOS 文件夹。</string>
     <string name="sega_bios_wrong_region">当前 Sega CD BIOS 区域不适用于此游戏。请将 %1$s 区域 BIOS（%2$s）添加到您的 BIOS 文件夹中。</string>
-    <string name="sega_32x_bios_file">%1$s · %2$d 字节 · CRC32 %3$s</string>
     <string name="sega_32x_bios_missing">缺少 32X BIOS 文件或文件无效。请打开设置的资料库并导入 BIOS 文件夹。</string>
-    <string name="sega_32x_bios_invalid">此文件与所选的 32X BIOS 不匹配。请检查文件大小和校验和。</string>
-    <string name="sega_32x_bios_slave">从属 SH-2 BIOS</string>
-    <string name="sega_32x_bios_master">主 SH-2 BIOS</string>
-    <string name="sega_32x_bios_m68k">68000 BIOS</string>
-    <string name="sega_32x_bios_description">导入您自己的三个 32X BIOS 文件。三者均为必需，每个文件都会在安装前验证。</string>
-    <string name="sega_32x_bios_title">Sega 32X BIOS</string>
     <string name="formats_sega_body">Mega Drive、32X、Master System、Game Gear 和 SG-1000 ROM；Sega CD CUE/BIN 和 CHD 光盘。ZIP 支持一个卡带 ROM。Sega CD 和 32X 需要您自己的 BIOS 文件。</string>
     <string name="sega_region">区域</string>
     <string name="sega_timing">视频制式</string>
@@ -2441,20 +2396,7 @@ Sega 32X：32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin</string>
     <string name="controls_editor_groups">分组</string>
     <string name="controls_editor_individual">单个按钮</string>
     <string name="home_platform_saturn">Saturn</string>
-    <string name="supported_systems_title">支持的系统与 BIOS</string>
-    <string name="supported_systems_intro">在下方添加游戏文件夹。请在 BIOS 区域导入您自己的 BIOS 文件。</string>
-    <string name="supported_systems_no_bios_title">无需 BIOS，即可游玩</string>
-    <string name="supported_systems_no_bios_body">Mega Drive / Genesis · Master System · Game Gear · SG-1000 · Model 3</string>
-    <string name="supported_systems_dreamcast_body">启动 Dreamcast 游戏前，必须导入你自己的 dc_boot.bin（2 MiB）或 dc_bios.bin。</string>
-    <string name="supported_systems_required_title">以下系统需要 BIOS</string>
-    <string name="supported_systems_required_body">Sega CD / Mega-CD：与游戏地区对应的 BIOS。\n32X：全部三个 BIOS 文件。\nSaturn：一个 512 KiB 的 BIOS 文件。</string>
-    <string name="supported_systems_arcade_body">请为每个系统导入对应的街机 BIOS 文件集。</string>
     <string name="saturn_bios_missing">Saturn BIOS 缺失或无效。请打开“设置”、“游戏库”、“BIOS”，导入您自己的 saturn_bios.bin、sega_101.bin 或 mpr-17933.bin。</string>
-    <string name="saturn_sh2_core">SH-2 CPU 执行方式</string>
-    <string name="saturn_dynarec">动态重编译器</string>
-    <string name="saturn_interpreter">解释器</string>
-    <string name="saturn_frameskip">自动跳帧</string>
-    <string name="saturn_frameskip_help">必要时跳过画面帧，以维持游戏正常速度。如需完整动画，请保持关闭。</string>
     <string name="saturn_addon_cart">RAM 扩展卡带</string>
     <string name="saturn_cart_4m">4 MiB</string>
     <string name="saturn_cart_1m">1 MiB</string>
@@ -2470,7 +2412,6 @@ Sega 32X：32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin</string>
     <string name="saturn_region_south_korea">韩国</string>
     <string name="saturn_region_asia_pal">亚洲 (PAL)</string>
     <string name="onboarding_supported_consoles">支持的游戏机</string>
-    <string name="settings_gpu_driver">GPU 驱动程序</string>
     <string name="settings_gpu_driver_active_title">当前驱动</string>
     <string name="settings_gpu_driver_applied">已应用</string>
     <string name="settings_gpu_driver_apply">应用</string>
@@ -2548,14 +2489,10 @@ Sega 32X：32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin</string>
     <string name="settings_customization_menu_sound_desc">在游戏内菜单中播放音效</string>
     <string name="settings_customization_menu_sound_help">在运行中的游戏上方打开、关闭和使用菜单时播放音效。</string>
     <string name="settings_customization_sound_file">音频文件</string>
-    <string name="settings_customization_sound_default">内置默认音效</string>
     <string name="settings_customization_sound_file_help">选择你自己的音频文件。副本会私密保存在应用内，因此即使原文件被移动或删除，重启后仍可继续使用。短音效应小于 5 秒且小于 2 MB。</string>
-    <string name="settings_customization_sound_use_default">使用默认音效</string>
-    <string name="settings_customization_sound_use_default_desc">移除自定义音频文件</string>
     <string name="settings_customization_sound_volume">音量</string>
     <string name="settings_customization_sound_applied">已应用自定义音效</string>
     <string name="settings_customization_sound_failed">无法使用此音频文件</string>
-    <string name="settings_customization_sound_removed">已恢复默认音效</string>
     <string name="settings_customization_sound_custom_unnamed">自定义音效</string>
     <string name="ui_sound_preset_default">默认</string>
     <string name="ui_sound_preset_classic">经典</string>
@@ -2715,7 +2652,6 @@ Sega 32X：32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin</string>
     <string name="projects_desc_r">PlayStation 1 模拟器和游戏库，采用 ECR 核心、ARM64 JIT 和原生 BIOS 界面。</string>
     <string name="projects_desc_v">基于 ECV 核心的 PlayStation Vita 模拟器，带有游戏库、目录以及 VPK/PKG 安装功能。</string>
     <string name="store_title">商店</string>
-    <string name="store_subtitle">主题、壁纸、音效和控制</string>
     <string name="store_tab_themes">主题</string>
     <string name="store_tab_wallpapers">壁纸</string>
     <string name="store_tab_sounds">音效</string>
@@ -2740,8 +2676,6 @@ Sega 32X：32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin</string>
     <string name="store_preview_stop">停止</string>
     <string name="store_msg_preview_failed">预览失败。请检查网络连接。</string>
     <string name="store_font_sample">敏捷的棕色狐狸跳过了懒惰的狗。 0123456789</string>
-    <string name="store_search">搜索商店</string>
-    <string name="store_search_hint">名称或标签</string>
     <string name="store_featured">精选</string>
     <string name="store_sort">排序</string>
     <string name="store_shelf_for_games">适合你的游戏</string>
@@ -2966,7 +2900,6 @@ Sega 32X：32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin</string>
     <string name="play_time_no_sessions_body">启动游戏后，您的游玩会话将显示在此处。</string>
     <string name="play_time_no_game_sessions_body">此游戏尚未游玩过。启动它，其游玩会话将显示在此处。</string>
     <string name="play_time_today">今天</string>
-    <string name="play_time_yesterday">昨天</string>
     <string name="play_time_source_profile">已与你的个人资料同步</string>
     <string name="play_time_source_device">保存在此设备上</string>
     <string name="play_time_source_fallback">无法读取个人资料，正在显示此设备的数据</string>

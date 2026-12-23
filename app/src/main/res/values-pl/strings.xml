@@ -20,9 +20,6 @@
     <string name="home_search">Szukaj gier</string>
     <string name="home_game_count">Suma gier: %d</string>
     <string name="home_recent_title">Ostatnio otwierane</string>
-    <string name="home_shelf_games_counter">%1$d z %2$d</string>
-    <string name="home_shelf_enable_3d_title">Używaj okładek w karuzeli</string>
-    <string name="home_shelf_enable_3d_action">Włącz</string>
     <string name="home_sort_title_asc">Tytuł A-Z</string>
     <string name="home_sort_title_desc">Tytuł Z-A</string>
     <string name="home_sort_recent_desc">Ostatnio aktualizowane</string>
@@ -231,14 +228,12 @@
     <string name="settings_aspect_ratio_107">10:7</string>
     <string name="settings_paths">Pliki</string>
     <string name="settings_bios_path">Folder BIOS</string>
-    <string name="settings_bios_picker_desc">Wybierz folder z plikami BIOS Dreamcast (dc_boot.bin, dc_flash.bin) i zestawami BIOS arcade (naomi.zip, naomi2.zip, awbios.zip).</string>
     <string name="settings_bios_picker_action">Wybierz folder</string>
     <string name="settings_game_path">Foldery z grami</string>
     <string name="settings_game_folders_count">Wybrano %1$d folderów</string>
     <string name="game_folders_remove">Usuń folder</string>
     <string name="settings_emulator_data_path">Folder emulatora</string>
     <string name="settings_fetch_boxart">Pobieraj okładki</string>
-    <string name="settings_fetch_boxart_desc">Pobieraj okładki dla poszczególnych platform z katalogów EmuCoreH, IGDB, grafik płyt i arcade oraz TheGamesDB.</string>
     <string name="settings_not_set">Nie ustawiono</string>
     <string name="settings_about">O aplikacji</string>
     <string name="settings_version">Wersja</string>
@@ -468,7 +463,6 @@
     <string name="emulation_cheat_packs_hint">Zainstaluj pakiet dla tej gry, a następnie włącz poniżej wybrane kody.</string>
     <string name="emulation_cheat_packs_import">Importuj plik PNACH</string>
     <string name="emulation_cheat_packs_installing">Instalowanie…</string>
-    <string name="emulation_cheat_packs_installed">Zainstalowano</string>
     <string name="emulation_cheat_packs_show">Pokaż paki kodów</string>
     <string name="emulation_cheat_packs_hide">Ukryj paki kodów</string>
     <string name="emulation_cheats_group_enable">Włącz wszystko w grupie</string>
@@ -512,7 +506,6 @@
     <string name="settings_gamepad_action_arcade_button">Przycisk %1$d</string>
     <string name="settings_gamepad_action_start">Start</string>
     <string name="settings_gamepad_action_left_input_toggle">Przełącznik podwójnego sterowania (Left Toggle)</string>
-    <string name="settings_gamepad_action_pressure">Modyfikator stopnia wciśnięcia / nacisku w grach dla przycisków (Pressure Modifier)</string>
     <string name="settings_gamepad_action_dpad_up">Krzyżak Góra</string>
     <string name="settings_gamepad_action_dpad_down">Krzyżak Dół</string>
     <string name="settings_gamepad_action_dpad_left">Krzyżak Lewo</string>
@@ -544,7 +537,6 @@
     <string name="onboarding_page_2_subtitle">Flycast / Supermodel i jgenesis łączą obsługiwane konsole Sega oraz systemy arcade.</string>
     <string name="onboarding_page_3_title">Buduj okładki i Twoją Bibliotekę Gier (Biblioteka)</string>
     <string name="onboarding_page_3_subtitle">Zbuduj własną bibliotekę gier z pięknymi okładkami, szczegółowymi informacjami i szybkim dostępem do ulubionych.</string>
-    <string name="onboarding_page_4_title">Gotowy?</string>
     <string name="onboarding_page_4_subtitle">Wybierz foldery z grami oraz miejsce przechowywania danych emulatora, aby rozpocząć.</string>
     <string name="settings_mediatek_notice_title">Adnotacja do układów po stronie wspierania we wstecznym emulowaniu platform opartych sprzętowo z procesorem dla smartfona w obrębie u MediaTeka (Ostrzeżenie przy urządzeniach SoC / MediaTek w EmuCoreH) na ten czas kompatybilności urządzeń z renderowania.</string>
     <string name="settings_mediatek_notice_message">Zaznaczamy że wspieranie i ułatwienia renderowania urządzeń pod układ procesora mobilnego w systemie ze sprzętem SoC na MediaTek (wraz układem z akceleratorem z Mali u Android czy opcją platform z PowerVR pod środowiskiem u MediaTek po SoC platform graficznych renderu) jest ciągle objęte u EmuCoreH na status w obszarze wspierania jedynie u wariantu dla spraw technicznych do próbnej gałęzi eksperymentalnej z rozwojem i we wdrożeniu do użycia mobilnego. \n\nWięc nadal wystąpić przez powody niedopracowań u sterowników od producentów: mogą u Państwa bez przyczyny wyskakiwać znane u wszystkich błędy / ubytki lub awarie silnika z wygaszeniem ekranu i wyrzuceniem do systemowego launchera z powodu zawieszania u sterownika od strony smartfona u GPU, a także mogą pojawić błędy na siatce przy klatkach grafiki czy niestabilności ze słabszym bądź bardzo niepewnym renderem w klatkach podczas trwania nieprzerwanej sesji emulacji u gier pomimo tego że nadal powoli ciągle skupiamy proces do usprawnienia zgodności u wsparcia by zminimalizować na platformie pod MediaTek wszelkie niedogodności związane u tego procesora z brakiem użycia natywnego stabilnego działania bez łatek. \n\nJeśli więc na ten czas doświadczysz ciągle ze strony problemów pod procesami przy renderingu na gałęzi w MediaTek we wdrożeniach u wybranego sprzętu z używanego standardowego trybu na gałęzi GPU pod Vulkan - Zmień pod menu u renderer i sprawdź jak chodzi po przełączeniu natywnie do u użycia u OpenGL z ręcznym załączaniem (albo bez i włączenie domyślnym w MediaTek bez łatki) trybu ANGLE dla bibliotek na wspieraniu (Spróbuj w przypadku OpenGL i braku pożądanej jakości renderu, do włączenia u kompatybilności opartą specjalnie dla tego u opcji funkcję: bibliotek od środowiska ANGLE z renderu użytego wraz pod tryb u OpenGL w opcjach grafiki). Jeśli po problemach na grafice oraz próbach zmiany nadal wszystko to nie pomoże u Ciebie i po włączeniu gry ciągle jest ten u ciebie problem na telefonie, dla stabilnego pod proces u renderu, użyj i pozostań z domyślnego najstarszego renderingu w Software (Tylko proces po procesorze) pomimo znaczącego drastycznego spowolnienia na CPU przez użycie Software Renderer przy wsparciu kompatybilności.</string>
@@ -904,7 +896,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_touchscreen_left_stick_sensitivity">Czułość lewej gałki na ekranie dotykowym</string>
     <string name="settings_help_touchscreen_left_stick_sensitivity">Określa, jak mocno odległość przeciągania na ekranie steruje wirtualnym lewym drążkiem. Nie zmienia czułości widocznego lewego drążka.</string>
     <string name="shell_cheat_manager">Menedżer kodów</string>
-    <string name="content_select_game">Wybierz grę ze swojej biblioteki</string>
     <string name="content_library_empty">Nie znaleziono kompatybilnych gier w bibliotece.</string>
     <string name="content_serial_unknown">Nieznany numer seryjny</string>
     <string name="content_catalog_loading">Ładowanie katalogu online…</string>
@@ -978,7 +969,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="cheat_manager_category_stats">Punkty doświadczeń i rekordy</string>
     <string name="cheat_manager_category_hotkeys">Makra przypisywane pod sterownik</string>
     <string name="cheat_manager_category_other">Opcje pozostałe</string>
-    <string name="content_select_game_named">Wybrana gra: %1$s</string>
     <string name="settings_theme_manager">Menedżer motywów</string>
     <string name="settings_theme_manager_desc">Buduj i sprawdzaj w pełni niestandardowe motywy interfejsu</string>
 
@@ -1031,12 +1021,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="theme_manager_category_outlines">Podkreślenia krawędzi (Obramowania)</string>
     <string name="theme_manager_category_errors">Alerty (Status)</string>
     <string name="theme_manager_category_shapes">Kontury</string>
-    <string name="theme_manager_group_actions">Klawiatura i opcje zaznaczone</string>
-    <string name="theme_manager_group_accents">Poboczne detale wizualne jak i wyróżniki na panelach</string>
-    <string name="theme_manager_group_surfaces">Karty powiadomień, paski nawigacyjne oraz tło z samych otchłani nakładki</string>
-    <string name="theme_manager_group_text">Rozdzielność z tekstów pod menu, adnotacje bądz tytuły paska górnego</string>
-    <string name="theme_manager_group_outlines">Oddzielniki dla interfejsu (Borders and dividers)</string>
-    <string name="theme_manager_group_errors">Problemy systemowe bądź zapytania przy ostrzeżeniach.</string>
     <string name="theme_manager_hex_color">Kod szesnastkowy koloru (Hex)</string>
     <string name="theme_manager_hex_hint">Składni z #RRGGBB</string>
     <string name="theme_manager_color_primary">Skala nasycenia i wierności dla przycisku</string>
@@ -1187,25 +1171,17 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="hub_tab_videos">Wideo</string>
     <string name="hub_tab_history">Historia Sega</string>
     <string name="hub_tab_manuals">Instrukcje</string>
-    <string name="hub_tab_themes">Motywy</string>
-    <string name="hub_empty_themes">Nie ma jeszcze motywów do pobrania.</string>
     <string name="hub_theme_filter_all">Wszystkie</string>
     <string name="hub_theme_filter_free">Darmowe</string>
     <string name="hub_theme_filter_pro">Pro</string>
-    <string name="hub_theme_filter_dark">Ciemne</string>
-    <string name="hub_theme_filter_light">Jasne</string>
     <string name="hub_theme_installed">Zainstalowano</string>
     <string name="hub_theme_applied">Zastosowano</string>
     <string name="hub_theme_update_available">Dostępna aktualizacja</string>
     <string name="hub_theme_requires_newer_app">Wymaga nowszej wersji aplikacji</string>
     <string name="hub_theme_action_install">Zainstaluj</string>
-    <string name="hub_theme_action_install_apply">Zainstaluj i zastosuj</string>
     <string name="hub_theme_action_update">Aktualizuj</string>
     <string name="hub_theme_action_apply">Zastosuj</string>
     <string name="hub_theme_action_remove">Usuń</string>
-    <string name="hub_theme_install_failed">Nie udało się zainstalować motywu</string>
-    <string name="hub_theme_installed_message">Motyw zainstalowany</string>
-    <string name="hub_theme_requires_pro">Ten motyw wymaga Pro</string>
     <string name="hub_related_materials">Powiązane materiały</string>
     <string name="hub_tab_favorites">Zapisane</string>
     <string name="hub_mode_discover">Odkrywaj</string>
@@ -1237,7 +1213,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="hub_image_save_failed">Nie udało się zapisać obrazu.</string>
     <string name="hub_source_count">%1$d źródeł</string>
     <string name="hub_image_counter">%1$d z %2$d</string>
-    <string name="hub_sort_and_filter">Sortowanie i filtry</string>
     <string name="hub_sort_by">Sortuj według</string>
     <string name="hub_filter_by">Filtruj według</string>
     <string name="hub_featured_only">Tylko polecane</string>
@@ -1370,8 +1345,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="save_manager_import_partial">Zaimportowano: %1$d. Błędy: %2$d.</string>
     <string name="settings_theme_neon">Neon</string>
 
-    <string name="settings_frame_limit">Limit klatek</string>
-    <string name="settings_frame_limit_desc">Ogranicza emulację do częstotliwości odświeżania konsoli. Wyłącz, aby działać tak szybko, jak pozwala urządzenie.</string>
     <string name="settings_target_fps">Docelowa liczba klatek</string>
     <string name="settings_target_fps_desc">Tryb automatyczny używa liczby klatek zgłoszonej przez aktywny rdzeń. Wartości ręczne określają szybkość emulacji; gry mogą renderować mniej klatek. Wybranie 25 dla gry 50 Hz lub 30 dla gry 60 Hz spowalnia emulację i dźwięk mniej więcej o połowę.</string>
     <string name="settings_display_crop">Przycinanie obrazu</string>
@@ -2332,7 +2305,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="library_disc_file">Obraz płyty</string>
 
     <string name="settings_cover_art_style">Styl okładek</string>
-    <string name="settings_cover_art_style_desc">Wybierz sposób wyświetlania okładek gier w bibliotece. Styl 3D automatycznie dopasowuje się do aktywnego motywu (ciemnego lub jasnego).</string>
     <string name="settings_cover_art_style_3d">3D</string>
     <string name="settings_cover_art_style_flat">Płaskie</string>
     <string name="settings_cover_art_style_disabled">Wyłączone</string>
@@ -2370,7 +2342,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_mouse_aim_left_stick">Lewy drążek</string>
     <string name="settings_mouse_aim_mode_desc">Poruszaj analogowym drążkiem za pomocą myszy.</string>
     <string name="settings_mouse_sensitivity">Czułość myszy</string>
-    <string name="settings_mouse_sensitivity_desc">Dostosuj, jak daleko mysz porusza emulowanym drążkiem.</string>
     <string name="settings_mouse_invert_y">Odwróć oś Y myszy</string>
     <string name="settings_mouse_invert_y_desc">Odwraca pionowe celowanie myszą.</string>
     <string name="settings_mouse_capture">Przechwyć kursor myszy</string>
@@ -2384,7 +2355,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_keyboard_mouse_use_global">Użyj globalnych ustawień klawiatury/myszy</string>
     <string name="settings_keyboard_mouse_use_global_desc">Usuń ustawienia klawiatury i myszy dla tej gry.</string>
     <string name="settings_mouse_smoothing">Wygładzanie myszy</string>
-    <string name="settings_mouse_smoothing_desc">Wygładza drobne ruchy myszy dla stabilniejszego celowania.</string>
     <string name="settings_mouse_invert_x">Odwróć oś X myszy</string>
     <string name="settings_mouse_invert_x_desc">Odwraca poziome celowanie myszą.</string>
     <string name="settings_mouse_left_handed">Mysz dla leworęcznych</string>
@@ -2399,27 +2369,12 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_mouse_wheel_pulse">Czas naciśnięcia kółka</string>
     <string name="settings_mouse_vertical_sensitivity">Czułość pionowa</string>
     <string name="settings_mouse_wheel_shoulders">L1 / R1</string>
-    <string name="settings_gamepad_mapping_use_global_desc">Usuwa przypisania przycisków pada dla tej gry.</string>
 
     <!-- Sega systems: labels, firmware and supported core options. -->
     <string name="sega_flycast_systems">Dreamcast / automaty</string>
-    <string name="sega_six_button_controls">Pad z sześcioma przyciskami: A, B, C, X, Y, Z, Start i Mode.</string>
-    <string name="sega_two_button_controls">Pad z dwoma przyciskami: 1 i 2 oraz Start lub Pauza zależnie od systemu.</string>
-    <string name="sega_bios_title">BIOS Sega CD</string>
-    <string name="sega_bios_description">Wybierz region i zaimportuj własny plik BIOS o rozmiarze 128 KiB.</string>
-    <string name="sega_bios_import">Importuj BIOS</string>
-    <string name="sega_bios_installed">BIOS zainstalowany</string>
-    <string name="sega_bios_invalid">Wybierz plik BIOS o rozmiarze dokładnie 128 KiB.</string>
     <string name="sega_bios_missing">Brak BIOS-u Sega CD. Otwórz Ustawienia, Bibliotekę i zaimportuj folder BIOS.</string>
     <string name="sega_bios_wrong_region">Nieprawidłowy region BIOS-u Sega CD dla tej gry. Dodaj BIOS regionu %1$s (%2$s) do folderu BIOS.</string>
-    <string name="sega_32x_bios_file">%1$s · %2$d bajtów · CRC32 %3$s</string>
     <string name="sega_32x_bios_missing">Brakuje plików BIOS 32X lub są nieprawidłowe. Otwórz Ustawienia, Bibliotekę i zaimportuj folder BIOS.</string>
-    <string name="sega_32x_bios_invalid">Ten plik nie odpowiada wybranemu BIOS-owi 32X. Sprawdź rozmiar pliku i sumę kontrolną.</string>
-    <string name="sega_32x_bios_slave">BIOS pomocniczego SH-2</string>
-    <string name="sega_32x_bios_master">BIOS głównego SH-2</string>
-    <string name="sega_32x_bios_m68k">BIOS 68000</string>
-    <string name="sega_32x_bios_description">Zaimportuj własne trzy pliki BIOS 32X. Wszystkie są wymagane, a każdy plik jest sprawdzany przed instalacją.</string>
-    <string name="sega_32x_bios_title">BIOS Sega 32X</string>
     <string name="formats_sega_body">ROM-y Mega Drive, 32X, Master System, Game Gear i SG-1000; płyty Sega CD CUE/BIN i CHD. ZIP obsługuje jeden ROM kartridża. Sega CD i 32X wymagają własnych plików BIOS.</string>
     <string name="sega_region">Region</string>
     <string name="sega_timing">Taktowanie wideo</string>
@@ -2461,20 +2416,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="controls_editor_groups">Grupy</string>
     <string name="controls_editor_individual">Pojedyncze przyciski</string>
     <string name="home_platform_saturn">Saturn</string>
-    <string name="supported_systems_title">Obsługiwane systemy i BIOS</string>
-    <string name="supported_systems_intro">Dodaj poniżej foldery z grami. Własne pliki BIOS zaimportuj w sekcji BIOS.</string>
-    <string name="supported_systems_no_bios_title">Gotowe do gry bez BIOS-u</string>
-    <string name="supported_systems_no_bios_body">Mega Drive / Genesis · Master System · Game Gear · SG-1000 · Model 3</string>
-    <string name="supported_systems_dreamcast_body">BIOS wymagany: przed uruchomieniem gier Dreamcast zaimportuj własny dc_boot.bin (2 MiB) lub dc_bios.bin.</string>
-    <string name="supported_systems_required_title">Te systemy wymagają BIOS-u</string>
-    <string name="supported_systems_required_body">Sega CD / Mega-CD: BIOS zgodny z regionem gry.\n32X: wszystkie trzy pliki BIOS.\nSaturn: jeden plik BIOS o rozmiarze 512 KiB.</string>
-    <string name="supported_systems_arcade_body">Zaimportuj odpowiedni zestaw plików BIOS arcade dla każdego systemu.</string>
     <string name="saturn_bios_missing">Brak BIOS-u Saturn lub plik jest nieprawidłowy. Otwórz Ustawienia, Biblioteka, BIOS i zaimportuj własny saturn_bios.bin, sega_101.bin lub mpr-17933.bin.</string>
-    <string name="saturn_sh2_core">Tryb procesorów SH-2</string>
-    <string name="saturn_dynarec">Rekompilator dynamiczny</string>
-    <string name="saturn_interpreter">Interpreter</string>
-    <string name="saturn_frameskip">Automatyczne pomijanie klatek</string>
-    <string name="saturn_frameskip_help">W razie potrzeby pomija klatki obrazu, by utrzymać normalną prędkość gry. Wyłącz, aby wyświetlać pełną animację.</string>
     <string name="saturn_addon_cart">Kartridż rozszerzenia pamięci RAM</string>
     <string name="saturn_cart_4m">4 MiB</string>
     <string name="saturn_cart_1m">1 MiB</string>
@@ -2490,7 +2432,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="saturn_region_south_korea">Korea Południowa</string>
     <string name="saturn_region_asia_pal">Azja (PAL)</string>
     <string name="onboarding_supported_consoles">Obsługiwane konsole</string>
-    <string name="settings_gpu_driver">Sterownik GPU</string>
     <string name="settings_gpu_driver_active_title">Aktywny sterownik</string>
     <string name="settings_gpu_driver_applied">Zastosowano</string>
     <string name="settings_gpu_driver_apply">Zastosuj</string>
@@ -2568,14 +2509,10 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_customization_menu_sound_desc">Odtwarzaj dźwięki w menu w grze</string>
     <string name="settings_customization_menu_sound_help">Odtwarza dźwięki podczas otwierania, zamykania i używania menu wyświetlanego nad uruchomioną grą.</string>
     <string name="settings_customization_sound_file">Plik dźwiękowy</string>
-    <string name="settings_customization_sound_default">Wbudowany dźwięk domyślny</string>
     <string name="settings_customization_sound_file_help">Wybierz własny plik audio. Kopia jest zapisywana prywatnie w aplikacji, więc działa po ponownym uruchomieniu, nawet jeśli oryginał zostanie przeniesiony lub usunięty. Krótkie efekty powinny trwać poniżej 5 sekund i mieć mniej niż 2 MB.</string>
-    <string name="settings_customization_sound_use_default">Użyj dźwięku domyślnego</string>
-    <string name="settings_customization_sound_use_default_desc">Usuń własny plik audio</string>
     <string name="settings_customization_sound_volume">Głośność</string>
     <string name="settings_customization_sound_applied">Zastosowano własny dźwięk</string>
     <string name="settings_customization_sound_failed">Nie można użyć tego pliku audio</string>
-    <string name="settings_customization_sound_removed">Przywrócono dźwięk domyślny</string>
     <string name="settings_customization_sound_custom_unnamed">Własny dźwięk</string>
     <string name="ui_sound_preset_default">Domyślny</string>
     <string name="ui_sound_preset_classic">Klasyczny</string>
@@ -2735,7 +2672,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="projects_desc_r">Emulator i biblioteka PlayStation 1 z rdzeniem ECR, JIT dla ARM64 i natywną powłoką BIOS.</string>
     <string name="projects_desc_v">Emulator PlayStation Vita z rdzeniem ECV, biblioteką, katalogiem i instalacją VPK/PKG.</string>
     <string name="store_title">Sklep</string>
-    <string name="store_subtitle">Motywy, tapety, dźwięki i sterowanie</string>
     <string name="store_tab_themes">Motywy</string>
     <string name="store_tab_wallpapers">Tapety</string>
     <string name="store_tab_sounds">Dźwięki</string>
@@ -2760,8 +2696,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="store_preview_stop">Zatrzymaj</string>
     <string name="store_msg_preview_failed">Podgląd nie powiódł się. Sprawdź połączenie.</string>
     <string name="store_font_sample">Zażółć gęślą jaźń. 0123456789</string>
-    <string name="store_search">Szukaj w Sklepie</string>
-    <string name="store_search_hint">Nazwa lub tag</string>
     <string name="store_featured">Polecane</string>
     <string name="store_sort">Sortuj</string>
     <string name="store_shelf_for_games">Do twoich gier</string>
@@ -2986,7 +2920,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="play_time_no_sessions_body">Uruchom grę, a Twoje sesje gry pojawią się tutaj.</string>
     <string name="play_time_no_game_sessions_body">W tę grę jeszcze nie grano. Uruchom ją, a jej sesje gry pojawią się tutaj.</string>
     <string name="play_time_today">Dzisiaj</string>
-    <string name="play_time_yesterday">Wczoraj</string>
     <string name="play_time_source_profile">Zsynchronizowano z profilem</string>
     <string name="play_time_source_device">Zapisano na tym urządzeniu</string>
     <string name="play_time_source_fallback">Profil niedostępny, wyświetlane są dane tego urządzenia</string>

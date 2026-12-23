@@ -20,9 +20,6 @@
     <string name="home_search">جستجوی بازی‌ها</string>
     <string name="home_game_count">کل بازی‌ها: %d</string>
     <string name="home_recent_title">اخیراً باز شده</string>
-    <string name="home_shelf_games_counter">%1$d از %2$d</string>
-    <string name="home_shelf_enable_3d_title">استفاده از جلد بازی‌ها در چرخ‌وفلک</string>
-    <string name="home_shelf_enable_3d_action">فعال کردن</string>
     <string name="home_sort_title_asc">عنوان الف-ی</string>
     <string name="home_sort_title_desc">عنوان ی-الف</string>
     <string name="home_sort_recent_desc">اخیراً به‌روز شده</string>
@@ -227,12 +224,10 @@
     <string name="settings_aspect_ratio_107">10:7</string>
     <string name="settings_paths">فایل‌ها</string>
     <string name="settings_bios_path">پوشه BIOS</string>
-    <string name="settings_bios_picker_desc">پوشه‌ای با فایل‌های BIOS دریم‌کست (dc_boot.bin، dc_flash.bin) و مجموعه‌های BIOS آرکید (naomi.zip، naomi2.zip، awbios.zip) انتخاب کنید.</string>
     <string name="settings_bios_picker_action">انتخاب پوشه</string>
     <string name="settings_game_path">پوشه بازی‌ها</string>
     <string name="settings_emulator_data_path">پوشه شبیه‌ساز</string>
     <string name="settings_fetch_boxart">دریافت جلد بازی‌ها</string>
-    <string name="settings_fetch_boxart_desc">دریافت جلدهای ویژهٔ هر پلتفرم از فهرست‌های EmuCoreH، IGDB، تصاویر دیسک و آرکید و TheGamesDB.</string>
     <string name="settings_not_set">تنظیم نشده</string>
     <string name="settings_about">درباره</string>
     <string name="settings_version">نسخه</string>
@@ -450,7 +445,6 @@
     <string name="emulation_cheat_packs_hint">برای این بازی یک بسته نصب کنید و سپس کدهای تقلب دلخواه را در پایین فعال کنید.</string>
     <string name="emulation_cheat_packs_import">ورود فایل PNACH</string>
     <string name="emulation_cheat_packs_installing">در حال نصب…</string>
-    <string name="emulation_cheat_packs_installed">نصب شد</string>
     <string name="emulation_cheat_packs_show">نمایش بسته‌های کد تقلب</string>
     <string name="emulation_cheat_packs_hide">پنهان کردن بسته‌های کد تقلب</string>
     <string name="emulation_cheats_group_enable">فعال‌کردن همه در گروه</string>
@@ -525,7 +519,6 @@
     <string name="onboarding_page_2_subtitle">Flycast / Supermodel و jgenesis کنسول‌های Sega و دستگاه‌های آرکید پشتیبانی‌شده را کنار هم می‌آورند.</string>
     <string name="onboarding_page_3_title">کتابخانه بازی‌های شما</string>
     <string name="onboarding_page_3_subtitle">کتابخانه بازی شخصی خود را با کاورهای زیبا، اطلاعات دقیق و دسترسی سریع به موارد دلخواه خود بسازید.</string>
-    <string name="onboarding_page_4_title">آماده بازی</string>
     <string name="onboarding_page_4_subtitle">برای شروع، پوشه بازی‌ها و محل ذخیره داده‌های شبیه‌ساز را انتخاب کنید.</string>
     <string name="settings_mediatek_notice_title">سازگاری MediaTek</string>
     <string name="settings_mediatek_notice_message">پشتیبانی از MediaTek هنوز آزمایشی است. تا زمانی که به بهبود سازگاری و عملکرد ادامه می‌دهیم، ممکن است خرابی، اشکالات گرافیکی و عملکرد ناپایدار رخ دهد.\n\nاگر با مشکل گرافیکی روبه‌رو شدید، OpenGL را با ANGLE فعال امتحان کنید. اگر مشکل ادامه داشت، از رندرکننده نرم‌افزاری استفاده کنید.</string>
@@ -721,7 +714,6 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="onboarding_games_selected_count">%1$d پوشه انتخاب شد. برای افزودن پوشه دیگر ضربه بزنید.</string>
     <string name="settings_game_folders_count">%1$d پوشه انتخاب شد</string>
     <string name="game_folders_remove">حذف پوشه</string>
-    <string name="settings_gamepad_action_pressure">تنظیم‌کننده فشار</string>
     <string name="settings_customization_tab">شخصی‌سازی</string>
     <string name="settings_customization_preview">پیش‌نمایش زنده</string>
     <string name="settings_customization_preview_caption">کتابخانه شما، تنظیم شده برای این دستگاه</string>
@@ -900,7 +892,6 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="settings_touchscreen_left_stick_sensitivity">حساسیت آنالوگ چپ روی صفحه لمسی</string>
     <string name="settings_help_touchscreen_left_stick_sensitivity">میزان تأثیر فاصله کشیدن روی صفحه بر استیک چپ مجازی را تنظیم می‌کند. این تنظیم حساسیت استیک چپ قابل مشاهده را تغییر نمی‌دهد.</string>
     <string name="shell_cheat_manager">مدیریت تقلب‌ها</string>
-    <string name="content_select_game">یک بازی از کتابخانه انتخاب کنید</string>
     <string name="content_library_empty">بازی سازگاری در کتابخانه پیدا نشد.</string>
     <string name="content_serial_unknown">شماره سریال نامشخص است</string>
     <string name="content_catalog_loading">در حال بارگیری فهرست آنلاین…</string>
@@ -974,7 +965,6 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="cheat_manager_category_stats">آمار و رکوردها</string>
     <string name="cheat_manager_category_hotkeys">ترکیب دکمه‌ها</string>
     <string name="cheat_manager_category_other">سایر</string>
-    <string name="content_select_game_named">بازی انتخاب‌شده: %1$s</string>
     <string name="settings_theme_manager">مدیریت تم</string>
     <string name="settings_theme_manager_desc">ایجاد و پیش‌نمایش یک تم رابط کاربری کاملاً سفارشی</string>
     <string name="theme_manager_title">مدیریت تم</string>
@@ -1026,12 +1016,6 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="theme_manager_category_outlines">حاشیه‌ها</string>
     <string name="theme_manager_category_errors">وضعیت</string>
     <string name="theme_manager_category_shapes">اشکال</string>
-    <string name="theme_manager_group_actions">دکمه‌ها و موارد انتخاب‌شده</string>
-    <string name="theme_manager_group_accents">تأکیدها و برجسته‌سازی‌های ثانویه</string>
-    <string name="theme_manager_group_surfaces">پس‌زمینه برنامه، کارت‌ها و پنل‌ها</string>
-    <string name="theme_manager_group_text">عناوین، متن بدنه و توضیحات</string>
-    <string name="theme_manager_group_outlines">حاشیه‌ها و جداکننده‌ها</string>
-    <string name="theme_manager_group_errors">خطاها و هشدارها</string>
     <string name="theme_manager_hex_color">رنگ هگز</string>
     <string name="theme_manager_hex_hint">استفاده از #RRGGBB</string>
     <string name="theme_manager_color_primary">تأکید اصلی</string>
@@ -1181,25 +1165,17 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="hub_tab_videos">ویدیوها</string>
     <string name="hub_tab_history">تاریخ Sega</string>
     <string name="hub_tab_manuals">راهنماها</string>
-    <string name="hub_tab_themes">پوسته‌ها</string>
-    <string name="hub_empty_themes">هنوز پوسته قابل دانلودی وجود ندارد.</string>
     <string name="hub_theme_filter_all">همه</string>
     <string name="hub_theme_filter_free">رایگان</string>
     <string name="hub_theme_filter_pro">Pro</string>
-    <string name="hub_theme_filter_dark">تیره</string>
-    <string name="hub_theme_filter_light">روشن</string>
     <string name="hub_theme_installed">نصب‌شده</string>
     <string name="hub_theme_applied">اعمال‌شده</string>
     <string name="hub_theme_update_available">به‌روزرسانی موجود است</string>
     <string name="hub_theme_requires_newer_app">به نسخه جدیدتر برنامه نیاز دارد</string>
     <string name="hub_theme_action_install">نصب</string>
-    <string name="hub_theme_action_install_apply">نصب و اعمال</string>
     <string name="hub_theme_action_update">به‌روزرسانی</string>
     <string name="hub_theme_action_apply">اعمال</string>
     <string name="hub_theme_action_remove">حذف</string>
-    <string name="hub_theme_install_failed">نصب پوسته ناموفق بود</string>
-    <string name="hub_theme_installed_message">پوسته نصب شد</string>
-    <string name="hub_theme_requires_pro">این پوسته به Pro نیاز دارد</string>
     <string name="hub_related_materials">مطالب مرتبط</string>
     <string name="hub_tab_favorites">ذخیره شده</string>
     <string name="hub_mode_discover">کاوش</string>
@@ -1231,7 +1207,6 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="hub_image_save_failed">تصویر ذخیره نشد.</string>
     <string name="hub_source_count">%1$d منبع</string>
     <string name="hub_image_counter">%1$d از %2$d</string>
-    <string name="hub_sort_and_filter">مرتب‌سازی و فیلتر</string>
     <string name="hub_sort_by">مرتب‌سازی بر اساس</string>
     <string name="hub_filter_by">فیلتر بر اساس</string>
     <string name="hub_featured_only">فقط برگزیده‌ها</string>
@@ -1364,8 +1339,6 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="save_manager_import_partial">درون‌ریزی: %1$d. ناموفق: %2$d.</string>
     <string name="settings_theme_neon">نئون</string>
 
-    <string name="settings_frame_limit">محدودیت فریم</string>
-    <string name="settings_frame_limit_desc">شبیه‌سازی را به نرخ نوسازی کنسول محدود می‌کند. برای اجرا با بیشترین سرعت دستگاه، آن را خاموش کنید.</string>
     <string name="settings_target_fps">نرخ فریم هدف</string>
     <string name="settings_target_fps_desc">حالت خودکار نرخ فریم گزارش‌شده توسط هستهٔ فعال را به‌کار می‌گیرد. مقادیر دستی سرعت شبیه‌سازی را تعیین می‌کنند؛ بازی‌ها ممکن است فریم کمتری ترسیم کنند. انتخاب ۲۵ برای بازی ۵۰ هرتزی یا ۳۰ برای بازی ۶۰ هرتزی، سرعت شبیه‌سازی و صدا را تقریباً نصف می‌کند.</string>
     <string name="settings_display_crop">برش تصویر</string>
@@ -2326,7 +2299,6 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="library_disc_file">تصویر دیسک</string>
 
     <string name="settings_cover_art_style">سبک کاور بازی‌ها</string>
-    <string name="settings_cover_art_style_desc">نحوه نمایش کاور بازی‌ها در کتابخانه را انتخاب کنید. سبک سه‌بعدی به صورت خودکار با تم فعال (تیره یا روشن) هماهنگ می‌شود.</string>
     <string name="settings_cover_art_style_3d">سه‌بعدی (3D)</string>
     <string name="settings_cover_art_style_flat">تخت</string>
     <string name="settings_cover_art_style_disabled">غیرفعال</string>
@@ -2364,7 +2336,6 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="settings_mouse_aim_left_stick">استیک چپ</string>
     <string name="settings_mouse_aim_mode_desc">یک استیک آنالوگ را با ماوس حرکت دهید.</string>
     <string name="settings_mouse_sensitivity">حساسیت ماوس</string>
-    <string name="settings_mouse_sensitivity_desc">تنظیم کنید ماوس چقدر استیک شبیه‌سازی‌شده را حرکت دهد.</string>
     <string name="settings_mouse_invert_y">معکوس‌کردن محور Y ماوس</string>
     <string name="settings_mouse_invert_y_desc">نشانه‌گیری عمودی ماوس را معکوس می‌کند.</string>
     <string name="settings_mouse_capture">گرفتن نشانگر ماوس</string>
@@ -2378,7 +2349,6 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="settings_keyboard_mouse_use_global">استفاده از تنظیمات سراسری صفحه‌کلید/ماوس</string>
     <string name="settings_keyboard_mouse_use_global_desc">حذف بازنویسی صفحه‌کلید و ماوس مخصوص این بازی.</string>
     <string name="settings_mouse_smoothing">نرم‌کردن ماوس</string>
-    <string name="settings_mouse_smoothing_desc">حرکات کوچک ماوس را برای نشانه‌گیری پایدارتر نرم می‌کند.</string>
     <string name="settings_mouse_invert_x">معکوس‌کردن محور X ماوس</string>
     <string name="settings_mouse_invert_x_desc">نشانه‌گیری افقی ماوس را معکوس می‌کند.</string>
     <string name="settings_mouse_left_handed">ماوس چپ‌دست</string>
@@ -2393,27 +2363,12 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="settings_mouse_wheel_pulse">مدت فشار چرخ ماوس</string>
     <string name="settings_mouse_vertical_sensitivity">حساسیت عمودی</string>
     <string name="settings_mouse_wheel_shoulders">L1 / R1</string>
-    <string name="settings_gamepad_mapping_use_global_desc">بازنویسی‌های دکمه‌های دسته بازی برای این بازی حذف می‌شود.</string>
 
     <!-- Sega systems: labels, firmware and supported core options. -->
     <string name="sega_flycast_systems">Dreamcast / آرکید</string>
-    <string name="sega_six_button_controls">دستهٔ شش‌دکمه‌ای: A، B، C، X، Y، Z، Start و Mode.</string>
-    <string name="sega_two_button_controls">دستهٔ دودکمه‌ای: ۱ و ۲، با شروع یا مکث متناسب با سیستم.</string>
-    <string name="sega_bios_title">BIOS سگا سی‌دی</string>
-    <string name="sega_bios_description">منطقه را انتخاب و فایل BIOS شخصی خود با اندازهٔ 128 KiB را وارد کنید.</string>
-    <string name="sega_bios_import">وارد کردن BIOS</string>
-    <string name="sega_bios_installed">BIOS نصب شد</string>
-    <string name="sega_bios_invalid">فایل BIOS با اندازهٔ دقیقاً 128 KiB انتخاب کنید.</string>
     <string name="sega_bios_missing">BIOS Sega CD موجود نیست. تنظیمات، کتابخانه را باز کنید و پوشه BIOS خود را وارد کنید.</string>
     <string name="sega_bios_wrong_region">منطقه BIOS Sega CD برای این بازی مناسب نیست. فایل BIOS منطقه %1$s (%2$s) را به پوشه BIOS اضافه کنید.</string>
-    <string name="sega_32x_bios_file">%1$s · %2$d بایت · CRC32 %3$s</string>
     <string name="sega_32x_bios_missing">فایل‌های BIOS 32X موجود نیستند یا نامعتبرند. تنظیمات، کتابخانه را باز کنید و پوشه BIOS خود را وارد کنید.</string>
-    <string name="sega_32x_bios_invalid">این فایل با BIOS 32X انتخاب‌شده مطابقت ندارد. اندازه و چک‌سام فایل را بررسی کنید.</string>
-    <string name="sega_32x_bios_slave">BIOS فرعی SH-2</string>
-    <string name="sega_32x_bios_master">BIOS اصلی SH-2</string>
-    <string name="sega_32x_bios_m68k">BIOS 68000</string>
-    <string name="sega_32x_bios_description">سه فایل BIOS 32X خود را وارد کنید. هر سه الزامی هستند و هر فایل پیش از نصب بررسی می‌شود.</string>
-    <string name="sega_32x_bios_title">BIOS Sega 32X</string>
     <string name="formats_sega_body">رام‌های Mega Drive، 32X، Master System، Game Gear و SG-1000؛ دیسک‌های Sega CD با CUE/BIN و CHD. ZIP از یک رام کارتریج پشتیبانی می‌کند. Sega CD و 32X به فایل‌های BIOS خودتان نیاز دارند.</string>
     <string name="sega_region">منطقه</string>
     <string name="sega_timing">زمان‌بندی تصویر</string>
@@ -2455,20 +2410,7 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="controls_editor_groups">گروه‌ها</string>
     <string name="controls_editor_individual">دکمه‌های جداگانه</string>
     <string name="home_platform_saturn">Saturn</string>
-    <string name="supported_systems_title">سیستم‌های پشتیبانی‌شده و BIOS</string>
-    <string name="supported_systems_intro">پوشه‌های بازی را از پایین اضافه کنید. فایل‌های BIOS خود را در بخش BIOS وارد کنید.</string>
-    <string name="supported_systems_no_bios_title">آمادهٔ بازی بدون BIOS</string>
-    <string name="supported_systems_no_bios_body">Mega Drive / Genesis · Master System · Game Gear · SG-1000 · Model 3</string>
-    <string name="supported_systems_dreamcast_body">BIOS الزامی است: پیش از اجرای بازی‌های Dreamcast، فایل dc_boot.bin (2 MiB) یا dc_bios.bin خود را وارد کنید.</string>
-    <string name="supported_systems_required_title">این سیستم‌ها به BIOS نیاز دارند</string>
-    <string name="supported_systems_required_body">Sega CD / Mega-CD: فایل BIOS متناسب با منطقهٔ بازی.\n32X: هر سه فایل BIOS.\nSaturn: یک فایل BIOS با حجم ۵۱۲ کیبی‌بایت.</string>
-    <string name="supported_systems_arcade_body">مجموعهٔ BIOS آرکید متناسب با هر سیستم را وارد کنید.</string>
     <string name="saturn_bios_missing">BIOS دستگاه Saturn موجود نیست یا معتبر نیست. تنظیمات، کتابخانه، BIOS را باز کنید و فایل saturn_bios.bin یا sega_101.bin یا mpr-17933.bin خود را وارد کنید.</string>
-    <string name="saturn_sh2_core">موتور پردازندهٔ SH-2</string>
-    <string name="saturn_dynarec">بازکامپایلر پویا</string>
-    <string name="saturn_interpreter">مفسر</string>
-    <string name="saturn_frameskip">رد کردن خودکار فریم‌ها</string>
-    <string name="saturn_frameskip_help">در صورت نیاز فریم‌های تصویر را رد می‌کند تا سرعت عادی بازی حفظ شود. برای پویانمایی کامل، غیرفعال بگذارید.</string>
     <string name="saturn_addon_cart">کارتریج افزایش حافظهٔ رم</string>
     <string name="saturn_cart_4m">۴ میبی‌بایت</string>
     <string name="saturn_cart_1m">۱ میبی‌بایت</string>
@@ -2484,7 +2426,6 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="saturn_region_south_korea">کره جنوبی</string>
     <string name="saturn_region_asia_pal">آسیا (PAL)</string>
     <string name="onboarding_supported_consoles">کنسول‌های پشتیبانی‌شده</string>
-    <string name="settings_gpu_driver">درایور GPU</string>
     <string name="settings_gpu_driver_active_title">درایور فعال</string>
     <string name="settings_gpu_driver_applied">اعمال شد</string>
     <string name="settings_gpu_driver_apply">اعمال</string>
@@ -2562,14 +2503,10 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="settings_customization_menu_sound_desc">پخش صدا در منوی داخل بازی</string>
     <string name="settings_customization_menu_sound_help">هنگام باز کردن، بستن و استفاده از منویی که روی بازی در حال اجرا نمایش داده می‌شود صدا پخش می‌کند.</string>
     <string name="settings_customization_sound_file">فایل صدا</string>
-    <string name="settings_customization_sound_default">صدای پیش‌فرض داخلی</string>
     <string name="settings_customization_sound_file_help">فایل صوتی دلخواه خود را انتخاب کنید. یک نسخه به‌صورت خصوصی درون برنامه ذخیره می‌شود، بنابراین حتی اگر فایل اصلی جابه‌جا یا حذف شود، پس از راه‌اندازی مجدد هم کار می‌کند. افکت‌های کوتاه باید کمتر از ۵ ثانیه و ۲ مگابایت باشند.</string>
-    <string name="settings_customization_sound_use_default">استفاده از صدای پیش‌فرض</string>
-    <string name="settings_customization_sound_use_default_desc">حذف فایل صوتی سفارشی</string>
     <string name="settings_customization_sound_volume">بلندی صدا</string>
     <string name="settings_customization_sound_applied">صدای سفارشی اعمال شد</string>
     <string name="settings_customization_sound_failed">استفاده از این فایل صوتی ممکن نبود</string>
-    <string name="settings_customization_sound_removed">صدای پیش‌فرض بازیابی شد</string>
     <string name="settings_customization_sound_custom_unnamed">صدای سفارشی</string>
     <string name="ui_sound_preset_default">پیش‌فرض</string>
     <string name="ui_sound_preset_classic">کلاسیک</string>
@@ -2729,7 +2666,6 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="projects_desc_r">شبیه‌ساز و کتابخانه PlayStation 1 با هسته ECR، JIT برای ARM64 و پوسته BIOS بومی.</string>
     <string name="projects_desc_v">شبیه‌ساز PlayStation Vita با هسته ECV، کتابخانه، فهرست و نصب VPK/PKG.</string>
     <string name="store_title">فروشگاه</string>
-    <string name="store_subtitle">تم‌ها، تصویر زمینه‌ها، صداها و کنترل‌ها</string>
     <string name="store_tab_themes">تم‌ها</string>
     <string name="store_tab_wallpapers">تصویر زمینه</string>
     <string name="store_tab_sounds">صداها</string>
@@ -2754,8 +2690,6 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="store_preview_stop">توقف</string>
     <string name="store_msg_preview_failed">پیش‌شنود ناموفق بود. اتصال خود را بررسی کنید.</string>
     <string name="store_font_sample">متن نمونه: روباه قهوه‌ای چابک از روی سگ تنبل می‌پرد. 0123456789</string>
-    <string name="store_search">جستجو در فروشگاه</string>
-    <string name="store_search_hint">نام یا برچسب</string>
     <string name="store_featured">ویژه</string>
     <string name="store_sort">مرتب‌سازی</string>
     <string name="store_shelf_for_games">برای بازی‌های شما</string>
@@ -2980,7 +2914,6 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="play_time_no_sessions_body">یک بازی را اجرا کنید تا نشست‌های بازی شما اینجا نمایش داده شوند.</string>
     <string name="play_time_no_game_sessions_body">این بازی هنوز انجام نشده است. آن را اجرا کنید تا نشست‌های بازی آن اینجا نمایش داده شوند.</string>
     <string name="play_time_today">امروز</string>
-    <string name="play_time_yesterday">دیروز</string>
     <string name="play_time_source_profile">همگام‌شده با پروفایل شما</string>
     <string name="play_time_source_device">ذخیره‌شده در این دستگاه</string>
     <string name="play_time_source_fallback">پروفایل در دسترس نیست؛ داده‌های این دستگاه نمایش داده می‌شود</string>

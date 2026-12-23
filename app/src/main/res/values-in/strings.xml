@@ -20,9 +20,6 @@
     <string name="home_search">Cari game</string>
     <string name="home_game_count">Total game: %d</string>
     <string name="home_recent_title">Baru dibuka</string>
-    <string name="home_shelf_games_counter">%1$d dari %2$d</string>
-    <string name="home_shelf_enable_3d_title">Gunakan sampul di korsel</string>
-    <string name="home_shelf_enable_3d_action">Aktifkan</string>
     <string name="home_sort_title_asc">Judul A-Z</string>
     <string name="home_sort_title_desc">Judul Z-A</string>
     <string name="home_sort_recent_desc">Baru diperbarui</string>
@@ -227,12 +224,10 @@
     <string name="settings_aspect_ratio_107">10:7</string>
     <string name="settings_paths">File</string>
     <string name="settings_bios_path">Folder BIOS</string>
-    <string name="settings_bios_picker_desc">Pilih folder berisi file BIOS Dreamcast (dc_boot.bin, dc_flash.bin) dan set BIOS arcade (naomi.zip, naomi2.zip, awbios.zip).</string>
     <string name="settings_bios_picker_action">Pilih folder</string>
     <string name="settings_game_path">Folder Game</string>
     <string name="settings_emulator_data_path">Folder Emulator</string>
     <string name="settings_fetch_boxart">Ambil Sampul Game</string>
-    <string name="settings_fetch_boxart_desc">Unduh sampul per platform dari katalog EmuCoreH, IGDB, gambar cakram dan arkade, serta TheGamesDB.</string>
     <string name="settings_not_set">Belum diatur</string>
     <string name="settings_about">Tentang</string>
     <string name="settings_version">Versi</string>
@@ -450,7 +445,6 @@
     <string name="emulation_cheat_packs_hint">Instal pak untuk game ini, lalu aktifkan cheat yang diinginkan di bawah.</string>
     <string name="emulation_cheat_packs_import">Impor file PNACH</string>
     <string name="emulation_cheat_packs_installing">Menginstal…</string>
-    <string name="emulation_cheat_packs_installed">Terinstal</string>
     <string name="emulation_cheat_packs_show">Tampilkan pak cheat</string>
     <string name="emulation_cheat_packs_hide">Sembunyikan pak cheat</string>
     <string name="emulation_cheats_group_enable">Aktifkan semua di grup</string>
@@ -525,7 +519,6 @@
     <string name="onboarding_page_2_subtitle">Flycast / Supermodel dan jgenesis menyatukan konsol Sega dan sistem arkade yang didukung.</string>
     <string name="onboarding_page_3_title">Pustaka Game Anda</string>
     <string name="onboarding_page_3_subtitle">Bangun pustaka game pribadi Anda dengan sampul indah, informasi mendetail, dan akses cepat ke game favorit Anda.</string>
-    <string name="onboarding_page_4_title">Siap Bermain</string>
     <string name="onboarding_page_4_subtitle">Pilih folder game dan lokasi data emulator untuk memulai.</string>
     <string name="settings_mediatek_notice_title">Kompatibilitas MediaTek</string>
     <string name="settings_mediatek_notice_message">Dukungan MediaTek masih bersifat eksperimental. Crash, artefak grafis, dan perilaku tidak stabil dapat terjadi sementara kami terus meningkatkan kompatibilitas dan performa.\n\nJika mengalami masalah grafis, coba OpenGL dengan ANGLE diaktifkan. Jika masalah berlanjut, gunakan perender Perangkat Lunak.</string>
@@ -721,7 +714,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="onboarding_games_selected_count">%1$d folder dipilih. Ketuk untuk menambahkan lagi.</string>
     <string name="settings_game_folders_count">%1$d folder dipilih</string>
     <string name="game_folders_remove">Hapus folder</string>
-    <string name="settings_gamepad_action_pressure">Pengubah Tekanan</string>
     <string name="settings_customization_tab">Kustomisasi</string>
     <string name="settings_customization_preview">Pratinjau langsung</string>
     <string name="settings_customization_preview_caption">Pustaka Anda, disetel untuk perangkat ini</string>
@@ -899,7 +891,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_touchscreen_left_stick_sensitivity">Sensitivitas stik kiri layar sentuh</string>
     <string name="settings_help_touchscreen_left_stick_sensitivity">Mengatur seberapa kuat jarak geser di layar mengendalikan stik kiri virtual. Ini tidak mengubah sensitivitas stik kiri yang terlihat.</string>
     <string name="shell_cheat_manager">Pengelola cheat</string>
-    <string name="content_select_game">Pilih game dari pustaka Anda</string>
     <string name="content_library_empty">Tidak ada game yang kompatibel di pustaka.</string>
     <string name="content_serial_unknown">Nomor seri tidak diketahui</string>
     <string name="content_catalog_loading">Memuat katalog daring…</string>
@@ -973,7 +964,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="cheat_manager_category_stats">Statistik &amp; rekor</string>
     <string name="cheat_manager_category_hotkeys">Kombinasi tombol</string>
     <string name="cheat_manager_category_other">Lainnya</string>
-    <string name="content_select_game_named">Game terpilih: %1$s</string>
     <string name="settings_theme_manager">Manajer Tema</string>
     <string name="settings_theme_manager_desc">Buat dan pratinjau tema antarmuka kustom lengkap</string>
     <string name="theme_manager_title">Manajer Tema</string>
@@ -1025,12 +1015,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="theme_manager_category_outlines">Batas</string>
     <string name="theme_manager_category_errors">Status</string>
     <string name="theme_manager_category_shapes">Bentuk</string>
-    <string name="theme_manager_group_actions">Tombol dan item yang dipilih</string>
-    <string name="theme_manager_group_accents">Aksen sekunder dan sorotan</string>
-    <string name="theme_manager_group_surfaces">Latar belakang aplikasi, kartu, dan panel</string>
-    <string name="theme_manager_group_text">Judul, teks isi, dan keterangan</string>
-    <string name="theme_manager_group_outlines">Batas dan pemisah</string>
-    <string name="theme_manager_group_errors">Kesalahan dan peringatan</string>
     <string name="theme_manager_hex_color">Warna Hex</string>
     <string name="theme_manager_hex_hint">Gunakan #RRGGBB</string>
     <string name="theme_manager_color_primary">Aksen utama</string>
@@ -1180,25 +1164,17 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="hub_tab_videos">Video</string>
     <string name="hub_tab_history">Sejarah Sega</string>
     <string name="hub_tab_manuals">Manual</string>
-    <string name="hub_tab_themes">Tema</string>
-    <string name="hub_empty_themes">Belum ada tema yang dapat diunduh.</string>
     <string name="hub_theme_filter_all">Semua</string>
     <string name="hub_theme_filter_free">Gratis</string>
     <string name="hub_theme_filter_pro">Pro</string>
-    <string name="hub_theme_filter_dark">Gelap</string>
-    <string name="hub_theme_filter_light">Terang</string>
     <string name="hub_theme_installed">Terpasang</string>
     <string name="hub_theme_applied">Diterapkan</string>
     <string name="hub_theme_update_available">Pembaruan tersedia</string>
     <string name="hub_theme_requires_newer_app">Memerlukan versi aplikasi yang lebih baru</string>
     <string name="hub_theme_action_install">Pasang</string>
-    <string name="hub_theme_action_install_apply">Pasang dan terapkan</string>
     <string name="hub_theme_action_update">Perbarui</string>
     <string name="hub_theme_action_apply">Terapkan</string>
     <string name="hub_theme_action_remove">Hapus</string>
-    <string name="hub_theme_install_failed">Gagal memasang tema</string>
-    <string name="hub_theme_installed_message">Tema terpasang</string>
-    <string name="hub_theme_requires_pro">Tema ini memerlukan Pro</string>
     <string name="hub_related_materials">Materi terkait</string>
     <string name="hub_tab_favorites">Tersimpan</string>
     <string name="hub_mode_discover">Jelajahi</string>
@@ -1230,7 +1206,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="hub_image_save_failed">Gambar tidak dapat disimpan.</string>
     <string name="hub_source_count">%1$d sumber</string>
     <string name="hub_image_counter">%1$d dari %2$d</string>
-    <string name="hub_sort_and_filter">Urutkan dan filter</string>
     <string name="hub_sort_by">Urutkan berdasarkan</string>
     <string name="hub_filter_by">Filter berdasarkan</string>
     <string name="hub_featured_only">Hanya unggulan</string>
@@ -1363,8 +1338,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="save_manager_import_partial">Diimpor: %1$d. Gagal: %2$d.</string>
     <string name="settings_theme_neon">Neon</string>
 
-    <string name="settings_frame_limit">Batas bingkai</string>
-    <string name="settings_frame_limit_desc">Membatasi emulasi ke laju penyegaran konsol. Matikan agar berjalan secepat perangkat.</string>
     <string name="settings_target_fps">Laju bingkai target</string>
     <string name="settings_target_fps_desc">Otomatis memakai laju bingkai yang dilaporkan inti aktif. Nilai manual menentukan kecepatan emulasi; gim dapat merender lebih sedikit bingkai. Memilih 25 untuk game 50 Hz atau 30 untuk game 60 Hz menjalankan emulasi dan audio sekitar setengah kecepatan.</string>
     <string name="settings_display_crop">Pangkas tampilan</string>
@@ -2325,7 +2298,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="library_disc_file">Image disk</string>
 
     <string name="settings_cover_art_style">Gaya Sampul Game</string>
-    <string name="settings_cover_art_style_desc">Pilih bagaimana sampul game ditampilkan di pustaka. Gaya 3D otomatis menyesuaikan dengan tema aktif (gelap atau terang).</string>
     <string name="settings_cover_art_style_3d">3D</string>
     <string name="settings_cover_art_style_flat">Datar</string>
     <string name="settings_cover_art_style_disabled">Dinonaktifkan</string>
@@ -2363,7 +2335,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_mouse_aim_left_stick">Stik kiri</string>
     <string name="settings_mouse_aim_mode_desc">Gerakkan stik analog dengan mouse.</string>
     <string name="settings_mouse_sensitivity">Sensitivitas mouse</string>
-    <string name="settings_mouse_sensitivity_desc">Atur seberapa jauh mouse menggerakkan stik yang diemulasi.</string>
     <string name="settings_mouse_invert_y">Balikkan Y mouse</string>
     <string name="settings_mouse_invert_y_desc">Membalikkan bidikan vertikal mouse.</string>
     <string name="settings_mouse_capture">Tangkap kursor mouse</string>
@@ -2377,7 +2348,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_keyboard_mouse_use_global">Gunakan pengaturan keyboard/mouse global</string>
     <string name="settings_keyboard_mouse_use_global_desc">Hapus penimpaan keyboard dan mouse khusus game ini.</string>
     <string name="settings_mouse_smoothing">Penghalusan mouse</string>
-    <string name="settings_mouse_smoothing_desc">Haluskan gerakan mouse kecil agar bidikan lebih stabil.</string>
     <string name="settings_mouse_invert_x">Balikkan X mouse</string>
     <string name="settings_mouse_invert_x_desc">Membalikkan bidikan horizontal mouse.</string>
     <string name="settings_mouse_left_handed">Mouse kidal</string>
@@ -2392,27 +2362,12 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_mouse_wheel_pulse">Durasi tekan roda mouse</string>
     <string name="settings_mouse_vertical_sensitivity">Sensitivitas vertikal</string>
     <string name="settings_mouse_wheel_shoulders">L1 / R1</string>
-    <string name="settings_gamepad_mapping_use_global_desc">Hapus penggantian tombol gamepad untuk game ini.</string>
 
     <!-- Sega systems: labels, firmware and supported core options. -->
     <string name="sega_flycast_systems">Dreamcast / arkade</string>
-    <string name="sega_six_button_controls">Pad enam tombol: A, B, C, X, Y, Z, Start dan Mode.</string>
-    <string name="sega_two_button_controls">Pad dua tombol: 1 dan 2, dengan Start atau Jeda sesuai sistem.</string>
-    <string name="sega_bios_title">BIOS Sega CD</string>
-    <string name="sega_bios_description">Pilih wilayah dan impor berkas BIOS milik Anda berukuran 128 KiB.</string>
-    <string name="sega_bios_import">Impor BIOS</string>
-    <string name="sega_bios_installed">BIOS terpasang</string>
-    <string name="sega_bios_invalid">Pilih berkas BIOS berukuran tepat 128 KiB.</string>
     <string name="sega_bios_missing">BIOS Sega CD tidak tersedia. Buka Pengaturan, Koleksi, dan impor folder BIOS Anda.</string>
     <string name="sega_bios_wrong_region">Region BIOS Sega CD salah untuk game ini. Tambahkan BIOS %1$s (%2$s) ke folder BIOS Anda.</string>
-    <string name="sega_32x_bios_file">%1$s · %2$d byte · CRC32 %3$s</string>
     <string name="sega_32x_bios_missing">File BIOS 32X tidak ada atau tidak valid. Buka Pengaturan, Koleksi, dan impor folder BIOS Anda.</string>
-    <string name="sega_32x_bios_invalid">File ini tidak cocok dengan BIOS 32X yang dipilih. Periksa ukuran dan checksum file.</string>
-    <string name="sega_32x_bios_slave">BIOS SH-2 sekunder</string>
-    <string name="sega_32x_bios_master">BIOS SH-2 utama</string>
-    <string name="sega_32x_bios_m68k">BIOS 68000</string>
-    <string name="sega_32x_bios_description">Impor tiga file BIOS 32X milik Anda. Ketiganya diperlukan dan setiap file divalidasi sebelum dipasang.</string>
-    <string name="sega_32x_bios_title">BIOS Sega 32X</string>
     <string name="formats_sega_body">ROM Mega Drive, 32X, Master System, Game Gear, dan SG-1000; disk Sega CD CUE/BIN dan CHD. ZIP mendukung satu ROM kartrid. Sega CD dan 32X memerlukan file BIOS milik Anda sendiri.</string>
     <string name="sega_region">Wilayah</string>
     <string name="sega_timing">Pewaktuan video</string>
@@ -2454,20 +2409,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="controls_editor_groups">Grup</string>
     <string name="controls_editor_individual">Tombol individual</string>
     <string name="home_platform_saturn">Saturn</string>
-    <string name="supported_systems_title">Sistem yang didukung dan BIOS</string>
-    <string name="supported_systems_intro">Tambahkan folder game di bawah. Impor file BIOS milik Anda di bagian BIOS.</string>
-    <string name="supported_systems_no_bios_title">Siap dimainkan tanpa BIOS</string>
-    <string name="supported_systems_no_bios_body">Mega Drive / Genesis · Master System · Game Gear · SG-1000 · Model 3</string>
-    <string name="supported_systems_dreamcast_body">BIOS wajib: impor dc_boot.bin (2 MiB) atau dc_bios.bin milikmu sebelum memulai game Dreamcast.</string>
-    <string name="supported_systems_required_title">Sistem ini memerlukan BIOS</string>
-    <string name="supported_systems_required_body">Sega CD / Mega-CD: BIOS sesuai wilayah game.\n32X: ketiga file BIOS.\nSaturn: satu file BIOS berukuran 512 KiB.</string>
-    <string name="supported_systems_arcade_body">Impor set BIOS arcade yang sesuai untuk setiap sistem.</string>
     <string name="saturn_bios_missing">BIOS Saturn tidak ada atau tidak valid. Buka Setelan, Koleksi, BIOS lalu impor saturn_bios.bin, sega_101.bin, atau mpr-17933.bin milik Anda.</string>
-    <string name="saturn_sh2_core">Mesin CPU SH-2</string>
-    <string name="saturn_dynarec">Rekompilator dinamis</string>
-    <string name="saturn_interpreter">Interpreter</string>
-    <string name="saturn_frameskip">Pelewatan bingkai otomatis</string>
-    <string name="saturn_frameskip_help">Lewati bingkai video bila diperlukan agar game berjalan pada kecepatan normal. Biarkan nonaktif untuk animasi lengkap.</string>
     <string name="saturn_addon_cart">Kartrid ekspansi RAM</string>
     <string name="saturn_cart_4m">4 MiB</string>
     <string name="saturn_cart_1m">1 MiB</string>
@@ -2483,7 +2425,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="saturn_region_south_korea">Korea Selatan</string>
     <string name="saturn_region_asia_pal">Asia (PAL)</string>
     <string name="onboarding_supported_consoles">Konsol yang didukung</string>
-    <string name="settings_gpu_driver">Driver GPU</string>
     <string name="settings_gpu_driver_active_title">Driver aktif</string>
     <string name="settings_gpu_driver_applied">Diterapkan</string>
     <string name="settings_gpu_driver_apply">Terapkan</string>
@@ -2561,14 +2502,10 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_customization_menu_sound_desc">Putar suara di menu dalam game</string>
     <string name="settings_customization_menu_sound_help">Memutar suara saat Anda membuka, menutup, dan menggunakan menu yang tampil di atas game yang sedang berjalan.</string>
     <string name="settings_customization_sound_file">File suara</string>
-    <string name="settings_customization_sound_default">Suara bawaan default</string>
     <string name="settings_customization_sound_file_help">Pilih file audio Anda sendiri. Salinannya disimpan secara privat di dalam aplikasi, sehingga tetap berfungsi setelah restart meskipun file asli dipindahkan atau dihapus. Efek pendek sebaiknya kurang dari 5 detik dan 2 MB.</string>
-    <string name="settings_customization_sound_use_default">Gunakan suara default</string>
-    <string name="settings_customization_sound_use_default_desc">Hapus file audio kustom</string>
     <string name="settings_customization_sound_volume">Volume</string>
     <string name="settings_customization_sound_applied">Suara kustom diterapkan</string>
     <string name="settings_customization_sound_failed">File audio ini tidak dapat digunakan</string>
-    <string name="settings_customization_sound_removed">Suara default dipulihkan</string>
     <string name="settings_customization_sound_custom_unnamed">Suara kustom</string>
     <string name="ui_sound_preset_default">Bawaan</string>
     <string name="ui_sound_preset_classic">Klasik</string>
@@ -2728,7 +2665,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="projects_desc_r">Emulator dan pustaka PlayStation 1 dengan inti ECR, JIT ARM64, dan shell BIOS native.</string>
     <string name="projects_desc_v">Emulator PlayStation Vita dengan inti ECV, pustaka, katalog, dan instalasi VPK/PKG.</string>
     <string name="store_title">Toko</string>
-    <string name="store_subtitle">Tema, wallpaper, suara, dan kontrol</string>
     <string name="store_tab_themes">Tema</string>
     <string name="store_tab_wallpapers">Wallpaper</string>
     <string name="store_tab_sounds">Suara</string>
@@ -2753,8 +2689,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="store_preview_stop">Berhenti</string>
     <string name="store_msg_preview_failed">Pratinjau gagal. Periksa koneksi Anda.</string>
     <string name="store_font_sample">Sampel teks: rubah cokelat yang cepat melompati anjing yang malas. 0123456789</string>
-    <string name="store_search">Cari di Toko</string>
-    <string name="store_search_hint">Nama atau tag</string>
     <string name="store_featured">Unggulan</string>
     <string name="store_sort">Urutkan</string>
     <string name="store_shelf_for_games">Untuk game kamu</string>
@@ -2979,7 +2913,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="play_time_no_sessions_body">Jalankan game dan sesi bermain Anda akan muncul di sini.</string>
     <string name="play_time_no_game_sessions_body">Game ini belum pernah dimainkan. Jalankan dan sesi bermainnya akan muncul di sini.</string>
     <string name="play_time_today">Hari ini</string>
-    <string name="play_time_yesterday">Kemarin</string>
     <string name="play_time_source_profile">Disinkronkan dengan profil Anda</string>
     <string name="play_time_source_device">Disimpan di perangkat ini</string>
     <string name="play_time_source_fallback">Profil tidak tersedia, menampilkan data perangkat ini</string>

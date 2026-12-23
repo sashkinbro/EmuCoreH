@@ -18,9 +18,6 @@
     <string name="home_search">게임 검색</string>
     <string name="home_game_count">총 게임 수: %d</string>
     <string name="home_recent_title">최근 실행함</string>
-    <string name="home_shelf_games_counter">%2$d개 중 %1$d개</string>
-    <string name="home_shelf_enable_3d_title">캐러셀에서 박스 아트 사용</string>
-    <string name="home_shelf_enable_3d_action">활성화</string>
     <string name="home_sort_title_asc">제목순 (A-Z)</string>
     <string name="home_sort_title_desc">제목순 (Z-A)</string>
     <string name="home_sort_recent_desc">최근 업데이트순</string>
@@ -209,7 +206,6 @@
     <string name="settings_aspect_ratio_107">10:7</string>
     <string name="settings_paths">파일</string>
     <string name="settings_bios_path">BIOS 폴더</string>
-    <string name="settings_bios_picker_desc">Dreamcast BIOS(dc_boot.bin, dc_flash.bin)와 아케이드 BIOS 세트(naomi.zip, naomi2.zip, awbios.zip)가 있는 폴더를 선택하세요.</string>
     <string name="settings_bios_picker_action">폴더 선택</string>
     <string name="settings_game_path">게임 폴더</string>
     <string name="settings_not_set">설정되지 않음</string>
@@ -348,7 +344,6 @@
     <string name="emulation_cheat_packs_hint">이 게임용 팩을 설치한 다음 아래에서 원하는 치트를 활성화하세요.</string>
     <string name="emulation_cheat_packs_import">PNACH 파일 가져오기</string>
     <string name="emulation_cheat_packs_installing">설치 중…</string>
-    <string name="emulation_cheat_packs_installed">설치됨</string>
     <string name="emulation_cheat_packs_show">치트 팩 표시</string>
     <string name="emulation_cheat_packs_hide">치트 팩 숨기기</string>
     <string name="emulation_cheats_group_enable">그룹 내 모두 활성화</string>
@@ -421,7 +416,6 @@
     <string name="onboarding_page_2_subtitle">Flycast / Supermodel와 jgenesis로 지원되는 Sega 콘솔과 아케이드 시스템을 한곳에서 즐기세요.</string>
     <string name="onboarding_page_3_title">나만의 게임 라이브러리</string>
     <string name="onboarding_page_3_subtitle">아름다운 커버, 상세 정보 및 즐겨찾기 빠른 액세스로 개인 게임 라이브러리를 구축하세요.</string>
-    <string name="onboarding_page_4_title">플레이 준비 완료</string>
     <string name="onboarding_page_4_subtitle">시작하려면 게임 폴더와 에뮬레이터 데이터 저장 위치를 선택하세요.</string>
     <string name="onboarding_title">플레이할 준비를 하세요</string>
     <string name="onboarding_subtitle">게임 폴더를 선택하고 파일 접근을 허용하세요.</string>
@@ -562,7 +556,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="onboarding_status_custom_folder">사용자 지정 폴더가 선택되었습니다</string>
     <string name="settings_emulator_data_path">에뮬레이터 폴더</string>
     <string name="settings_fetch_boxart">박스 아트 가져오기</string>
-    <string name="settings_fetch_boxart_desc">EmuCoreH 카탈로그, IGDB, 디스크 및 아케이드 이미지, TheGamesDB에서 플랫폼별 표지를 다운로드합니다.</string>
     <string name="shell_texture_manager">텍스처 관리자</string>
     <string name="texture_manager_title">텍스처 관리자</string>
     <string name="texture_manager_import_zip">ZIP 가져오기</string>
@@ -706,7 +699,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="onboarding_games_selected_count">%1$d개의 폴더가 선택되었습니다. 탭하여 다른 폴더를 추가하세요.</string>
     <string name="settings_game_folders_count">%1$d개의 폴더가 선택되었습니다</string>
     <string name="game_folders_remove">폴더 삭제</string>
-    <string name="settings_gamepad_action_pressure">압력 조절기</string>
     <string name="settings_customization_tab">꾸미기</string>
     <string name="settings_customization_preview">실시간 미리보기</string>
     <string name="settings_customization_preview_caption">이 기기에 최적화된 라이브러리</string>
@@ -884,7 +876,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_touchscreen_left_stick_sensitivity">터치스크린 왼쪽 스틱 감도</string>
     <string name="settings_help_touchscreen_left_stick_sensitivity">화면의 드래그 거리가 가상 왼쪽 스틱을 얼마나 강하게 조작하는지 조정합니다. 보이는 왼쪽 스틱의 감도는 바뀌지 않습니다.</string>
     <string name="shell_cheat_manager">치트 관리자</string>
-    <string name="content_select_game">라이브러리에서 게임 선택</string>
     <string name="content_library_empty">라이브러리에 호환 게임이 없습니다.</string>
     <string name="content_serial_unknown">시리얼 알 수 없음</string>
     <string name="content_catalog_loading">온라인 카탈로그 불러오는 중…</string>
@@ -958,7 +949,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="cheat_manager_category_stats">통계 및 기록</string>
     <string name="cheat_manager_category_hotkeys">버튼 조합</string>
     <string name="cheat_manager_category_other">기타</string>
-    <string name="content_select_game_named">선택한 게임: %1$s</string>
     <string name="settings_theme_manager">테마 관리자</string>
     <string name="settings_theme_manager_desc">완벽한 사용자 지정 인터페이스 테마 생성 및 미리보기</string>
     <string name="theme_manager_title">테마 관리자</string>
@@ -1010,12 +1000,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="theme_manager_category_outlines">테두리</string>
     <string name="theme_manager_category_errors">상태</string>
     <string name="theme_manager_category_shapes">모양</string>
-    <string name="theme_manager_group_actions">버튼 및 선택된 항목</string>
-    <string name="theme_manager_group_accents">보조 강조 색상 및 하이라이트</string>
-    <string name="theme_manager_group_surfaces">앱 배경, 카드 및 패널</string>
-    <string name="theme_manager_group_text">제목, 본문 텍스트 및 캡션</string>
-    <string name="theme_manager_group_outlines">테두리 및 구분선</string>
-    <string name="theme_manager_group_errors">오류 및 경고</string>
     <string name="theme_manager_hex_color">Hex 색상</string>
     <string name="theme_manager_hex_hint">#RRGGBB 사용</string>
     <string name="theme_manager_color_primary">기본 강조 색상</string>
@@ -1165,25 +1149,17 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="hub_tab_videos">동영상</string>
     <string name="hub_tab_history">Sega의 역사</string>
     <string name="hub_tab_manuals">매뉴얼</string>
-    <string name="hub_tab_themes">테마</string>
-    <string name="hub_empty_themes">다운로드할 수 있는 테마가 아직 없습니다.</string>
     <string name="hub_theme_filter_all">전체</string>
     <string name="hub_theme_filter_free">무료</string>
     <string name="hub_theme_filter_pro">Pro</string>
-    <string name="hub_theme_filter_dark">다크</string>
-    <string name="hub_theme_filter_light">라이트</string>
     <string name="hub_theme_installed">설치됨</string>
     <string name="hub_theme_applied">적용됨</string>
     <string name="hub_theme_update_available">업데이트 가능</string>
     <string name="hub_theme_requires_newer_app">더 새로운 앱 버전이 필요합니다</string>
     <string name="hub_theme_action_install">설치</string>
-    <string name="hub_theme_action_install_apply">설치 및 적용</string>
     <string name="hub_theme_action_update">업데이트</string>
     <string name="hub_theme_action_apply">적용</string>
     <string name="hub_theme_action_remove">삭제</string>
-    <string name="hub_theme_install_failed">테마를 설치하지 못했습니다</string>
-    <string name="hub_theme_installed_message">테마를 설치했습니다</string>
-    <string name="hub_theme_requires_pro">이 테마는 Pro가 필요합니다</string>
     <string name="hub_related_materials">관련 자료</string>
     <string name="hub_tab_favorites">저장됨</string>
     <string name="hub_mode_discover">둘러보기</string>
@@ -1215,7 +1191,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="hub_image_save_failed">이미지를 저장할 수 없습니다.</string>
     <string name="hub_source_count">출처 %1$d개</string>
     <string name="hub_image_counter">%2$d개 중 %1$d개</string>
-    <string name="hub_sort_and_filter">정렬 및 필터</string>
     <string name="hub_sort_by">정렬 기준</string>
     <string name="hub_filter_by">필터 기준</string>
     <string name="hub_featured_only">추천 항목만</string>
@@ -1348,8 +1323,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="save_manager_import_partial">가져옴: %1$d. 실패: %2$d.</string>
     <string name="settings_theme_neon">네온</string>
 
-    <string name="settings_frame_limit">프레임 제한</string>
-    <string name="settings_frame_limit_desc">에뮬레이션을 콘솔의 주사율로 제한합니다. 끄면 기기가 허용하는 만큼 빠르게 실행됩니다.</string>
     <string name="settings_target_fps">목표 프레임 속도</string>
     <string name="settings_target_fps_desc">자동은 활성 코어가 보고한 프레임 속도를 사용합니다. 수동 값은 에뮬레이션 속도를 설정하며 게임이 더 적은 프레임을 그릴 수 있습니다. 50 Hz 게임에서 25를, 60 Hz 게임에서 30을 선택하면 오디오를 포함한 에뮬레이션 속도가 약 절반이 됩니다.</string>
     <string name="settings_display_crop">화면 자르기</string>
@@ -2310,7 +2283,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="library_disc_file">디스크 이미지</string>
 
     <string name="settings_cover_art_style">커버 아트 스타일</string>
-    <string name="settings_cover_art_style_desc">라이브러리에서 게임 커버가 표시되는 방식을 선택합니다. 3D 스타일은 활성 테마(다크 또는 라이트)에 맞춰 자동으로 조정됩니다.</string>
     <string name="settings_cover_art_style_3d">3D</string>
     <string name="settings_cover_art_style_flat">평면</string>
     <string name="settings_cover_art_style_disabled">비활성화</string>
@@ -2348,7 +2320,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_mouse_aim_left_stick">왼쪽 스틱</string>
     <string name="settings_mouse_aim_mode_desc">마우스로 아날로그 스틱을 움직입니다.</string>
     <string name="settings_mouse_sensitivity">마우스 감도</string>
-    <string name="settings_mouse_sensitivity_desc">마우스가 에뮬레이션된 스틱을 얼마나 움직일지 조정합니다.</string>
     <string name="settings_mouse_invert_y">마우스 Y 반전</string>
     <string name="settings_mouse_invert_y_desc">세로 마우스 조준을 반전합니다.</string>
     <string name="settings_mouse_capture">마우스 커서 캡처</string>
@@ -2362,7 +2333,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_keyboard_mouse_use_global">전역 키보드/마우스 설정 사용</string>
     <string name="settings_keyboard_mouse_use_global_desc">이 게임의 키보드 및 마우스 재정의를 제거합니다.</string>
     <string name="settings_mouse_smoothing">마우스 스무딩</string>
-    <string name="settings_mouse_smoothing_desc">작은 마우스 움직임을 부드럽게 하여 조준을 안정화합니다.</string>
     <string name="settings_mouse_invert_x">마우스 X 반전</string>
     <string name="settings_mouse_invert_x_desc">가로 마우스 조준을 반전합니다.</string>
     <string name="settings_mouse_left_handed">왼손잡이 마우스</string>
@@ -2377,27 +2347,12 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_mouse_wheel_pulse">휠 누름 시간</string>
     <string name="settings_mouse_vertical_sensitivity">세로 민감도</string>
     <string name="settings_mouse_wheel_shoulders">L1 / R1</string>
-    <string name="settings_gamepad_mapping_use_global_desc">이 게임의 게임패드 버튼 재정의를 제거합니다.</string>
 
     <!-- Sega systems: labels, firmware and supported core options. -->
     <string name="sega_flycast_systems">Dreamcast / 아케이드</string>
-    <string name="sega_six_button_controls">6버튼 패드: A, B, C, X, Y, Z, Start 및 Mode.</string>
-    <string name="sega_two_button_controls">2버튼 패드: 1과 2, 시스템에 따른 Start 또는 일시 정지.</string>
-    <string name="sega_bios_title">Sega CD BIOS</string>
-    <string name="sega_bios_description">지역을 선택하고 본인의 128 KiB BIOS 파일을 가져오세요.</string>
-    <string name="sega_bios_import">BIOS 가져오기</string>
-    <string name="sega_bios_installed">BIOS 설치됨</string>
-    <string name="sega_bios_invalid">크기가 정확히 128 KiB인 BIOS 파일을 선택하세요.</string>
     <string name="sega_bios_missing">Sega CD BIOS가 없습니다. 설정의 라이브러리를 열고 BIOS 폴더를 가져오세요.</string>
     <string name="sega_bios_wrong_region">이 게임에 맞지 않는 Sega CD BIOS 지역입니다. BIOS 폴더에 %1$s BIOS(%2$s)를 추가하세요.</string>
-    <string name="sega_32x_bios_file">%1$s · %2$d바이트 · CRC32 %3$s</string>
     <string name="sega_32x_bios_missing">32X BIOS 파일이 없거나 유효하지 않습니다. 설정의 라이브러리를 열고 BIOS 폴더를 가져오세요.</string>
-    <string name="sega_32x_bios_invalid">이 파일은 선택한 32X BIOS와 일치하지 않습니다. 파일 크기와 체크섬을 확인하세요.</string>
-    <string name="sega_32x_bios_slave">슬레이브 SH-2 BIOS</string>
-    <string name="sega_32x_bios_master">마스터 SH-2 BIOS</string>
-    <string name="sega_32x_bios_m68k">68000 BIOS</string>
-    <string name="sega_32x_bios_description">32X BIOS 파일 3개를 직접 가져오세요. 세 파일 모두 필요하며 각 파일은 설치 전에 검증됩니다.</string>
-    <string name="sega_32x_bios_title">Sega 32X BIOS</string>
     <string name="formats_sega_body">Mega Drive, 32X, Master System, Game Gear, SG-1000 ROM, Sega CD CUE/BIN 및 CHD 디스크. ZIP은 카트리지 ROM 하나를 지원합니다. Sega CD와 32X에는 직접 준비한 BIOS 파일이 필요합니다.</string>
     <string name="sega_region">지역</string>
     <string name="sega_timing">영상 타이밍</string>
@@ -2439,20 +2394,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="controls_editor_groups">그룹</string>
     <string name="controls_editor_individual">개별 버튼</string>
     <string name="home_platform_saturn">Saturn</string>
-    <string name="supported_systems_title">지원 시스템 및 BIOS</string>
-    <string name="supported_systems_intro">아래에서 게임 폴더를 추가하세요. 보유한 BIOS 파일은 BIOS 항목에서 가져올 수 있습니다.</string>
-    <string name="supported_systems_no_bios_title">BIOS 없이 바로 플레이</string>
-    <string name="supported_systems_no_bios_body">Mega Drive / Genesis · Master System · Game Gear · SG-1000 · Model 3</string>
-    <string name="supported_systems_dreamcast_body">Dreamcast 게임을 시작하기 전에 본인의 dc_boot.bin (2 MiB) 또는 dc_bios.bin 파일을 가져오세요.</string>
-    <string name="supported_systems_required_title">BIOS가 필요한 시스템</string>
-    <string name="supported_systems_required_body">Sega CD / Mega-CD: 게임 지역에 맞는 BIOS.\n32X: BIOS 파일 3개 모두.\nSaturn: 512 KiB BIOS 파일 1개.</string>
-    <string name="supported_systems_arcade_body">각 시스템에 맞는 아케이드 BIOS 세트를 가져오세요.</string>
     <string name="saturn_bios_missing">Saturn BIOS가 없거나 올바르지 않습니다. 설정, 라이브러리, BIOS를 열고 보유한 saturn_bios.bin, sega_101.bin 또는 mpr-17933.bin을 가져오세요.</string>
-    <string name="saturn_sh2_core">SH-2 CPU 실행 방식</string>
-    <string name="saturn_dynarec">동적 재컴파일러</string>
-    <string name="saturn_interpreter">인터프리터</string>
-    <string name="saturn_frameskip">자동 프레임 건너뛰기</string>
-    <string name="saturn_frameskip_help">정상 게임 속도를 유지하도록 필요할 때 영상 프레임을 건너뜁니다. 모든 애니메이션을 보려면 꺼 두세요.</string>
     <string name="saturn_addon_cart">RAM 확장 카트리지</string>
     <string name="saturn_cart_4m">4 MiB</string>
     <string name="saturn_cart_1m">1 MiB</string>
@@ -2468,7 +2410,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="saturn_region_south_korea">대한민국</string>
     <string name="saturn_region_asia_pal">아시아 (PAL)</string>
     <string name="onboarding_supported_consoles">지원되는 콘솔</string>
-    <string name="settings_gpu_driver">GPU 드라이버</string>
     <string name="settings_gpu_driver_active_title">활성 드라이버</string>
     <string name="settings_gpu_driver_applied">적용됨</string>
     <string name="settings_gpu_driver_apply">적용</string>
@@ -2546,14 +2487,10 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_customization_menu_sound_desc">게임 중 메뉴에서 소리 재생</string>
     <string name="settings_customization_menu_sound_help">실행 중인 게임 위에 표시되는 메뉴를 열고, 닫고, 사용할 때 소리를 재생합니다.</string>
     <string name="settings_customization_sound_file">사운드 파일</string>
-    <string name="settings_customization_sound_default">내장 기본 사운드</string>
     <string name="settings_customization_sound_file_help">원하는 오디오 파일을 선택하세요. 사본이 앱 내부에 비공개로 저장되므로 원본이 이동되거나 삭제되어도 재시작 후에 계속 작동합니다. 짧은 효과음은 5초 이하, 2MB 이하여야 합니다.</string>
-    <string name="settings_customization_sound_use_default">기본 사운드 사용</string>
-    <string name="settings_customization_sound_use_default_desc">사용자 지정 오디오 파일 제거</string>
     <string name="settings_customization_sound_volume">볼륨</string>
     <string name="settings_customization_sound_applied">사용자 지정 사운드가 적용되었습니다</string>
     <string name="settings_customization_sound_failed">이 오디오 파일을 사용할 수 없습니다</string>
-    <string name="settings_customization_sound_removed">기본 사운드로 복원되었습니다</string>
     <string name="settings_customization_sound_custom_unnamed">사용자 지정 사운드</string>
     <string name="ui_sound_preset_default">기본</string>
     <string name="ui_sound_preset_classic">클래식</string>
@@ -2713,7 +2650,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="projects_desc_r">ECR 코어, ARM64 JIT, 네이티브 BIOS 셸을 갖춘 PlayStation 1 에뮬레이터와 라이브러리입니다.</string>
     <string name="projects_desc_v">ECV 코어 기반으로 라이브러리, 카탈로그, VPK/PKG 설치를 지원하는 PlayStation Vita 에뮬레이터입니다.</string>
     <string name="store_title">스토어</string>
-    <string name="store_subtitle">테마, 배경화면, 사운드, 컨트롤</string>
     <string name="store_tab_themes">테마</string>
     <string name="store_tab_wallpapers">배경화면</string>
     <string name="store_tab_sounds">사운드</string>
@@ -2738,8 +2674,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="store_preview_stop">정지</string>
     <string name="store_msg_preview_failed">미리듣기에 실패했습니다. 연결을 확인하세요.</string>
     <string name="store_font_sample">다람쥐 헌 쳇바퀴에 타고파 0123456789</string>
-    <string name="store_search">스토어 검색</string>
-    <string name="store_search_hint">이름 또는 태그</string>
     <string name="store_featured">추천</string>
     <string name="store_sort">정렬</string>
     <string name="store_shelf_for_games">내 게임에 어울리는</string>
@@ -2964,7 +2898,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="play_time_no_sessions_body">게임을 실행하면 플레이 세션이 여기에 표시됩니다.</string>
     <string name="play_time_no_game_sessions_body">이 게임은 아직 플레이하지 않았습니다. 실행하면 플레이 세션이 여기에 표시됩니다.</string>
     <string name="play_time_today">오늘</string>
-    <string name="play_time_yesterday">어제</string>
     <string name="play_time_source_profile">프로필과 동기화됨</string>
     <string name="play_time_source_device">이 기기에 저장됨</string>
     <string name="play_time_source_fallback">프로필을 불러올 수 없어 이 기기의 데이터를 표시합니다</string>

@@ -15,7 +15,6 @@ class StringsLocalizationTest {
             val strings = readStrings(file)
             assertTrue("Missing required BIOS status: ${file.parent}", !strings["onboarding_bios_required"].isNullOrBlank())
             assertTrue("Old optional BIOS status: ${file.parent}", "onboarding_bios_optional" !in strings)
-            assertTrue("Dreamcast boot file guidance: ${file.parent}", strings["supported_systems_dreamcast_body"]!!.contains("dc_boot.bin"))
         }
     }
     @Test fun saturnSettingsLabelsHaveFullLocaleCoverage() {
@@ -28,11 +27,11 @@ class StringsLocalizationTest {
             for (key in keys) assertTrue("Missing $key in ${file.parentFile.name}", !localized[key].isNullOrBlank())
         }
     }
-    @Test fun supportedSystemsGuideAndSaturnErrorsAreTranslatedInEveryLocale() {
+    @Test fun saturnErrorsAreTranslatedInEveryLocale() {
         val res = resolveResDir()
         val english = readStrings(File(res, "values/strings.xml"))
-        val keys = english.keys.filter { it.startsWith("supported_systems_") || it == "saturn_bios_missing" }
-        assertEquals(9, keys.size)
+        val keys = english.keys.filter { it == "saturn_bios_missing" }
+        assertEquals(1, keys.size)
         val files = res.listFiles().orEmpty().map { File(it, "strings.xml") }.filter(File::isFile)
         assertEquals(18, files.size)
         for (file in files) {
@@ -40,7 +39,7 @@ class StringsLocalizationTest {
             for (key in keys) {
                 val translated = strings[key]
                 assertTrue("Missing $key in ${file.parentFile.name}", !translated.isNullOrBlank())
-                if (file.parentFile.name != "values" && key != "supported_systems_no_bios_body") {
+                if (file.parentFile.name != "values") {
                     assertTrue("English fallback $key in ${file.parentFile.name}", translated != english[key])
                 }
             }
@@ -70,10 +69,8 @@ class StringsLocalizationTest {
         "settings_mouse_aim_left_stick",
         "settings_mouse_aim_mode_desc",
         "settings_mouse_sensitivity",
-        "settings_mouse_sensitivity_desc",
         "settings_mouse_vertical_sensitivity",
         "settings_mouse_smoothing",
-        "settings_mouse_smoothing_desc",
         "settings_mouse_deadzone",
         "settings_mouse_wheel_pulse",
         "settings_mouse_invert_x",
@@ -99,14 +96,7 @@ class StringsLocalizationTest {
         "settings_keyboard_mouse_use_global_desc",
         "settings_keyboard_mouse_source_keyboard",
         "settings_keyboard_mouse_source_mouse",
-        "sega_32x_bios_title",
-        "sega_32x_bios_description",
-        "sega_32x_bios_m68k",
-        "sega_32x_bios_master",
-        "sega_32x_bios_slave",
-        "sega_32x_bios_invalid",
         "sega_32x_bios_missing",
-        "sega_32x_bios_file",
         "bios_supported_files",
         "bios_import_result",
         "emulation_shaders_tab",
@@ -142,7 +132,6 @@ class StringsLocalizationTest {
         "play_time_no_sessions_body",
         "play_time_no_game_sessions_body",
         "play_time_today",
-        "play_time_yesterday",
         "play_time_source_profile",
         "play_time_source_device",
         "play_time_source_fallback",
