@@ -34,9 +34,9 @@ impl Console {
 
     pub fn default_geometry(self) -> (u32, u32, u32, u32, f32) {
         match self {
-            Self::Genesis | Self::SegaCd | Self::Sega32X | Self::SegaCd32X => {
-                (320, 224, 320, 480, 4.0 / 3.0)
-            }
+            Self::Genesis | Self::SegaCd => (320, 224, 320, 480, 4.0 / 3.0),
+            // The 32X draws 1280 pixels per line when the Genesis VDP is in its 256 pixel mode.
+            Self::Sega32X | Self::SegaCd32X => (320, 224, 1280, 480, 4.0 / 3.0),
             Self::MasterSystem | Self::Sg1000 => (256, 192, 256, 240, 4.0 / 3.0),
             Self::GameGear => (160, 144, 256, 240, 10.0 / 9.0),
         }

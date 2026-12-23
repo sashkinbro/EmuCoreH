@@ -17,6 +17,34 @@ use std::fs;
 use std::fs::File;
 use std::io::BufReader;
 use std::path::Path;
+use std::io;
+
+#[cfg(unix)]
+static CONTENT_OPENER: std::sync::OnceLock<
+    extern "C" fn(*const std::ffi::c_char) -> std::ffi::c_int,
+> = std::sync::OnceLock::new();
+
+/// Lets the host open images that have no ordinary path (Android documents). It returns a
+/// descriptor that the caller owns, or -1 for a path that is not one of its own.
+#[cfg(unix)]
+pub fn set_content_opener(opener: extern "C" fn(*const std::ffi::c_char) -> std::ffi::c_int) {
+    let _ = CONTENT_OPENER.set(opener);
+}
+
+pub(crate) fn open_file(path: &Path) -> io::Result<File> {
+    #[cfg(unix)]
+    if let Some(opener) = CONTENT_OPENER.get() {
+        use std::os::fd::FromRawFd;
+        use std::os::unix::ffi::OsStrExt;
+        let name = std::ffi::CString::new(path.as_os_str().as_bytes())?;
+        let descriptor = opener(name.as_ptr());
+        if descriptor >= 0 {
+            // SAFETY: the opener hands over a new descriptor that nobody else closes.
+            return Ok(unsafe { File::from_raw_fd(descriptor) });
+        }
+    }
+    File::open(path)
+}
 
 const SECTOR_HEADER_LEN: u64 = 16;
 
@@ -110,7 +138,7 @@ impl CdRom {
     }
 
     fn open_cue_bin<P: AsRef<Path>>(cue_path: P) -> CdRomResult<Self> {
-        let (bin_files, cue_sheet) = CdBinFiles::create(cue_path, |path| File::open(path))?;
+        let (bin_files, cue_sheet) = CdBinFiles::create(cue_path, open_file)?;
 
         Ok(Self { cue_sheet, reader: CdRomReader::CueBin(bin_files) })
     }
@@ -118,7 +146,7 @@ impl CdRom {
     fn open_chd<P: AsRef<Path>>(chd_path: P) -> CdRomResult<Self> {
         let chd_path = chd_path.as_ref();
 
-        let file = File::open(chd_path).map_err(|source| CdRomError::ChdOpen {
+        let file = open_file(chd_path).map_err(|source| CdRomError::ChdOpen {
             path: chd_path.display().to_string(),
             source,
         })?;

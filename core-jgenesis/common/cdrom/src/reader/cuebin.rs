@@ -5,7 +5,7 @@ mod tests;
 
 use crate::cdtime::CdTime;
 use crate::cue::{CueSheet, Track, TrackMode, TrackType};
-use crate::reader::{SECTOR_HEADER_LEN, synthesize_data_header};
+use crate::reader::{SECTOR_HEADER_LEN, open_file, synthesize_data_header};
 use crate::{CdRomError, CdRomResult, cue};
 use bincode::{Decode, Encode};
 use regex::Regex;
@@ -388,7 +388,7 @@ fn to_cue_sheet(
     for ParsedFile { file_name, file_type, tracks: parsed_tracks } in parsed_files {
         let bin_path = cue_parent_dir.join(&file_name);
 
-        let file_metadata = fs::metadata(&bin_path).map_err(|source| CdRomError::FsMetadata {
+        let file_metadata = open_file(&bin_path).and_then(|file| file.metadata()).map_err(|source| CdRomError::FsMetadata {
             path: bin_path.display().to_string(),
             source,
         })?;
@@ -493,7 +493,7 @@ fn validate_wav_header(bin_path: &Path, metadata: &fs::Metadata) -> CdRomResult<
     }
 
     let mut header = [0; WAVE_HEADER_LEN as usize];
-    let mut file = File::open(bin_path).map_err(CdRomError::DiscReadIo)?;
+    let mut file = open_file(bin_path).map_err(CdRomError::DiscReadIo)?;
     file.read_exact(&mut header).map_err(CdRomError::DiscReadIo)?;
 
     // Format - must be 1 (PCM integer)

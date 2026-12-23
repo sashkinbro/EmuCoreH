@@ -237,6 +237,13 @@ pub extern "C" fn jgenesis_probe_disc_fd(fd: i32) -> i32 {
     { let _ = fd; 0 }
 }
 
+/// See [`cdrom::reader::set_content_opener`].
+#[cfg(unix)]
+#[unsafe(no_mangle)]
+pub extern "C" fn jgenesis_set_content_opener(opener: extern "C" fn(*const c_char) -> i32) {
+    cdrom::reader::set_content_opener(opener);
+}
+
 /// Read-only content classification; does not initialize or modify the active core.
 #[unsafe(no_mangle)]
 pub extern "C" fn jgenesis_probe_disc(path: *const c_char) -> i32 {
