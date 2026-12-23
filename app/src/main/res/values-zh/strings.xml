@@ -2474,6 +2474,10 @@ Saturn：sega_101.bin、mpr-17933.bin（512 KiB）</string>
     <string name="sega_sh2_jit_help">将 32X 处理器的代码转换为本设备的代码，速度快得多。仅在游戏运行异常时关闭。</string>
     <string name="model3_cpu_jit">Model 3 CPU JIT</string>
     <string name="model3_cpu_jit_help">将 Model 3 主处理器的代码转换为本设备的代码，从而减轻设备负担。仅在游戏运行异常时关闭。</string>
+    <string name="model3_cpu_speed">Model 3 CPU 速度</string>
+    <string name="model3_cpu_speed_help">主处理器的速度。与街机相同时，游戏加载更快，复杂场景中丢帧更少。50 MHz 可减轻性能较弱设备的负担。</string>
+    <string name="model3_cpu_speed_arcade">与街机相同</string>
+    <string name="model3_cpu_speed_low">50 MHz</string>
     <string name="sega_fm_audio_help">模拟 Master System 的 FM 音源。支持的游戏可播放 FM 音乐和音效。</string>
     <string name="sega_crop_border_help">隐藏 Master System 画面的上下边框，改变可见画面范围。</string>
     <string name="sega_gg_resolution_help">显示 Game Gear 正常 LCD 区域以外的更宽画面，某些游戏可能露出未完成的图像。</string>

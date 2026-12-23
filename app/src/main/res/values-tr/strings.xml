@@ -2473,6 +2473,10 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="sega_sh2_jit_help">32X işlemcilerinin kodunu bu cihazın koduna çevirir ve çok daha hızlıdır. Yalnızca bir oyun düzgün çalışmıyorsa kapatın.</string>
     <string name="model3_cpu_jit">Model 3 CPU JIT</string>
     <string name="model3_cpu_jit_help">Model 3 ana işlemcisinin kodunu bu cihazın koduna dönüştürerek cihazın yükünü azaltır. Yalnızca bir oyun düzgün çalışmazsa kapatın.</string>
+    <string name="model3_cpu_speed">Model 3 CPU hızı</string>
+    <string name="model3_cpu_speed_help">Ana işlemcinin hızı. Atari makinesindeki gibi olduğunda oyunlar daha hızlı yüklenir ve yoğun sahnelerde daha az kare kaybeder. 50 MHz, zayıf cihazların yükünü azaltır.</string>
+    <string name="model3_cpu_speed_arcade">Atari makinesindeki gibi</string>
+    <string name="model3_cpu_speed_low">50 MHz</string>
     <string name="sega_fm_audio_help">Master System FM ses birimini emüle eder. Destekleyen oyunlar FM müzik ve efektleri çalabilir.</string>
     <string name="sega_crop_border_help">Master System görüntüsünün üst ve alt kenarlıklarını gizleyerek görünen alanı değiştirir.</string>
     <string name="sega_gg_resolution_help">Game Gear görüntüsünü normal LCD alanının dışında da gösterir. Bazı oyunlarda tamamlanmamış grafikler görünebilir.</string>

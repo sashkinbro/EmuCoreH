@@ -2504,6 +2504,10 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="sega_sh2_jit_help">Turns the code of the 32X processors into code for this device, which is much faster. Turn it off only if a game misbehaves.</string>
     <string name="model3_cpu_jit">Model 3 CPU JIT</string>
     <string name="model3_cpu_jit_help">Turns the code of the Model 3 main processor into code for this device, which takes load off it. Turn it off only if a game misbehaves.</string>
+    <string name="model3_cpu_speed">Model 3 CPU speed</string>
+    <string name="model3_cpu_speed_help">The speed of the main processor. At the speed of the arcade machine, games load faster and drop fewer frames in busy scenes. 50 MHz puts less load on weak devices.</string>
+    <string name="model3_cpu_speed_arcade">As in the arcade machine</string>
+    <string name="model3_cpu_speed_low">50 MHz</string>
     <string name="sega_sh2_clock_100" translatable="false" formatted="false">100%</string>
     <string name="sega_sh2_clock_67" translatable="false" formatted="false">67%</string>
     <string name="sega_sh2_clock_33" translatable="false" formatted="false">33%</string>

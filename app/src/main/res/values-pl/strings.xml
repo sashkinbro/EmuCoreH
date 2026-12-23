@@ -2494,6 +2494,10 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="sega_sh2_jit_help">Zamienia kod procesorów 32X na kod tego urządzenia, co jest znacznie szybsze. Wyłącz tylko wtedy, gdy gra działa nieprawidłowo.</string>
     <string name="model3_cpu_jit">JIT procesora Model 3</string>
     <string name="model3_cpu_jit_help">Zamienia kod głównego procesora Model 3 na kod tego urządzenia, co zmniejsza jego obciążenie. Wyłącz go tylko wtedy, gdy któraś gra działa nieprawidłowo.</string>
+    <string name="model3_cpu_speed">Szybkość procesora Model 3</string>
+    <string name="model3_cpu_speed_help">Szybkość głównego procesora. Jak w automacie: gry szybciej się wczytują i rzadziej gubią klatki w złożonych scenach. 50 MHz zmniejsza obciążenie słabszych urządzeń.</string>
+    <string name="model3_cpu_speed_arcade">Jak w automacie</string>
+    <string name="model3_cpu_speed_low">50 MHz</string>
     <string name="sega_fm_audio_help">Emuluje układ dźwiękowy FM Master System. Zgodne gry mogą odtwarzać muzykę i efekty FM.</string>
     <string name="sega_crop_border_help">Ukrywa górny i dolny margines obrazu Master System, zmieniając widoczny obszar.</string>
     <string name="sega_gg_resolution_help">Pokazuje szerszy obraz Game Gear poza zwykłym obszarem ekranu LCD. Mogą pojawić się niedokończone fragmenty grafiki.</string>

@@ -2472,6 +2472,10 @@ Saturn: sega_101.bin、mpr-17933.bin (512 KiB)</string>
     <string name="sega_sh2_jit_help">32Xプロセッサのコードをこの端末用のコードに変換し、大幅に高速化します。ゲームが正しく動かない場合だけオフにしてください。</string>
     <string name="model3_cpu_jit">Model 3 CPU JIT</string>
     <string name="model3_cpu_jit_help">Model 3のメインプロセッサのコードをこの端末用のコードに変換し、端末の負荷を減らします。ゲームが正しく動作しない場合だけオフにしてください。</string>
+    <string name="model3_cpu_speed">Model 3 CPUの速度</string>
+    <string name="model3_cpu_speed_help">メインプロセッサの速度です。アーケード機と同じにすると、読み込みが速くなり、負荷の高い場面でのコマ落ちが減ります。50 MHzは性能の低い端末の負荷を減らします。</string>
+    <string name="model3_cpu_speed_arcade">アーケード機と同じ</string>
+    <string name="model3_cpu_speed_low">50 MHz</string>
     <string name="sega_fm_audio_help">Master SystemのFM音源をエミュレートします。対応ゲームではFM音楽と効果音を再生できます。</string>
     <string name="sega_crop_border_help">Master System画面の上下の余白を隠し、表示範囲を変更します。</string>
     <string name="sega_gg_resolution_help">Game Gearの通常の液晶表示範囲より広い画像を表示します。未完成の描画領域が見える場合があります。</string>

@@ -51,7 +51,8 @@ object ConsoleCoreOptions {
     }
 
     /** Options whose rows say that the game has to be started again. */
-    fun needsRestartNote(key: String): Boolean = key == "beetle_saturn_cdimagecache" || key == Model3CoreOptions.CPU_RECOMPILER_KEY
+    fun needsRestartNote(key: String): Boolean = key == "beetle_saturn_cdimagecache" ||
+        key == Model3CoreOptions.CPU_RECOMPILER_KEY || key == Model3CoreOptions.CPU_SPEED_KEY
 
     fun resetAll(context: Context) {
         SegaCoreOptions.resetAll(context)

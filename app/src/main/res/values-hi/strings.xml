@@ -2473,6 +2473,10 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="sega_sh2_jit_help">32X प्रोसेसर के कोड को इस डिवाइस के कोड में बदलता है, जो बहुत तेज़ है। इसे तभी बंद करें जब कोई गेम ठीक से न चले।</string>
     <string name="model3_cpu_jit">Model 3 CPU JIT</string>
     <string name="model3_cpu_jit_help">Model 3 के मुख्य प्रोसेसर के कोड को इस डिवाइस के कोड में बदलता है, जिससे डिवाइस पर भार घटता है। इसे तभी बंद करें जब कोई गेम ठीक से न चले।</string>
+    <string name="model3_cpu_speed">Model 3 CPU की गति</string>
+    <string name="model3_cpu_speed_help">मुख्य प्रोसेसर की गति। आर्केड मशीन जैसी गति पर गेम तेज़ी से लोड होते हैं और भारी दृश्यों में कम फ़्रेम छूटते हैं। 50 MHz कमज़ोर डिवाइस पर भार घटाता है।</string>
+    <string name="model3_cpu_speed_arcade">आर्केड मशीन जैसी</string>
+    <string name="model3_cpu_speed_low">50 MHz</string>
     <string name="sega_fm_audio_help">Master System की FM ध्वनि इकाई का अनुकरण करता है। समर्थित गेम FM संगीत और प्रभाव चला सकते हैं।</string>
     <string name="sega_crop_border_help">Master System चित्र के ऊपर और नीचे के बॉर्डर छिपाता है और दिखने वाला क्षेत्र बदलता है।</string>
     <string name="sega_gg_resolution_help">Game Gear की सामान्य LCD सीमा से बाहर का चौड़ा चित्र दिखाता है। कुछ गेम में अधूरे ग्राफ़िक्स दिख सकते हैं।</string>

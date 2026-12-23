@@ -2472,6 +2472,10 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="sega_sh2_jit_help">32X 프로세서의 코드를 이 기기용 코드로 변환하여 훨씬 빠르게 실행합니다. 게임이 제대로 작동하지 않을 때만 끄세요.</string>
     <string name="model3_cpu_jit">Model 3 CPU JIT</string>
     <string name="model3_cpu_jit_help">Model 3 메인 프로세서의 코드를 이 기기용 코드로 변환하여 기기의 부하를 줄입니다. 게임이 제대로 작동하지 않을 때만 끄세요.</string>
+    <string name="model3_cpu_speed">Model 3 CPU 속도</string>
+    <string name="model3_cpu_speed_help">메인 프로세서의 속도입니다. 아케이드 기기와 같게 하면 게임이 더 빨리 로드되고 복잡한 장면에서 프레임 손실이 줄어듭니다. 50 MHz는 성능이 낮은 기기의 부하를 줄입니다.</string>
+    <string name="model3_cpu_speed_arcade">아케이드 기기와 동일</string>
+    <string name="model3_cpu_speed_low">50 MHz</string>
     <string name="sega_fm_audio_help">Master System의 FM 사운드 장치를 에뮬레이션합니다. 지원 게임에서 FM 음악과 효과음을 재생할 수 있습니다.</string>
     <string name="sega_crop_border_help">Master System 화면의 위아래 테두리를 숨겨 보이는 영역을 변경합니다.</string>
     <string name="sega_gg_resolution_help">Game Gear의 일반 LCD 영역 밖까지 더 넓게 표시합니다. 완성되지 않은 그래픽이 보일 수 있습니다.</string>

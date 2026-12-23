@@ -14,6 +14,15 @@ class Model3CoreOptionsTest {
         assertTrue(ConsoleCoreOptions.needsRestartNote(key))
     }
 
+    @Test fun processorRunsAtTheSpeedOfTheArcadeMachineUnlessSlowedDown() {
+        val speed = Model3CoreOptions.CPU_SPEED_KEY
+        val options = Model3CoreOptions.options()
+        assertEquals("real", ConsoleCoreOptions.launchValues(options, emptyMap(), emptyMap())[speed])
+        assertEquals("50", ConsoleCoreOptions.launchValues(options, emptyMap(), mapOf(speed to "50"))[speed])
+        assertEquals("real", ConsoleCoreOptions.launchValues(options, mapOf(speed to "9000"), emptyMap())[speed])
+        assertTrue(ConsoleCoreOptions.needsRestartNote(speed))
+    }
+
     @Test fun gameValueWinsOverTheGlobalOneInBothDirections() {
         val options = Model3CoreOptions.options()
         assertEquals("enabled", ConsoleCoreOptions.launchValues(options, mapOf(key to "enabled"), emptyMap())[key])

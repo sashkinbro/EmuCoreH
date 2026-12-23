@@ -102,7 +102,7 @@ struct Host {
   bool gl_ready=false;
   Resolution resolution;
   unsigned graphics_scale=0;
-  bool loaded=false;
+  bool loaded=false,accurate=false;
   // Last NVRAM image handed to the writer, and the write in progress.
   std::vector<unsigned char> stored_nvram;
   std::future<bool> nvram_write;
@@ -378,6 +378,12 @@ RETRO_API bool retro_load_game(const retro_game_info* game_info){
     {retro_variable idle{"supermodel_emucoreh_idle_skip",nullptr};if(environment(RETRO_ENVIRONMENT_GET_VARIABLE,&idle)&&idle.value&&std::string(idle.value)=="disabled")host->config.Set("IdleSkip",false);}
     {retro_variable jit{"supermodel_emucoreh_ppc_jit",nullptr};if(environment(RETRO_ENVIRONMENT_GET_VARIABLE,&jit)&&jit.value&&std::string(jit.value)=="enabled")host->config.Set("PowerPCJIT",true);}
     {retro_variable fixed{"supermodel_emucoreh_fixed_rtc",nullptr};g_model3FixedRtc=environment(RETRO_ENVIRONMENT_GET_VARIABLE,&fixed)&&fixed.value&&std::string(fixed.value)=="enabled";}
+    // Clock of the PowerPC: a number of MHz, or "real" for that of the game's board.
+    {retro_variable clock{"supermodel_emucoreh_ppc_mhz",nullptr};if(environment(RETRO_ENVIRONMENT_GET_VARIABLE,&clock)&&clock.value){
+      const std::string value(clock.value),&stepping=host->game.stepping;
+      if(value=="real")host->config.Set("PowerPCFrequency",stepping=="1.0"?"66":stepping=="1.5"?"100":"166");
+      else if(value=="66"||value=="100"||value=="166")host->config.Set("PowerPCFrequency",value);}}
+    host->accurate=host->config["New3DAccurate"].ValueAs<bool>();
     host->model=std::make_unique<CModel3>(host->config);
     if(host->model->Init()!=OKAY||host->model->LoadGame(host->game,roms)!=OKAY){host.reset();return fail("Model 3 initialization failed");}
     host->outputs.SetGame(host->game);host->model->AttachInputs(&host->inputs);host->model->AttachOutputs(&host->outputs);host->model->AttachRenderers(&host->render2d,&host->null3d);host->model->Reset();host->loaded=true;load_nvram();
@@ -427,11 +433,9 @@ RETRO_API void retro_run(){
     glScissor(0,0,geometry.base_width,geometry.base_height);
     if(host->cleared_width==geometry.base_width&&host->cleared_height==geometry.base_height)glEnable(GL_SCISSOR_TEST);
     host->cleared_width=geometry.base_width;host->cleared_height=geometry.base_height;glClearColor(0,0,0,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT|GL_STENCIL_BUFFER_BIT);glEnable(GL_SCISSOR_TEST);
-#ifdef MODEL3_TEST_ACCURATE_GLES
     // Offscreen opaque/transparency surfaces use zero alpha to represent no
     // geometry. Preserve the frontend's opaque black clear above.
-    glClearColor(0,0,0,0);
-#endif
+    if(host->accurate)glClearColor(0,0,0,0);
     host->model->RunFrame();
     if(host->render2d.HasTopSurface()){host->presenter.UpdateFrameARGB(host->render2d.GetTopSurfaceARGB(),host->render2d.GetFrameWidth(),host->render2d.GetFrameHeight(),true);host->presenter.Render(true);}
     // Depth and stencil start every frame cleared: a tiled GPU need not write them to memory.

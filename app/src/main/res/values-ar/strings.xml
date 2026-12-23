@@ -2481,6 +2481,10 @@ Saturn: sega_101.bin، mpr-17933.bin (512 KiB)</string>
     <string name="sega_sh2_jit_help">يحوّل شيفرة معالجات 32X إلى شيفرة لهذا الجهاز، وهذا أسرع بكثير. أوقفه فقط إذا لم تعمل لعبة ما كما يجب.</string>
     <string name="model3_cpu_jit">JIT لمعالج Model 3</string>
     <string name="model3_cpu_jit_help">يحوّل شفرة المعالج الرئيسي في Model 3 إلى شفرة لهذا الجهاز، مما يخفف الحمل عنه. أوقفه فقط إذا لم تعمل إحدى الألعاب كما ينبغي.</string>
+    <string name="model3_cpu_speed">سرعة معالج Model 3</string>
+    <string name="model3_cpu_speed_help">سرعة المعالج الرئيسي. عند ضبطها كما في جهاز الأركيد تُحمَّل الألعاب أسرع وتفقد إطارات أقل في المشاهد المزدحمة. ‎50 MHz‎ يخفف الحمل عن الأجهزة الضعيفة.</string>
+    <string name="model3_cpu_speed_arcade">كما في جهاز الأركيد</string>
+    <string name="model3_cpu_speed_low">50 MHz</string>
     <string name="sega_fm_audio_help">يحاكي وحدة الصوت FM في Master System. يمكن للألعاب الداعمة تشغيل موسيقى ومؤثرات FM.</string>
     <string name="sega_crop_border_help">يخفي الحدين العلوي والسفلي لصورة Master System، فيغير المساحة الظاهرة.</string>
     <string name="sega_gg_resolution_help">يعرض صورة Game Gear أوسع من مساحة شاشة LCD المعتادة. قد تظهر رسومات غير مكتملة في بعض الألعاب.</string>
