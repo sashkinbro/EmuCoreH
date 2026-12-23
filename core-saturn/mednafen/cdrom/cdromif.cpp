@@ -293,7 +293,7 @@ int CDIF_MT::ReadThreadStart()
             case CDIF_MSG_READ_SECTOR:
                {
                   static const int max_ra = 16;
-                  static const int initial_ra = 1;
+                  static const int initial_ra = 4;
                   static const int speedmult_ra = 2;
                   int32_t new_lba = msg.args[0];
 
@@ -435,6 +435,7 @@ bool CDIF_MT::ReadRawSector(uint8_t *buf, int32_t lba)
             error_condition = SectorBuffers[i].error;
             memcpy(buf, SectorBuffers[i].data, 2352 + 96);
             found = true;
+            break;
          }
       }
 

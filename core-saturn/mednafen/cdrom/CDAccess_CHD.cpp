@@ -26,6 +26,48 @@
 
 #include "CDAccess_CHD.h"
 
+#include <streams/file_stream.h>
+
+// The image goes through the frontend's file system, as the CUE tracks do.
+static uint64_t chd_file_size(core_file *file)
+{
+  return filestream_get_size((RFILE *)file->argp);
+}
+
+static size_t chd_file_read(void *data, size_t size, size_t count, core_file *file)
+{
+  const int64_t bytes = filestream_read((RFILE *)file->argp, data, size * count);
+  return bytes > 0 ? bytes / size : 0;
+}
+
+static int chd_file_seek(core_file *file, int64_t offset, int whence)
+{
+  return filestream_seek((RFILE *)file->argp, offset, whence == SEEK_SET ? RETRO_VFS_SEEK_POSITION_START :
+    whence == SEEK_CUR ? RETRO_VFS_SEEK_POSITION_CURRENT : RETRO_VFS_SEEK_POSITION_END) < 0 ? -1 : 0;
+}
+
+static int chd_file_close(core_file *file)
+{
+  const int result = filestream_close((RFILE *)file->argp);
+  delete file;
+  return result;
+}
+
+static chd_error open_chd(const char *path, chd_file **chd)
+{
+  RFILE *stream = filestream_open(path, RETRO_VFS_FILE_ACCESS_READ, RETRO_VFS_FILE_ACCESS_HINT_NONE);
+  if (!stream)
+    return CHDERR_FILE_NOT_FOUND;
+  core_file *file = new core_file;
+  file->argp = stream;
+  file->fsize = chd_file_size;
+  file->fread = chd_file_read;
+  file->fclose = chd_file_close;
+  file->fseek = chd_file_seek;
+  // Closes the file by itself if it fails.
+  return chd_open_core_file(file, CHD_OPEN_READ, NULL, chd);
+}
+
 // Disk-image(rip) track/sector formats
 enum
 {
@@ -76,7 +118,7 @@ void CDAccess_CHD::Cleanup(void)
 
 bool CDAccess_CHD::Load(const std::string &path, bool image_memcache)
 {
-  chd_error err = chd_open(path.c_str(), CHD_OPEN_READ, NULL, &chd);
+  chd_error err = open_chd(path.c_str(), &chd);
   if (err != CHDERR_NONE)
   {
     log_cb(RETRO_LOG_ERROR, "Failed to load CHD image: %s", path.c_str());

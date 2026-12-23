@@ -2330,9 +2330,13 @@ void retro_run(void)
    const uint32_t *pix = surf->pixels;
    size_t pitch        = FB_WIDTH * sizeof(uint32_t);
 
-   hires_h_mode   =  (rects[0] == 704) ? true : false;
+   // An interlaced frame need not set the lines above the first visible one. A line that this field
+   // does not set keeps its width of the last frame.
+   const int32 line_width = rects[linevisfirst << PrevInterlaced];
+
+   hires_h_mode   =  (line_width == 704) ? true : false;
    overscan_mask  =  (h_mask >> 1) << hires_h_mode;
-   width          =  rects[0] - (h_mask << hires_h_mode);
+   width          =  (line_width > 0) ? line_width - (h_mask << hires_h_mode) : game_width;
    height         =  (linevislast + 1 - linevisfirst) << PrevInterlaced;
 
    if (width != game_width || height != game_height)

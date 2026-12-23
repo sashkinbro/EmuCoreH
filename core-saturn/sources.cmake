@@ -93,24 +93,30 @@ set(BEETLE_SATURN_SOURCES
   libretro-common/string/stdstring.c
   libretro-common/time/rtime.c
   libretro-common/vfs/vfs_implementation.c
-  deps/libchdr/src/libchdr_bitstream.c
-  deps/libchdr/src/libchdr_cdrom.c
-  deps/libchdr/src/libchdr_chd.c
-  deps/libchdr/src/libchdr_flac.c
-  deps/libchdr/src/libchdr_huffman.c
-  deps/lzma-19.00/src/Alloc.c
-  deps/lzma-19.00/src/Bra86.c
-  deps/lzma-19.00/src/BraIA64.c
-  deps/lzma-19.00/src/CpuArch.c
-  deps/lzma-19.00/src/Delta.c
-  deps/lzma-19.00/src/LzFind.c
-  deps/lzma-19.00/src/Lzma86Dec.c
-  deps/lzma-19.00/src/LzmaDec.c
-  deps/lzma-19.00/src/LzmaEnc.c
-  deps/zlib-1.2.11/adler32.c
-  deps/zlib-1.2.11/crc32.c
-  deps/zlib-1.2.11/inffast.c
-  deps/zlib-1.2.11/inflate.c
-  deps/zlib-1.2.11/inftrees.c
+  ${SATURN_CHDR}/src/libchdr_bitstream.c
+  ${SATURN_CHDR}/src/libchdr_cdrom.c
+  ${SATURN_CHDR}/src/libchdr_chd.c
+  ${SATURN_CHDR}/src/libchdr_flac.c
+  ${SATURN_CHDR}/src/libchdr_huffman.c
+  ${SATURN_CHDR}/deps/lzma-24.05/src/Alloc.c
+  ${SATURN_CHDR}/deps/lzma-24.05/src/CpuArch.c
+  ${SATURN_CHDR}/deps/lzma-24.05/src/LzFind.c
+  ${SATURN_CHDR}/deps/lzma-24.05/src/LzmaDec.c
+  ${SATURN_CHDR}/deps/lzma-24.05/src/LzmaEnc.c
+  ${SATURN_CHDR}/deps/zlib-1.3.1/adler32.c
+  ${SATURN_CHDR}/deps/zlib-1.3.1/crc32.c
+  ${SATURN_CHDR}/deps/zlib-1.3.1/inffast.c
+  ${SATURN_CHDR}/deps/zlib-1.3.1/inflate.c
+  ${SATURN_CHDR}/deps/zlib-1.3.1/inftrees.c
+  ${SATURN_CHDR}/deps/zlib-1.3.1/zutil.c
+  ${SATURN_CHDR}/deps/zstd-1.5.6/lib/common/entropy_common.c
+  ${SATURN_CHDR}/deps/zstd-1.5.6/lib/common/error_private.c
+  ${SATURN_CHDR}/deps/zstd-1.5.6/lib/common/fse_decompress.c
+  ${SATURN_CHDR}/deps/zstd-1.5.6/lib/common/xxhash.c
+  ${SATURN_CHDR}/deps/zstd-1.5.6/lib/common/zstd_common.c
+  ${SATURN_CHDR}/deps/zstd-1.5.6/lib/decompress/huf_decompress.c
+  ${SATURN_CHDR}/deps/zstd-1.5.6/lib/decompress/zstd_ddict.c
+  ${SATURN_CHDR}/deps/zstd-1.5.6/lib/decompress/zstd_decompress.c
+  ${SATURN_CHDR}/deps/zstd-1.5.6/lib/decompress/zstd_decompress_block.c
   disc_probe.c
 )

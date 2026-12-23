@@ -664,7 +664,7 @@ void SH7095::FRT_WDT_Recalc_NET(void)
 
  assert(rt > 0);
 
- FRT_WDT_NextTS = timestamp + rt;
+ FRT_WDT_NextTS = (uint32)timestamp + rt;	// The time of a CPU that is off is 0x7FFFFFFF.
 }
 
 void SH7095::FRT_WDT_Update(void)
@@ -856,7 +856,7 @@ INLINE void SH7095::DIVU_S32_S32(void)
   DVDNTH = (int32)DVDNT >> 29;
 
   if(!(DVCR & 2))
-   DVDNT = DVDNTL = 0x7FFFFFFF + ((int32)DVDNT < 0);
+   DVDNT = DVDNTL = 0x7FFFFFFFU + ((int32)DVDNT < 0);
   else
    DVDNT = DVDNTL = (DVDNT << 3) | (((int32)~DVDNT >> 31) & 7);
  }
@@ -909,7 +909,7 @@ INLINE void SH7095::DIVU_S64_S32(void)
   if(DVCR & 2)
    DVDNT = DVDNTL = tmp;
   else
-   DVDNT = DVDNTL = 0x7FFFFFFF + ((int32)((dividend >> 32) ^ divisor) < 0);
+   DVDNT = DVDNTL = 0x7FFFFFFFU + ((int32)((dividend >> 32) ^ divisor) < 0);	// Unsigned: 0x80000000 is one of the two results.
  }
  else
  {

@@ -3,7 +3,7 @@
 
 #include "surface.h"
 #include "Deinterlacer.h"
-Deinterlacer::Deinterlacer() : FieldBuffer(NULL), StateValid(false), DeintType(DEINT_WEAVE)
+Deinterlacer::Deinterlacer() : StateValid(false), DeintType(DEINT_WEAVE)
 {
  PrevDRect.x = 0;
  PrevDRect.y = 0;
@@ -14,11 +14,6 @@ Deinterlacer::Deinterlacer() : FieldBuffer(NULL), StateValid(false), DeintType(D
 
 Deinterlacer::~Deinterlacer()
 {
- if(FieldBuffer)
- {
-  delete FieldBuffer;
-  FieldBuffer = NULL;
- }
 }
 
 void Deinterlacer::SetType(unsigned dt)
@@ -28,11 +23,6 @@ void Deinterlacer::SetType(unsigned dt)
   DeintType = dt;
 
   LWBuffer.resize(0);
-  if(FieldBuffer)
-  {
-   delete FieldBuffer;
-   FieldBuffer = NULL;
-  }
   StateValid = false;
  }
 }
@@ -78,11 +68,8 @@ void Deinterlacer::InternalProcess(MDFN_Surface *surface, MDFN_Rect &DisplayRect
 
   if(WeaveGood)
   {
-   const T* src = FieldBuffer->pixels + y * FieldBuffer->pitchinpix;
-   T* dest = surface->pixels + ((y * 2) + (field ^ 1) + DisplayRect.y) * surface->pitchinpix + DisplayRect.x;
-   int32 *dest_lw = &LineWidths[(y * 2) + (field ^ 1) + DisplayRect.y];
-
-   *dest_lw = LWBuffer[y];
+   // The surface still holds the pixels of the previous field
+   LineWidths[(y * 2) + (field ^ 1) + DisplayRect.y] = LWBuffer[y];
   }
   else if(DeintType == DEINT_BOB)
   {
@@ -128,12 +115,7 @@ void Deinterlacer::InternalProcess(MDFN_Surface *surface, MDFN_Rect &DisplayRect
   //
   if(DeintType == DEINT_WEAVE)
   {
-   const int32 *src_lw = &LineWidths[(y * 2) + field + DisplayRect.y];
-   const T* src = surface->pixels + ((y * 2) + field + DisplayRect.y) * surface->pitchinpix + DisplayRect.x;
-   T* dest = FieldBuffer->pixels + y * FieldBuffer->pitchinpix;
-
-   memcpy(dest, src, *src_lw * sizeof(uint32));
-   LWBuffer[y] = *src_lw;
+   LWBuffer[y] = LineWidths[(y * 2) + field + DisplayRect.y];
 
    StateValid = true;
   }
@@ -146,18 +128,8 @@ void Deinterlacer::Process(MDFN_Surface *surface, MDFN_Rect &DisplayRect, int32 
 
  if(DeintType == DEINT_WEAVE)
  {
-  if(!FieldBuffer || FieldBuffer->w < surface->w || FieldBuffer->h < (surface->h / 2))
-  {
-   if(FieldBuffer)
-    delete FieldBuffer;
-
-   FieldBuffer = new MDFN_Surface(NULL, surface->w, surface->h / 2, surface->w, surface->format);
-   LWBuffer.resize(FieldBuffer->h);
-  }
-  else if(memcmp(&surface->format, &FieldBuffer->format, sizeof(MDFN_PixelFormat)))
-  {
-   FieldBuffer->SetFormat(surface->format, StateValid && PrevDRect.h == DisplayRect.h);
-  }
+  if(LWBuffer.size() < (size_t)(surface->h / 2))
+   LWBuffer.resize(surface->h / 2);
  }
 
 #if defined(WANT_32BPP)
