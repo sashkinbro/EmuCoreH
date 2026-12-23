@@ -73,6 +73,12 @@ class NativeCoreBridge {
     external fun ensureHardwareContext(): Boolean
 
     /**
+     * Shows the last frame again on a new surface; frame worker only.
+     * 0 the surface is not ready yet, 1 there is no frame to show, 2 shown.
+     */
+    external fun repeatLastFrame(handle: Long): Int
+
+    /**
      * True once hardware context setup failed for the current window. Lets the
      * frame loop tell a real renderer failure apart from the transient
      * "surface not attached yet" state.

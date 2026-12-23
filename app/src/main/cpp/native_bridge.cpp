@@ -307,6 +307,8 @@ struct GlRenderState {
     GLuint fbo_depth = 0;
     GLsizei fbo_width = 0;
     GLsizei fbo_height = 0;
+    // The framebuffer holds a finished frame of this context.
+    bool has_frame = false;
 };
 
 GlRenderState g_gl;
@@ -1053,6 +1055,7 @@ void DestroyFramebuffer() {
     g_gl.fbo_depth = 0;
     g_gl.fbo_width = 0;
     g_gl.fbo_height = 0;
+    g_gl.has_frame = false;
 }
 
 bool BgraTextureUploadSupported();
@@ -1140,6 +1143,7 @@ bool EnsureHardwareContextLocked() {
     // Only the window surface is new after a return from the background: textures, shaders and the
     // framebuffer live in the context, and a reset would make the core build all of them again.
     const bool same_context = was_ready && previous_context != EGL_NO_CONTEXT && previous_context == g_gl.context;
+    if (!same_context) g_gl.has_frame = false;
     if (!same_context && g_gl.hw_registered && g_gl.hw.context_reset != nullptr) {
         g_gl.hw.context_reset();
         LOGI("Core context_reset completed");
@@ -1459,6 +1463,7 @@ void RetroVideoRefresh(const void* data, unsigned width, unsigned height, size_t
             return;
         }
         PresentHardwareFrame(static_cast<GLsizei>(width), static_cast<GLsizei>(height));
+        g_gl.has_frame = g_gl.fbo != 0;
         if (g_gl.surface != EGL_NO_SURFACE) eglSwapBuffers(g_gl.display, g_gl.surface);
         return;
     }
@@ -1476,7 +1481,24 @@ void RetroVideoRefresh(const void* data, unsigned width, unsigned height, size_t
         return;
     }
     PresentSoftwareFrame(data, width, height, pitch);
+    g_gl.has_frame = g_gl.fbo != 0;
     if (g_gl.surface != EGL_NO_SURFACE) eglSwapBuffers(g_gl.display, g_gl.surface);
+}
+
+// A new surface is black until something is drawn, and a paused core draws nothing.
+// False if there is no finished frame to show.
+bool RepeatLastFrame() {
+    const unsigned width = g_frontend.frame_width;
+    const unsigned height = g_frontend.frame_height;
+    if (width == 0 || height == 0) return false;
+    if (vulkan::IsRequested()) {
+        const int mode = g_frontend.display_aspect_mode.load();
+        const double aspect = DisplayAspectForMode(mode, g_frontend.aspect_ratio.load());
+        return vulkan::PresentAgain(width, height, aspect, mode == 0, mode == 1);
+    }
+    if (!g_gl.has_frame || g_gl.surface == EGL_NO_SURFACE) return false;
+    PresentHardwareFrame(static_cast<GLsizei>(width), static_cast<GLsizei>(height));
+    return eglSwapBuffers(g_gl.display, g_gl.surface) == EGL_TRUE;
 }
 
 // ---------------------------------------------------------------------------
@@ -1848,6 +1870,16 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_setTimeControl(JNIEnv*, jobject, ji
 JNIEXPORT jboolean JNICALL
 Java_com_sbro_emucoreh_core_NativeCoreBridge_ensureHardwareContext(JNIEnv*, jobject) {
     return EnsureHardwareContext() ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT jint JNICALL
+Java_com_sbro_emucoreh_core_NativeCoreBridge_repeatLastFrame(JNIEnv*, jobject, jlong handle) {
+    if (handle == 0 || !g_frontend.core_initialized.load() || g_frontend.shutdown_requested.load()) return 1;
+    if (!EnsureHardwareContext()) return 0;
+    bool shown = false;
+    emucoreh::RunNativeFrame([&] { shown = RepeatLastFrame(); },
+                             [](const char* message) { LOGW("Last frame not repeated: %s", message); });
+    return shown ? 2 : 1;
 }
 
 JNIEXPORT jboolean JNICALL

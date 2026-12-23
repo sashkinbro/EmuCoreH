@@ -979,11 +979,15 @@ internal object CoreRuntime {
     /** Rumble latched by the core: strong motor in bits 8-15, weak in bits 0-7. */
     fun getPadRumble(port: Int): Int = bridge.getPadState(session, port).let { if (it < 0) 0 else it and 0xFFFF }
 
+    /** Nothing was drawn on the current surface yet; guarded by [sessionLock]. */
+    private var surfaceIsEmpty = false
+
     fun attachSurface(value: Surface, width: Int, height: Int) {
         surface = value
         surfaceWidth = width
         surfaceHeight = height
         sessionLock.withLock {
+            surfaceIsEmpty = true
             if (session != 0L && bridge.setSurface(session, value, activeCoreRenderer) != 0)
                 if (com.sbro.emucoreh.BuildConfig.DEBUG) Log.e(TAG, "Failed to attach ${RendererDefaults.coreRendererName(activeCoreRenderer)} presentation surface")
         }
@@ -1186,6 +1190,14 @@ internal object CoreRuntime {
                         savesFlushed = true
                         sessionLock.withLock { if (session != 0L) bridge.flushSaves(session) }
                     }
+                    if (hardwareReady && hostPlayback.isForeground) sessionLock.withLock {
+                        if (surfaceIsEmpty && session != 0L) {
+                            val result = bridge.repeatLastFrame(session)
+                            surfaceIsEmpty = result == 0
+                            // The screen stays covered until a frame is known to be on the surface.
+                            if (result == 2) renderedFirstFrame = true
+                        }
+                    }
                     frameHint.close()
                     framePacer.reset()
                     resetMetrics = true
@@ -1265,6 +1277,7 @@ internal object CoreRuntime {
                         null
                     } else {
                         savesFlushed = false
+                        surfaceIsEmpty = false
                         for (port in 0..1) {
                             val device = ArcadeInputPolicy.controllerDevice(requestedInputDevices.get(port), arcadeInputMode, platform)
                             if (appliedInputDevices[port] != device) {

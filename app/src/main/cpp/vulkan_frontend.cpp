@@ -2049,8 +2049,9 @@ static bool EnsureContextImpl(ANativeWindow* window, uint32_t window_generation)
 
     g_vk.window_generation = window_generation;
     g_vk.active = true;
-    g_vk.has_frame_image = false;
     const bool need_reset = !was_active || g_vk.context_reset_pending;
+    // The core keeps its display when only the surface is new, so its last image stays valid.
+    if (need_reset) g_vk.has_frame_image = false;
     g_vk.context_reset_pending = false;
     if (need_reset) {
         if (g_vk.has_callback && g_vk.callback.context_reset != nullptr) {
@@ -2195,6 +2196,17 @@ bool Present(uint32_t source_width, uint32_t source_height, double display_aspec
     }
     // The next core frame uses the other image while this submission finishes.
     return true;
+}
+
+bool PresentAgain(uint32_t source_width, uint32_t source_height, double display_aspect, bool stretch,
+                  bool adjust_aspect_for_crop) {
+    // It is the same core image again, so the core must go on with the other one, as before.
+    const uint32_t sync_index = g_vk.sync_index;
+    const uint32_t submitted_sync_index = g_vk.submitted_sync_index;
+    const bool presented = Present(source_width, source_height, display_aspect, stretch, adjust_aspect_for_crop);
+    g_vk.sync_index = sync_index;
+    g_vk.submitted_sync_index = submitted_sync_index;
+    return presented;
 }
 
 bool PresentSoftware(const void* data, uint32_t width, uint32_t height, size_t pitch,
