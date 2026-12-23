@@ -28,6 +28,8 @@
     <string name="home_platform_arcade">Інші аркадні ігри</string>
     <string name="home_empty_search_title">Немає результатів</string>
     <string name="home_empty_search_subtitle">Спробуйте іншу назву або змініть сортування.</string>
+    <string name="home_no_games_body">У вибраних папках немає підтримуваних ігор. Скопіюйте ігри туди або виберіть іншу папку.</string>
+    <string name="home_no_games_choose">Вибрати іншу папку</string>
     <string name="home_status_ready">Готово</string>
     <string name="home_status_missing">Відсутні</string>
 
@@ -275,17 +277,19 @@
     <string name="onboarding_page_4_subtitle">Виберіть папки з іграми та місце зберігання даних емулятора, щоб почати.</string>
     <string name="onboarding_title">Готуйтеся до гри</string>
     <string name="onboarding_subtitle">Виберіть папки з іграми та надайте доступ до файлів.</string>
-    <string name="onboarding_bios_desc">Виберіть теку з файлами BIOS. Натисніть ще раз, щоб додати іншу теку; коректні файли Dreamcast, аркад, Sega CD і 32X встановлюються разом.</string>
+    <string name="onboarding_bios_desc">Виберіть теку з файлами BIOS. Натисніть ще раз, щоб додати іншу теку; коректні файли Dreamcast, аркад, Saturn, Sega CD і 32X встановлюються разом.</string>
     <string name="onboarding_bios_required">BIOS обов’язковий</string>
     <string name="bios_supported_files">Dreamcast: dc_boot.bin (2 MiB), dc_flash.bin (128 KiB)
 Аркади: naomi.zip, naomi2.zip, awbios.zip, segasp.zip
 Sega CD: bios_CD_U.bin, bios_CD_E.bin, bios_CD_J.bin (128 KiB)
-Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
+Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin
+Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="bios_import_result">BIOS: Dreamcast %1$d · Arcade %2$d · Sega CD %3$d · Sega 32X %4$d · Saturn %5$d</string>
     <string name="onboarding_games_title">Виберіть папку з іграми</string>
     <string name="onboarding_games_desc">Виберіть папку, яка містить ваші ігри.</string>
     <string name="onboarding_status_required">Обов\'язково</string>
     <string name="onboarding_status_ready">Готово</string>
+    <string name="onboarding_games_empty_desc">У цій папці ігор не знайдено. Можна продовжити й додати ігри пізніше або натиснути й вибрати іншу папку.</string>
     <string name="onboarding_status_invalid_bios">Файли не знайдено</string>
     <string name="onboarding_status_invalid_folder">Папку не знайдено</string>
     <string name="onboarding_hint_title">Наступний крок</string>

@@ -27,6 +27,8 @@
     <string name="home_platform_arcade">Otros juegos arcade</string>
     <string name="home_empty_search_title">Sin resultados</string>
     <string name="home_empty_search_subtitle">Prueba con un nombre diferente o cambia la clasificación.</string>
+    <string name="home_no_games_body">No hay juegos compatibles en las carpetas elegidas. Copia juegos en ellas o elige otra carpeta.</string>
+    <string name="home_no_games_choose">Elegir otra carpeta</string>
     <string name="home_status_ready">Listo</string>
     <string name="home_status_missing">Faltante</string>
 
@@ -277,6 +279,7 @@
     <string name="onboarding_games_desc">Selecciona la carpeta que contiene tus juegos.</string>
     <string name="onboarding_status_required">Requerido</string>
     <string name="onboarding_status_ready">Listo</string>
+    <string name="onboarding_games_empty_desc">No se encontraron juegos en esta carpeta. Puedes continuar y añadir juegos más tarde, o tocar para elegir otra carpeta.</string>
     <string name="onboarding_status_invalid_bios">Archivos no encontrados</string>
     <string name="onboarding_status_invalid_folder">Carpeta no encontrada</string>
     <string name="onboarding_hint_title">Siguiente paso</string>
@@ -436,12 +439,13 @@
     <string name="shell_memory_cards">Tarjetas de memoria</string>
     <string name="settings_bios_path">Carpeta BIOS</string>
     <string name="settings_bios_picker_action">Elegir carpeta</string>
-    <string name="onboarding_bios_desc">Selecciona una carpeta con tus archivos BIOS. Toca de nuevo para añadir otra carpeta; los archivos válidos de Dreamcast, arcade, Sega CD y 32X se instalan juntos.</string>
+    <string name="onboarding_bios_desc">Selecciona una carpeta con tus archivos BIOS. Toca de nuevo para añadir otra carpeta; los archivos válidos de Dreamcast, arcade, Saturn, Sega CD y 32X se instalan juntos.</string>
     <string name="onboarding_bios_required">BIOS obligatoria</string>
     <string name="bios_supported_files">Dreamcast: dc_boot.bin (2 MiB), dc_flash.bin (128 KiB)
 Arcade: naomi.zip, naomi2.zip, awbios.zip, segasp.zip
 Sega CD: bios_CD_U.bin, bios_CD_E.bin, bios_CD_J.bin (128 KiB)
-Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
+Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin
+Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="bios_import_result">BIOS: Dreamcast %1$d · Arcade %2$d · Sega CD %3$d · Sega 32X %4$d · Saturn %5$d</string>
     <string name="emulation_quick_save_confirm_title">¿Guardar estado?</string>
     <string name="emulation_quick_save_confirm_desc">Esto sobrescribirá la ranura %1$d con el estado actual del juego.</string>

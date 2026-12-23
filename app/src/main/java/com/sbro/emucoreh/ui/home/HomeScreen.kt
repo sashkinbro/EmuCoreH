@@ -321,6 +321,13 @@ fun HomeScreen(
         onDispose {
         }
     }
+    DisposableEffect(lifecycleOwner, viewModel) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) viewModel.rescanEmptyLibrary()
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     DisposableEffect(lifecycleOwner, isShelfView) {
         if (!isShelfView) return@DisposableEffect onDispose {}
 
@@ -1504,7 +1511,7 @@ private fun NoGamesState(libraryEmpty: Boolean, onFolderClick: () -> Unit) {
             )
             Text(
                 text = stringResource(
-                    if (libraryEmpty) R.string.home_empty_subtitle else R.string.home_empty_search_subtitle
+                    if (libraryEmpty) R.string.home_no_games_body else R.string.home_empty_search_subtitle
                 ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1521,7 +1528,7 @@ private fun NoGamesState(libraryEmpty: Boolean, onFolderClick: () -> Unit) {
                 ) {
                     Icon(Icons.Rounded.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.settings_game_path))
+                    Text(stringResource(R.string.home_no_games_choose))
                 }
             }
         }

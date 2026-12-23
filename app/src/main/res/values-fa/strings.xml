@@ -35,6 +35,8 @@
     <string name="home_platform_arcade">سایر بازی‌های آرکید</string>
     <string name="home_empty_search_title">بدون نتیجه</string>
     <string name="home_empty_search_subtitle">نام دیگری را امتحان کنید یا مرتب‌سازی را تغییر دهید.</string>
+    <string name="home_no_games_body">در پوشه‌های انتخاب‌شده بازی پشتیبانی‌شده‌ای نیست. بازی‌ها را آنجا کپی کنید یا پوشه دیگری انتخاب کنید.</string>
+    <string name="home_no_games_choose">انتخاب پوشه دیگر</string>
     <string name="home_status_ready">آماده</string>
     <string name="home_status_missing">חסر</string>
 
@@ -524,17 +526,19 @@
     <string name="settings_mediatek_notice_message">پشتیبانی از MediaTek هنوز آزمایشی است. تا زمانی که به بهبود سازگاری و عملکرد ادامه می‌دهیم، ممکن است خرابی، اشکالات گرافیکی و عملکرد ناپایدار رخ دهد.\n\nاگر با مشکل گرافیکی روبه‌رو شدید، OpenGL را با ANGLE فعال امتحان کنید. اگر مشکل ادامه داشت، از رندرکننده نرم‌افزاری استفاده کنید.</string>
     <string name="onboarding_title">برای بازی آماده شوید</string>
     <string name="onboarding_subtitle">پوشه‌های بازی را انتخاب کنید و اجازهٔ دسترسی به فایل‌ها را بدهید.</string>
-    <string name="onboarding_bios_desc">پوشه‌ای حاوی فایل‌های BIOS انتخاب کنید. برای افزودن پوشه دیگر دوباره بزنید؛ فایل‌های معتبر Dreamcast، آرکید، Sega CD و 32X با هم نصب می‌شوند.</string>
+    <string name="onboarding_bios_desc">پوشه‌ای حاوی فایل‌های BIOS انتخاب کنید. برای افزودن پوشه دیگر دوباره بزنید؛ فایل‌های معتبر Dreamcast، آرکید، Saturn، Sega CD و 32X با هم نصب می‌شوند.</string>
     <string name="onboarding_bios_required">BIOS الزامی است</string>
     <string name="bios_supported_files">Dreamcast: dc_boot.bin (2 MiB)، dc_flash.bin (128 KiB)
 آرکید: naomi.zip، naomi2.zip، awbios.zip, segasp.zip
 Sega CD: bios_CD_U.bin، bios_CD_E.bin، bios_CD_J.bin (128 KiB)
-Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
+Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin
+Saturn: sega_101.bin، mpr-17933.bin (512 KiB)</string>
     <string name="bios_import_result">BIOS: Dreamcast %1$d · Arcade %2$d · Sega CD %3$d · Sega 32X %4$d · Saturn %5$d</string>
     <string name="onboarding_games_title">انتخاب پوشه بازی‌ها</string>
     <string name="onboarding_games_desc">پوشه‌ای را که حاوی بازی‌های شماست انتخاب کنید.</string>
     <string name="onboarding_status_required">الزامی است</string>
     <string name="onboarding_status_ready">آماده</string>
+    <string name="onboarding_games_empty_desc">در این پوشه بازی‌ای پیدا نشد. می‌توانید ادامه دهید و بازی‌ها را بعداً اضافه کنید، یا برای انتخاب پوشه‌ای دیگر ضربه بزنید.</string>
     <string name="onboarding_status_custom_folder">پوشه سفارشی انتخاب شد</string>
     <string name="onboarding_status_invalid_bios">فایل‌ها یافت نشدند</string>
     <string name="onboarding_status_invalid_folder">پوشه یافت نشد</string>

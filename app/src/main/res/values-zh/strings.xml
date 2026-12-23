@@ -27,6 +27,8 @@
     <string name="home_platform_arcade">其他街机游戏</string>
     <string name="home_empty_search_title">没有结果</string>
     <string name="home_empty_search_subtitle">请尝试其他名称或更改排序方式。</string>
+    <string name="home_no_games_body">所选文件夹中没有受支持的游戏。请将游戏复制到其中，或选择其他文件夹。</string>
+    <string name="home_no_games_choose">选择其他文件夹</string>
     <string name="home_status_ready">准备就绪</string>
     <string name="home_status_missing">遗失</string>
 
@@ -277,6 +279,7 @@
     <string name="onboarding_games_desc">选择包含您游戏的文件夹。</string>
     <string name="onboarding_status_required">必填</string>
     <string name="onboarding_status_ready">准备就绪</string>
+    <string name="onboarding_games_empty_desc">此文件夹中未找到游戏。您可以继续并稍后添加游戏，或点按以选择其他文件夹。</string>
     <string name="onboarding_status_invalid_bios">找不到文件</string>
     <string name="onboarding_status_invalid_folder">找不到文件夹</string>
     <string name="onboarding_hint_title">下一步</string>
@@ -436,12 +439,13 @@
     <string name="shell_memory_cards">记忆卡</string>
     <string name="settings_bios_path">BIOS 文件夹</string>
     <string name="settings_bios_picker_action">选择文件夹</string>
-    <string name="onboarding_bios_desc">选择一个包含 BIOS 文件的文件夹。再次点击可添加其他文件夹；有效的 Dreamcast、街机、Sega CD 和 32X 文件会一起安装。</string>
+    <string name="onboarding_bios_desc">选择一个包含 BIOS 文件的文件夹。再次点击可添加其他文件夹；有效的 Dreamcast、街机、Saturn、Sega CD 和 32X 文件会一起安装。</string>
     <string name="onboarding_bios_required">必须导入 BIOS</string>
     <string name="bios_supported_files">Dreamcast：dc_boot.bin（2 MiB）、dc_flash.bin（128 KiB）
 街机：naomi.zip、naomi2.zip、awbios.zip, segasp.zip
 Sega CD：bios_CD_U.bin、bios_CD_E.bin、bios_CD_J.bin（128 KiB）
-Sega 32X：32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin</string>
+Sega 32X：32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin
+Saturn：sega_101.bin、mpr-17933.bin（512 KiB）</string>
     <string name="bios_import_result">BIOS: Dreamcast %1$d · Arcade %2$d · Sega CD %3$d · Sega 32X %4$d · Saturn %5$d</string>
     <string name="emulation_quick_save_confirm_title">保存状态？</string>
     <string name="emulation_quick_save_confirm_desc">这将使用当前游戏状态覆盖插槽 %1$d。</string>

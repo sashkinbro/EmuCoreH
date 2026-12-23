@@ -33,6 +33,8 @@
     <string name="home_platform_arcade">기타 아케이드 게임</string>
     <string name="home_empty_search_title">결과 없음</string>
     <string name="home_empty_search_subtitle">다른 이름을 시도하거나 정렬 방식을 변경해 보세요.</string>
+    <string name="home_no_games_body">선택한 폴더에 지원되는 게임이 없습니다. 게임을 복사해 넣거나 다른 폴더를 선택하세요.</string>
+    <string name="home_no_games_choose">다른 폴더 선택</string>
     <string name="home_status_ready">준비됨</string>
     <string name="home_status_missing">누락됨</string>
 
@@ -419,17 +421,19 @@
     <string name="onboarding_page_4_subtitle">시작하려면 게임 폴더와 에뮬레이터 데이터 저장 위치를 선택하세요.</string>
     <string name="onboarding_title">플레이할 준비를 하세요</string>
     <string name="onboarding_subtitle">게임 폴더를 선택하고 파일 접근을 허용하세요.</string>
-    <string name="onboarding_bios_desc">BIOS 파일이 있는 폴더를 선택하세요. 다시 탭하면 다른 폴더를 추가할 수 있으며, 유효한 Dreamcast, 아케이드, Sega CD, 32X 파일이 함께 설치됩니다.</string>
+    <string name="onboarding_bios_desc">BIOS 파일이 있는 폴더를 선택하세요. 다시 탭하면 다른 폴더를 추가할 수 있으며, 유효한 Dreamcast, 아케이드, Saturn, Sega CD, 32X 파일이 함께 설치됩니다.</string>
     <string name="onboarding_bios_required">BIOS 필수</string>
     <string name="bios_supported_files">Dreamcast: dc_boot.bin (2 MiB), dc_flash.bin (128 KiB)
 아케이드: naomi.zip, naomi2.zip, awbios.zip, segasp.zip
 Sega CD: bios_CD_U.bin, bios_CD_E.bin, bios_CD_J.bin (128 KiB)
-Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
+Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin
+Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="bios_import_result">BIOS: Dreamcast %1$d · Arcade %2$d · Sega CD %3$d · Sega 32X %4$d · Saturn %5$d</string>
     <string name="onboarding_games_title">게임 폴더 선택</string>
     <string name="onboarding_games_desc">게임이 포함된 폴더를 선택하세요.</string>
     <string name="onboarding_status_required">필요함</string>
     <string name="onboarding_status_ready">준비됨</string>
+    <string name="onboarding_games_empty_desc">이 폴더에서 게임을 찾지 못했습니다. 계속 진행하고 나중에 게임을 추가하거나, 눌러서 다른 폴더를 선택할 수 있습니다.</string>
     <string name="onboarding_status_invalid_bios">파일을 찾을 수 없음</string>
     <string name="onboarding_status_invalid_folder">폴더를 찾을 수 없음</string>
     <string name="onboarding_hint_title">다음 단계</string>

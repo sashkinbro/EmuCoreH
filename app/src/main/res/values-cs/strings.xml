@@ -35,6 +35,8 @@
     <string name="home_platform_arcade">Ostatní arkádové hry</string>
     <string name="home_empty_search_title">Žádné výsledky</string>
     <string name="home_empty_search_subtitle">Zkuste jiný název nebo změňte řazení.</string>
+    <string name="home_no_games_body">Ve vybraných složkách nejsou žádné podporované hry. Zkopírujte tam hry nebo vyberte jinou složku.</string>
+    <string name="home_no_games_choose">Vybrat jinou složku</string>
     <string name="home_status_ready">Připraveno</string>
     <string name="home_status_missing">Chybí</string>
 
@@ -546,18 +548,20 @@
     <string name="settings_mediatek_notice_message">Podpora pro MediaTek je stále experimentální. Během naší práce na vylepšení kompatibility a výkonu může docházet k pádům, vizuálním chybám a nestabilnímu chování.\n\nPokud zaznamenáte grafické problémy, zkuste OpenGL se zapnutým ANGLE. Pokud problémy přetrvávají, použijte softwarový vykreslovač.</string>
     <string name="onboarding_title">Připravte se hrát</string>
     <string name="onboarding_subtitle">Vyberte složky s hrami a povolte přístup k souborům.</string>
-    <string name="onboarding_bios_desc">Vyberte složku s BIOS soubory. Dalším klepnutím přidáte další složku; platné soubory Dreamcast, arkád, Sega CD a 32X se nainstalují společně.</string>
+    <string name="onboarding_bios_desc">Vyberte složku s BIOS soubory. Dalším klepnutím přidáte další složku; platné soubory Dreamcast, arkád, Saturn, Sega CD a 32X se nainstalují společně.</string>
     <string name="onboarding_bios_required">BIOS je vyžadován</string>
     <string name="bios_supported_files">Dreamcast: dc_boot.bin (2 MiB), dc_flash.bin (128 KiB)
 Arkády: naomi.zip, naomi2.zip, awbios.zip, segasp.zip
 Sega CD: bios_CD_U.bin, bios_CD_E.bin, bios_CD_J.bin (128 KiB)
-Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
+Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin
+Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="bios_import_result">BIOS: Dreamcast %1$d · Arcade %2$d · Sega CD %3$d · Sega 32X %4$d · Saturn %5$d</string>
     <string name="onboarding_games_title">Přidat složky s hrami</string>
     <string name="onboarding_games_desc">Přidejte jednu nebo více složek obsahujících vaše hry.</string>
     <string name="onboarding_games_selected_count">Vybrané složky: %1$d. Klepnutím přidáte další.</string>
     <string name="onboarding_status_required">Vyžadováno</string>
     <string name="onboarding_status_ready">Připraveno</string>
+    <string name="onboarding_games_empty_desc">V této složce nebyly nalezeny žádné hry. Můžete pokračovat a přidat hry později, nebo klepnout a vybrat jinou složku.</string>
     <string name="onboarding_status_custom_folder">Byla vybrána vlastní složka</string>
     <string name="onboarding_status_invalid_bios">Soubory nenalezeny</string>
     <string name="onboarding_status_invalid_folder">Složka nenalezena</string>

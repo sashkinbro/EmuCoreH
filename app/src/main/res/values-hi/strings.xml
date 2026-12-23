@@ -33,6 +33,8 @@
     <string name="home_platform_arcade">अन्य आर्केड गेम</string>
     <string name="home_empty_search_title">कोई परिणाम नहीं</string>
     <string name="home_empty_search_subtitle">कोई अलग नाम आज़माएं या सॉर्टिंग बदलें।</string>
+    <string name="home_no_games_body">चुने गए फ़ोल्डरों में कोई समर्थित गेम नहीं है। वहाँ गेम कॉपी करें या दूसरा फ़ोल्डर चुनें।</string>
+    <string name="home_no_games_choose">दूसरा फ़ोल्डर चुनें</string>
     <string name="home_status_ready">तैयार</string>
     <string name="home_status_missing">गायब</string>
 
@@ -379,17 +381,19 @@
     <string name="onboarding_page_4_subtitle">शुरू करने के लिए गेम फ़ोल्डर और एमुलेटर डेटा का स्थान चुनें।</string>
     <string name="onboarding_title">खेलने के लिए तैयार हो जाएं</string>
     <string name="onboarding_subtitle">अपने गेम फ़ोल्डर चुनें और फ़ाइलों तक पहुँच की अनुमति दें।</string>
-    <string name="onboarding_bios_desc">BIOS फ़ाइलों वाला एक फ़ोल्डर चुनें। दूसरा फ़ोल्डर जोड़ने के लिए फिर टैप करें; मान्य Dreamcast, आर्केड, Sega CD और 32X फ़ाइलें एक साथ इंस्टॉल होती हैं।</string>
+    <string name="onboarding_bios_desc">BIOS फ़ाइलों वाला एक फ़ोल्डर चुनें। दूसरा फ़ोल्डर जोड़ने के लिए फिर टैप करें; मान्य Dreamcast, आर्केड, Saturn, Sega CD और 32X फ़ाइलें एक साथ इंस्टॉल होती हैं।</string>
     <string name="onboarding_bios_required">BIOS आवश्यक है</string>
     <string name="bios_supported_files">Dreamcast: dc_boot.bin (2 MiB), dc_flash.bin (128 KiB)
 आर्केड: naomi.zip, naomi2.zip, awbios.zip, segasp.zip
 Sega CD: bios_CD_U.bin, bios_CD_E.bin, bios_CD_J.bin (128 KiB)
-Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
+Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin
+Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="bios_import_result">BIOS: Dreamcast %1$d · Arcade %2$d · Sega CD %3$d · Sega 32X %4$d · Saturn %5$d</string>
     <string name="onboarding_games_title">गेम्स फ़ोल्डर चुनें</string>
     <string name="onboarding_games_desc">वह फ़ोल्डर चुनें जिसमें आपके गेम्स हैं।</string>
     <string name="onboarding_status_required">आवश्यक</string>
     <string name="onboarding_status_ready">तैयार</string>
+    <string name="onboarding_games_empty_desc">इस फ़ोल्डर में कोई गेम नहीं मिला। आप आगे बढ़कर गेम बाद में जोड़ सकते हैं, या टैप करके दूसरा फ़ोल्डर चुन सकते हैं।</string>
     <string name="onboarding_status_invalid_bios">फ़ाइलें नहीं मिलीं</string>
     <string name="onboarding_status_invalid_folder">फ़ोल्डर नहीं मिला</string>
     <string name="onboarding_hint_title">अगला कदम</string>

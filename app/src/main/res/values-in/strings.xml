@@ -35,6 +35,8 @@
     <string name="home_platform_arcade">Game arkade lainnya</string>
     <string name="home_empty_search_title">Tidak ada hasil</string>
     <string name="home_empty_search_subtitle">Coba nama lain atau ubah penyortiran.</string>
+    <string name="home_no_games_body">Tidak ada game yang didukung di folder yang dipilih. Salin game ke sana atau pilih folder lain.</string>
+    <string name="home_no_games_choose">Pilih folder lain</string>
     <string name="home_status_ready">Siap</string>
     <string name="home_status_missing">Hilang</string>
 
@@ -524,17 +526,19 @@
     <string name="settings_mediatek_notice_message">Dukungan MediaTek masih bersifat eksperimental. Crash, artefak grafis, dan perilaku tidak stabil dapat terjadi sementara kami terus meningkatkan kompatibilitas dan performa.\n\nJika mengalami masalah grafis, coba OpenGL dengan ANGLE diaktifkan. Jika masalah berlanjut, gunakan perender Perangkat Lunak.</string>
     <string name="onboarding_title">Bersiaplah untuk bermain</string>
     <string name="onboarding_subtitle">Pilih folder game dan izinkan akses file.</string>
-    <string name="onboarding_bios_desc">Pilih satu folder berisi file BIOS. Ketuk lagi untuk menambah folder lain; file Dreamcast, arkade, Sega CD, dan 32X yang valid dipasang bersama.</string>
+    <string name="onboarding_bios_desc">Pilih satu folder berisi file BIOS. Ketuk lagi untuk menambah folder lain; file Dreamcast, arkade, Saturn, Sega CD, dan 32X yang valid dipasang bersama.</string>
     <string name="onboarding_bios_required">BIOS wajib</string>
     <string name="bios_supported_files">Dreamcast: dc_boot.bin (2 MiB), dc_flash.bin (128 KiB)
 Arkade: naomi.zip, naomi2.zip, awbios.zip, segasp.zip
 Sega CD: bios_CD_U.bin, bios_CD_E.bin, bios_CD_J.bin (128 KiB)
-Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
+Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin
+Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="bios_import_result">BIOS: Dreamcast %1$d · Arcade %2$d · Sega CD %3$d · Sega 32X %4$d · Saturn %5$d</string>
     <string name="onboarding_games_title">Pilih folder game</string>
     <string name="onboarding_games_desc">Pilih folder yang berisi game Anda.</string>
     <string name="onboarding_status_required">Wajib</string>
     <string name="onboarding_status_ready">Siap</string>
+    <string name="onboarding_games_empty_desc">Tidak ada game di folder ini. Anda dapat melanjutkan dan menambahkan game nanti, atau ketuk untuk memilih folder lain.</string>
     <string name="onboarding_status_custom_folder">Folder kustom dipilih</string>
     <string name="onboarding_status_invalid_bios">File tidak ditemukan</string>
     <string name="onboarding_status_invalid_folder">Folder tidak ditemukan</string>

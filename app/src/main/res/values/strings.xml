@@ -36,6 +36,8 @@
     <string name="home_platform_arcade">Other arcade games</string>
     <string name="home_empty_search_title">No results</string>
     <string name="home_empty_search_subtitle">Try a different name or change the sorting.</string>
+    <string name="home_no_games_body">There are no supported games in the selected folders. Copy games there or choose another folder.</string>
+    <string name="home_no_games_choose">Choose another folder</string>
     <string name="home_status_ready">Ready</string>
     <string name="home_status_missing">Missing</string>
 
@@ -555,13 +557,15 @@
     <string name="bios_supported_files">Dreamcast: dc_boot.bin (2 MiB), dc_flash.bin (128 KiB)
 Arcade: naomi.zip, naomi2.zip, awbios.zip, segasp.zip
 Sega CD: bios_CD_U.bin, bios_CD_E.bin, bios_CD_J.bin (128 KiB)
-Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
+Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin
+Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="bios_import_result">BIOS: Dreamcast %1$d · Arcade %2$d · Sega CD %3$d · Sega 32X %4$d · Saturn %5$d</string>
     <string name="onboarding_games_title">Add game folders</string>
     <string name="onboarding_games_desc">Add one or more folders that contain your games.</string>
     <string name="onboarding_games_selected_count">%1$d folders selected. Tap to add another.</string>
     <string name="onboarding_status_required">Required</string>
     <string name="onboarding_status_ready">Ready</string>
+    <string name="onboarding_games_empty_desc">No games found in this folder. You can continue and add games later, or tap to choose another folder.</string>
     <string name="onboarding_status_custom_folder">Custom folder selected</string>
     <string name="onboarding_status_invalid_bios">Files not found</string>
     <string name="onboarding_status_invalid_folder">Folder not found</string>

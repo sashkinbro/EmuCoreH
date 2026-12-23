@@ -35,6 +35,8 @@
     <string name="home_platform_arcade">Inne gry arcade</string>
     <string name="home_empty_search_title">Brak wyników</string>
     <string name="home_empty_search_subtitle">Spróbuj innej nazwy lub zmień sortowanie.</string>
+    <string name="home_no_games_body">W wybranych folderach nie ma obsługiwanych gier. Skopiuj tam gry lub wybierz inny folder.</string>
+    <string name="home_no_games_choose">Wybierz inny folder</string>
     <string name="home_status_ready">Gotowe</string>
     <string name="home_status_missing">Brak</string>
 
@@ -543,18 +545,20 @@
     <string name="onboarding_title">Przygotuj się do gry</string>
 
     <string name="onboarding_subtitle">Wybierz foldery z grami i zezwól na dostęp do plików.</string>
-    <string name="onboarding_bios_desc">Wybierz folder z plikami BIOS. Dotknij ponownie, aby dodać kolejny folder; prawidłowe pliki Dreamcast, automatów, Sega CD i 32X zostaną zainstalowane razem.</string>
+    <string name="onboarding_bios_desc">Wybierz folder z plikami BIOS. Dotknij ponownie, aby dodać kolejny folder; prawidłowe pliki Dreamcast, automatów, Saturn, Sega CD i 32X zostaną zainstalowane razem.</string>
     <string name="onboarding_bios_required">BIOS wymagany</string>
     <string name="bios_supported_files">Dreamcast: dc_boot.bin (2 MiB), dc_flash.bin (128 KiB)
 Automaty: naomi.zip, naomi2.zip, awbios.zip, segasp.zip
 Sega CD: bios_CD_U.bin, bios_CD_E.bin, bios_CD_J.bin (128 KiB)
-Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
+Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin
+Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="bios_import_result">BIOS: Dreamcast %1$d · Arcade %2$d · Sega CD %3$d · Sega 32X %4$d · Saturn %5$d</string>
     <string name="onboarding_games_title">Dodaj foldery z grami</string>
     <string name="onboarding_games_desc">Dodaj jeden lub więcej folderów zawierających Twoje gry.</string>
     <string name="onboarding_games_selected_count">Wybrano folderów: %1$d. Dotknij, aby dodać kolejny.</string>
     <string name="onboarding_status_required">Wymagane</string>
     <string name="onboarding_status_ready">Gotowe</string>
+    <string name="onboarding_games_empty_desc">W tym folderze nie znaleziono gier. Możesz kontynuować i dodać gry później albo dotknąć, aby wybrać inny folder.</string>
     <string name="onboarding_status_custom_folder">Wybrano niestandardowy folder</string>
     <string name="onboarding_status_invalid_bios">Nie znaleziono plików</string>
     <string name="onboarding_status_invalid_folder">Nie znaleziono folderu</string>
