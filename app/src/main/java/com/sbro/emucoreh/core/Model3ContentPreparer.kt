@@ -4,6 +4,7 @@ package com.sbro.emucoreh.core
 
 import android.content.Context
 import android.net.Uri
+import android.provider.DocumentsContract
 import java.io.File
 import java.io.IOException
 
@@ -52,10 +53,20 @@ object Model3ContentPreparer {
         override fun open(path: String) = context.contentResolver.openInputStream(Uri.parse(path))
         override fun resolveReference(path: String, reference: String) =
             DocumentPathResolver.resolveTrackDocument(context, Uri.parse(path), reference)?.uri?.toString()
+        override fun stamp(path: String) = runCatching {
+            context.contentResolver.query(Uri.parse(path), arrayOf(DocumentsContract.Document.COLUMN_SIZE,
+                DocumentsContract.Document.COLUMN_LAST_MODIFIED), null, null, null)?.use { cursor ->
+                if (!cursor.moveToFirst() || cursor.isNull(0) || cursor.isNull(1) || cursor.getLong(1) <= 0) null
+                else "${cursor.getLong(0)}:${cursor.getLong(1)}"
+            }
+        }.getOrNull()
     }
 
     /** Invoke after native unload, never while its ZIPs are in use. */
-    fun releasePreparedContent(context: Context): Boolean { preparedSet.clear(); return cacheFor(context).release() }
+    fun releasePreparedContent(context: Context, failed: Boolean = false): Boolean {
+        preparedSet.clear()
+        return cacheFor(context).release(keepLast = !failed)
+    }
     fun cleanupAbandonedContent(context: Context): Boolean { preparedSet.clear(); return cacheFor(context).cleanupAbandoned() }
 
     private fun cacheFor(context: Context): Model3ContentCache = synchronized(caches) {

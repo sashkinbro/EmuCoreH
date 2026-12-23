@@ -160,6 +160,44 @@ class Model3ContentCacheTest {
         } finally { dir.deleteRecursively() }
     }
 
+    @Test fun lastGameIsUsedAgainWhileItsSourcesAreUnchanged() {
+        val dir = Files.createTempDirectory("model3-cache").toFile()
+        try {
+            val stamps = mutableMapOf<String, String?>("clone" to "1:1", "parent" to "1:1", "other" to "1:1")
+            val files = Source(mapOf("clone" to "dayto2pe.zip", "parent" to "daytona2.zip", "other" to "srally2.zip"),
+                mapOf("clone" to byteArrayOf(1), "parent" to byteArrayOf(2), "other" to byteArrayOf(3)))
+            val source = object : Model3ContentSource by files { override fun stamp(path: String) = stamps[path] }
+            fun launch(path: String, failed: Boolean = false): Pair<File, List<String>> {
+                files.opened.clear()
+                val cache = cache(dir) // a new process every time
+                assertTrue(cache.cleanupAbandoned())
+                val file = cache.prepare(path, source)
+                assertTrue(file.isFile)
+                assertTrue(cache.release(keepLast = !failed))
+                return file to files.opened.toList()
+            }
+            val both = listOf("clone", "parent")
+            val first = launch("clone")
+            assertEquals(both, first.second)
+            assertEquals(first.first to emptyList<String>(), launch("clone"))
+            assertEquals("dayto2pe", cache(dir).resolveExpectedSet("clone", source))
+            assertEquals("an inspection keeps the copy", emptyList<String>(), launch("clone").second)
+
+            stamps["parent"] = "1:2"
+            assertEquals("a changed parent is copied again", both, launch("clone").second)
+            File(launch("clone").first.parentFile, "daytona2.zip").writeBytes(byteArrayOf(2, 2))
+            assertEquals("a damaged copy is not used", both, launch("clone", failed = true).second)
+            assertEquals("a game that failed to load keeps nothing", both, launch("clone").second)
+
+            assertEquals(listOf("other"), launch("other").second)
+            assertEquals("only one game is kept", 1, File(dir, "model3-content").listFiles()!!.size)
+            assertEquals(both, launch("clone").second)
+            stamps["clone"] = null
+            assertEquals(both, launch("clone").second)
+            assertEquals("without a time the source counts as changed", both, launch("clone").second)
+        } finally { dir.deleteRecursively() }
+    }
+
     @Test fun rejectsTraversalUnknownZipMissingParentAndLimitsWithoutDamagingActiveContent() {
         val dir = Files.createTempDirectory("model3-cache").toFile()
         try {

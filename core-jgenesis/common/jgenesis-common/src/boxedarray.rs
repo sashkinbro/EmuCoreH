@@ -210,6 +210,33 @@ pub type Boxed2DWordArray<const ROWS: usize, const COLS: usize> = Boxed2DArray<u
 mod tests {
     use super::*;
 
+    // Fields moved to these types from a plain Box; states of older versions must still load.
+    #[test]
+    fn same_bytes_as_plain_boxes() {
+        let config = bincode::config::standard().with_little_endian().with_fixed_int_encoding();
+
+        let words: Box<[u16; 300]> = Box::new(std::array::from_fn(|i| (i * 777) as u16));
+        let plain = bincode::encode_to_vec(&words, config).unwrap();
+        let boxed = BoxedWordArray::from(words.clone());
+        assert_eq!(bincode::encode_to_vec(&boxed, config).unwrap(), plain);
+        let (decoded, _): (BoxedWordArray<300>, _) =
+            bincode::decode_from_slice(&plain, config).unwrap();
+        assert_eq!(**decoded, *words);
+
+        let rows: Box<[[u16; 20]; 7]> =
+            Box::new(std::array::from_fn(|y| std::array::from_fn(|x| (y * 1000 + x) as u16)));
+        let plain = bincode::encode_to_vec(&rows, config).unwrap();
+        let boxed = Boxed2DWordArray::from(rows);
+        assert_eq!(bincode::encode_to_vec(&boxed, config).unwrap(), plain);
+
+        let bytes: Box<[u8; 100]> = Box::new(std::array::from_fn(|i| i as u8));
+        let plain = bincode::encode_to_vec(&bytes, config).unwrap();
+        assert_eq!(
+            bincode::encode_to_vec(&BoxedByteArray::from(bytes), config).unwrap(),
+            plain
+        );
+    }
+
     // Test should be run with miri:
     //   $ cargo +nightly miri test -p jgenesis-common
     #[test]

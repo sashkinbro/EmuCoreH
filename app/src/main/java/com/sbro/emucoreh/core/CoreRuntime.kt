@@ -410,7 +410,7 @@ internal object CoreRuntime {
         if (!created) {
             if (platform.isSaturn) SaturnContentPreparer.releasePreparedContent(app)
             else if (platform.isSega) JGenesisContentPreparer.releasePreparedContent(app)
-            if (platform.isModel3) Model3ContentPreparer.releasePreparedContent(app)
+            if (platform.isModel3) Model3ContentPreparer.releasePreparedContent(app, failed = true)
             CrashLogger.logError(TAG, "Unable to start $platform: all renderer candidates failed (last: ${lastFailure.detail})")
             return false
         }

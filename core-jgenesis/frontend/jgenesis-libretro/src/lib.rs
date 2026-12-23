@@ -466,20 +466,6 @@ fn decode_state<E: EmulatorTrait>(emulator: &mut E, bytes: &[u8]) -> Result<(), 
     Ok(())
 }
 
-#[cfg(target_os = "android")]
-fn set_pixel_format() -> bool {
-    let mut format = RETRO_PIXEL_FORMAT_XRGB8888 as i32;
-    let environment = environment();
-    let guard = lock(environment);
-    let Some(frontend) = guard.frontend else {
-        return false;
-    };
-    unsafe {
-        frontend(RETRO_ENVIRONMENT_SET_PIXEL_FORMAT, (&mut format as *mut i32).cast::<c_void>())
-    }
-}
-
-#[cfg(not(target_os = "android"))]
 fn set_pixel_format() -> bool {
     let mut format = RETRO_PIXEL_FORMAT_XRGB8888 as i32;
     let environment = environment();
@@ -911,7 +897,7 @@ fn deinit_inner() {
 #[unsafe(no_mangle)]
 pub extern "C" fn retro_get_system_info(info: *mut retro_system_info) {
     static LIBRARY_NAME: &[u8] = b"jgenesis\0";
-    static LIBRARY_VERSION: &[u8] = b"0.14.1\0";
+    static LIBRARY_VERSION: &[u8] = b"0.14.1-emucoreh\0";
     static VALID_EXTENSIONS: &[u8] = b"md|gen|bin|smd|32x|cue|chd|sms|gg|sg|zip\0";
 
     if info.is_null() {

@@ -219,6 +219,7 @@ struct FrontendState {
     std::vector<jint> software_frame;
     unsigned software_frame_width = 0;
     unsigned software_frame_height = 0;
+    bool software_frame_flipped = false; // rows from the bottom up
     // Aspect ratio reported by the core (widescreen setting, video mode, ...).
     // It drives the Auto display mode on every renderer.
     std::atomic<double> aspect_ratio{16.0 / 9.0};
@@ -1373,11 +1374,13 @@ void PresentSoftwareFrame(const void* data, unsigned width, unsigned height, siz
     if (pitch < row_bytes) return;
     const auto* source = static_cast<const uint8_t*>(data);
 
-    // Save-state thumbnails read this snapshot at arbitrary later times (also
-    // while paused), so keep one row-wise copy. jgenesis emits opaque
-    // 0xFFRRGGBB pixels, which makes this a plain memcpy instead of a
-    // per-pixel conversion loop.
-    if (g_core_id.load() == 1 && width <= 4096 && height <= 4096) {
+    // Save-state thumbnails read the last frame at arbitrary later times (also
+    // while paused). jgenesis emits opaque 0xFFRRGGBB pixels, so the rows flipped
+    // for a direct upload below serve as that snapshot; the other paths need a copy.
+    const bool direct = g_gl.ready && g_gl.fbo_texture != 0 &&
+        width <= static_cast<unsigned>(g_gl.fbo_width) && height <= static_cast<unsigned>(g_gl.fbo_height) &&
+        BgraTextureUploadSupported();
+    if (!direct && g_core_id.load() == 1 && width <= 4096 && height <= 4096) {
         std::lock_guard<std::mutex> lock(g_frontend.software_frame_mutex);
         g_frontend.software_frame.resize(static_cast<size_t>(width) * height);
         if (pitch == row_bytes) {
@@ -1390,6 +1393,7 @@ void PresentSoftwareFrame(const void* data, unsigned width, unsigned height, siz
         }
         g_frontend.software_frame_width = width;
         g_frontend.software_frame_height = height;
+        g_frontend.software_frame_flipped = false;
     }
 
     if (!g_gl.ready || g_gl.fbo_texture == 0 ||
@@ -1401,18 +1405,27 @@ void PresentSoftwareFrame(const void* data, unsigned width, unsigned height, siz
     // Upload the XRGB8888 bytes directly as BGRA when the driver supports it.
     // Only the row order is flipped for GL's bottom-left texture origin; no
     // per-pixel channel swizzle is needed on the emulation thread.
-    if (BgraTextureUploadSupported()) {
-        static thread_local std::vector<uint8_t> bgra;
-        bgra.resize(static_cast<size_t>(row_bytes) * height);
-        for (unsigned y = 0; y < height; ++y) {
-            std::memcpy(bgra.data() + static_cast<size_t>(height - 1 - y) * row_bytes,
-                        source + static_cast<size_t>(y) * pitch, row_bytes);
+    if (direct) {
+        // Only this thread writes the buffer, so reading it after the unlock is safe.
+        auto& flipped = g_frontend.software_frame;
+        {
+            std::lock_guard<std::mutex> lock(g_frontend.software_frame_mutex);
+            flipped.resize(static_cast<size_t>(width) * height);
+            for (unsigned y = 0; y < height; ++y) {
+                std::memcpy(flipped.data() + static_cast<size_t>(height - 1 - y) * width,
+                            source + static_cast<size_t>(y) * pitch, row_bytes);
+            }
+            const bool opaque = g_core_id.load() == 1;
+            g_frontend.software_frame_width = opaque ? width : 0;
+            g_frontend.software_frame_height = opaque ? height : 0;
+            g_frontend.software_frame_flipped = true;
         }
+        const auto* bgra = reinterpret_cast<const uint8_t*>(flipped.data());
         glBindTexture(GL_TEXTURE_2D, g_gl.fbo_texture);
         glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
         glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, static_cast<GLsizei>(width),
-                        static_cast<GLsizei>(height), GL_BGRA_EXT, GL_UNSIGNED_BYTE, bgra.data());
-        PadSoftwareFrameEdges(bgra.data(), width, height, GL_BGRA_EXT);
+                        static_cast<GLsizei>(height), GL_BGRA_EXT, GL_UNSIGNED_BYTE, bgra);
+        PadSoftwareFrameEdges(bgra, width, height, GL_BGRA_EXT);
         glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
         // Libretro XRGB8888's high byte is unused, not transparency. Saturn
         // writes zero there. Direct BGRA upload otherwise makes its entire
@@ -2310,7 +2323,13 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_captureSoftwareFrame(JNIEnv* env, j
     const jint dimensions[] = {static_cast<jint>(g_frontend.software_frame_width),
                                static_cast<jint>(g_frontend.software_frame_height)};
     env->SetIntArrayRegion(result, 0, 2, dimensions);
-    env->SetIntArrayRegion(result, 2, static_cast<jsize>(pixels), g_frontend.software_frame.data());
+    const auto width = static_cast<jsize>(g_frontend.software_frame_width);
+    const auto height = static_cast<jsize>(g_frontend.software_frame_height);
+    for (jsize y = 0; y < height; ++y) {
+        const jsize row = g_frontend.software_frame_flipped ? height - 1 - y : y;
+        env->SetIntArrayRegion(result, 2 + y * width, width,
+                               g_frontend.software_frame.data() + static_cast<size_t>(row) * width);
+    }
     return result;
 }
 

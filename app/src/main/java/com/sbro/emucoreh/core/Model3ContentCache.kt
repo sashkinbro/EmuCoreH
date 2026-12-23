@@ -20,9 +20,14 @@ internal interface Model3ContentSource {
     fun displayName(path: String): String
     fun open(path: String): InputStream?
     fun resolveReference(path: String, reference: String): String?
+    /** Changes with the content of the file (size and time); null if the provider does not tell. */
+    fun stamp(path: String): String? = null
 }
 
-/** A fresh directory per launch preserves parent ZIP names and never reuses a running game's files. */
+/**
+ * A directory per launch preserves parent ZIP names. The one of the last game is kept, and used again while
+ * its sources are unchanged: a set has up to 135 MB to copy.
+ */
 internal class Model3ContentCache(
     private val cacheDirectory: File,
     private val maxZipBytes: Long = 256L * 1024 * 1024,
@@ -81,7 +86,27 @@ internal class Model3ContentCache(
             .mapNotNull { source.resolveReference(path, it) }
             .firstOrNull { candidate -> runCatching { requireSet(source.displayName(candidate)).name == game.name }.getOrDefault(false) }
 
-    @Synchronized fun prepare(path: String, source: Model3ContentSource): File = stage(path, source, true).first
+    @Synchronized fun prepare(path: String, source: Model3ContentSource): File =
+        reuse(path, source) ?: stage(path, source, true).first
+
+    private fun reuse(path: String, source: Model3ContentSource): File? = runCatching {
+        if (!root.isDirectory) return null
+        ensureRoot()
+        val directory = lastPrepared() ?: return null
+        val entries = File(directory, SOURCES).readLines().map { it.split('\t', limit = 4) }
+        if (entries.isEmpty() || entries.first()[3] != path) return null
+        val unchanged = entries.all { (name, length, stamp, origin) ->
+            name.endsWith(".zip") && '/' !in name && File(directory, name).length() == length.toLong() &&
+                source.stamp(origin) == stamp
+        }
+        if (!unchanged) return null
+        active += directory
+        File(directory, entries.first()[0])
+    }.getOrNull()
+
+    private fun lastPrepared(): File? = root.listFiles().orEmpty()
+        .filter { sessionName.matches(it.name) && File(it, SOURCES).isFile }
+        .maxByOrNull { File(it, SOURCES).lastModified() }
 
     /** Explicit import inspection uses its own bounded files and leaves active launch files alone. */
     @Synchronized fun resolveExpectedSet(path: String, source: Model3ContentSource): String? {
@@ -96,7 +121,8 @@ internal class Model3ContentCache(
     private fun stage(path: String, source: Model3ContentSource, includeParents: Boolean): Pair<File, Model3Game> {
         val selected = requireSet(source.displayName(path))
         ensureRoot()
-        check(cleanupAbandoned()) { "Unable to clear abandoned Model 3 content" }
+        // The copy of the last game makes room for the next one.
+        check(cleanupAbandoned(keepLast = !includeParents)) { "Unable to clear abandoned Model 3 content" }
         val directory = File(root, "session-${UUID.randomUUID()}")
         check(directory.mkdir()) { "Unable to create Model 3 content directory" }
         active += directory
@@ -127,9 +153,12 @@ internal class Model3ContentCache(
                 return destination
             }
             val copiedParents = mutableMapOf<String, File>()
+            val origins = mutableMapOf<String, Pair<String, String?>>()
             fun parent(game: Model3Game): File? = copiedParents[game.name] ?: resolveParent(path, source, game)?.let {
+                origins[game.name] = it to source.stamp(it)
                 copy(it, "${game.name}.zip").also { file -> copiedParents[game.name] = file }
             }
+            val stamp = source.stamp(path)
             val provisional = copy(path, ".selected.zip")
             val actual = identify(provisional, selected, ::parent)
                 ?: throw IOException("Model 3 program CRCs are incomplete or ambiguous")
@@ -147,6 +176,13 @@ internal class Model3ContentCache(
                 }
             }
             copiedParents.filterKeys { it !in requiredParents }.values.forEach { check(it.delete()) }
+            origins[actual.name] = path to stamp
+            val lines = (listOf(actual.name) + requiredParents).map { name ->
+                val (origin, originStamp) = origins.getValue(name)
+                if (originStamp == null || (origin + originStamp).any { it == '\t' || it == '\n' || it == '\r' }) null
+                else "$name.zip\t${File(directory, "$name.zip").length()}\t$originStamp\t$origin"
+            }
+            if (includeParents && null !in lines) File(directory, SOURCES).writeText(lines.joinToString("\n"))
             return destination to actual
         } catch (failure: Exception) {
             active -= directory
@@ -155,18 +191,19 @@ internal class Model3ContentCache(
         }
     }
 
-    /** Caller must unload the core before releasing its launch directories. */
-    @Synchronized fun release(): Boolean {
+    /** Caller must unload the core before releasing its launch directories. A game that failed to load keeps nothing. */
+    @Synchronized fun release(keepLast: Boolean = true): Boolean {
         active.clear()
-        return cleanupAbandoned()
+        return cleanupAbandoned(keepLast)
     }
 
-    @Synchronized fun cleanupAbandoned(): Boolean {
+    @Synchronized fun cleanupAbandoned(keepLast: Boolean = true): Boolean {
         if (!root.exists()) return true
         ensureRoot()
         var success = true
+        val kept = if (keepLast) lastPrepared() else null
         root.listFiles().orEmpty().forEach { directory ->
-            if (sessionName.matches(directory.name) && directory !in active) {
+            if (sessionName.matches(directory.name) && directory !in active && directory != kept) {
                 success = removeManagedDirectory(directory) && success
             }
         }
@@ -198,6 +235,7 @@ internal class Model3ContentCache(
     }.getOrDefault(false)
 
     companion object {
+        private const val SOURCES = "sources.txt"
         private val sessionName = Regex("session-[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
         internal fun requireSet(fileName: String): Model3Game {
             require(fileName.matches(Regex("[A-Za-z0-9_]+\\.[zZ][iI][pP]"))) { "Model 3 content must have a safe ROM-set ZIP basename" }

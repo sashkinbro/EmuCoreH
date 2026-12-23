@@ -385,7 +385,7 @@ fn exercise_libretro() {
     exercise_gg_sms_palette_pause_and_state_identity();
     let mut info: retro_system_info = unsafe { std::mem::zeroed() };
     retro_get_system_info(&mut info);
-    assert_eq!(unsafe { CStr::from_ptr(info.library_version) }.to_bytes(), b"0.14.1");
+    assert_eq!(unsafe { CStr::from_ptr(info.library_version) }.to_bytes(), b"0.14.1-emucoreh");
     let mut previous_state = None;
     for (extension, bytes) in [
         ("md", genesis_rom()),
