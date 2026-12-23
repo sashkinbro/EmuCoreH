@@ -2,6 +2,7 @@
 # Runs CoreOracleInstrumentedTest for one suite entry on one device and pulls the JSON.
 # Usage: tools/oracle/run_oracle.sh <serial> <out-dir> <suite-name> [label-suffix]
 # KEEP=1 pulls the checkpoint states, RELOAD=1 loads each checkpoint state right after saving it.
+# SURFACE=rgbx: for devices that reject the RGBA picture ("producer output buffer format 0x2").
 # Suites are defined in tools/oracle/suites.sh. Content must be pushed to
 #   /sdcard/Android/data/com.sbro.emucoreh/files/oracle-content/
 set -euo pipefail
@@ -23,11 +24,15 @@ args=(-e class com.sbro.emucoreh.core.CoreOracleInstrumentedTest
 [ -n "$options" ] && args+=(-e oracleOptions "$options")
 [ -n "$input" ] && args+=(-e oracleInput "$input")
 [ "${KEEP:-0}" = 1 ] && args+=(-e oracleKeepStates true)
+[ -n "${SURFACE:-}" ] && args+=(-e oracleSurface "$SURFACE")
 [ "${RELOAD:-0}" = 1 ] && args+=(-e oracleReloadStates true)
 [ -n "$sysfiles" ] && args+=(-e oracleSystemFiles "${sysfiles//@C@/$C}")
 # am instrument -e values may not contain spaces unquoted: quote every argument for the device shell.
 quoted=""
 for a in "${args[@]}"; do quoted+=" '${a//\'/\'\\\'\'}'"; done
+# A run that fails must not leave the result of an earlier one behind.
+rm -f "$out/$label.json"
+"$ADB" -s "$serial" shell "rm -f /sdcard/Android/data/com.sbro.emucoreh/files/oracle/$label.json" || true
 "$ADB" -s "$serial" shell "am instrument -w -r$quoted com.sbro.emucoreh.test/androidx.test.runner.AndroidJUnitRunner" \
   > "$out/$label.log" 2>&1 || true
 grep -E "ORACLE|INSTRUMENTATION_STATUS: stack|Error|FAILURES|OK \(" "$out/$label.log" | grep -v "^INSTRUMENTATION_STATUS: stream=$" | sed 's/^INSTRUMENTATION_STATUS: stream=//' | head -40

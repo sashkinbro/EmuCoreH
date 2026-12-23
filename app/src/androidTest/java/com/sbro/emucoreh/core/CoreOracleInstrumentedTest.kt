@@ -53,6 +53,8 @@ class CoreOracleInstrumentedTest {
         val keepStates = args.getString("oracleKeepStates") == "true"
         // Load every checkpoint state right after saving it: later checkpoints must match a run without reloads.
         val reloadStates = args.getString("oracleReloadStates") == "true"
+        // Devices whose GLES window configuration has no alpha channel need RGBX.
+        val surfaceFormat = if (args.getString("oracleSurface") == "rgbx") PixelFormat.RGBX_8888 else PixelFormat.RGBA_8888
         val game = File(gamePath)
         assertTrue("Game must be readable: $gamePath", game.canRead())
 
@@ -92,7 +94,7 @@ class CoreOracleInstrumentedTest {
                 val digests = mutableListOf<String>()
                 val captureRequested = java.util.concurrent.atomic.AtomicBoolean(false)
                 val captured = java.util.concurrent.atomic.AtomicReference<android.graphics.Bitmap?>(null)
-                ImageReader.newInstance(640, 480, PixelFormat.RGBA_8888, 3).use { reader ->
+                ImageReader.newInstance(640, 480, surfaceFormat, 3).use { reader ->
                     reader.setOnImageAvailableListener({ source ->
                         source.acquireLatestImage()?.use { image ->
                             if (captureRequested.getAndSet(false)) {
