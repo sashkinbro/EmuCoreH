@@ -128,7 +128,13 @@ class CoreOracleInstrumentedTest {
                                 appliedMask = mask
                             }
                             val checkpoint = frame % every == 0 || frame == frames
-                            if (checkpoint) { captured.set(null); captureRequested.set(true) }
+                            if (checkpoint) {
+                                // Frames run faster than they are shown: without the pause the picture
+                                // of an earlier frame may still arrive and be taken for this one.
+                                Thread.sleep(60)
+                                captured.set(null)
+                                captureRequested.set(true)
+                            }
                             val cpu0 = Debug.threadCpuTimeNanos()
                             val wall0 = System.nanoTime()
                             bridge.runFrame(handle)
