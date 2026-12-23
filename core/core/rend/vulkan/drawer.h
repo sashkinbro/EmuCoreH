@@ -116,6 +116,9 @@ protected:
 		return fragUniforms;
 	}
 
+	// Filled for every frame; kept for its memory.
+	std::vector<u8> n2uniforms;
+
 	template<typename Offsets>
 	void packNaomi2Uniforms(BufferPacker& packer, Offsets& offsets, std::vector<u8>& n2uniforms, bool trModVolIncluded)
 	{

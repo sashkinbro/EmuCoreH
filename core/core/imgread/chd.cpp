@@ -2,7 +2,14 @@
 #include "stdclass.h"
 #include "oslib/storage.h"
 #include "oslib/i18n.h"
+#include "oslib/oslib.h"
 #include "chd.h"
+#include <array>
+#include <atomic>
+#include <condition_variable>
+#include <mutex>
+#include <thread>
+#include <vector>
 
 struct CHDDisc : Disc
 {
@@ -12,21 +19,121 @@ struct CHDDisc : Disc
 	static constexpr u32 SESSION_GAP = 6750 + 4500 + 150;
 
 	chd_file *chd = nullptr;
-	u8* hunk_mem = nullptr;
-	u32 old_hunk = 0;
-
 	u32 hunkbytes = 0;
+	u32 totalHunks = 0;
 	u32 sph = 0;
 
 	void tryOpen(const char* file);
 
+	// Copies a part of a hunk. Games read sectors in order, so the hunks that follow are decompressed
+	// on another thread before the emulation asks for them.
+	bool read(u32 hunk, u32 offset, u8 *dst, u32 size)
+	{
+		readWaiting = true;
+		std::unique_lock<std::mutex> lock(mutex);
+		readWaiting = false;
+		const Hunk *data = load(hunk);
+		if (data != nullptr)
+			memcpy(dst, &data->data[offset], size);
+		if (data != nullptr && hunk != lastHunk)
+		{
+			lastHunk = hunk;
+			// A single read somewhere else is not worth reading ahead. The previous hunk is looked for in
+			// the cache because a game may read two files in turn, such as music and a level.
+			if (hunk != 0 && find(hunk - 1) != nullptr)
+			{
+				aheadNext = hunk + 1;
+				aheadEnd = std::min(hunk + 1 + READ_AHEAD, totalHunks);
+				if (!reader.joinable())
+					reader = std::thread(&CHDDisc::readAhead, this);
+			}
+		}
+		const bool wake = aheadNext < aheadEnd;
+		lock.unlock();
+		if (wake)
+			wakeReader.notify_one();
+		return data != nullptr;
+	}
+
 	~CHDDisc() override
 	{
-		delete[] hunk_mem;
-
+		if (reader.joinable())
+		{
+			{
+				std::lock_guard<std::mutex> _(mutex);
+				stopping = true;
+			}
+			wakeReader.notify_one();
+			reader.join();
+		}
 		if (chd)
 			chd_close(chd);
 	}
+
+private:
+	static constexpr u32 READ_AHEAD = 3;
+	static constexpr u32 NO_HUNK = 0xFFFFFFF;
+
+	struct Hunk
+	{
+		u32 number = NO_HUNK;
+		u32 lastUse = 0;
+		std::vector<u8> data;
+	};
+
+	// Call these with the mutex locked: it guards the file as well as the hunks.
+	Hunk *find(u32 number)
+	{
+		for (Hunk& hunk : hunks)
+			if (hunk.number == number)
+				return &hunk;
+		return nullptr;
+	}
+
+	const Hunk *load(u32 number)
+	{
+		if (Hunk *hunk = find(number))
+		{
+			hunk->lastUse = ++useCounter;
+			return hunk;
+		}
+		Hunk *oldest = &hunks[0];
+		for (Hunk& hunk : hunks)
+			if ((s32)(hunk.lastUse - oldest->lastUse) < 0)
+				oldest = &hunk;
+		oldest->data.resize(hunkbytes);
+		oldest->number = NO_HUNK;
+		if (chd_read(chd, number, oldest->data.data()) != CHDERR_NONE)
+			return nullptr;
+		oldest->number = number;
+		oldest->lastUse = ++useCounter;
+		return oldest;
+	}
+
+	void readAhead()
+	{
+		ThreadName _("Flycast-chd");
+		std::unique_lock<std::mutex> lock(mutex);
+		while (!stopping)
+		{
+			// The emulation goes first; it wakes this thread when it has its hunk
+			if (aheadNext >= aheadEnd || readWaiting)
+				wakeReader.wait(lock);
+			else
+				load(aheadNext++);
+		}
+	}
+
+	std::mutex mutex;
+	std::condition_variable wakeReader;
+	std::thread reader;
+	std::array<Hunk, 8> hunks;
+	std::atomic<bool> readWaiting = false;
+	u32 useCounter = 0;
+	u32 lastHunk = NO_HUNK;
+	u32 aheadNext = 0;
+	u32 aheadEnd = 0;
+	bool stopping = false;
 };
 
 struct CHDTrack : TrackFile
@@ -48,16 +155,10 @@ struct CHDTrack : TrackFile
 	{
 		u32 fad_offs = FAD + Offset;
 		u32 hunk=(fad_offs)/disc->sph;
-		if (disc->old_hunk!=hunk)
-		{
-			if (chd_read(disc->chd,hunk,disc->hunk_mem) != CHDERR_NONE)
-				return false;
-			disc->old_hunk = hunk;
-		}
-
 		u32 hunk_ofs = fad_offs%disc->sph;
 
-		memcpy(dst, disc->hunk_mem + hunk_ofs * (2352+96), fmt);
+		if (!disc->read(hunk, hunk_ofs * (2352+96), dst, fmt))
+			return false;
 
 		if (swap_bytes)
 		{
@@ -83,7 +184,7 @@ struct CHDTrack : TrackFile
 		}
 
 		//While space is reserved for it, the images contain no actual subcodes
-		//memcpy(subcode,disc->hunk_mem+hunk_ofs*(2352+96)+2352,96);
+		//disc->read(hunk, hunk_ofs * (2352+96) + 2352, subcode, 96);
 		*subcode_type = SUBFMT_NONE;
 
 		return true;
@@ -126,8 +227,7 @@ void CHDDisc::tryOpen(const char* file)
 	const chd_header* head = chd_get_header(chd);
 
 	hunkbytes = head->hunkbytes;
-	hunk_mem = new u8[hunkbytes];
-	old_hunk=0xFFFFFFF;
+	totalHunks = head->totalhunks;
 
 	sph = hunkbytes/(2352+96);
 

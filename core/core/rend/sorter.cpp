@@ -66,14 +66,15 @@ void setFirstProvokingVertex(rend_context& rendContext)
 		{
 			if (rendContext.global_param_tr[tri.polyIndex].pcw.Gouraud)
 				continue;
+			// Sorted triangles share the vertices of their strip in any order, so no color can be
+			// overwritten here. The same triangle can start at its last vertex instead.
 			for (u32 i = 0; i + 2 < tri.count; i += 3)
 			{
-				Vertex& vertex = rendContext.verts[rendContext.idx[tri.first + i]];
-				Vertex& lastVertex = rendContext.verts[rendContext.idx[tri.first + i + 2]];
-				memcpy(vertex.col, lastVertex.col, sizeof(vertex.col));
-				memcpy(vertex.spc, lastVertex.spc, sizeof(vertex.spc));
-				memcpy(vertex.col1, lastVertex.col1, sizeof(vertex.col1));
-				memcpy(vertex.spc1, lastVertex.spc1, sizeof(vertex.spc1));
+				u32 *idx = &rendContext.idx[tri.first + i];
+				const u32 last = idx[2];
+				idx[2] = idx[1];
+				idx[1] = idx[0];
+				idx[0] = last;
 			}
 		}
 	}

@@ -94,8 +94,16 @@ void TextureCacheData::UploadToGPUGl4(int width, int height, const u8 *temp_tex_
 			dim >>= 1;
 		}
 	}
+	const Storage needed { width, height, mipmapLevels, internalFormat };
+	if (texID != 0 && !(storage == needed))
+	{
+		// A replacement texture of another size, or another pixel format
+		glcache.DeleteTextures(1, &texID);
+		texID = 0;
+	}
 	if (texID == 0)
 	{
+		storage = needed;
 		texID = glcache.GenTexture();
 		glcache.BindTexture(GL_TEXTURE_2D, texID);
 		glTexStorage2D(GL_TEXTURE_2D, mipmapLevels, internalFormat, width, height);

@@ -2632,6 +2632,39 @@ bool retro_serialize(void *data, size_t size)
 	return result;
 }
 
+// retro_serialize_size and retro_serialize in one stop of the emulation: each stop ends its thread and
+// starts a new one. The host gives the memory for the state, or null to give up.
+extern "C" RETRO_API bool flycast_save_state(void *(*allocate)(void *context, size_t size), void *context)
+{
+	std::lock_guard<std::mutex> lock(mtx_serialization);
+
+	if (!first_run)
+		try {
+			emu.stop();
+		} catch (const FlycastException& e) {
+			ERROR_LOG(COMMON, "%s", e.what());
+			return false;
+		}
+	bool result = false;
+	try {
+		Serializer measure;
+		dc_serialize(measure);
+		void *data = allocate(context, measure.size());
+		if (data != nullptr)
+		{
+			Serializer ser(data, measure.size());
+			dc_serialize(ser);
+			result = true;
+		}
+	} catch (const Serializer::Exception& e) {
+		ERROR_LOG(SAVESTATE, "Saving state failed: %s", e.what());
+	}
+	if (!first_run)
+		emu.start();
+
+	return result;
+}
+
 bool retro_unserialize(const void * data, size_t size)
 {
 	DEBUG_LOG(SAVESTATE, "retro_unserialize");

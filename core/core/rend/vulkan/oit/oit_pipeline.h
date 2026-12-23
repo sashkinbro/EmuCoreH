@@ -19,6 +19,7 @@
     along with Flycast.  If not, see <https://www.gnu.org/licenses/>.
 */
 #pragma once
+#include <array>
 #include "../vulkan.h"
 #include "oit_shaders.h"
 #include "oit_renderpass.h"
@@ -163,21 +164,22 @@ public:
 		if (it == perPolyDescSets.end())
 		{
 			perPolyDescSet = perPolyAlloc.alloc();
-			std::vector<vk::WriteDescriptorSet> writeDescriptorSets;
+			std::array<vk::WriteDescriptorSet, 4> writeDescriptorSets;
+			u32 writeCount = 0;
 
 			vk::DescriptorImageInfo imageInfo0;
 			if (poly.texture != nullptr)
 			{
 				imageInfo0 = vk::DescriptorImageInfo{ samplerManager->GetSampler(poly, punchThrough, false), ((Texture *)poly.texture)->GetReadOnlyImageView(),
 						vk::ImageLayout::eShaderReadOnlyOptimal };
-				writeDescriptorSets.emplace_back(perPolyDescSet, 0, 0, vk::DescriptorType::eCombinedImageSampler, imageInfo0);
+				writeDescriptorSets[writeCount++] = vk::WriteDescriptorSet(perPolyDescSet, 0, 0, vk::DescriptorType::eCombinedImageSampler, imageInfo0);
 			}
 			vk::DescriptorImageInfo imageInfo1;
 			if (poly.texture1 != nullptr)
 			{
 				imageInfo1 = vk::DescriptorImageInfo{ samplerManager->GetSampler(poly, punchThrough, true), ((Texture *)poly.texture1)->GetReadOnlyImageView(),
 					vk::ImageLayout::eShaderReadOnlyOptimal };
-				writeDescriptorSets.emplace_back(perPolyDescSet, 1, 0, vk::DescriptorType::eCombinedImageSampler, imageInfo1);
+				writeDescriptorSets[writeCount++] = vk::WriteDescriptorSet(perPolyDescSet, 1, 0, vk::DescriptorType::eCombinedImageSampler, imageInfo1);
 			}
 
 			vk::DescriptorBufferInfo uniBufferInfo;
@@ -187,14 +189,14 @@ public:
 				const vk::DeviceSize uniformAlignment = VulkanContext::Instance()->GetUniformBufferAlignment();
 				size_t size = sizeof(N2VertexShaderUniforms) + align(sizeof(N2VertexShaderUniforms), uniformAlignment);
 				uniBufferInfo = vk::DescriptorBufferInfo{ buffer, uniformOffset + polyNumber * size, sizeof(N2VertexShaderUniforms) };
-				writeDescriptorSets.emplace_back(perPolyDescSet, 2, 0, vk::DescriptorType::eUniformBuffer, nullptr, uniBufferInfo);
+				writeDescriptorSets[writeCount++] = vk::WriteDescriptorSet(perPolyDescSet, 2, 0, vk::DescriptorType::eUniformBuffer, nullptr, uniBufferInfo);
 
 				size = sizeof(N2LightModel) + align(sizeof(N2LightModel), uniformAlignment);
 				lightBufferInfo = vk::DescriptorBufferInfo{ buffer, lightOffset + poly.lightModel * size, sizeof(N2LightModel) };
-				writeDescriptorSets.emplace_back(perPolyDescSet, 3, 0, vk::DescriptorType::eUniformBuffer, nullptr, lightBufferInfo);
+				writeDescriptorSets[writeCount++] = vk::WriteDescriptorSet(perPolyDescSet, 3, 0, vk::DescriptorType::eUniformBuffer, nullptr, lightBufferInfo);
 			}
 
-			getContext()->GetDevice().updateDescriptorSets(writeDescriptorSets, nullptr);
+			getContext()->GetDevice().updateDescriptorSets(writeCount, writeDescriptorSets.data(), 0, nullptr);
 			perPolyDescSets[&poly] = perPolyDescSet;
 		}
 		else

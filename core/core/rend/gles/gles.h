@@ -100,6 +100,12 @@ struct PipelineShader
 	int lastNormalMat;
 	int lastProjMat;
 	int lastLightModel;
+	// Values of the last polygon
+	bool n2PolyValid;
+	float lastGlossCoef[2];
+	bool lastEnvMapping[2];
+	bool lastConstantColor[2];
+	bool lastBumpMapping;
 
 	//
 	bool cp_AlphaTest;
@@ -453,6 +459,7 @@ public:
 	}
 	TextureCacheData(TextureCacheData&& other) : BaseTextureCacheData(std::move(other)) {
 		std::swap(texID, other.texID);
+		std::swap(storage, other.storage);
 	}
 
 	GLuint texID = 0;   //gl texture
@@ -467,6 +474,18 @@ private:
 	void UploadToGPUGl4(int width, int height, const u8 *temp_tex_buffer, bool mipmapped, bool mipmapsIncluded);
 
 	static void (TextureCacheData::*uploadToGpu)(int, int, const u8 *, bool, bool);
+
+	// What glTexStorage2D made the texture for. It cannot be changed afterwards.
+	struct Storage
+	{
+		int width = 0;
+		int height = 0;
+		int levels = 0;
+		GLuint format = 0;
+		bool operator==(const Storage& other) const {
+			return width == other.width && height == other.height && levels == other.levels && format == other.format;
+		}
+	} storage;
 };
 
 class GlTextureCache final : public BaseTextureCache<TextureCacheData>

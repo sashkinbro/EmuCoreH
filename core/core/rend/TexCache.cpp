@@ -140,6 +140,11 @@ template<typename Func>
 void parallelize(Func func, int start, int end)
 {
 	int tcount = getThreadCount();
+#if defined(__ANDROID__) && defined(__clang__)
+	// By default the helper threads keep spinning for 200 ms after each texture.
+	static const bool blockTimeSet = (kmp_set_blocktime(0), true);
+	(void)blockTimeSet;
+#endif
 #pragma omp parallel num_threads(tcount)
 	{
 		int num_threads = omp_get_num_threads();

@@ -113,6 +113,12 @@ struct gl4PipelineShader
 	int lastNormalMat;
 	int lastProjMat;
 	int lastLightModel;
+	// Values of the last polygon
+	bool n2PolyValid;
+	float lastGlossCoef[2];
+	bool lastEnvMapping[2];
+	bool lastConstantColor[2];
+	bool lastBumpMapping;
 
 	bool cp_AlphaTest;
 	bool pp_InsideClipping;

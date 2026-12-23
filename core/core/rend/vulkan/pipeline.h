@@ -84,14 +84,15 @@ public:
 		if (it == perPolyDescSets.end())
 		{
 			perPolyDescSet = perPolyAlloc.alloc();
-			std::vector<vk::WriteDescriptorSet> writeDescriptorSets;
+			std::array<vk::WriteDescriptorSet, 4> writeDescriptorSets;
+			u32 writeCount = 0;
 
 			vk::DescriptorImageInfo imageInfo;
 			if (poly.texture != nullptr)
 			{
 				imageInfo = vk::DescriptorImageInfo(samplerManager->GetSampler(poly, punchThrough),
 						((Texture *)poly.texture)->GetReadOnlyImageView(), vk::ImageLayout::eShaderReadOnlyOptimal);
-				writeDescriptorSets.emplace_back(perPolyDescSet, 0, 0, vk::DescriptorType::eCombinedImageSampler, imageInfo);
+				writeDescriptorSets[writeCount++] = vk::WriteDescriptorSet(perPolyDescSet, 0, 0, vk::DescriptorType::eCombinedImageSampler, imageInfo);
 			}
 
 			vk::DescriptorBufferInfo uniBufferInfo;
@@ -101,14 +102,14 @@ public:
 				const vk::DeviceSize uniformAlignment = VulkanContext::Instance()->GetUniformBufferAlignment();
 				size_t size = sizeof(N2VertexShaderUniforms) + align(sizeof(N2VertexShaderUniforms), uniformAlignment);
 				uniBufferInfo = vk::DescriptorBufferInfo{ buffer, uniformOffset + polyNumber * size, sizeof(N2VertexShaderUniforms) };
-				writeDescriptorSets.emplace_back(perPolyDescSet, 2, 0, vk::DescriptorType::eUniformBuffer, nullptr, uniBufferInfo);
+				writeDescriptorSets[writeCount++] = vk::WriteDescriptorSet(perPolyDescSet, 2, 0, vk::DescriptorType::eUniformBuffer, nullptr, uniBufferInfo);
 
 				size = sizeof(N2LightModel) + align(sizeof(N2LightModel), uniformAlignment);
 				lightBufferInfo = vk::DescriptorBufferInfo{ buffer, lightOffset + poly.lightModel * size, sizeof(N2LightModel) };
-				writeDescriptorSets.emplace_back(perPolyDescSet, 3, 0, vk::DescriptorType::eUniformBuffer, nullptr, lightBufferInfo);
+				writeDescriptorSets[writeCount++] = vk::WriteDescriptorSet(perPolyDescSet, 3, 0, vk::DescriptorType::eUniformBuffer, nullptr, lightBufferInfo);
 			}
 
-			getContext()->GetDevice().updateDescriptorSets(writeDescriptorSets, nullptr);
+			getContext()->GetDevice().updateDescriptorSets(writeCount, writeDescriptorSets.data(), 0, nullptr);
 			perPolyDescSets[&poly] = perPolyDescSet;
 		}
 		else

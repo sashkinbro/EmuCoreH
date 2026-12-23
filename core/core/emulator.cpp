@@ -558,10 +558,10 @@ int getGamePlatform(const std::string& filename)
 	std::string extension = get_file_extension(filename);
 	if (extension.empty())
 		return DC_PLATFORM_DREAMCAST;	// unknown
-	if (extension == "zip" || extension == "7z")
+	if (extension == "zip" || extension == "7z"
+			// Unpacked cartridges: Atomiswave, Naomi 2 and System SP are known by name too, any other one is Naomi.
+			|| extension == "bin" || extension == "dat" || extension == "lst")
 		return naomi_cart_GetPlatform(filename.c_str());
-	if (extension == "bin" || extension == "dat" || extension == "lst")
-		return DC_PLATFORM_NAOMI;
 
 	return DC_PLATFORM_DREAMCAST;
 }

@@ -255,7 +255,6 @@ void OITDrawer::UploadMainBuffer(const OITDescriptorSets::VertexShaderUniforms& 
 	offsets.polyParamsSize = trPolyParams.size() * 4;
 	offsets.polyParamsOffset = packer.addStorage(trPolyParams.data(), offsets.polyParamsSize);
 
-	std::vector<u8> n2uniforms;
 	if (settings.platform.isNaomi2())
 	{
 		packNaomi2Uniforms(packer, offsets, n2uniforms, true);

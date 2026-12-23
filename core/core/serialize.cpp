@@ -85,12 +85,17 @@ void dc_deserialize(Deserializer& deser)
 
 	naomi_Deserialize(deser);
 
-	deser >> config::Broadcast.get();
-	verify(config::Broadcast >= 0 && config::Broadcast <= 4);
-	deser >> config::Cable.get();
-	verify(config::Cable >= 0 && config::Cable <= 3);
-	deser >> config::Region.get();
-	verify(config::Region >= 0 && config::Region <= 3);
+	// A damaged state is an error to report, not a reason to end the app.
+	const auto readSetting = [&deser](auto& setting, int max) {
+		deser >> setting.get();
+		if (setting < 0 || setting > max) {
+			setting.get() = 0;
+			throw Deserializer::Exception("Invalid savestate");
+		}
+	};
+	readSetting(config::Broadcast, 4);
+	readSetting(config::Cable, 3);
+	readSetting(config::Region, 3);
 
 	naomi_cart_deserialize(deser);
 	reios_deserialize(deser);

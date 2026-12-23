@@ -32,6 +32,7 @@ void resetN2UniformCache(ShaderType *shader)
 	shader->lastProjMat = -1;
 	shader->lastLightModel = -1;
 	shader->lastNormalMat = -1;
+	shader->n2PolyValid = false;
 }
 
 template<typename ShaderType>
@@ -118,11 +119,25 @@ void setN2Uniforms(const PolyParam *pp, ShaderType *shader, const rend_context& 
 		shader->lastProjMat = pp->projMatrix;
 		glUniformMatrix4fv(shader->projMat, 1, GL_FALSE, ctx.matrices[pp->projMatrix].mat);
 	}
+	const bool allUniforms = !shader->n2PolyValid;
+	shader->n2PolyValid = true;
 	for (int i = 0; i < 2; i++)
 	{
-		glUniform1f(shader->glossCoef[i], pp->glossCoef[i]);
-		glUniform1i(shader->envMapping[i], (int)pp->envMapping[i]);
-		glUniform1i(shader->constantColor[i], (int)pp->constantColor[i]);
+		if (allUniforms || shader->lastGlossCoef[i] != pp->glossCoef[i])
+		{
+			shader->lastGlossCoef[i] = pp->glossCoef[i];
+			glUniform1f(shader->glossCoef[i], pp->glossCoef[i]);
+		}
+		if (allUniforms || shader->lastEnvMapping[i] != pp->envMapping[i])
+		{
+			shader->lastEnvMapping[i] = pp->envMapping[i];
+			glUniform1i(shader->envMapping[i], (int)pp->envMapping[i]);
+		}
+		if (allUniforms || shader->lastConstantColor[i] != pp->constantColor[i])
+		{
+			shader->lastConstantColor[i] = pp->constantColor[i];
+			glUniform1i(shader->constantColor[i], (int)pp->constantColor[i]);
+		}
 	}
 
 	if (pp->lightModel != shader->lastLightModel)
@@ -166,5 +181,10 @@ void setN2Uniforms(const PolyParam *pp, ShaderType *shader, const rend_context& 
 			glUniform1f(shader->lights[i].attnAngleB, light.attnAngleB);
 		}
 	}
-	glUniform1i(shader->bumpMapping, pp->pcw.Texture == 1 && pp->tcw.PixelFmt == PixelBumpMap);
+	const bool bumpMapping = pp->pcw.Texture == 1 && pp->tcw.PixelFmt == PixelBumpMap;
+	if (allUniforms || shader->lastBumpMapping != bumpMapping)
+	{
+		shader->lastBumpMapping = bumpMapping;
+		glUniform1i(shader->bumpMapping, bumpMapping);
+	}
 }

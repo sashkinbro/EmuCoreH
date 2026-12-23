@@ -170,6 +170,10 @@ elseif(LIBRETRO)
 				target_compile_options(${PROJECT_NAME} PRIVATE -flto=thin)
 				target_link_options(${PROJECT_NAME} PRIVATE -flto=thin -Wl,--icf=safe)
 			endif()
+			# The host calls only the libretro API and a few functions of this port.
+			set(EMUCORE_EXPORTS "${CMAKE_CURRENT_SOURCE_DIR}/shell/libretro/link.T")
+			target_link_options(${PROJECT_NAME} PRIVATE "-Wl,--version-script=${EMUCORE_EXPORTS}")
+			set_property(TARGET ${PROJECT_NAME} APPEND PROPERTY LINK_DEPENDS "${EMUCORE_EXPORTS}")
 			# Profile-guided optimisation from the oracle workloads (tools/oracle):
 			# Elan T&L, TA/renderer, AICA and memory handlers are C++ hot paths.
 			include(${CMAKE_CURRENT_SOURCE_DIR}/../native-pgo/EmuCorePgo.cmake)
