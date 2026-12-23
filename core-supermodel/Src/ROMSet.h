@@ -15,11 +15,13 @@ struct ROM
     uint32_t offset;
     uint64_t value;
     unsigned bits;
+    std::string without_region; // apply only if this optional region was not loaded
     
-    BigEndianPatch(uint32_t o, uint64_t v, unsigned b)
+    BigEndianPatch(uint32_t o, uint64_t v, unsigned b, const std::string &without = std::string())
       : offset(o),
         value(v),
-        bits(b)
+        bits(b),
+        without_region(without)
     {}
   };
   

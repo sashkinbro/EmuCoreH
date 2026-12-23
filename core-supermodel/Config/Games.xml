@@ -2334,6 +2334,9 @@
         <!--<patch region="crom" bits="32" offset="0x043dc" value="0x48000090" /> --> <!-- related to joystick feedback --> <!-- no more needed if ffb lever rom loaded -->
         <patch region="crom" bits="32" offset="0x029a0" value="0x60000000" /> <!-- skip force feedback setup? -->
         <patch region="crom" bits="32" offset="0x02a0c" value="0x60000000" />
+        <!-- Most sets lack the ROM of the force feedback lever, and the game would wait for its board -->
+        <patch region="crom" bits="32" offset="0x043dc" value="0x48000090" without_region="driveboard_program" /> <!-- lever self-test -->
+        <patch region="crom" bits="32" offset="0xf0e48" value="0x60000000" without_region="driveboard_program" /> <!-- lever setup -->
         <!-- Additional patches from MAME for test menu -->
         <patch region="crom" bits="32" offset="0xf776c" value="0x60000000" /> <!-- unemulated JTAG stuff -->
         <patch region="crom" bits="32" offset="0xf7770" value="0x60000000" /> <!-- "" -->
@@ -2430,6 +2433,9 @@
         <!--<patch region="crom" bits="32" offset="0x043dc" value="0x48000090" />--> <!-- no more needed if ffb lever rom loaded -->
         <patch region="crom" bits="32" offset="0x029a0" value="0x60000000" />
         <patch region="crom" bits="32" offset="0x02a0c" value="0x60000000" />
+        <!-- Most sets lack the ROM of the force feedback lever, and the game would wait for its board -->
+        <patch region="crom" bits="32" offset="0x043dc" value="0x48000090" without_region="driveboard_program" />
+        <patch region="crom" bits="32" offset="0xf0dd4" value="0x60000000" without_region="driveboard_program" />
         <!--<patch region="crom" bits="32" offset="0xf0dd4" value="0x60000000" />--> <!-- no more needed if ffb lever rom loaded -->
         <!-- Additional patches from MAME for test menu -->
         <patch region="crom" bits="32" offset="0xf76f8" value="0x60000000" /> <!-- unemulated JTAG stuff -->

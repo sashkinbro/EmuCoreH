@@ -7,8 +7,10 @@ import java.nio.file.Files
 import java.util.zip.CRC32
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
+import javax.xml.parsers.DocumentBuilderFactory
 import org.junit.Assert.*
 import org.junit.Test
+import org.w3c.dom.Element
 
 class Model3SetContentsTest {
     private fun rom(id: Int) = byteArrayOf(id.toByte(), 37, 5)
@@ -67,5 +69,22 @@ class Model3SetContentsTest {
         val bundled = Model3SetContents(file::inputStream)
         val empty = zip(File(dir, "x"), 1)
         Model3Romsets.games.forEach { assertFalse(it.name, bundled.isComplete(empty, it.name)) }
+    }
+
+    /** The core skips a patch only when it finds that region, so a wrong name would apply the patch always. */
+    @Test fun aPatchForAMissingBoardNamesAnOptionalRegionOfTheGameOrItsParent() {
+        val file = listOf(File("../core-supermodel/Config/Games.xml"), File("core-supermodel/Config/Games.xml")).first(File::isFile)
+        val nodes = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file).getElementsByTagName("game")
+        val games = (0 until nodes.length).map { nodes.item(it) as Element }.associateBy { it.getAttribute("name") }
+        fun Element.all(tag: String) = getElementsByTagName(tag).let { list -> (0 until list.length).map { list.item(it) as Element } }
+        val patched = games.values.filter { game -> game.all("patch").any { it.hasAttribute("without_region") } }
+        assertEquals(setOf("swtrilgy", "swtrilgya"), patched.map { it.getAttribute("name") }.toSet())
+        patched.forEach { game ->
+            val regions = listOfNotNull(game, games[game.getAttribute("parent")]).flatMap { it.all("region") }
+            game.all("patch").map { it.getAttribute("without_region") }.filter(String::isNotEmpty).forEach { name ->
+                val region = regions.firstOrNull { it.getAttribute("name") == name }
+                assertEquals("$name of ${game.getAttribute("name")}", "false", region?.getAttribute("required"))
+            }
+        }
     }
 }

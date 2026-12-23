@@ -364,7 +364,7 @@ bool GameLoader::LoadGamesFromXML(const Util::Config::Node &xml)
             if (bits != 8 && bits != 16 && bits != 32 && bits != 64)
               ErrorLog("%s: Ignoring ROM patch in '%s' with invalid bit length. Must be 8, 16, 32, or 64!", m_xml_filename.c_str(), game_name.c_str());
             else
-              patches_by_region[region].push_back(ROM::BigEndianPatch(offset, value, bits));
+              patches_by_region[region].push_back(ROM::BigEndianPatch(offset, value, bits, patch_node["without_region"].ValueAsDefault<std::string>(std::string())));
           }
         }
       }
@@ -848,7 +848,14 @@ bool GameLoader::LoadROMs(ROMSet *rom_set, const std::string &game_name, const Z
     if (regions_by_name.find(region_name) == regions_by_name.end())
       ErrorLog("%s: Ignoring ROM patch for undefined region '%s' in '%s'.", m_xml_filename.c_str(), region_name.c_str(), game_name.c_str());
     else if (rom_set->rom_by_region.find(region_name) != rom_set->rom_by_region.end())
-      rom_set->rom_by_region[region_name].patches = patches;
+    {
+      auto &applied = rom_set->rom_by_region[region_name].patches;
+      for (auto &patch: patches)
+      {
+        if (patch.without_region.empty() || rom_set->rom_by_region.find(patch.without_region) == rom_set->rom_by_region.end())
+          applied.push_back(patch);
+      }
+    }
   }
   return error;
 }
