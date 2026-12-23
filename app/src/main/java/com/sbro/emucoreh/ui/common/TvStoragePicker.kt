@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material3.Icon
@@ -98,7 +97,6 @@ fun TvStoragePickerHost(
     fun launch(source: TvStorageSource) {
         val intent = TvStorageAccess.createCompatiblePickerIntent(
             context = context,
-            request = request,
             volume = source.volume
         )
         val launchResult = intent?.let { pickerIntent ->
@@ -266,7 +264,6 @@ private object TvStorageAccess {
 
     fun createCompatiblePickerIntent(
         context: Context,
-        request: TvStorageRequest,
         volume: StorageVolume?
     ): Intent? {
         val candidates = pickerCandidates(context, volume)

@@ -5,7 +5,6 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas as AndroidCanvas
 import android.graphics.Rect
-import android.view.MotionEvent
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.Spring
@@ -171,7 +170,6 @@ fun overlayDrawableForControl(controlId: String): Int? = when (controlId) {
     "gun_reload" -> R.drawable.ic_controller_gun_reload_button
     "gun_recalibrate" -> R.drawable.ic_controller_gun_recalibrate_button
     "left_input_toggle" -> R.drawable.ic_controller_analog_button
-    "pressure" -> R.drawable.ic_controller_pressure_modifier
     else -> null
 }
 
@@ -742,7 +740,6 @@ private fun AlternativeControlGlyph(
         R.drawable.ic_controller_select_button -> "SELECT"
         R.drawable.ic_controller_start_button -> "START"
         R.drawable.ic_controller_analog_button -> "ANALOG"
-        R.drawable.ic_controller_pressure_modifier -> "P"
         else -> null
     }
     if (text != null) {
@@ -882,7 +879,6 @@ fun VectorDpadCluster(
 
     val density = LocalDensity.current
     val arrowSize = size * OverlayDpadClusterArrowScale
-    val arrowSizePx = with(density) { arrowSize.toPx() }
     val surfaceOffsetXPx = with(density) { surface.offset.x.toPx() }
     val surfaceOffsetYPx = with(density) { surface.offset.y.toPx() }
     // Direction zones follow the real arrow anchors so arrows moved by the layout

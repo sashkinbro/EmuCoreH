@@ -684,7 +684,6 @@ private fun DreamcastShellContent(
     val insetBottomPx = safeInsets.getBottom(density).toFloat()
 
     val currentGames = rememberUpdatedState(games)
-    val currentRecentGames = rememberUpdatedState(recentGames)
     val currentLoadingGames = rememberUpdatedState(isLoadingGames)
     val currentGameLaunch = rememberUpdatedState(onGamePathSelected)
     val currentSaveLaunch = rememberUpdatedState(onSaveSelected)

@@ -1,7 +1,6 @@
 package com.sbro.emucoreh.ui.common
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
@@ -13,7 +12,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusEventModifierNode
 import androidx.compose.ui.focus.FocusState
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.onFocusEvent
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.toRect
@@ -76,11 +74,6 @@ internal class ControlFocus {
     }
 }
 
-/** The hairline around a card that has no other border. */
-@Composable
-internal fun cardOutline(): BorderStroke =
-    BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
-
 @Composable
 internal fun rememberControlFocus(): ControlFocus = remember { ControlFocus() }
 
@@ -138,21 +131,6 @@ fun Modifier.focusFrame(shape: Shape, visibleSize: DpSize = DpSize.Unspecified, 
         always = LocalTvUiEnvironment.current.enabled
     )
 )
-
-/**
- * The focus frame for a picture with a see-through background (a 3D game box): it runs along the
- * edge of what the picture shows.
- */
-@Composable
-fun Modifier.focusSilhouette(): Modifier = focusShapeless(focusFrameWidth())
-
-/**
- * A tap on the dimmed area around a dialog or a menu. Nothing is drawn there, so the gamepad must
- * not stop at it; the back button does the same.
- */
-fun Modifier.clickableBackdrop(onClick: () -> Unit): Modifier = this
-    .focusProperties { canFocus = false }
-    .clickable(interactionSource = null, indication = null, onClick = onClick)
 
 /** The focus on a control that is only text: a frame would be a box around nothing, so the text lights up. */
 @Composable

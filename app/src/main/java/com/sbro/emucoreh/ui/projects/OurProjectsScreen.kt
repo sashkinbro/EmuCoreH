@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
@@ -60,7 +59,6 @@ import com.sbro.emucoreh.ui.theme.neon.neonButtonShape
 import com.sbro.emucoreh.ui.theme.style.Button
 import com.sbro.emucoreh.ui.theme.style.OutlinedButton
 import com.sbro.emucoreh.ui.theme.style.Surface
-import com.sbro.emucoreh.ui.theme.style.TextButton
 import com.sbro.emucoreh.ui.common.FadingLazyColumn
 
 /** Patreon's brand coral: the support button stays recognisable and clearly active in every theme. */

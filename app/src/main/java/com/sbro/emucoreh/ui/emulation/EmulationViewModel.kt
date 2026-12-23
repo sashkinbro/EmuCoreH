@@ -30,7 +30,6 @@ import com.sbro.emucoreh.core.EmulationPlatform
 import com.sbro.emucoreh.data.SegaTouchLayoutPreferences
 import com.sbro.emucoreh.data.SegaTouchLayoutProfile
 import com.sbro.emucoreh.data.SegaTouchLayouts
-import com.sbro.emucoreh.core.GameFormats
 import com.sbro.emucoreh.core.resolveAndroidGamePhase
 import com.sbro.emucoreh.core.normalizeUpscaleForPlatform
 import com.sbro.emucoreh.data.AppPreferences
@@ -247,7 +246,6 @@ data class EmulationUiState(
     val gamepadButtonHaptics: Boolean = false,
     val gamepadBindingsByPad: Map<Int, Map<String, Int>> = emptyMap(),
     val pressureModifierAmount: Int = AppPreferences.DEFAULT_PRESSURE_MODIFIER_AMOUNT,
-    val stickSurfaceMode: Boolean = false,
     val controlLayouts: Map<String, OverlayControlLayout> = AppPreferences.defaultOverlayControlLayouts(),
     val fpsOverlayMode: Int = FPS_OVERLAY_MODE_DETAILED,
     val performanceOverlayHeader: String = "",
@@ -284,9 +282,6 @@ data class EmulationUiState(
     val currentSlotPreviewVersion: Long = 0L,
     val autoSavePreviewVersion: Long = 0L,
     val isAutoSaveInProgress: Boolean = false,
-    val showDebugOptions: Boolean = false,
-    val isJitProfilerActive: Boolean = false,
-    val isHangTraceActive: Boolean = false,
     val audioVolume: Int = AudioDefaults.VOLUME_DEFAULT,
     val audioMuted: Boolean = false,
 )
@@ -494,7 +489,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
     init {
         viewModelScope.launch {
             EmulatorBridge.rendererFallbackRequested.collect { requested ->
-                if (requested != null) viewModelScope.launch { handleRendererFallback(requested) }
+                if (requested != null) viewModelScope.launch { handleRendererFallback() }
             }
         }
         viewModelScope.launch {
@@ -636,22 +631,6 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
-    private fun stopHiddenDebugTools(state: EmulationUiState) {
-        if (!state.isJitProfilerActive && !state.isHangTraceActive) return
-        viewModelScope.launch {
-            if (state.isJitProfilerActive) {
-                EmulatorBridge.stopJitProfiler()
-            }
-            if (state.isHangTraceActive) {
-                EmulatorBridge.stopHangTrace()
-            }
-            _uiState.update { it.copy(
-                isJitProfilerActive = false,
-                isHangTraceActive = false
-            ) }
-        }
-    }
-
     init {
         viewModelScope.launch {
             NativeApp.timeControlMode.collect { mode ->
@@ -753,15 +732,6 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
             }
         }
         viewModelScope.launch {
-            preferences.showDebugOptions.collect { enabled ->
-                val state = _uiState.value
-                _uiState.value = state.copy(showDebugOptions = enabled)
-                if (!enabled) {
-                    stopHiddenDebugTools(state)
-                }
-            }
-        }
-        viewModelScope.launch {
             preferences.compactControls.collect { enabled ->
                 _uiState.update { it.copy(compactControls = enabled) }
             }
@@ -857,11 +827,6 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
             }
         }
         viewModelScope.launch {
-            preferences.backButtonExitsGame.collect { enabled ->
-                _uiState.update { it.copy(backButtonExitsGame = enabled) }
-            }
-        }
-        viewModelScope.launch {
             preferences.keepScreenOn.collect { enabled ->
                 applyGlobalInterfacePreferenceUpdate { it.copy(keepScreenOn = enabled) }
             }
@@ -904,11 +869,6 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
         viewModelScope.launch {
             preferences.targetFps.collect { value ->
                 applyGlobalRuntimePreferenceUpdate { it.copy(targetFps = value) }
-            }
-        }
-        viewModelScope.launch {
-            preferences.fastForwardSpeed.collect { value ->
-                applyGlobalRuntimePreferenceUpdate { it.copy(fastForwardSpeed = value) }
             }
         }
         viewModelScope.launch {
@@ -1849,38 +1809,6 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
-    fun toggleJitProfiler() {
-        if (!com.sbro.emucoreh.BuildConfig.DEBUG) return
-        val state = _uiState.value
-        val nextState = !state.isJitProfilerActive
-        _uiState.value = state.copy(isJitProfilerActive = nextState)
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                if (nextState) {
-                    EmulatorBridge.startJitProfiler()
-                } else {
-                    EmulatorBridge.stopJitProfiler()
-                }
-            } catch (_: Exception) {}
-        }
-    }
-
-    fun toggleHangTrace() {
-        if (!com.sbro.emucoreh.BuildConfig.DEBUG) return
-        val state = _uiState.value
-        val nextState = !state.isHangTraceActive
-        _uiState.value = state.copy(isHangTraceActive = nextState)
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                if (nextState) {
-                    EmulatorBridge.startHangTrace()
-                } else {
-                    EmulatorBridge.stopHangTrace()
-                }
-            } catch (_: Exception) {}
-        }
-    }
-
     /** Turbo toggle from the quick dock: fast-forward stays on until toggled off or the game stops. */
     fun setFastForwardHeld(held: Boolean) {
         NativeApp.setFastForwardLatched(held)
@@ -2091,13 +2019,6 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
-    fun setCompactControls(enabled: Boolean) {
-        viewModelScope.launch {
-            preferences.setCompactControls(enabled)
-            _uiState.update { it.copy(compactControls = enabled) }
-        }
-    }
-
     fun setKeepScreenOn(enabled: Boolean) {
         viewModelScope.launch {
             persistInterfaceSetting("keepScreenOn", { it.copy(keepScreenOn = enabled) }) {
@@ -2291,87 +2212,6 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
             preferences.setGamepadRightStickSensitivity(normalized)
             _uiState.update { it.copy(gamepadRightStickSensitivity = normalized) }
         }
-    }
-
-    fun setGamepadLeftStickNegativeDeadzone(value: Int) {
-        viewModelScope.launch {
-            val normalized = value.coerceIn(0, AppPreferences.GAMEPAD_STICK_NEGATIVE_DEADZONE_MAX)
-            val finalState = persistRuntimeState(_uiState.value.copy(gamepadLeftStickNegativeDeadzone = normalized)) {
-                preferences.setGamepadLeftStickNegativeDeadzone(normalized)
-            }
-            syncGamepadStickTuning(finalState)
-        }
-    }
-
-    fun setGamepadRightStickNegativeDeadzone(value: Int) {
-        viewModelScope.launch {
-            val normalized = value.coerceIn(0, AppPreferences.GAMEPAD_STICK_NEGATIVE_DEADZONE_MAX)
-            val finalState = persistRuntimeState(_uiState.value.copy(gamepadRightStickNegativeDeadzone = normalized)) {
-                preferences.setGamepadRightStickNegativeDeadzone(normalized)
-            }
-            syncGamepadStickTuning(finalState)
-        }
-    }
-
-    fun setGamepadLeftStickAntiDeadzone(value: Int) {
-        viewModelScope.launch {
-            val normalized = value.coerceIn(0, AppPreferences.GAMEPAD_STICK_ANTI_DEADZONE_MAX)
-            val finalState = persistRuntimeState(_uiState.value.copy(gamepadLeftStickAntiDeadzone = normalized)) {
-                preferences.setGamepadLeftStickAntiDeadzone(normalized)
-            }
-            syncGamepadStickTuning(finalState)
-        }
-    }
-
-    fun setGamepadRightStickAntiDeadzone(value: Int) {
-        viewModelScope.launch {
-            val normalized = value.coerceIn(0, AppPreferences.GAMEPAD_STICK_ANTI_DEADZONE_MAX)
-            val finalState = persistRuntimeState(_uiState.value.copy(gamepadRightStickAntiDeadzone = normalized)) {
-                preferences.setGamepadRightStickAntiDeadzone(normalized)
-            }
-            syncGamepadStickTuning(finalState)
-        }
-    }
-
-    fun setGamepadLeftStickCurve(value: Int) {
-        viewModelScope.launch {
-            val normalized = value.coerceIn(AppPreferences.GAMEPAD_STICK_CURVE_MIN, AppPreferences.GAMEPAD_STICK_CURVE_MAX)
-            val finalState = persistRuntimeState(_uiState.value.copy(gamepadLeftStickCurve = normalized)) {
-                preferences.setGamepadLeftStickCurve(normalized)
-            }
-            syncGamepadStickTuning(finalState)
-        }
-    }
-
-    fun setGamepadRightStickCurve(value: Int) {
-        viewModelScope.launch {
-            val normalized = value.coerceIn(AppPreferences.GAMEPAD_STICK_CURVE_MIN, AppPreferences.GAMEPAD_STICK_CURVE_MAX)
-            val finalState = persistRuntimeState(_uiState.value.copy(gamepadRightStickCurve = normalized)) {
-                preferences.setGamepadRightStickCurve(normalized)
-            }
-            syncGamepadStickTuning(finalState)
-        }
-    }
-
-    /**
-     * Pushes the per-stick tuning (negative/anti deadzone, response curve) of an active
-     * per-game profile to the gamepad pipeline. Without a profile the global DataStore
-     * collectors in [GamepadManager] already apply the new values.
-     */
-    private fun syncGamepadStickTuning(state: EmulationUiState) {
-        if (!state.gameSettingsProfileActive) return
-        GamepadManager.applyPerGameOverrides(
-            bindingsByPad = null,
-            deadzone = null,
-            leftSensitivity = null,
-            rightSensitivity = null,
-            leftNegativeDeadzone = state.gamepadLeftStickNegativeDeadzone,
-            rightNegativeDeadzone = state.gamepadRightStickNegativeDeadzone,
-            leftAntiDeadzone = state.gamepadLeftStickAntiDeadzone,
-            rightAntiDeadzone = state.gamepadRightStickAntiDeadzone,
-            leftStickCurve = state.gamepadLeftStickCurve,
-            rightStickCurve = state.gamepadRightStickCurve
-        )
     }
 
     fun setGamepadRightStickUpToR2(enabled: Boolean) {
@@ -2657,7 +2497,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
      * switch is silent for the player: the choice is persisted so the next
      * launch does not hit the same wall, and only the crash log records it.
      */
-    private suspend fun handleRendererFallback(targetRenderer: Int) {
+    private suspend fun handleRendererFallback() {
         val requested = EmulatorBridge.consumeRendererFallbackRequest() ?: return
         if (isShuttingDown || cancelPendingStart) return
         val path = currentGamePath
@@ -3313,7 +3153,6 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
             invertRightStick = snapshot.invertRightStick,
             invertLeftStickHorizontal = snapshot.invertLeftStickHorizontal,
             invertRightStickHorizontal = snapshot.invertRightStickHorizontal,
-            stickSurfaceMode = snapshot.stickSurfaceMode,
             controlLayouts = snapshot.controlLayouts
         )
     }
@@ -4442,11 +4281,6 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
                     KeyboardMouseManager.setPerGameOverride(null)
                 } catch (_: Exception) { }
                 try {
-                    if (_uiState.value.isHangTraceActive) {
-                        EmulatorBridge.stopHangTrace()
-                    }
-                } catch (_: Exception) { }
-                try {
                     EmulatorBridge.shutdown()
                     var waitTime = 0
                     while (EmulatorBridge.isVmActive() && waitTime < 2000) {
@@ -4463,8 +4297,6 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
                     showMenu = false,
                     isActionInProgress = false,
                     actionLabel = null,
-                    isJitProfilerActive = false,
-                    isHangTraceActive = false,
                     statusMessage = null
                 ) }
                 _performance.value = EmulationPerformance()

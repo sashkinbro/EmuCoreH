@@ -871,16 +871,12 @@ internal object CoreRuntime {
         }
     }
 
-    @Volatile private var lastCheatFilePath: String? = null
-
     fun loadCheats(path: String) {
         if (platform.isModel3 || platform.isSaturn) return
-        lastCheatFilePath = path
         sessionLock.withLock { runCatching { bridge.loadCheats(path) } }
     }
 
     fun clearCheats() {
-        lastCheatFilePath = null
         if (platform.isModel3 || platform.isSaturn) return
         sessionLock.withLock { runCatching { bridge.clearCheats() } }
     }

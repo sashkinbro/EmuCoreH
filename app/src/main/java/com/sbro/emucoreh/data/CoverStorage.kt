@@ -22,8 +22,6 @@ internal object CoverStorage {
 
     fun remoteImageRoot(context: Context): File = File(context.filesDir, REMOTE_IMAGES_DIR).also { migrate(context) }
 
-    fun embeddedAssetDirectory(context: Context): File = File(coverRoot(context), "embedded")
-
     /** Pre-migration locations; still recognised so stale library paths are remapped, not shown blank. */
     fun legacyRoots(context: Context): List<File> = listOf(
         File(context.cacheDir, COVERS_DIR),

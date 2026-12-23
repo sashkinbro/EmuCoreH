@@ -252,8 +252,6 @@ object GpuDriverCompatibility {
         return GpuDriverVendor.UNKNOWN
     }
 
-    fun supportsCustomDrivers(): Boolean = deviceVendor().supportsCustomDrivers
-
     internal fun supportsCustomDrivers(deviceInfo: String): Boolean =
         deviceVendor(deviceInfo).supportsCustomDrivers
 
@@ -306,9 +304,6 @@ object GpuDriverCompatibility {
         val match = MALI_SX2_MODEL_TOKEN.matchEntire(model.displayName.trim()) ?: return null
         return "G" + match.groupValues[1].uppercase(Locale.US)
     }
-
-    /** Adreno-only helper kept for callers that explicitly need Turnip support. */
-    fun supportsAdrenoToolsCustomDrivers(): Boolean = deviceVendor() == GpuDriverVendor.ADRENO
 
     fun currentDevice(): GpuDriverDevice {
         val vendor = deviceVendor()

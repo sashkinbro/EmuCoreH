@@ -9,7 +9,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,7 +20,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -29,7 +27,6 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
@@ -64,8 +61,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import com.sbro.emucoreh.ui.theme.style.Surface
 import com.sbro.emucoreh.ui.theme.style.Switch
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import com.sbro.emucoreh.ui.common.SyncedSlider
 import androidx.compose.material3.Text
 import com.sbro.emucoreh.ui.theme.style.TextButton
@@ -83,9 +78,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
@@ -116,13 +109,8 @@ import com.sbro.emucoreh.data.RetroArchShaderRepository
 import com.sbro.emucoreh.data.SettingsSnapshot
 import com.sbro.emucoreh.data.TouchControlPressEffect
 import com.sbro.emucoreh.data.TouchControlVisualStyle
-import androidx.compose.ui.graphics.Color
-import com.sbro.emucoreh.ui.common.GameCoverArt
 import com.sbro.emucoreh.ui.common.ManagerGameSelector
-import com.sbro.emucoreh.ui.common.isGenerated3dCover
 import com.sbro.emucoreh.ui.common.ScreenTopBar
-import com.sbro.emucoreh.ui.common.gameCoverContentScale
-import com.sbro.emucoreh.ui.common.gameCoverShape
 import com.sbro.emucoreh.ui.common.gamepadActionLabel
 import com.sbro.emucoreh.ui.common.gamepadActionSupported
 import com.sbro.emucoreh.ui.common.appScreenTopPadding
@@ -737,91 +725,6 @@ fun PerGameSettingsManagerScreen(
                 }
             }
         )
-    }
-}
-
-@Composable
-private fun GamePickerCard(
-    game: GameItem,
-    selected: Boolean,
-    hasProfile: Boolean,
-    onClick: () -> Unit
-) {
-    val is3d = isGenerated3dCover(game.coverArtPath)
-    Surface(
-        modifier = Modifier
-            .width(286.dp)
-            .height(106.dp),
-        shape = neonShape(22.dp),
-        color = if (selected) {
-            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.62f)
-        } else {
-            MaterialTheme.colorScheme.surface
-        },
-        border = BorderStroke(
-            width = if (selected) 2.dp else 1.dp,
-            color = if (selected) {
-                MaterialTheme.colorScheme.primary.copy(alpha = 0.78f)
-            } else {
-                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
-            }
-        ),
-        onClick = onClick
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Surface(
-                modifier = Modifier.fillMaxHeight().aspectRatio(1f),
-                shape = gameCoverShape(game.coverArtPath, neonShape(12.dp)),
-                color = if (is3d) {
-                    Color.Transparent
-                } else {
-                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.26f)
-                }
-            ) {
-                GameCoverArt(
-                    coverPath = game.coverArtPath,
-                    fallbackTitle = game.title,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .clip(gameCoverShape(game.coverArtPath, neonShape(12.dp))),
-                    contentScale = gameCoverContentScale(game.coverArtPath, ContentScale.Fit)
-                )
-            }
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Text(
-                    text = game.title,
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                game.serial?.takeIf { it.isNotBlank() }?.let { serial ->
-                    Text(
-                        text = serial,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-                if (hasProfile) {
-                    Text(
-                        text = stringResource(R.string.game_settings_manager_profile_active_short),
-                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
-        }
     }
 }
 

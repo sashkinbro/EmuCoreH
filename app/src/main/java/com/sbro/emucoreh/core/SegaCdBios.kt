@@ -103,17 +103,6 @@ object SegaCdBios {
         return swapped.takeIf { detectRegions(it).isNotEmpty() }
     }
 
-    internal fun installDetectedTo(context: Context, uri: Uri, size: Long, directory: File): Region? = runCatching {
-        if (size >= 0 && size != SIZE.toLong()) return null
-        val raw = context.contentResolver.openInputStream(uri)?.use(::readValidated) ?: return null
-        val bytes = normalizeDetected(raw) ?: return null
-        val regions = detectRegions(bytes)
-        for (region in regions) {
-            writeFirmware(bytes, region, directory)
-        }
-        regions.firstOrNull()
-    }.getOrNull()
-
     fun isInstalled(context: Context, region: Region): Boolean =
         directory(context).listFiles().orEmpty().any {
             it.isFile && it.length() == SIZE.toLong() &&

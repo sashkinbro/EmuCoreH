@@ -31,11 +31,6 @@ class ArcadeCatalogRepository(context: Context) {
         val rotation: String? = null,
         val gdrom: String? = null,
     ) {
-        /** Vertical cabinets (for example Ikaruga) report ROT270. */
-        val isVertical: Boolean get() = rotation.equals("ROT270", ignoreCase = true)
-
-        /** Arcade titles booting from a GD-ROM need a companion `.chd` image. */
-        val usesGdrom: Boolean get() = cartridge.equals("GD", ignoreCase = true)
     }
 
     private val appContext = context.applicationContext

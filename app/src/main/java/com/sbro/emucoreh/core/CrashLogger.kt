@@ -126,12 +126,6 @@ object CrashLogger {
         entries.write("LAUNCH") { banner }
     }
 
-    /** Routine diagnostics: debug builds only, never evaluated in release. */
-    fun logInfo(tag: String, message: String) {
-        if (!debug) return
-        entries.write("INFO") { "[$tag] $message" }
-    }
-
     /**
      * Launch milestone (surface lifecycle, core start phases). Written in every
      * build type so a report shows how far the launch got before the crash.

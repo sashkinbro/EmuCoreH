@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.shape.CircleShape
@@ -1423,11 +1422,9 @@ private enum class ThemeEditorCategory(
 }
 
 private enum class ThemeColorGroup(
-    @StringRes val titleRes: Int,
     val roles: List<ColorRole>
 ) {
     ACTIONS(
-        R.string.theme_manager_group_actions,
         listOf(
             ColorRole.PRIMARY,
             ColorRole.ON_PRIMARY,
@@ -1436,7 +1433,6 @@ private enum class ThemeColorGroup(
         )
     ),
     ACCENTS(
-        R.string.theme_manager_group_accents,
         listOf(
             ColorRole.SECONDARY,
             ColorRole.ON_SECONDARY,
@@ -1449,7 +1445,6 @@ private enum class ThemeColorGroup(
         )
     ),
     SURFACES(
-        R.string.theme_manager_group_surfaces,
         listOf(
             ColorRole.BACKGROUND,
             ColorRole.SURFACE,
@@ -1457,7 +1452,6 @@ private enum class ThemeColorGroup(
         )
     ),
     TEXT(
-        R.string.theme_manager_group_text,
         listOf(
             ColorRole.ON_BACKGROUND,
             ColorRole.ON_SURFACE,
@@ -1465,11 +1459,9 @@ private enum class ThemeColorGroup(
         )
     ),
     OUTLINES(
-        R.string.theme_manager_group_outlines,
         listOf(ColorRole.OUTLINE, ColorRole.OUTLINE_VARIANT)
     ),
     ERRORS(
-        R.string.theme_manager_group_errors,
         listOf(
             ColorRole.ERROR,
             ColorRole.ON_ERROR,

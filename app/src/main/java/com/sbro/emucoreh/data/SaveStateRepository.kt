@@ -342,13 +342,6 @@ class SaveStateRepository(private val context: Context) {
         expectedModel3Set: String? = null,
     ): File? = resolveSaveStateSlotFile(nativePath, legacyPath, saveStateFiles, gameSerial, slot, expectedModel3Set)
 
-    fun findLatestSlot(gamePath: String, gameSerial: String? = null): Int? {
-        return listSlots(gamePath, gameSerial)
-            .filter { it.exists }
-            .maxByOrNull { it.lastModified }
-            ?.slot
-    }
-
     fun listEntries(
         filterGamePath: String? = null,
         filterGameTitle: String? = null,

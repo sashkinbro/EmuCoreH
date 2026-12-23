@@ -30,7 +30,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.FileOutputStream
 import java.lang.ref.WeakReference
 import java.util.Locale
 import kotlin.coroutines.resume
@@ -492,46 +491,6 @@ object EmulatorBridge {
             try {
                 rebindSurface()
                 NativeApp.resume()
-            } catch (_: Exception) { }
-        }
-    }
-
-    suspend fun startJitProfiler() {
-        if (!com.sbro.emucoreh.BuildConfig.DEBUG) return
-        if (!isNativeLoaded || !isVmActive) return
-        runSerial {
-            try {
-                NativeApp.startJitProfiler()
-            } catch (_: Exception) { }
-        }
-    }
-
-    suspend fun stopJitProfiler() {
-        if (!com.sbro.emucoreh.BuildConfig.DEBUG) return
-        if (!isNativeLoaded || !isVmActive) return
-        runSerial {
-            try {
-                NativeApp.stopJitProfiler()
-            } catch (_: Exception) { }
-        }
-    }
-
-    suspend fun startHangTrace() {
-        if (!com.sbro.emucoreh.BuildConfig.DEBUG) return
-        if (!isNativeLoaded || !isVmActive) return
-        runSerial {
-            try {
-                NativeApp.startHangTrace()
-            } catch (_: Exception) { }
-        }
-    }
-
-    suspend fun stopHangTrace() {
-        if (!com.sbro.emucoreh.BuildConfig.DEBUG) return
-        if (!isNativeLoaded || !isVmActive) return
-        runSerial {
-            try {
-                NativeApp.stopHangTrace()
             } catch (_: Exception) { }
         }
     }

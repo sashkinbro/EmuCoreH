@@ -344,7 +344,6 @@ object GamepadManager {
         const val RightStickRight = 121
         const val RightStickDown = 122
         const val RightStickLeft = 123
-        const val Pressure = 124
         const val AnalogToggle = 125
         const val FastForward = 126
         const val GunTrigger = 135
@@ -484,10 +483,6 @@ object GamepadManager {
             }.toMap()
         }
         resetChangedBindingStates(previousBindingsByPad, desired)
-    }
-
-    fun setLightGunModeActive(active: Boolean, aimSource: Int = 0) {
-        setLightGunPorts(if (active) (0 until MAX_PAD_SLOTS).toSet() else emptySet(), aimSource)
     }
 
     fun setLightGunPorts(activePadIndices: Set<Int>, aimSource: Int = 0) {

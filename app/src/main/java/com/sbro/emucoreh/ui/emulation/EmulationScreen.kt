@@ -54,7 +54,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -66,7 +65,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ExitToApp
@@ -163,7 +161,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.zIndex
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -244,7 +241,6 @@ import com.sbro.emucoreh.ui.settings.toControlsEditorState
 import com.sbro.emucoreh.core.FlycastCoreOptions
 import com.sbro.emucoreh.core.EmulationPlatform
 import com.sbro.emucoreh.ui.settings.supportsAnalogControlSettings
-import com.sbro.emucoreh.ui.settings.Model3SettingsInfo
 import com.sbro.emucoreh.ui.settings.rememberGamePlatform
 import com.sbro.emucoreh.core.SegaCoreOptions
 import com.sbro.emucoreh.data.AchievementItem
@@ -308,7 +304,6 @@ private object PadKey {
     const val RIGHT_STICK_RIGHT = 121
     const val RIGHT_STICK_DOWN = 122
     const val RIGHT_STICK_LEFT = 123
-    const val PRESSURE = 124
 }
 
 /** How long the edge handle's quick-actions dock stays open without being touched. */
@@ -2078,7 +2073,6 @@ fun EmulationScreen(
                 onUpdateControlWidthScale = viewModel::updateTouchControlWidthScale,
                 onUpdateControlOpacity = viewModel::updateTouchControlOpacity,
                 onUpdateControlSecondaryAction = viewModel::updateTouchControlSecondaryAction,
-                onToggleLeftInputMode = viewModel::toggleLeftInputMode,
                 onSetControlVisible = viewModel::setTouchControlVisible,
                 onSetStickSurfaceMode = viewModel::setTouchStickSurfaceMode,
                 onResetLayout = viewModel::resetTouchControlsLayout,
@@ -2941,7 +2935,6 @@ private fun OnScreenControls(
         "gun_recalibrate" -> { pressed -> onPadInput(NativeApp.PAD_GUN_RECALIBRATE, 0, pressed) }
         "fast_forward" -> { pressed -> onPadInput(126, 0, pressed) }
         "walk" -> { pressed -> onPadInput(com.sbro.emucoreh.data.PadKeys.WALK, 0, pressed) }
-        "pressure" -> { pressed -> onPadInput(PadKey.PRESSURE, 0, pressed) }
         "l3" -> { pressed -> onPadInput(PadKey.L3, 0, pressed) }
         "r3" -> { pressed -> onPadInput(PadKey.R3, 0, pressed) }
         else -> null
@@ -3114,7 +3107,6 @@ private fun OnScreenControls(
                 invertRightStickHorizontal = invertRightStickHorizontal,
                 invertLeftStick = invertLeftStick,
                 invertLeftStickHorizontal = invertLeftStickHorizontal,
-                onPadInput = onPadInput,
                 onStick = onStick,
                 visualStyle = visualStyle,
                 pressEffect = pressEffect,
@@ -3260,7 +3252,6 @@ private fun TouchButtonGroup(
     invertRightStickHorizontal: Boolean,
     invertLeftStick: Boolean = false,
     invertLeftStickHorizontal: Boolean = false,
-    onPadInput: (Int, Int, Boolean) -> Unit,
     onStick: (Boolean, Int, Int) -> Unit,
     visualStyle: TouchControlVisualStyle,
     pressEffect: TouchControlPressEffect,

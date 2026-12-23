@@ -58,13 +58,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
@@ -73,7 +71,6 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.CloudSync
 import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.FastForward
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.FormatSize
 import androidx.compose.material.icons.rounded.Forum
@@ -85,7 +82,6 @@ import androidx.compose.material.icons.rounded.DeveloperBoard
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.FolderZip
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
@@ -200,7 +196,6 @@ import com.sbro.emucoreh.core.LocalTvUiEnvironment
 import com.sbro.emucoreh.core.RendererDefaults
 import com.sbro.emucoreh.core.TvInterfaceMode
 import com.sbro.emucoreh.core.TvUiPolicy
-import com.sbro.emucoreh.data.AppFontChoice
 import com.sbro.emucoreh.data.AppPreferences
 import com.sbro.emucoreh.data.UiSoundKind
 import com.sbro.emucoreh.data.UiSoundPresets
@@ -233,7 +228,6 @@ import com.sbro.emucoreh.data.SettingsSnapshot
 import com.sbro.emucoreh.data.ShaderPackInstallProgress
 import com.sbro.emucoreh.data.ShaderPackInstallStage
 import com.sbro.emucoreh.data.TouchControlPressEffect
-import com.sbro.emucoreh.data.TouchControlVisualStyle
 import com.sbro.emucoreh.ui.common.EmulationSideArtworkOverlay
 import com.sbro.emucoreh.ui.common.EmulationSideArtworkThumbnail
 import com.sbro.emucoreh.ui.common.EmulatorDataLocationDialog
@@ -305,7 +299,6 @@ fun SettingsScreen(
     initialTab: String = "general",
     onBackClick: (() -> Unit)? = null,
     onOpenLanguageScreen: (() -> Unit)? = null,
-    onOpenMemoryCardManager: (() -> Unit)? = null,
     onOpenControlsLayoutEditor: ((EmulationPlatform) -> Unit)? = null,
     onOpenThemeManager: (() -> Unit)? = null,
     onOpenTouchControlCreator: (() -> Unit)? = null,
@@ -681,7 +674,6 @@ fun SettingsScreen(
                     searchEnabled = false
                     searchQuery = ""
                 },
-                onOpenMemoryCardManager = onOpenMemoryCardManager,
                 onOpenControlsLayoutEditor = onOpenControlsLayoutEditor,
                 onOpenThemeManager = onOpenThemeManager,
                 onOpenTouchControlCreator = onOpenTouchControlCreator,
@@ -1137,7 +1129,6 @@ private fun SettingsContent(
     viewModel: SettingsViewModel,
     topInset: androidx.compose.ui.unit.Dp,
     modifier: Modifier = Modifier,
-    onOpenMemoryCardManager: (() -> Unit)? = null,
     onOpenControlsLayoutEditor: ((EmulationPlatform) -> Unit)? = null,
     onOpenThemeManager: (() -> Unit)? = null,
     onOpenTouchControlCreator: (() -> Unit)? = null,
@@ -1373,7 +1364,6 @@ private fun SettingsContent(
                     )
                     CustomizationSettingsTab(
                         uiState = uiState,
-                        platform = platform,
                         onPickBackground = launchHomeBackgroundPicker,
                         onPickSideArtwork = launchSideArtworkPicker,
                         onPickCustomFont = launchCustomFontPicker,
@@ -2626,7 +2616,6 @@ private fun homeBackgroundPresetLabel(preset: HomeBackgroundPreset): String = st
 @Composable
 private fun CustomizationSettingsTab(
     uiState: SettingsUiState,
-    platform: EmulationPlatform,
     onPickBackground: () -> Unit,
     onPickSideArtwork: () -> Unit,
     onPickCustomFont: () -> Unit,

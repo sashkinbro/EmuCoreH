@@ -139,9 +139,6 @@ interface HubDao {
     @Query("SELECT * FROM hub_items WHERE id = :id LIMIT 1")
     suspend fun item(id: String): HubItemEntity?
 
-    @Query("SELECT * FROM hub_items WHERE id = :id LIMIT 1")
-    fun observeItem(id: String): Flow<HubItemEntity?>
-
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertItems(items: List<HubItemEntity>)
 
@@ -153,9 +150,6 @@ interface HubDao {
 
     @Query("DELETE FROM hub_assets WHERE catalogRevision != :catalogRevision")
     suspend fun deleteStaleAssets(catalogRevision: Long)
-
-    @Query("SELECT * FROM hub_assets WHERE assetId = :assetId LIMIT 1")
-    suspend fun asset(assetId: String): HubAssetEntity?
 
     @Query("SELECT * FROM hub_assets WHERE ownerContentId = :contentId")
     suspend fun assetsForContent(contentId: String): List<HubAssetEntity>

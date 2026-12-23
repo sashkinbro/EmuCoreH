@@ -35,7 +35,6 @@ import com.sbro.emucoreh.data.CustomTouchControlLibrary
 import com.sbro.emucoreh.data.OverlayControlLayout
 import com.sbro.emucoreh.data.PerGameSettingsRepository
 import com.sbro.emucoreh.data.SettingsSnapshot
-import com.sbro.emucoreh.data.TouchControlsLayoutProfile
 import com.sbro.emucoreh.data.saveTouchControlsLayout
 import com.sbro.emucoreh.data.toTouchControlsLayoutProfile
 import com.sbro.emucoreh.data.withCustomTouchControls
@@ -321,22 +320,6 @@ fun ControlsLayoutEditorHostScreen(
                     secondaryActionId = secondaryActionId
                 )
                 current.copy(controlLayouts = layouts)
-            }
-        },
-        onToggleLeftInputMode = {
-            updateState { current ->
-                val layouts = current.controlLayouts.toMutableMap()
-                val leftStick = currentLayout(current, "left_stick")
-                val showingStick = leftStick.visible
-                layouts["left_stick"] = leftStick.copy(visible = !showingStick)
-                listOf("dpad_up", "dpad_down", "dpad_left", "dpad_right").forEach { id ->
-                    layouts[id] = currentLayout(current, id).copy(visible = showingStick)
-                }
-                current.copy(
-                    dpadOffset = current.lstickOffset,
-                    lstickOffset = current.dpadOffset,
-                    controlLayouts = layouts
-                )
             }
         },
         onSetControlVisible = { controlId, visible ->

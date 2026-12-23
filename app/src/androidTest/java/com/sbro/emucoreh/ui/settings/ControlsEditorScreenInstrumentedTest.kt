@@ -46,7 +46,6 @@ class ControlsEditorScreenInstrumentedTest {
                     onUpdateControlScale = { _, _ -> },
                     onUpdateControlWidthScale = { _, _ -> },
                     onUpdateControlOpacity = { _, _ -> },
-                    onToggleLeftInputMode = {},
                     onSetControlVisible = { _, _ -> },
                     onSetStickSurfaceMode = { _, _ -> },
                     onResetLayout = {},

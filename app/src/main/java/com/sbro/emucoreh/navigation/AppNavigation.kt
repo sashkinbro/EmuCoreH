@@ -153,9 +153,6 @@ object CatalogSearchRoute
 data class HubRoute(val tab: String? = null, val storeTab: String? = null)
 
 @Serializable
-data class HubDetailRoute(val contentId: String)
-
-@Serializable
 object SupportedFormatsRoute
 
 @Serializable
@@ -932,7 +929,6 @@ fun AppNavigation(
                     SettingsScreen(
                         initialTab = route.tab,
                         onBackClick = { navController.popBackStack() },
-                        onOpenMemoryCardManager = navigateMemoryCardManager,
                         onOpenGpuDriverManager = {
                             navController.navigate(GpuDriverSettingsRoute()) { launchSingleTop = true }
                         },

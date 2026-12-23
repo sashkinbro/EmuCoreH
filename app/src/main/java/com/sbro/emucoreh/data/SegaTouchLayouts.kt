@@ -66,9 +66,6 @@ object SegaTouchLayouts {
         }
     }
 
-    fun supportedActions(platform: EmulationPlatform): Set<String> =
-        CustomTouchControl.ALLOWED_ACTION_IDS.filterTo(linkedSetOf()) { keyCode(platform, it) != null }
-
     fun sanitizeCustomControls(platform: EmulationPlatform, library: CustomTouchControlLibrary): CustomTouchControlLibrary =
         library.sanitized().copy(controls = library.sanitized().controls.filter { keyCode(platform, it.actionId) != null }
             .map { it.copy(secondaryActionId = it.secondaryActionId?.takeIf { action -> keyCode(platform, action) != null }) })

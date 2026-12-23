@@ -25,13 +25,6 @@ data class CheatGameConfig(
     val blocks: List<CheatBlock>
 )
 
-data class CheatFileEntry(
-    val gameKey: String,
-    val fileName: String,
-    val displayName: String,
-    val blockCount: Int
-)
-
 /**
  * A catalog cheat pack installed for a game. The original PNACH text is kept so
  * an individual pack can later be removed without touching blocks that came
@@ -131,31 +124,6 @@ class CheatRepository(private val context: Context) {
         return gameKeys.firstNotNullOfOrNull { gameKey ->
             getGameConfig(gameKey, serial, crc)
         }
-    }
-
-    fun listImportedCheatFiles(): List<CheatFileEntry> {
-        return importedDir.listFiles { file -> file.isFile && file.extension.equals("pnach", ignoreCase = true) }
-            ?.sortedBy { it.name.lowercase() }
-            ?.map { file ->
-                val raw = runCatching { file.readText() }.getOrDefault("")
-                CheatFileEntry(
-                    gameKey = file.nameWithoutExtension,
-                    fileName = file.name,
-                    displayName = file.nameWithoutExtension.replace('_', ' '),
-                    blockCount = parseCheatBlocks(raw).size
-                )
-            }
-            .orEmpty()
-    }
-
-    fun getImportedCheatText(gameKey: String): String? {
-        val file = resolveImportedFile(gameKey)
-        if (!file.exists()) return null
-        return runCatching { file.readText() }.getOrNull()
-    }
-
-    fun updateImportedCheatText(gameKey: String, contents: String): Int {
-        return importCheatFile(gameKey = gameKey, contents = contents)
     }
 
     fun importCheatFile(
@@ -780,8 +748,6 @@ class CheatRepository(private val context: Context) {
     private companion object {
         val CHEAT_IO_LOCK = Any()
 
-        val RAW_CODE_REGEX = Regex("[0-9A-Fa-f]{8}[\\s:+-]+[0-9A-Fa-f]{1,8}")
-
         val AUTHOR_LINE_REGEX = Regex("^author\\s*=\\s*(.+)$", RegexOption.IGNORE_CASE)
 
         val LIBRETRO_DESC_REGEX = Regex("^cheat\\d+_desc\\s*=\\s*\"?(.*?)\"?\\s*$", RegexOption.IGNORE_CASE)
@@ -790,8 +756,6 @@ class CheatRepository(private val context: Context) {
         val LIBRETRO_TOGGLE_REGEX = Regex("^cheat\\d+_enable\\s*=.*$", RegexOption.IGNORE_CASE)
         val METADATA_LINE_REGEX = Regex("^[A-Za-z][A-Za-z0-9 _]*\\s*=.*$")
     }
-
-    internal fun parsePatchBlocks(raw: String): List<CheatBlock> = parseCheatBlocks(raw)
 
     private fun parseCheatBlocks(raw: String, preserveSections: Boolean = true): List<CheatBlock> {
         val lines = raw.lineSequence().map { it.trimEnd() }.toList()
