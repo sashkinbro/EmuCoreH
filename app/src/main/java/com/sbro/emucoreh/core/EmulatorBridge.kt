@@ -956,26 +956,6 @@ object EmulatorBridge {
         )
     }
 
-    suspend fun setFrameLimitEnabled(enabled: Boolean) {
-        if (!isNativeLoaded) return
-        val value = enabled.toString()
-        val cacheKey = "EmuCoreH/Runtime:FrameLimitEnable"
-        if (settingsCache[cacheKey] == value) return
-        runSerial {
-            NativeApp.setFrameLimitEnabled(enabled)
-        }
-        settingsCache[cacheKey] = value
-    }
-
-    suspend fun setVSyncEnabled(enabled: Boolean) {
-        setSetting("EmuCoreH/Runtime", "VsyncEnable", "bool", enabled.toString())
-    }
-
-    suspend fun setFastForwardSpeed(value: Float) {
-        setSetting("Framerate", "TurboScalar", "float", sanitizeFastForwardSpeed(value).toString())
-    }
-
-
     suspend fun setTargetFps(
         targetFps: Int,
         ntscFramerate: Float = AppPreferences.DEFAULT_NTSC_FRAMERATE,

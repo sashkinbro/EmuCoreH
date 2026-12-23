@@ -391,8 +391,6 @@ object NativeApp {
             CoreRuntime.bridge.setDisplayCrop(value.left, value.top, value.right, value.bottom)
         }
     }
-    @JvmStatic fun setFrameLimitEnabled(enabled: Boolean) =
-        CoreRuntime.updateSetting("EmuCoreH/Runtime", "FrameLimitEnable", enabled.toString())
     @JvmStatic fun loadCheats(path: String) = CoreRuntime.loadCheats(path)
     @JvmStatic fun clearCheats() = CoreRuntime.clearCheats()
     @JvmStatic fun setDataRootOverride(path: String?) = CoreRuntime.setDataRootOverride(path)

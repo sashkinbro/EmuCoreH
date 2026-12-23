@@ -1180,49 +1180,14 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    fun setFrameLimitEnabled(enabled: Boolean) {
-        viewModelScope.launch {
-            preferences.setFrameLimitEnabled(enabled)
-            EmulatorBridge.setFrameLimitEnabled(enabled)
-        }
-    }
-
     fun setFloatingQuickActionsEnabled(enabled: Boolean) {
         viewModelScope.launch { preferences.setFloatingQuickActionsEnabled(enabled) }
-    }
-
-    fun setVSyncEnabled(enabled: Boolean) {
-        viewModelScope.launch {
-            preferences.setVSyncEnabled(enabled)
-            EmulatorBridge.setVSyncEnabled(enabled)
-        }
-    }
-
-    fun setFastForwardSpeed(value: Float) {
-        viewModelScope.launch {
-            preferences.setFastForwardSpeed(value)
-            EmulatorBridge.setFastForwardSpeed(value)
-        }
     }
 
     fun setTargetFps(value: Int) {
         viewModelScope.launch {
             preferences.setTargetFps(if (value <= 0) 0 else value)
             EmulatorBridge.setTargetFps(value, _uiState.value.ntscFramerate, _uiState.value.palFramerate)
-        }
-    }
-
-    fun setNtscFramerate(value: Float) {
-        viewModelScope.launch {
-            preferences.setNtscFramerate(value)
-            EmulatorBridge.setTargetFps(_uiState.value.targetFps, value, _uiState.value.palFramerate)
-        }
-    }
-
-    fun setPalFramerate(value: Float) {
-        viewModelScope.launch {
-            preferences.setPalFramerate(value)
-            EmulatorBridge.setTargetFps(_uiState.value.targetFps, _uiState.value.ntscFramerate, value)
         }
     }
 

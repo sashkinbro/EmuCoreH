@@ -1703,26 +1703,12 @@ class AppPreferences(private val context: Context) {
         context.dataStore.edit { it[AUDIO_MINIMAL_OUTPUT_LATENCY] = enabled }
     }
 
-    suspend fun setFrameLimitEnabled(enabled: Boolean) {
-        context.dataStore.edit { prefs ->
-            prefs[FRAME_LIMIT_ENABLED] = enabled
-        }
-    }
-
     val vSyncEnabled: Flow<Boolean> = context.dataStore.data.map { prefs ->
         prefs[VSYNC_ENABLED] ?: false
     }
 
-    suspend fun setVSyncEnabled(enabled: Boolean) {
-        context.dataStore.edit { it[VSYNC_ENABLED] = enabled }
-    }
-
     val fastForwardSpeed: Flow<Float> = context.dataStore.data.map { prefs ->
         sanitizeFastForwardSpeed(prefs[FAST_FORWARD_SPEED])
-    }
-
-    suspend fun setFastForwardSpeed(value: Float) {
-        context.dataStore.edit { it[FAST_FORWARD_SPEED] = sanitizeFastForwardSpeed(value) }
     }
 
     val targetFps: Flow<Int> = context.dataStore.data.map { prefs ->
@@ -1737,16 +1723,8 @@ class AppPreferences(private val context: Context) {
         sanitizeRegionFramerate(prefs[NTSC_FRAMERATE], DEFAULT_NTSC_FRAMERATE)
     }
 
-    suspend fun setNtscFramerate(value: Float) {
-        context.dataStore.edit { it[NTSC_FRAMERATE] = sanitizeRegionFramerate(value, DEFAULT_NTSC_FRAMERATE) }
-    }
-
     val palFramerate: Flow<Float> = context.dataStore.data.map { prefs ->
         sanitizeRegionFramerate(prefs[PAL_FRAMERATE], DEFAULT_PAL_FRAMERATE)
-    }
-
-    suspend fun setPalFramerate(value: Float) {
-        context.dataStore.edit { it[PAL_FRAMERATE] = sanitizeRegionFramerate(value, DEFAULT_PAL_FRAMERATE) }
     }
 
     val autoSaveEnabled: Flow<Boolean> = context.dataStore.data.map { prefs ->
