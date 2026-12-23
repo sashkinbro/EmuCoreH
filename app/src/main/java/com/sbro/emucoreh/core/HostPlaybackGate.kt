@@ -5,8 +5,12 @@ internal class HostPlaybackGate {
     @Volatile var isForeground: Boolean = true
         private set
 
-    @Synchronized fun setForeground(foreground: Boolean, pauseOutput: () -> Unit) {
-        if (isForeground == foreground) return
+    /** Called on the main thread only; an unchanged state does not wait for audio that is starting. */
+    fun setForeground(foreground: Boolean, pauseOutput: () -> Unit) {
+        if (isForeground != foreground) change(foreground, pauseOutput)
+    }
+
+    @Synchronized private fun change(foreground: Boolean, pauseOutput: () -> Unit) {
         isForeground = foreground
         if (!foreground) pauseOutput()
     }

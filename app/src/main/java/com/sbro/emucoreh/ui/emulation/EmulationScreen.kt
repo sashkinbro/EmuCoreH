@@ -1012,7 +1012,9 @@ fun EmulationScreen(
         }
     }
 
-    DisposableEffect(lifecycleOwner, context, showControlsEditor, uiState.showMenu) {
+    // A new observer is told the past events again, so this effect must not restart with the menu or the editor.
+    val currentShowControlsEditor by rememberUpdatedState(showControlsEditor)
+    DisposableEffect(lifecycleOwner, context) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_START,
@@ -1023,7 +1025,7 @@ fun EmulationScreen(
                 Lifecycle.Event.ON_PAUSE,
                 Lifecycle.Event.ON_STOP -> {
                     val activity = context as? android.app.Activity
-                    if (showControlsEditor || activity?.isChangingConfigurations == true) {
+                    if (currentShowControlsEditor || activity?.isChangingConfigurations == true) {
                         return@LifecycleEventObserver
                     }
                     viewModel.onHostBackgrounded()

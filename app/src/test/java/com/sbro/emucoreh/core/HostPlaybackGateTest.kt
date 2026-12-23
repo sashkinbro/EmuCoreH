@@ -41,6 +41,21 @@ class HostPlaybackGateTest {
         assertTrue(played)
     }
 
+    @Test fun anUnchangedForegroundDoesNotWaitForStartingAudio() {
+        val gate = HostPlaybackGate()
+        val enteredPlay = CountDownLatch(1)
+        val finishPlay = CountDownLatch(1)
+        val starter = thread { gate.runIfForeground { enteredPlay.countDown(); finishPlay.await(5, TimeUnit.SECONDS) } }
+        assertTrue(enteredPlay.await(5, TimeUnit.SECONDS))
+        val main = thread { gate.setForeground(true) {} }
+        main.join(1_000)
+        val waited = main.isAlive
+        finishPlay.countDown()
+        starter.join(5_000)
+        main.join(5_000)
+        assertFalse(waited)
+    }
+
     @Test fun backgroundCannotSlipBetweenTheForegroundCheckAndAudioStart() {
         val gate = HostPlaybackGate()
         val playing = java.util.concurrent.atomic.AtomicBoolean(false)
