@@ -6,6 +6,7 @@
 #include "Util/Format.h"
 #include <algorithm>
 #include <cstring>
+#include <fstream>
 #include <iostream>
 
 bool GameLoader::LoadZipArchive(ZipArchive *zip, const std::string &zipfilename) const
@@ -912,19 +913,22 @@ bool GameLoader::Load(Game *game, ROMSet *rom_set, const std::string &zipfilenam
 
   if (game->parent.empty()) game->parent = loading;
 
-  // Bring in additional parent ROM set if needed
-  if (missing_parent_roms)
+  // Bring in additional parent ROM set if there is one. A ZIP that holds the whole
+  // game does not need it: LoadROMs() finds out whether a required ROM is missing.
+  std::string missing_parent;
+  if (missing_parent_roms && game->parent != loading)
   {
     std::string parent_zipfilename = StripFilename(zipfilename) + game->parent + ".zip";
-    if (LoadZipArchive(&zip, parent_zipfilename))
-    {
-      ErrorLog("Expected to find parent ROM set of '%s' at '%s'.", game->name.c_str(), parent_zipfilename.c_str());
+    if (!std::ifstream(parent_zipfilename).good())
+      missing_parent = parent_zipfilename;
+    else if (LoadZipArchive(&zip, parent_zipfilename))
       return true;
-    }
   }
 
   // Load
   bool error = LoadROMs(rom_set, game->name, zip);
+  if (error && !missing_parent.empty())
+    ErrorLog("Expected to find parent ROM set of '%s' at '%s'.", game->name.c_str(), missing_parent.c_str());
   if (error)
     *game = Game();
   return error;

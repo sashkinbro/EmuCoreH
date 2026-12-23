@@ -33,6 +33,8 @@ internal class Model3ContentCache(
     private val maxZipBytes: Long = 256L * 1024 * 1024,
     private val maxTotalBytes: Long = 2L * 1024 * 1024 * 1024,
     private val identify: (File, Model3Game, (Model3Game) -> File?) -> Model3Game? = Model3ContentIdentity::resolve,
+    /** Whether the ZIP holds the whole game, so that a clone can do without the ZIP of its parent. */
+    private val isComplete: (File, Model3Game) -> Boolean = { _, _ -> false },
 ) {
     private val root = File(cacheDirectory, "model3-content")
     private val active = linkedSetOf<File>()
@@ -52,6 +54,7 @@ internal class Model3ContentCache(
                 parent.length() in 1..maxZipBytes && parent.canonicalFile.name == "${game.name}.zip"
         }
         if (canonicalFamily) return file.canonicalFile
+        if (file.name == "${selected.name}.zip" && needsNoParent(file, selected, file.absolutePath, source)) return file.canonicalFile
         return prepare(file.absolutePath, source)
     }
 
@@ -85,6 +88,13 @@ internal class Model3ContentCache(
         Model3Romsets.sourceNames(game).asSequence()
             .mapNotNull { source.resolveReference(path, it) }
             .firstOrNull { candidate -> runCatching { requireSet(source.displayName(candidate)).name == game.name }.getOrDefault(false) }
+
+    /** The parent's ZIP can add optional ROMs, so it is left out only if it is missing or is the same file. */
+    private fun needsNoParent(file: File, game: Model3Game, path: String, source: Model3ContentSource): Boolean {
+        if (game.parent.isBlank()) return true
+        val parent = resolveParent(path, source, requireSet("${game.parent}.zip"))
+        return (parent == null || parent == path) && isComplete(file, game)
+    }
 
     @Synchronized fun prepare(path: String, source: Model3ContentSource): File =
         reuse(path, source) ?: stage(path, source, true).first
@@ -167,7 +177,7 @@ internal class Model3ContentCache(
             copiedParents.remove(actual.name)?.let { check(it.delete()) }
             Files.move(provisional.toPath(), destination.toPath())
             val requiredParents = mutableSetOf<String>()
-            if (includeParents) {
+            if (includeParents && !needsNoParent(destination, actual, path, source)) {
                 var game = actual
                 while (game.parent.isNotBlank()) {
                     check(requiredParents.add(game.parent) && requiredParents.size <= 16) { "Recursive Model 3 parent chain" }

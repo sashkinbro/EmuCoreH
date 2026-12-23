@@ -81,6 +81,8 @@ class CoreOracleInstrumentedTest {
         val bridge = CoreRuntime.bridge
         val consumer = HandlerThread("CoreOracleFrames").apply { start() }
         try {
+            // As in the app: a set under another name, or without its parent's ZIP, is sorted out first.
+            val content = if (coreId == 2) Model3ContentPreparer.prepare(context, game.absolutePath) else game.absolutePath
             repeat(runs) { run ->
                 val save = File(work, "save-$run").apply { mkdirs() }
                 if (coreId == 3) {
@@ -114,7 +116,7 @@ class CoreOracleInstrumentedTest {
                     assertTrue(handle != 0L)
                     try {
                         assertEquals(0, bridge.setSurface(handle, reader.surface, renderer))
-                        assertEquals("Boot: ${bridge.nativeLastBootError()}", 0, bridge.loadDisc(handle, game.absolutePath))
+                        assertEquals("Boot: ${bridge.nativeLastBootError()}", 0, bridge.loadDisc(handle, content))
                         assertTrue("Graphics context", bridge.ensureHardwareContext())
                         var segmentWall = 0L
                         var segmentCpu = 0L
@@ -202,6 +204,7 @@ class CoreOracleInstrumentedTest {
             consumer.quitSafely()
             consumer.join(3000)
             assertTrue(bridge.nativeSelectCore(0))
+            if (coreId == 2) Model3ContentPreparer.releasePreparedContent(context)
             work.deleteRecursively()
             CoreRuntime.initialize(context)
         }
