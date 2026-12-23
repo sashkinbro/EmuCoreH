@@ -18,7 +18,8 @@ internal object Model3SaveStatePayload {
         val header = input.readExactly(80) ?: return null
         if (!hasMagic(header)) return null
         val words = ByteBuffer.wrap(header).order(ByteOrder.LITTLE_ENDIAN)
-        if (words.getInt(8) != 1) return null
+        val version = words.getInt(8)
+        if (version !in 1..2) return null
         val size = words.getInt(12)
         if (size !in 4..MAX_BYTES - 80) return null
         val nameEnd = (20 until 80).firstOrNull { header[it] == 0.toByte() } ?: return null
@@ -26,7 +27,7 @@ internal object Model3SaveStatePayload {
         val set = header.copyOfRange(20, nameEnd).toString(Charsets.US_ASCII)
         if (!set.matches(Regex("[a-z0-9_]+")) || Model3Romsets.find("$set.zip") == null ||
             (expectedSet != null && expectedSet != set)) return null
-        val payload = PayloadReader(input, size)
+        val payload = PayloadReader(input, size, wide = version == 2)
         val gear = payload.word() ?: return null
         if (gear !in 0..4) return null
         var foundModel = false
@@ -44,7 +45,7 @@ internal object Model3SaveStatePayload {
             if (name.toString(Charsets.US_ASCII).removeSuffix("\u0000") == "Model 3") foundModel = true
             if (!payload.skip(blockLength - 12 - nameLength - commentLength)) return null
         }
-        if (!foundModel || payload.hash != words.getInt(16)) return null
+        if (!foundModel || payload.checksum() != words.getInt(16)) return null
         // Native serializers may pad a fixed buffer with zeros, bounded by the same total limit.
         var total = 80 + size
         while (true) {
@@ -67,13 +68,42 @@ internal object Model3SaveStatePayload {
         return bytes
     }
 
-    private class PayloadReader(private val input: InputStream, size: Int) {
+    /** [wide]: the checksum of version 2, eight bytes at a time in four lanes; version 1 goes byte by byte. */
+    private class PayloadReader(private val input: InputStream, private val size: Int, private val wide: Boolean) {
         var remaining = size; private set
-        var hash = 0x811c9dc5.toInt(); private set
+        private var hash = 0x811c9dc5.toInt()
+        private val lanes = longArrayOf(1, 2, 3, 4)
+        private val block = ByteBuffer.allocate(32).order(ByteOrder.LITTLE_ENDIAN)
+
+        private fun mix(lane: Long, word: Long) = (lane.rotateLeft(31) xor word) * -0x61c8864e7a143579L
+        private fun addBlock(source: ByteBuffer, offset: Int) {
+            for (k in 0..3) lanes[k] = mix(lanes[k], source.getLong(offset + k * 8))
+        }
+        private fun addWide(bytes: ByteArray) {
+            var offset = 0
+            if (block.position() > 0) {
+                offset = minOf(block.remaining(), bytes.size)
+                block.put(bytes, 0, offset)
+                if (block.hasRemaining()) return
+                addBlock(block, 0); block.clear()
+            }
+            val source = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
+            while (bytes.size - offset >= 32) { addBlock(source, offset); offset += 32 }
+            block.put(bytes, offset, bytes.size - offset)
+        }
+        /** Same as `checksum` and `state_checksum` of the core. */
+        fun checksum(): Int {
+            if (!wide) return hash
+            var result = size.toLong()
+            lanes.forEach { result = mix(result, it) }
+            for (i in 0 until block.position()) result = mix(result, block.get(i).toLong() and 255)
+            return (result xor (result ushr 32)).toInt()
+        }
+
         fun bytes(size: Int): ByteArray? {
             if (size !in 0..remaining) return null
             val result = input.readExactly(size) ?: return null
-            result.forEach { hash = (hash xor (it.toInt() and 255)) * 16777619 }
+            if (wide) addWide(result) else result.forEach { hash = (hash xor (it.toInt() and 255)) * 16777619 }
             remaining -= size
             return result
         }

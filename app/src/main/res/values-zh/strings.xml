@@ -278,7 +278,6 @@
     <string name="onboarding_status_required">必填</string>
     <string name="onboarding_status_ready">准备就绪</string>
     <string name="onboarding_status_invalid_bios">找不到文件</string>
-    <string name="onboarding_status_invalid_folder">找不到文件夹</string>
     <string name="onboarding_hint_title">下一步</string>
     <string name="onboarding_hint_body">%2$d 个设置步骤已完成 %1$d 个。设置完成后，您的游戏将出现在游戏库中。</string>
     <string name="onboarding_finishing">正在准备您的游戏库</string>

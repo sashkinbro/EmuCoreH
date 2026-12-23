@@ -431,7 +431,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="onboarding_status_required">필요함</string>
     <string name="onboarding_status_ready">준비됨</string>
     <string name="onboarding_status_invalid_bios">파일을 찾을 수 없음</string>
-    <string name="onboarding_status_invalid_folder">폴더를 찾을 수 없음</string>
     <string name="onboarding_hint_title">다음 단계</string>
     <string name="onboarding_hint_body">설정 단계 %2$d개 중 %1$d개가 완료되었습니다. 설정이 완료되면 라이브러리에 게임이 나타납니다.</string>
     <string name="onboarding_finishing">라이브러리 준비 중</string>

@@ -5,8 +5,8 @@ use jgenesis_common::debug::{DebugMemoryView, DebugWordsView, Endian};
 
 #[derive(Debug, Clone)]
 pub struct VdpDebugState {
-    frame_buffer_0: Box<FrameBufferRam>,
-    frame_buffer_1: Box<FrameBufferRam>,
+    frame_buffer_0: FrameBufferRam,
+    frame_buffer_1: FrameBufferRam,
     cram: Box<Cram>,
     registers: Registers,
     config: VdpConfig,

@@ -579,40 +579,53 @@ fn exercise_sega_cd(directory: &Path) {
     retro_unload_game();
 }
 
+/// A thread of the app has 1 MB of stack, and a part of it is taken before the core is called.
 #[cfg(not(debug_assertions))]
 #[test]
-fn optimized_32x_fits_android_sized_stack() {
-    std::thread::Builder::new()
-        .stack_size(1024 * 1024)
-        .spawn(|| {
-            let directory = std::env::temp_dir().join("jgenesis-stack-check");
-            let mut writer = FsSaveWriter::new(directory.clone(), "32x".into());
-            let emulator = GenesisEmulator::create_with_32x_boot_roms(
-                GenesisHardware::Sega32X,
-                Some(genesis_rom()),
-                None,
-                None,
-                GenesisEmulatorConfig::default(),
-                &mut writer,
-                Some(s32x_core::BootRoms::new([0; 256], [0; 2048], [0; 1024])),
-            )
+fn optimized_cores_and_their_states_fit_android_sized_stack() {
+    for (hardware, console) in [
+        (GenesisHardware::Standalone, Console::Genesis),
+        (GenesisHardware::SegaCd, Console::SegaCd),
+        (GenesisHardware::Sega32X, Console::Sega32X),
+        (GenesisHardware::SegaCd32X, Console::SegaCd32X),
+    ] {
+        std::thread::Builder::new()
+            .stack_size(512 * 1024)
+            .spawn(move || {
+                let directory = std::env::temp_dir()
+                    .join(format!("jgenesis-stack-{console:?}-{}", std::process::id()));
+                let mut writer = FsSaveWriter::new(directory.clone(), "stack".into());
+                let emulator = GenesisEmulator::create_with_32x_boot_roms(
+                    hardware,
+                    Some(genesis_rom()),
+                    hardware.has_sega_cd().then(|| vec![0; 128 * 1024]),
+                    None,
+                    GenesisEmulatorConfig::default(),
+                    &mut writer,
+                    hardware
+                        .has_32x()
+                        .then(|| s32x_core::BootRoms::new([0; 256], [0; 2048], [0; 1024])),
+                )
+                .unwrap();
+                let mut core = Core::new(
+                    Emulator::Genesis(emulator),
+                    writer,
+                    console,
+                    directory.join("stack.md"),
+                );
+                core.run_frame(Inputs::Genesis(GenesisInputs::default())).unwrap();
+                core.ensure_state_cache().unwrap();
+                let state = core.state_cache.clone();
+                core.load_state(&state).unwrap();
+                core.state_cache.clear();
+                core.run_frame(Inputs::Genesis(GenesisInputs::default())).unwrap();
+                drop(core);
+                let _ = std::fs::remove_dir_all(directory);
+            })
+            .unwrap()
+            .join()
             .unwrap();
-            let mut core = Core::new(
-                Emulator::Genesis(emulator),
-                writer,
-                Console::Sega32X,
-                directory.join("32x.32x"),
-            );
-            core.run_frame(Inputs::Genesis(GenesisInputs::default())).unwrap();
-            core.ensure_state_cache().unwrap();
-            let state = core.state_cache.clone();
-            core.load_state(&state).unwrap();
-            drop(core);
-            std::fs::remove_dir_all(directory).unwrap();
-        })
-        .unwrap()
-        .join()
-        .unwrap();
+    }
 }
 
 #[test]

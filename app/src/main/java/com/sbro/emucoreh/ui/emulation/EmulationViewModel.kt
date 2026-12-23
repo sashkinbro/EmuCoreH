@@ -4146,7 +4146,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
             _uiState.update { it.copy(
                 isActionInProgress = false,
                 actionLabel = null,
-                toastMessage = if (success) "loaded" else null
+                toastMessage = if (success) "loaded" else "load_failed"
             ) }
             delay(2000.milliseconds)
             _uiState.update { it.copy(toastMessage = null) }
@@ -4173,7 +4173,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
             _uiState.update { it.copy(
                 isActionInProgress = false,
                 actionLabel = null,
-                toastMessage = if (success) "loaded" else null
+                toastMessage = if (success) "loaded" else "load_failed"
             ) }
             delay(2000.milliseconds)
             _uiState.update { it.copy(toastMessage = null) }

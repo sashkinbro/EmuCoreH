@@ -278,7 +278,6 @@
     <string name="onboarding_status_required">Obrigatório</string>
     <string name="onboarding_status_ready">Pronto</string>
     <string name="onboarding_status_invalid_bios">Arquivos não encontrados</string>
-    <string name="onboarding_status_invalid_folder">Pasta não encontrada</string>
     <string name="onboarding_hint_title">Próxima etapa</string>
     <string name="onboarding_hint_body">%1$d de %2$d etapas de configuração estão concluídas. Quando a configuração for concluída, seus jogos aparecerão na biblioteca.</string>
     <string name="onboarding_finishing">Preparando sua biblioteca</string>

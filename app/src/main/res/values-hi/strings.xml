@@ -391,7 +391,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="onboarding_status_required">आवश्यक</string>
     <string name="onboarding_status_ready">तैयार</string>
     <string name="onboarding_status_invalid_bios">फ़ाइलें नहीं मिलीं</string>
-    <string name="onboarding_status_invalid_folder">फ़ोल्डर नहीं मिला</string>
     <string name="onboarding_hint_title">अगला कदम</string>
     <string name="onboarding_hint_body">%2$d में से %1$d सेटअप चरण पूरे हो गए हैं। सेटअप समाप्त होने के बाद, आपके गेम लाइब्रेरी में दिखाई देंगे।</string>
     <string name="onboarding_finishing">आपकी लाइब्रेरी तैयार कर रहा है</string>

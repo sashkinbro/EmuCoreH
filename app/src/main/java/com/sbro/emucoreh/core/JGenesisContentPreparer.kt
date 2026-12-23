@@ -14,6 +14,8 @@ object JGenesisContentPreparer {
     private val caches = HashMap<String, JGenesisContentCache>()
 
     fun prepare(context: Context, path: String, disc: Boolean = false): String {
+        // Already prepared: the launch screen does it before the core's lock is taken.
+        if (path.startsWith(SafStorageBridge.PREFIX)) return path
         if (!path.startsWith("content://")) return prepareFile(File(path))
         return try {
             cacheFor(context).prepare(path, object : JGenesisContentSource {

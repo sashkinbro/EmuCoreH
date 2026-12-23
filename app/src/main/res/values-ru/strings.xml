@@ -65,7 +65,7 @@
     <string name="emulation_pause">Пауза</string>
     <string name="emulation_resume">Продолжить</string>
     <string name="emulation_quick_save">Сохранить</string>
-    <string name="emulation_quick_load">Загр.</string>
+    <string name="emulation_quick_load">Загрузить</string>
     <string name="emulation_quick_save_desc">Записать текущее состояние в быстрый слот.</string>
     <string name="emulation_quick_load_desc">Восстановить последнее состояние из быстрого слота.</string>
     <string name="emulation_menu_subtitle">Управляйте текущим сеансом, не выходя из игры.</string>
@@ -286,7 +286,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="onboarding_status_required">Обязательно</string>
     <string name="onboarding_status_ready">Готово</string>
     <string name="onboarding_status_invalid_bios">Файлы не найдены</string>
-    <string name="onboarding_status_invalid_folder">Папка не найдена</string>
     <string name="onboarding_hint_title">Следующий шаг</string>
     <string name="onboarding_hint_body">Выполнено %1$d из %2$d шагов настройки. После завершения настройки ваши игры появятся в библиотеке.</string>
     <string name="onboarding_finishing">Подготовка вашей библиотеки</string>

@@ -6,6 +6,7 @@
 mod ssp1601;
 
 use bincode::{Decode, Encode};
+use jgenesis_common::boxedarray::BoxedWordArray;
 use jgenesis_common::num::{GetBit, U16Ext};
 use std::array;
 
@@ -20,7 +21,7 @@ const STACK_LEN: u8 = 6;
 // External memory addresses are 21-bit
 const EXTERNAL_MEMORY_MASK: u32 = (1 << 21) - 1;
 
-type Dram = [u16; DRAM_LEN_WORDS];
+type Dram = BoxedWordArray<DRAM_LEN_WORDS>;
 type Iram = [u16; IRAM_LEN_WORDS];
 type InternalRam = [u16; INTERNAL_RAM_LEN_WORDS];
 
@@ -293,7 +294,7 @@ impl Registers {
 #[derive(Debug, Clone, Encode, Decode)]
 pub struct Svp {
     registers: Registers,
-    dram: Box<Dram>,
+    dram: Dram,
     iram: Box<Iram>,
     ram0: Box<InternalRam>,
     ram1: Box<InternalRam>,
@@ -307,7 +308,7 @@ impl Svp {
     pub fn new() -> Self {
         Self {
             registers: Registers::new(),
-            dram: vec![0; DRAM_LEN_WORDS].into_boxed_slice().try_into().unwrap(),
+            dram: Dram::new(),
             iram: vec![0; IRAM_LEN_WORDS].into_boxed_slice().try_into().unwrap(),
             ram0: vec![0; INTERNAL_RAM_LEN_WORDS].into_boxed_slice().try_into().unwrap(),
             ram1: vec![0; INTERNAL_RAM_LEN_WORDS].into_boxed_slice().try_into().unwrap(),

@@ -313,7 +313,9 @@ internal object CoreRuntime {
             return false
         }
         val app = context ?: return false
-        val detectedPlatform = if (biosOnly) EmulationPlatform.DREAMCAST else SegaPlatformDetector.detect(app, gamePath)
+        val detectedPlatform = if (biosOnly) EmulationPlatform.DREAMCAST
+            else SegaPlatformDetector.detect(app,
+                SegaPlatformDetector.platformSource(gamePath, launchIdentityPath, app.cacheDir.absolutePath))
         val requestedCore = when {
             detectedPlatform.isSaturn -> RendererDefaults.CORE_OPENGL
             // jgenesis has no core-side GPU rasterizer, but both of our GPU

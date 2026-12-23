@@ -15,6 +15,15 @@ object SegaPlatformDetector {
     private const val MAX_DEPTH = 8
     private val cartridgeExtensions = setOf("md", "gen", "smd", "32x", "sms", "gg", "sg", "bin")
 
+    /**
+     * The path that tells the console of [gamePath]. A prepared path (a SAF disc read in place, or a
+     * generated cue-sheet) does not name a file the detector can open, so the game's own path is asked.
+     */
+    internal fun platformSource(gamePath: String, identity: String?, cacheDir: String): String =
+        identity?.takeIf {
+            it.isNotBlank() && (gamePath.startsWith(SafStorageBridge.PREFIX) || gamePath.startsWith("$cacheDir/"))
+        } ?: gamePath
+
     fun detect(
         context: Context,
         path: String,

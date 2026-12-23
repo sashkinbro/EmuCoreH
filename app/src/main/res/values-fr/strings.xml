@@ -278,7 +278,6 @@
     <string name="onboarding_status_required">Requis</string>
     <string name="onboarding_status_ready">Prêt</string>
     <string name="onboarding_status_invalid_bios">Fichiers introuvables</string>
-    <string name="onboarding_status_invalid_folder">Dossier introuvable</string>
     <string name="onboarding_hint_title">Étape suivante</string>
     <string name="onboarding_hint_body">%1$d étapes de configuration sur %2$d sont terminées. Une fois la configuration terminée, vos jeux apparaîtront dans la bibliothèque.</string>
     <string name="onboarding_finishing">Préparation de votre bibliothèque</string>

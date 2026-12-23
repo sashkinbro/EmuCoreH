@@ -564,7 +564,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="onboarding_status_ready">Ready</string>
     <string name="onboarding_status_custom_folder">Custom folder selected</string>
     <string name="onboarding_status_invalid_bios">Files not found</string>
-    <string name="onboarding_status_invalid_folder">Folder not found</string>
     <string name="onboarding_hint_title">Next step</string>
     <string name="onboarding_hint_body">%1$d of %2$d setup steps are complete. Once setup is finished, your games will appear in the library.</string>
     <string name="onboarding_finishing">Preparing your library</string>

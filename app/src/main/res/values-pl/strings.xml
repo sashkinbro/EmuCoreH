@@ -557,7 +557,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="onboarding_status_ready">Gotowe</string>
     <string name="onboarding_status_custom_folder">Wybrano niestandardowy folder</string>
     <string name="onboarding_status_invalid_bios">Nie znaleziono plików</string>
-    <string name="onboarding_status_invalid_folder">Nie znaleziono folderu</string>
     <string name="onboarding_hint_title">Następny krok</string>
     <string name="onboarding_hint_body">Zakończono %1$d z %2$d kroków konfiguracji. Po jej zakończeniu Twoje gry pojawią się w bibliotece.</string>
     <string name="onboarding_finishing">Przygotowywanie Twojej biblioteki</string>

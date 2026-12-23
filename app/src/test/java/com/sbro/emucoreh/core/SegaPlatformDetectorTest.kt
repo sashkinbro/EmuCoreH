@@ -99,4 +99,16 @@ class SegaPlatformDetectorTest {
         val dir = java.nio.file.Files.createTempDirectory("sega-detector").toFile()
         try { block(dir) } finally { dir.deleteRecursively() }
     }
+
+    @Test
+    fun preparedPathIsRecognisedByTheGamesOwnPath() {
+        val game = "content://com.android.externalstorage.documents/tree/primary%3AGames/document/primary%3AGames%2FTest.chd"
+        val cache = "/data/user/0/com.sbro.emucoreh/cache"
+        for (prepared in listOf("${SafStorageBridge.PREFIX}0123/abc.chd", "$cache/saturn-cues/Test-01.cue")) {
+            assertEquals(game, SegaPlatformDetector.platformSource(prepared, game, cache))
+            assertEquals(prepared, SegaPlatformDetector.platformSource(prepared, null, cache))
+        }
+        // A path the detector can open answers for itself, whatever game ran before.
+        assertEquals("/sdcard/Test.md", SegaPlatformDetector.platformSource("/sdcard/Test.md", game, cache))
+    }
 }

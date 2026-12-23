@@ -1406,7 +1406,7 @@ private fun OnboardingSetupContent(
                 status = when {
                     gamePath == null -> stringResource(R.string.onboarding_status_required)
                     gamePathValid -> stringResource(R.string.onboarding_status_ready)
-                    else -> stringResource(R.string.onboarding_status_invalid_folder)
+                    else -> stringResource(R.string.home_empty_title)
                 },
                 statusColor = when {
                     gamePath == null -> MaterialTheme.colorScheme.tertiary
