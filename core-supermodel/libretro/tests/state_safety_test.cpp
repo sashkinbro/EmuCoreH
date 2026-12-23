@@ -37,7 +37,7 @@ int main(int argc,char** argv){
       }
       off+=length;
     }
-    write32(forged.data()+16,checksum(forged.data()+80,count));
+    write32(forged.data()+16,read32(forged.data()+8)==1?checksum(forged.data()+80,count):state_checksum(forged.data()+80,count));
     const unsigned char* mutated=nullptr;size_t mutatedSize=0;
     assert(unpack_state(forged.data(),forged.size(),"srally2",mutated,mutatedSize));
     assert(same_block_layout(raw+4,count-4,mutated+4,mutatedSize-4));

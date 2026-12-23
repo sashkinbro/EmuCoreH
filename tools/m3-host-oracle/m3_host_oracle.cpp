@@ -10,7 +10,7 @@
 //
 // Usage: m3-host-oracle --rom <zip> --games-xml <Games.xml> --frames N [--every K]
 //          [--input "from-to:mask,..."] [--label name] [--json out.json] [--dump-state file]
-//          [--no-scene-hash] [--profile samples.txt]
+//          [--no-scene-hash] [--no-idle-skip] [--profile samples.txt]
 // The input masks use the app pad bits (tools/oracle/suites.sh). ms_per_frame counts only
 // CModel3::RunFrame time minus the time spent hashing the scene inside the consumer.
 #include "adapter_helpers.h"
@@ -325,6 +325,7 @@ int main(int argc, char** argv) {
   int reload_at = 0;
   bool reload_file = false;
   bool scene_hash = true;
+  bool idle_skip = true;
   for (int i = 1; i < argc; i++) {
     const std::string a = argv[i];
     auto next = [&]() -> std::string { if (i + 1 >= argc) { std::fprintf(stderr, "missing value for %s\n", a.c_str()); std::exit(64); } return argv[++i]; };
@@ -340,6 +341,7 @@ int main(int argc, char** argv) {
     else if (a == "--dump-state") dump = next();
     else if (a == "--profile") profile = next();
     else if (a == "--no-scene-hash") scene_hash = false;
+    else if (a == "--no-idle-skip") idle_skip = false;
     else { std::fprintf(stderr, "unknown argument %s\n", a.c_str()); return 64; }
   }
   if (rom.empty() || xml.empty()) { std::fprintf(stderr, "usage: %s --rom zip --games-xml Games.xml [--frames N] ...\n", argv[0]); return 64; }
@@ -374,6 +376,7 @@ int main(int argc, char** argv) {
   GameLoader loader(xml);
   if (loader.Load(&game, &roms, rom, "")) { std::printf("ORACLE_ERROR label=%s boot failed: ROM_SET\n", label.c_str()); return 2; }
   g_audio_layout = game.audio;
+  config.Set("IdleSkip", idle_skip);
   if (game.driveboard_type == Game::DRIVE_BOARD_SKI) config.Set("EmulateSkiBoard", true);
   auto model = std::make_unique<CModel3>(config);
   if (model->Init() != OKAY || model->LoadGame(game, roms) != OKAY) { std::printf("ORACLE_ERROR label=%s boot failed: INIT\n", label.c_str()); return 2; }

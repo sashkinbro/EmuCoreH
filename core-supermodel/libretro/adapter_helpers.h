@@ -23,19 +23,30 @@ inline void write32(unsigned char* p,uint32_t n) { for(unsigned i=0;i<4;i++)p[i]
 inline uint32_t checksum(const unsigned char* data,size_t n) {
   uint32_t h=2166136261u; for(size_t i=0;i<n;i++)h=(h^data[i])*16777619u; return h;
 }
+// Eight bytes at a time in four independent lanes: a state is 28 MB and is checked on every save and load.
+// Each step can be undone, so one changed word always changes its lane.
+inline uint32_t state_checksum(const unsigned char* data,size_t n) {
+  constexpr uint64_t prime=0x9E3779B185EBCA87ull; uint64_t lane[4]={1,2,3,4},h=n; size_t i=0;
+  auto mix=[](uint64_t a,uint64_t word){return (((a<<31)|(a>>33))^word)*prime;};
+  for(;n-i>=32;i+=32)for(unsigned k=0;k<4;k++){uint64_t word;std::memcpy(&word,data+i+k*8,8);lane[k]=mix(lane[k],word);}
+  for(auto a:lane)h=mix(h,a);
+  for(;i<n;i++)h=mix(h,data[i]);
+  return static_cast<uint32_t>(h^(h>>32));
+}
 inline bool pack_state(void* data,size_t size,const std::string& game,const unsigned char* payload,size_t length) {
   if(!data||!payload||size>max_state_size||game.size()>59||length>max_state_size-state_header_size||size<state_header_size+length)return false;
   auto p=static_cast<unsigned char*>(data); std::memset(p,0,state_header_size);
   std::memset(p+state_header_size+length,0,size-state_header_size-length);
-  std::memcpy(p,"M3RETRO1",8);write32(p+8,1);write32(p+12,static_cast<uint32_t>(length));write32(p+16,checksum(payload,length));
+  std::memcpy(p,"M3RETRO1",8);write32(p+8,2);write32(p+12,static_cast<uint32_t>(length));write32(p+16,state_checksum(payload,length));
   std::memcpy(p+20,game.c_str(),game.size()+1);std::memcpy(p+state_header_size,payload,length);return true;
 }
 inline bool unpack_state(const void* data,size_t size,const std::string& game,const unsigned char*& payload,size_t& length) {
   if(!data||size<state_header_size||size>max_state_size||game.size()>59)return false;
   auto p=static_cast<const unsigned char*>(data);
-  if(std::memcmp(p,"M3RETRO1",8)||read32(p+8)!=1||std::memcmp(p+20,game.c_str(),game.size()+1))return false;
+  const auto version=read32(p+8); // 1: states of older versions of the app, with the bytewise checksum
+  if(std::memcmp(p,"M3RETRO1",8)||version<1||version>2||std::memcmp(p+20,game.c_str(),game.size()+1))return false;
   length=read32(p+12);if(length>size-state_header_size)return false;
-  payload=p+state_header_size;return checksum(payload,length)==read32(p+16);
+  payload=p+state_header_size;return (version==1?checksum(payload,length):state_checksum(payload,length))==read32(p+16);
 }
 // Legacy CBlockFile readers assume valid length fields; validate every block first.
 inline bool valid_blocks(const unsigned char* data,size_t size) {

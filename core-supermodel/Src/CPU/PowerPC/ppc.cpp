@@ -30,6 +30,7 @@
 
 #include "ppc.h"
 
+#include <algorithm>	// std::min()
 #include <cstring>	// memset()
 #include "Supermodel.h"
 #include "CPU/Bus.h"
@@ -950,6 +951,13 @@ void ppc_attach_bus(IBus *BusPtr)
 	Bus = BusPtr;
 	ppc_fast_ram = nullptr;
 	ppc_saved_fast_ram = nullptr;
+}
+
+void ppc_set_idle_skip(UINT32 ramSize)
+{
+	idleRAMSize = ramSize;
+	idleLoopPC = 0;
+	idleLoopPasses = 0;
 }
 
 void ppc_set_fast_ram(UINT8 *ramPtr)

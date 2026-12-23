@@ -19,6 +19,16 @@ int main() {
   assert(length==4 && content[2]==3);
   assert(!unpack_state(buf.data(),buf.size(),"vf3",content,length));
   assert(!unpack_state(buf.data(),12,"daytona2",content,length));
+  // A state of an older version of the app still loads.
+  write32(buf.data()+8,1);assert(!unpack_state(buf.data(),buf.size(),"daytona2",content,length));
+  write32(buf.data()+16,checksum(payload,4));assert(unpack_state(buf.data(),buf.size(),"daytona2",content,length)&&length==4);
+  write32(buf.data()+8,3);assert(!unpack_state(buf.data(),buf.size(),"daytona2",content,length));
+  write32(buf.data()+8,1);
+  // Any changed byte changes the checksum, in the lanes and in the rest after them.
+  std::array<unsigned char,109> bytes{};for(size_t i=0;i<bytes.size();i++)bytes[i]=static_cast<unsigned char>(i*37);
+  const auto whole=state_checksum(bytes.data(),bytes.size());
+  for(size_t i=0;i<bytes.size();i++)for(unsigned bit=0;bit<8;bit++){bytes[i]^=1u<<bit;assert(state_checksum(bytes.data(),bytes.size())!=whole);bytes[i]^=1u<<bit;}
+  assert(state_checksum(bytes.data(),bytes.size()-1)!=whole&&state_checksum(bytes.data(),bytes.size())==whole);
   buf[80]^=1; // payload corruption is rejected before passing data to legacy loaders.
   assert(!unpack_state(buf.data(),buf.size(),"daytona2",content,length));
   assert(!pack_state(buf.data(),80,"daytona2",payload,4));
