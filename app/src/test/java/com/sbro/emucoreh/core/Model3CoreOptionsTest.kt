@@ -6,10 +6,10 @@ import org.junit.Test
 class Model3CoreOptionsTest {
     private val key = Model3CoreOptions.CPU_RECOMPILER_KEY
 
-    @Test fun recompilerIsOffUnlessAskedFor() {
+    @Test fun recompilerIsOnUnlessTurnedOff() {
         val options = Model3CoreOptions.options()
-        assertEquals("disabled", options.single { it.key == key }.defaultValue)
-        assertEquals("disabled", ConsoleCoreOptions.launchValues(options, emptyMap(), emptyMap())[key])
+        assertEquals("enabled", options.single { it.key == key }.defaultValue)
+        assertEquals("enabled", ConsoleCoreOptions.launchValues(options, emptyMap(), emptyMap())[key])
         assertTrue(Model3CoreOptions.options(liveOnly = true).isEmpty())
         assertTrue(ConsoleCoreOptions.needsRestartNote(key))
     }
@@ -19,7 +19,7 @@ class Model3CoreOptionsTest {
         assertEquals("enabled", ConsoleCoreOptions.launchValues(options, mapOf(key to "enabled"), emptyMap())[key])
         assertEquals("disabled", ConsoleCoreOptions.launchValues(options, mapOf(key to "enabled"), mapOf(key to "disabled"))[key])
         assertEquals("enabled", ConsoleCoreOptions.launchValues(options, mapOf(key to "disabled"), mapOf(key to "enabled"))[key])
-        assertEquals("disabled", ConsoleCoreOptions.launchValues(options, emptyMap(), mapOf(key to "nonsense"))[key])
+        assertEquals("enabled", ConsoleCoreOptions.launchValues(options, emptyMap(), mapOf(key to "nonsense"))[key])
     }
 
     @Test fun keysBelongToTheirCore() {

@@ -2486,8 +2486,8 @@ Saturn: sega_101.bin، mpr-17933.bin (512 KiB)</string>
     <string name="sega_sh2_clock_help">سرعت کمتر، بازی‌های 32X را برای دستگاه‌های کند سبک‌تر می‌کند. بسیاری از بازی‌ها با همان سرعت اجرا می‌شوند، اما برخی کندتر می‌شوند یا رفتار متفاوتی دارند. 100% برابر با کنسول اصلی است.</string>
     <string name="sega_sh2_jit">بازکامپایلر 32X</string>
     <string name="sega_sh2_jit_help">کد پردازنده‌های 32X را به کد این دستگاه تبدیل می‌کند که بسیار سریع‌تر است. فقط اگر بازی درست کار نکرد خاموشش کنید.</string>
-    <string name="model3_cpu_jit">بازکامپایلر Model 3</string>
-    <string name="model3_cpu_jit_help">کد پردازندهٔ اصلی Model 3 را به کد این دستگاه تبدیل می‌کند و بار آن را کم می‌کند. قابلیت آزمایشی: اگر بازی‌ای درست کار نکرد، آن را خاموش کنید.</string>
+    <string name="model3_cpu_jit">JIT پردازندهٔ Model 3</string>
+    <string name="model3_cpu_jit_help">کد پردازندهٔ اصلی Model 3 را به کد این دستگاه تبدیل می‌کند و بار آن را کم می‌کند. فقط اگر بازی‌ای درست کار نکرد، آن را خاموش کنید.</string>
     <string name="sega_fm_audio_help">واحد صدای FM در Master System را شبیه‌سازی می‌کند. بازی‌های سازگار می‌توانند موسیقی و افکت‌های FM پخش کنند.</string>
     <string name="sega_crop_border_help">حاشیه‌های بالا و پایین تصویر Master System را پنهان می‌کند و محدودهٔ قابل مشاهده را تغییر می‌دهد.</string>
     <string name="sega_gg_resolution_help">تصویر گسترده‌تری از Game Gear خارج از محدودهٔ معمول LCD نشان می‌دهد. ممکن است بخش‌های ناتمام گرافیک دیده شوند.</string>

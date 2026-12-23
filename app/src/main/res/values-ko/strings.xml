@@ -2470,8 +2470,8 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="sega_sh2_clock_help">속도를 낮추면 느린 기기에서 32X 게임의 부담이 줄어듭니다. 많은 게임이 같은 속도로 실행되지만 일부는 느려지거나 다르게 동작합니다. 100%는 실제 콘솔과 같습니다.</string>
     <string name="sega_sh2_jit">32X 리컴파일러</string>
     <string name="sega_sh2_jit_help">32X 프로세서의 코드를 이 기기용 코드로 변환하여 훨씬 빠르게 실행합니다. 게임이 제대로 작동하지 않을 때만 끄세요.</string>
-    <string name="model3_cpu_jit">Model 3 리컴파일러</string>
-    <string name="model3_cpu_jit_help">Model 3 메인 프로세서의 코드를 이 기기용 코드로 변환하여 기기의 부하를 줄입니다. 실험적 기능이므로 게임이 제대로 작동하지 않으면 끄세요.</string>
+    <string name="model3_cpu_jit">Model 3 CPU JIT</string>
+    <string name="model3_cpu_jit_help">Model 3 메인 프로세서의 코드를 이 기기용 코드로 변환하여 기기의 부하를 줄입니다. 게임이 제대로 작동하지 않을 때만 끄세요.</string>
     <string name="sega_fm_audio_help">Master System의 FM 사운드 장치를 에뮬레이션합니다. 지원 게임에서 FM 음악과 효과음을 재생할 수 있습니다.</string>
     <string name="sega_crop_border_help">Master System 화면의 위아래 테두리를 숨겨 보이는 영역을 변경합니다.</string>
     <string name="sega_gg_resolution_help">Game Gear의 일반 LCD 영역 밖까지 더 넓게 표시합니다. 완성되지 않은 그래픽이 보일 수 있습니다.</string>

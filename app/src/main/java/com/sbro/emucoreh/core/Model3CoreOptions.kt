@@ -10,7 +10,7 @@ object Model3CoreOptions {
     private val definitions = listOf(
         FlycastCoreOptions.Option(CPU_RECOMPILER_KEY, R.string.model3_cpu_jit, R.string.model3_cpu_jit_help, "system",
             listOf(FlycastCoreOptions.Choice("enabled", R.string.flycast_choice_enabled),
-                FlycastCoreOptions.Choice("disabled", R.string.flycast_choice_disabled)), "disabled")
+                FlycastCoreOptions.Choice("disabled", R.string.flycast_choice_disabled)), "enabled")
     )
 
     /** The core reads its options when a game is loaded, so none of them is live. */

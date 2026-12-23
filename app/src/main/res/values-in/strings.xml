@@ -2485,8 +2485,8 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="sega_sh2_clock_help">Kecepatan yang lebih rendah meringankan game 32X di perangkat lambat. Banyak game tetap sama cepatnya, tetapi sebagian melambat atau berperilaku berbeda. 100% sama dengan konsol aslinya.</string>
     <string name="sega_sh2_jit">Rekompiler 32X</string>
     <string name="sega_sh2_jit_help">Mengubah kode prosesor 32X menjadi kode untuk perangkat ini sehingga jauh lebih cepat. Matikan hanya jika suatu gim bermasalah.</string>
-    <string name="model3_cpu_jit">Rekompiler Model 3</string>
-    <string name="model3_cpu_jit_help">Mengubah kode prosesor utama Model 3 menjadi kode untuk perangkat ini sehingga bebannya berkurang. Fitur eksperimental: matikan jika ada game yang tidak berjalan semestinya.</string>
+    <string name="model3_cpu_jit">JIT CPU Model 3</string>
+    <string name="model3_cpu_jit_help">Mengubah kode prosesor utama Model 3 menjadi kode untuk perangkat ini sehingga bebannya berkurang. Matikan hanya jika ada game yang tidak berjalan semestinya.</string>
     <string name="sega_fm_audio_help">Mengemulasikan unit suara FM Master System. Game yang mendukung dapat memutar musik dan efek FM.</string>
     <string name="sega_crop_border_help">Menyembunyikan batas atas dan bawah gambar Master System sehingga area yang terlihat berubah.</string>
     <string name="sega_gg_resolution_help">Menampilkan gambar Game Gear yang lebih lebar di luar area LCD normal. Bagian grafis yang belum selesai mungkin terlihat.</string>
