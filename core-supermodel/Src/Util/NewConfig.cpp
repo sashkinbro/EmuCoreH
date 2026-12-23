@@ -174,6 +174,12 @@ namespace Util
 
     const Node &Node::operator[](const std::string &path) const
     {
+      // The settings read while a game runs are not nested.
+      if (!path.empty() && path.find('/') == std::string::npos)
+      {
+        auto it = m_children.find(path);
+        return it == m_children.end() ? MissingNode(path) : *it->second;
+      }
       const Node *e = this;
       std::vector<std::string> keys = Util::Format(path).Split('/');
       for (auto &key: keys)

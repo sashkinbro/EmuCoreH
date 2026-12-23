@@ -107,7 +107,7 @@ case "$cmd" in
   baseline)
     ref="${1:?git ref}"; dir="${2:?dir}"
     mkdir -p "$dir/src"
-    git -C "$root" archive "$ref" core-supermodel tools/m3-host-oracle | tar -x -C "$dir/src" || exit 1
+    git -C "$(win "$root")" archive "$ref" core-supermodel tools/m3-host-oracle | tar -x -C "$dir/src" || exit 1
     # Older refs predate the oracle: use this checkout's harness against the ref's core.
     [ -f "$dir/src/tools/m3-host-oracle/CMakeLists.txt" ] || { mkdir -p "$dir/src/tools"; cp -r "$root/tools/m3-host-oracle" "$dir/src/tools/"; rm -rf "$dir/src/tools/m3-host-oracle/build"; }
     build_tree "$dir/src" "$dir/build"

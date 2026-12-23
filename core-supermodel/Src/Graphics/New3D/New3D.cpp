@@ -376,6 +376,30 @@ void CNew3D::DisableRenderStates()
 	glDisableVertexAttribArray(5);
 }
 
+void CNew3D::ClearNodes()
+{
+	for (auto& node : m_nodes) {
+		for (auto& model : node.models) {
+			// The meshes of cached ROM models have another owner and stay as they are.
+			if (model.meshes && model.meshes.use_count() == 1) {
+				model.meshes->clear();
+				m_spareMeshes.emplace_back(std::move(model.meshes));
+			}
+		}
+		node.models.clear();
+		if (node.models.capacity()) m_spareModels.emplace_back(std::move(node.models));
+	}
+	m_nodes.clear();
+}
+
+std::shared_ptr<std::vector<Mesh>> CNew3D::NewMeshes()
+{
+	if (m_spareMeshes.empty()) return std::make_shared<std::vector<Mesh>>();
+	auto meshes = std::move(m_spareMeshes.back());
+	m_spareMeshes.pop_back();
+	return meshes;
+}
+
 void CNew3D::RenderFrame(void)
 {
 	if (m_sceneConsumer) {
@@ -395,7 +419,7 @@ void CNew3D::RenderFrame(void)
 			m_romMap.clear();
 		}
 		m_polyBufferRam.clear();
-		m_nodes.clear();
+		ClearNodes();
 		m_modelMat.Release();
 		m_nodeAttribs.Reset();
 		RenderViewport(0x800000);
@@ -436,7 +460,7 @@ void CNew3D::RenderFrame(void)
 	}
 
 	m_polyBufferRam.clear();
-	m_nodes.clear();
+	ClearNodes();
 	m_modelMat.Release();
 	m_nodeAttribs.Reset();
 
@@ -476,6 +500,25 @@ void CNew3D::RenderFrame(void)
 	// which retro_run cleared for this frame.
 	bool depthClean = true;
 
+	SetRenderStates();
+
+	const auto drawScene = [this](int pri, bool overlay) {
+		// Opaque pass. The scan of the meshes also finds out whether the layer has an overlay.
+		m_r3dShader.DiscardAlpha(true);
+		glDisable(GL_BLEND);
+		const bool hasOverlay = RenderScene(pri, overlay, Layer::colour);
+
+		// Translucent pass (rough), with blending.
+		m_r3dShader.DiscardAlpha(false);
+		glEnable(GL_BLEND);
+		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+		glDepthMask(GL_FALSE);
+		RenderScene(pri, overlay, Layer::trans1);
+		RenderScene(pri, overlay, Layer::trans2);
+		glDepthMask(GL_TRUE);
+		return hasOverlay;
+	};
+
 	for (int pri = 0; pri <= 3; pri++) {
 		if (SkipLayer(pri)) continue;
 
@@ -483,45 +526,15 @@ void CNew3D::RenderFrame(void)
 		if (!depthClean) glClear(GL_DEPTH_BUFFER_BIT);
 		depthClean = false;
 
-		// Opaque pass (non-overlay).
-		SetRenderStates();
-		m_r3dShader.DiscardAlpha(true);
-		glDisable(GL_BLEND);
-		RenderScene(pri, false, Layer::colour);
-		DisableRenderStates();
-
-		// Translucent pass (rough): non-overlay with blending.
-		SetRenderStates();
-		m_r3dShader.DiscardAlpha(false);
-		glEnable(GL_BLEND);
-		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-		glDepthMask(GL_FALSE);
-		RenderScene(pri, false, Layer::trans1);
-		RenderScene(pri, false, Layer::trans2);
-		glDepthMask(GL_TRUE);
-		DisableRenderStates();
-
-		// Clear depth so high-priority polys are not occluded by lower-priority geometry.
-		glClear(GL_DEPTH_BUFFER_BIT);
-
-		// Opaque pass (overlay).
-		SetRenderStates();
-		m_r3dShader.DiscardAlpha(true);
-		glDisable(GL_BLEND);
-		RenderScene(pri, true, Layer::colour);
-		DisableRenderStates();
-
-		// Translucent pass (overlay).
-		SetRenderStates();
-		m_r3dShader.DiscardAlpha(false);
-		glEnable(GL_BLEND);
-		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-		glDepthMask(GL_FALSE);
-		RenderScene(pri, true, Layer::trans1);
-		RenderScene(pri, true, Layer::trans2);
-		glDepthMask(GL_TRUE);
-		DisableRenderStates();
+		if (drawScene(pri, false)) {
+			// Clear depth so high-priority polys are not occluded by lower-priority geometry.
+			glClear(GL_DEPTH_BUFFER_BIT);
+			drawScene(pri, true);
+		}
 	}
+
+	glDisable(GL_BLEND);
+	DisableRenderStates();
 		return;
 	}
 	for (int i = 0; i < 4; i++) {
@@ -539,7 +552,7 @@ void CNew3D::RenderFrame(void)
 
 	// release any resources from last frame
 	m_polyBufferRam.clear();		// clear dynamic model memory buffer
-	m_nodes.clear();				// memory will grow during the object life time, that's fine, no need to shrink to fit
+	ClearNodes();				// memory will grow during the object life time, that's fine, no need to shrink to fit
 	m_modelMat.Release();			// would hope we wouldn't need this but no harm in checking
 	m_nodeAttribs.Reset();
 
@@ -710,21 +723,21 @@ bool CNew3D::DrawModel(UINT32 modelAddr)
 				m->dynamic = false;
 			}
 			else {
-				m->meshes = std::make_shared<std::vector<Mesh>>();
+				m->meshes = NewMeshes();
 			}
 		}
 		else if (!IsDynamicModel((UINT32*)modelAddress)) {
-			m->meshes = std::make_shared<std::vector<Mesh>>();
+			m->meshes = std::make_shared<std::vector<Mesh>>();	// stays in the cache
 			m_romMap.emplace(modelAddr, m->meshes);
 			m->dynamic = false;
 		}
 		else {
 			m_romMap.emplace(modelAddr, nullptr);
-			m->meshes = std::make_shared<std::vector<Mesh>>();
+			m->meshes = NewMeshes();
 		}
 	}
 	else {
-		m->meshes = std::make_shared<std::vector<Mesh>>();
+		m->meshes = NewMeshes();
 	}
 
 	// copy current model matrix
@@ -1059,7 +1072,13 @@ void CNew3D::RenderViewport(UINT32 addr)
 
 		// create node object 
 		m_nodes.emplace_back(Node());
-		m_nodes.back().models.reserve(2048);				// create space for models
+		if (!m_spareModels.empty()) {
+			m_nodes.back().models = std::move(m_spareModels.back());
+			m_spareModels.pop_back();
+		}
+		else {
+			m_nodes.back().models.reserve(2048);			// create space for models
+		}
 
 		// get pointer to its viewport
 		Viewport *vp = &m_nodes.back().viewport;

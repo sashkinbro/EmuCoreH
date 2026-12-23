@@ -1167,8 +1167,8 @@ static void ppc_mulhwux(UINT32 op)
 
 static void ppc_mulli(UINT32 op)
 {
-	INT32 ra = (INT32)REG(RA);
-	INT32 i = SIMM16;
+	UINT32 ra = REG(RA);
+	UINT32 i = SIMM16;
 
 	REG(RT) = ra * i;
 }
@@ -1259,7 +1259,7 @@ static inline void ppc_oris(UINT32 op)
 static void ppc_rfi(UINT32 op)
 {
 	UINT32 msr;
-	ppc.npc = ppc_get_spr(SPR_SRR0);
+	ppc.npc = ppc_get_spr(SPR_SRR0) & ~3;
 	msr = ppc_get_spr(SPR_SRR1);
 	ppc_set_msr( msr );
 
@@ -1273,7 +1273,7 @@ static void ppc_rlwimix(UINT32 op)
 	UINT32 rs = REG(RS);
 	int sh = SH;
 
-	r = (rs << sh) | (rs >> (32-sh));
+	r = (rs << sh) | (rs >> (-sh & 31));
 	REG(RA) = (REG(RA) & ~mask) | (r & mask);
 
 	if( RCBIT ) {
@@ -1288,7 +1288,7 @@ static inline void ppc_rlwinmx(UINT32 op)
 	UINT32 rs = REG(RS);
 	int sh = SH;
 
-	r = (rs << sh) | (rs >> (32-sh));
+	r = (rs << sh) | (rs >> (-sh & 31));
 	REG(RA) = r & mask;
 
 	if( RCBIT ) {
@@ -1303,7 +1303,7 @@ static void ppc_rlwnmx(UINT32 op)
 	UINT32 rs = REG(RS);
 	int sh = REG(RB) & 0x1f;
 
-	r = (rs << sh) | (rs >> (32-sh));
+	r = (rs << sh) | (rs >> (-sh & 31));
 	REG(RA) = r & mask;
 
 	if( RCBIT ) {
@@ -1335,20 +1335,18 @@ static void ppc_slwx(UINT32 op)
 static void ppc_srawx(UINT32 op)
 {
 	int sh = REG(RB) & 0x3f;
+	INT32 rs = (INT32)REG(RS);		/* RA may be the same register */
 
 	XER &= ~XER_CA;
 
 	if( sh > 31 ) {
-		if (REG(RS) & 0x80000000)
-			REG(RA) = 0xffffffff;
-		else
-			REG(RA) = 0;
-		if( REG(RA) )
+		REG(RA) = rs >> 31;
+		if( rs < 0 )
 			XER |= XER_CA;
 	}
 	else {
-		REG(RA) = (INT32)(REG(RS)) >> sh;
-		if( ((INT32)(REG(RS)) < 0) && (REG(RS) & BITMASK_0(sh)) )
+		REG(RA) = rs >> sh;
+		if( (rs < 0) && (rs & BITMASK_0(sh)) )
 			XER |= XER_CA;
 	}
 
@@ -1681,9 +1679,11 @@ static void ppc_subfmex(UINT32 op)
 	r = ~ra + carry;
 	REG(RT) = r - 1;
 
-	SET_SUB_CA(r, ~ra, carry);		/* step 1 carry */
-	if( REG(RT) < r )
-		XER |= XER_CA;				/* step 2 carry */
+	/* ~ra + 0xffffffff + carry stays below 2^32 only for ~ra = 0 without a carry */
+	if( ~ra | carry )
+		XER |= XER_CA;
+	else
+		XER &= ~XER_CA;
 
 	if( OEBIT ) {
 		SET_SUB_OV(REG(RT), -1, ra);
