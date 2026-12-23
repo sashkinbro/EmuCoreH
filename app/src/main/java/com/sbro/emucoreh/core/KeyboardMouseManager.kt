@@ -116,11 +116,8 @@ object KeyboardMouseManager {
     val globalSettings: StateFlow<KeyboardMouseSettings> = _globalSettings.asStateFlow()
 
     private val _gameOverride = MutableStateFlow<KeyboardMouseSettings?>(null)
-    val gameOverride: StateFlow<KeyboardMouseSettings?> = _gameOverride.asStateFlow()
 
     private val _settings = MutableStateFlow(KeyboardMouseSettings())
-    /** Effective settings: the active per-game override, or the global preferences. */
-    val settings: StateFlow<KeyboardMouseSettings> = _settings.asStateFlow()
 
     private val _connection = MutableStateFlow(ConnectionState())
     val connection: StateFlow<ConnectionState> = _connection.asStateFlow()
@@ -131,7 +128,6 @@ object KeyboardMouseManager {
 
     @Volatile
     private var initialized = false
-    private var preferences: AppPreferences? = null
 
     @Volatile
     private var emulationInputEnabled = false
@@ -163,7 +159,6 @@ object KeyboardMouseManager {
         if (initialized) return
         initialized = true
         val prefs = AppPreferences(context.applicationContext)
-        preferences = prefs
         runCatching {
             val inputManager = context.getSystemService(InputManager::class.java)
             inputManager?.registerInputDeviceListener(

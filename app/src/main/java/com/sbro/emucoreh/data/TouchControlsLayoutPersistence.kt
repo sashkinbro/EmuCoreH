@@ -87,15 +87,3 @@ fun PerGameSettings?.withCustomTouchControls(
         providedKeys = providedKeys
     )
 }
-
-fun PerGameSettings.withoutTouchControlsLayout(): PerGameSettings? {
-    val remainingKeys = providedKeys
-        ?.minus(PER_GAME_TOUCH_CONTROLS_LAYOUT_KEY)
-        ?.minus(PER_GAME_CUSTOM_TOUCH_CONTROLS_KEY)
-    if (remainingKeys != null && remainingKeys.isEmpty()) return null
-    return copy(
-        touchControlsLayout = null,
-        customTouchControls = null,
-        providedKeys = remainingKeys
-    )
-}

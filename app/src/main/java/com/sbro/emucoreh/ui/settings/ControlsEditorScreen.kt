@@ -53,7 +53,6 @@ import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.Refresh
-import com.sbro.emucoreh.ui.common.AppAlertDialog as AlertDialog
 import com.sbro.emucoreh.ui.theme.style.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ColorScheme
@@ -536,7 +535,6 @@ fun ControlsEditorScreen(
     onUpdateControlWidthScale: (String, Int) -> Unit,
     onUpdateControlOpacity: (String, Int) -> Unit,
     onUpdateControlSecondaryAction: (String, String?) -> Unit = { _, _ -> },
-    onToggleLeftInputMode: () -> Unit,
     onSetControlVisible: (String, Boolean) -> Unit,
     onSetStickSurfaceMode: (String, Boolean) -> Unit,
     onResetLayout: () -> Unit,
@@ -568,7 +566,6 @@ fun ControlsEditorScreen(
             onUpdateControlWidthScale = onUpdateControlWidthScale,
             onUpdateControlOpacity = onUpdateControlOpacity,
             onUpdateControlSecondaryAction = onUpdateControlSecondaryAction,
-            onToggleLeftInputMode = onToggleLeftInputMode,
             onSetControlVisible = onSetControlVisible,
             onSetStickSurfaceMode = onSetStickSurfaceMode,
             onResetLayout = onResetLayout,
@@ -653,7 +650,6 @@ private fun ControlsEditorScreenContent(
     onUpdateControlWidthScale: (String, Int) -> Unit,
     onUpdateControlOpacity: (String, Int) -> Unit,
     onUpdateControlSecondaryAction: (String, String?) -> Unit,
-    onToggleLeftInputMode: () -> Unit,
     onSetControlVisible: (String, Boolean) -> Unit,
     onSetStickSurfaceMode: (String, Boolean) -> Unit,
     onResetLayout: () -> Unit,
@@ -695,7 +691,6 @@ private fun ControlsEditorScreenContent(
     val selectedCustomControl = selectedCustomControlId?.let { id ->
         editorCustomControls.controls.firstOrNull { it.id == id }
     }
-    val selectedIsCustom = selectedCustomControl != null
     val selectedIsGroup = selectedControlId?.let { it in ControlGroupIds } == true
     val selectedIsStick = selectedControlId == "left_stick" || selectedControlId == "right_stick"
     val selectedStickSurfaceMode = selectedIsStick && (selectedLayout?.surfaceOnly == true)
@@ -2065,7 +2060,6 @@ private fun controlTitle(controlId: String, platform: EmulationPlatform = Emulat
     "gun_reload" -> stringResource(R.string.settings_gamepad_action_gun_reload)
     "gun_recalibrate" -> stringResource(R.string.settings_gamepad_action_gun_recalibrate)
     "left_input_toggle" -> stringResource(R.string.settings_gamepad_action_left_input_toggle)
-    "pressure" -> stringResource(R.string.settings_gamepad_action_pressure)
     "start" -> stringResource(R.string.settings_gamepad_action_start)
     "l3" -> stringResource(R.string.settings_gamepad_action_l3)
     "r3" -> stringResource(R.string.settings_gamepad_action_r3)
@@ -2479,7 +2473,7 @@ private fun PreviewLayout(
 
         visibleButtonSpecs.forEach { spec ->
             val baseZIndex = when (spec.id) {
-                "select", "left_input_toggle", "pressure", "start", "l3", "r3",
+                "select", "left_input_toggle", "start", "l3", "r3",
                 "coin", "test", "service", "gun_trigger", "gun_pedal", "gun_reload", "gun_recalibrate" -> 3f
                 else -> 1f
             }

@@ -1,16 +1,8 @@
 package com.sbro.emucoreh.ui.common.helppreview
 
-import android.graphics.Canvas
 import com.sbro.emucoreh.ui.common.helppreview.EmuKit.AMBER
 import com.sbro.emucoreh.ui.common.helppreview.EmuKit.GREEN
-import com.sbro.emucoreh.ui.common.helppreview.EmuKit.INK
-import com.sbro.emucoreh.ui.common.helppreview.EmuKit.MUTED
-import com.sbro.emucoreh.ui.common.helppreview.EmuKit.TEAL
-import com.sbro.emucoreh.ui.common.helppreview.EmuKit.alpha
-import com.sbro.emucoreh.ui.common.helppreview.EmuKit.frac
 import com.sbro.emucoreh.ui.common.helppreview.EmuKit.sideX
-import com.sbro.emucoreh.ui.common.helppreview.EmuKit.stroke
-import kotlin.math.sin
 
 // Target frame rate preview shared by the per-game and global settings.
 

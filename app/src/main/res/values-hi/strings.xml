@@ -18,9 +18,6 @@
     <string name="home_search">गेम्स खोजें</string>
     <string name="home_game_count">कुल गेम्स: %d</string>
     <string name="home_recent_title">हाल ही में खोले गए</string>
-    <string name="home_shelf_games_counter">%2$d में से %1$d</string>
-    <string name="home_shelf_enable_3d_title">कैरोसेल में बॉक्स आर्ट इस्तेमाल करें</string>
-    <string name="home_shelf_enable_3d_action">सक्षम करें</string>
     <string name="home_sort_title_asc">शीर्षक A-Z</string>
     <string name="home_sort_title_desc">शीर्षक Z-A</string>
     <string name="home_sort_recent_desc">हाल ही में अपडेट किए गए</string>
@@ -178,7 +175,6 @@
     <string name="settings_aspect_ratio_107">10:7</string>
     <string name="settings_paths">फ़ाइलें</string>
     <string name="settings_bios_path">BIOS फ़ोल्डर</string>
-    <string name="settings_bios_picker_desc">Dreamcast BIOS (dc_boot.bin, dc_flash.bin) और आर्केड BIOS सेट (naomi.zip, naomi2.zip, awbios.zip) वाला फ़ोल्डर चुनें।</string>
     <string name="settings_bios_picker_action">फ़ोल्डर चुनें</string>
     <string name="settings_game_path">गेम्स फ़ोल्डर</string>
     <string name="settings_not_set">सेट नहीं है</string>
@@ -308,7 +304,6 @@
     <string name="emulation_cheat_packs_hint">इस गेम के लिए एक पैक इंस्टॉल करें, फिर नीचे मनचाही चीट चालू करें।</string>
     <string name="emulation_cheat_packs_import">चीट फ़ाइल आयात करें</string>
     <string name="emulation_cheat_packs_installing">इंस्टॉल हो रहा है…</string>
-    <string name="emulation_cheat_packs_installed">इंस्टॉल हो गया</string>
     <string name="emulation_cheat_packs_show">चीट पैक दिखाएँ</string>
     <string name="emulation_cheat_packs_hide">चीट पैक छिपाएँ</string>
     <string name="emulation_cheats_group_enable">समूह में सभी सक्षम करें</string>
@@ -381,7 +376,6 @@
     <string name="onboarding_page_2_subtitle">Flycast / Supermodel और jgenesis समर्थित Sega कंसोल और आर्केड सिस्टम को एक साथ लाते हैं।</string>
     <string name="onboarding_page_3_title">आपकी गेम्स लाइब्रेरी</string>
     <string name="onboarding_page_3_subtitle">सुंदर कवर, विस्तृत जानकारी और अपने पसंदीदा गेम्स तक त्वरित पहुंच के साथ अपनी व्यक्तिगत गेम लाइब्रेरी बनाएं।</string>
-    <string name="onboarding_page_4_title">खेलने के लिए तैयार</string>
     <string name="onboarding_page_4_subtitle">शुरू करने के लिए गेम फ़ोल्डर और एमुलेटर डेटा का स्थान चुनें।</string>
     <string name="onboarding_title">खेलने के लिए तैयार हो जाएं</string>
     <string name="onboarding_subtitle">अपने गेम फ़ोल्डर चुनें और फ़ाइलों तक पहुँच की अनुमति दें।</string>
@@ -562,7 +556,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="onboarding_status_custom_folder">कस्टम फ़ोल्डर चुना गया</string>
     <string name="settings_emulator_data_path">एमुलेटर फ़ोल्डर</string>
     <string name="settings_fetch_boxart">बॉक्स आर्ट प्राप्त करें</string>
-    <string name="settings_fetch_boxart_desc">EmuCoreH कैटलॉग, IGDB, डिस्क और आर्केड आर्ट तथा TheGamesDB से प्लेटफ़ॉर्म के अनुसार कवर डाउनलोड करें।</string>
     <string name="shell_texture_manager">टेक्सचर मैनेजर</string>
     <string name="texture_manager_title">टेक्सचर मैनेजर</string>
     <string name="texture_manager_import_zip">ZIP आयात करें</string>
@@ -706,7 +699,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="onboarding_games_selected_count">%1$d फ़ोल्डर चुने गए। एक और जोड़ने के लिए टैप करें。</string>
     <string name="settings_game_folders_count">%1$d फ़ोल्डर चुने गए</string>
     <string name="game_folders_remove">फ़ोल्डर हटाएं</string>
-    <string name="settings_gamepad_action_pressure">दबाव संशोधक</string>
     <string name="settings_customization_tab">कस्टमाइज़ेशन</string>
     <string name="settings_customization_preview">लाइव प्रीव्यू</string>
     <string name="settings_customization_preview_caption">आपकी लाइब्रेरी, इस डिवाइस के लिए ऑप्टिमाइज़्ड</string>
@@ -885,7 +877,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_touchscreen_left_stick_sensitivity">टचस्क्रीन बाएँ स्टिक की संवेदनशीलता</string>
     <string name="settings_help_touchscreen_left_stick_sensitivity">समायोजित करता है कि स्क्रीन पर ड्रैग दूरी वर्चुअल बाएँ स्टिक को कितनी मजबूती से नियंत्रित करती है। यह दिखाई देने वाले बाएँ स्टिक की संवेदनशीलता नहीं बदलता।</string>
     <string name="shell_cheat_manager">चीट प्रबंधक</string>
-    <string name="content_select_game">अपनी लाइब्रेरी से गेम चुनें</string>
     <string name="content_library_empty">लाइब्रेरी में कोई संगत गेम नहीं मिला।</string>
     <string name="content_serial_unknown">सीरियल अज्ञात है</string>
     <string name="content_catalog_loading">ऑनलाइन कैटलॉग लोड हो रहा है…</string>
@@ -959,7 +950,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="cheat_manager_category_stats">आँकड़े और रिकॉर्ड</string>
     <string name="cheat_manager_category_hotkeys">बटन संयोजन</string>
     <string name="cheat_manager_category_other">अन्य</string>
-    <string name="content_select_game_named">चुना गया गेम: %1$s</string>
     <string name="settings_theme_manager">थीम प्रबंधक</string>
     <string name="settings_theme_manager_desc">एक संपूर्ण कस्टम इंटरफ़ेस थीम बनाएं और उसका पूर्वावलोकन करें</string>
     <string name="theme_manager_title">थीम प्रबंधक</string>
@@ -1011,12 +1001,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="theme_manager_category_outlines">बॉर्डर</string>
     <string name="theme_manager_category_errors">स्थिति</string>
     <string name="theme_manager_category_shapes">आकार</string>
-    <string name="theme_manager_group_actions">बटन और चयनित आइटम</string>
-    <string name="theme_manager_group_accents">द्वितीयक एक्सेंट और हाइलाइट्स</string>
-    <string name="theme_manager_group_surfaces">ऐप पृष्ठभूमि, कार्ड और पैनल</string>
-    <string name="theme_manager_group_text">शीर्षक, मुख्य टेक्स्ट और कैप्शन</string>
-    <string name="theme_manager_group_outlines">बॉर्डर और डिवाइडर</string>
-    <string name="theme_manager_group_errors">त्रुटियां और चेतावनियां</string>
     <string name="theme_manager_hex_color">हेक्स रंग</string>
     <string name="theme_manager_hex_hint">#RRGGBB का उपयोग करें</string>
     <string name="theme_manager_color_primary">प्राथमिक एक्सेंट</string>
@@ -1166,25 +1150,17 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="hub_tab_videos">वीडियो</string>
     <string name="hub_tab_history">Sega का इतिहास</string>
     <string name="hub_tab_manuals">मैनुअल</string>
-    <string name="hub_tab_themes">थीम</string>
-    <string name="hub_empty_themes">अभी कोई डाउनलोड करने योग्य थीम उपलब्ध नहीं है।</string>
     <string name="hub_theme_filter_all">सभी</string>
     <string name="hub_theme_filter_free">मुफ़्त</string>
     <string name="hub_theme_filter_pro">Pro</string>
-    <string name="hub_theme_filter_dark">डार्क</string>
-    <string name="hub_theme_filter_light">लाइट</string>
     <string name="hub_theme_installed">इंस्टॉल किया गया</string>
     <string name="hub_theme_applied">लागू किया गया</string>
     <string name="hub_theme_update_available">अपडेट उपलब्ध है</string>
     <string name="hub_theme_requires_newer_app">ऐप का नया संस्करण आवश्यक है</string>
     <string name="hub_theme_action_install">इंस्टॉल करें</string>
-    <string name="hub_theme_action_install_apply">इंस्टॉल करें और लागू करें</string>
     <string name="hub_theme_action_update">अपडेट करें</string>
     <string name="hub_theme_action_apply">लागू करें</string>
     <string name="hub_theme_action_remove">हटाएँ</string>
-    <string name="hub_theme_install_failed">थीम इंस्टॉल नहीं हो सकी</string>
-    <string name="hub_theme_installed_message">थीम इंस्टॉल हो गई</string>
-    <string name="hub_theme_requires_pro">इस थीम के लिए Pro आवश्यक है</string>
     <string name="hub_related_materials">संबंधित सामग्री</string>
     <string name="hub_tab_favorites">सहेजा गया</string>
     <string name="hub_mode_discover">खोजें</string>
@@ -1216,7 +1192,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="hub_image_save_failed">छवि सहेजी नहीं जा सकी।</string>
     <string name="hub_source_count">%1$d स्रोत</string>
     <string name="hub_image_counter">%2$d में से %1$d</string>
-    <string name="hub_sort_and_filter">क्रमबद्ध करें और फ़िल्टर करें</string>
     <string name="hub_sort_by">क्रमबद्ध करें</string>
     <string name="hub_filter_by">फ़िल्टर करें</string>
     <string name="hub_featured_only">केवल चुनिंदा</string>
@@ -1350,8 +1325,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="save_manager_import_partial">आयातित: %1$d। विफल: %2$d।</string>
     <string name="settings_theme_neon">नियॉन</string>
 
-    <string name="settings_frame_limit">फ़्रेम सीमा</string>
-    <string name="settings_frame_limit_desc">एमुलेशन को कंसोल की रिफ्रेश दर तक सीमित करता है। डिवाइस की अधिकतम गति से चलाने के लिए इसे बंद करें।</string>
     <string name="settings_target_fps">लक्ष्य फ़्रेम दर</string>
     <string name="settings_target_fps_desc">ऑटो सक्रिय कोर द्वारा बताई गई फ़्रेम दर का उपयोग करता है। मैन्युअल मान एमुलेशन की गति तय करते हैं; गेम कम फ़्रेम बना सकते हैं। 50 Hz गेम के लिए 25 या 60 Hz गेम के लिए 30 चुनने से ध्वनि सहित एमुलेशन लगभग आधी गति पर चलता है।</string>
     <string name="settings_display_crop">डिस्प्ले क्रॉप</string>
@@ -2312,7 +2285,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="library_disc_file">डिस्क इमेज</string>
 
     <string name="settings_cover_art_style">कवर आर्ट शैली</string>
-    <string name="settings_cover_art_style_desc">लाइब्रेरी में गेम कवर कैसे प्रदर्शित हों, चुनें। 3D शैली आपकी सक्रिय थीम (डार्क या लाइट) के अनुसार अनुकूलित होती है।</string>
     <string name="settings_cover_art_style_3d">3D</string>
     <string name="settings_cover_art_style_flat">फ्लैट</string>
     <string name="settings_cover_art_style_disabled">अक्षम</string>
@@ -2350,7 +2322,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_mouse_aim_left_stick">बायाँ स्टिक</string>
     <string name="settings_mouse_aim_mode_desc">माउस से एनालॉग स्टिक घुमाएँ।</string>
     <string name="settings_mouse_sensitivity">माउस संवेदनशीलता</string>
-    <string name="settings_mouse_sensitivity_desc">समायोजित करें कि माउस एम्युलेटेड स्टिक को कितना घुमाता है।</string>
     <string name="settings_mouse_invert_y">माउस Y उलटें</string>
     <string name="settings_mouse_invert_y_desc">माउस की लंबवत एमिंग उलटें।</string>
     <string name="settings_mouse_capture">माउस कर्सर कैप्चर करें</string>
@@ -2364,7 +2335,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_keyboard_mouse_use_global">वैश्विक कीबोर्ड/माउस सेटिंग्स का उपयोग करें</string>
     <string name="settings_keyboard_mouse_use_global_desc">इस गेम का विशिष्ट कीबोर्ड और माउस ओवरराइड हटाएँ।</string>
     <string name="settings_mouse_smoothing">माउस स्मूदिंग</string>
-    <string name="settings_mouse_smoothing_desc">स्थिर एमिंग के लिए माउस की छोटी गतियों को स्मूद करें।</string>
     <string name="settings_mouse_invert_x">माउस X उलटें</string>
     <string name="settings_mouse_invert_x_desc">माउस की क्षैतिज एमिंग उलटें।</string>
     <string name="settings_mouse_left_handed">बाएँ हाथ के लिए माउस</string>
@@ -2379,27 +2349,12 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_mouse_wheel_pulse">व्हील दबाने की अवधि</string>
     <string name="settings_mouse_vertical_sensitivity">वर्टिकल संवेदनशीलता</string>
     <string name="settings_mouse_wheel_shoulders">L1 / R1</string>
-    <string name="settings_gamepad_mapping_use_global_desc">इस गेम के गेमपैड बटन ओवरराइड हटाएँ।</string>
 
     <!-- Sega systems: labels, firmware and supported core options. -->
     <string name="sega_flycast_systems">Dreamcast / आर्केड</string>
-    <string name="sega_six_button_controls">छह बटन वाला पैड: A, B, C, X, Y, Z, Start और Mode।</string>
-    <string name="sega_two_button_controls">दो बटन वाला पैड: 1 और 2, सिस्टम के अनुसार Start या Pause के साथ।</string>
-    <string name="sega_bios_title">Sega CD BIOS</string>
-    <string name="sega_bios_description">क्षेत्र चुनें और अपनी 128 KiB की BIOS फ़ाइल आयात करें।</string>
-    <string name="sega_bios_import">BIOS आयात करें</string>
-    <string name="sega_bios_installed">BIOS स्थापित है</string>
-    <string name="sega_bios_invalid">ठीक 128 KiB की BIOS फ़ाइल चुनें।</string>
     <string name="sega_bios_missing">Sega CD BIOS अनुपलब्ध है। सेटिंग्स, लाइब्रेरी खोलें और अपना BIOS फ़ोल्डर आयात करें।</string>
     <string name="sega_bios_wrong_region">इस गेम के लिए Sega CD BIOS क्षेत्र सही नहीं है। अपने BIOS फ़ोल्डर में %1$s BIOS (%2$s) जोड़ें।</string>
-    <string name="sega_32x_bios_file">%1$s · %2$d बाइट · CRC32 %3$s</string>
     <string name="sega_32x_bios_missing">32X BIOS फ़ाइलें अनुपलब्ध या अमान्य हैं। सेटिंग्स, लाइब्रेरी खोलें और अपना BIOS फ़ोल्डर आयात करें।</string>
-    <string name="sega_32x_bios_invalid">यह फ़ाइल चयनित 32X BIOS से मेल नहीं खाती। फ़ाइल का आकार और चेकसम जाँचें।</string>
-    <string name="sega_32x_bios_slave">सहायक SH-2 BIOS</string>
-    <string name="sega_32x_bios_master">मुख्य SH-2 BIOS</string>
-    <string name="sega_32x_bios_m68k">68000 BIOS</string>
-    <string name="sega_32x_bios_description">अपनी तीनों 32X BIOS फ़ाइलें आयात करें। तीनों आवश्यक हैं और हर फ़ाइल संस्थापन से पहले जाँची जाती है।</string>
-    <string name="sega_32x_bios_title">Sega 32X BIOS</string>
     <string name="formats_sega_body">Mega Drive, 32X, Master System, Game Gear और SG-1000 ROM; Sega CD CUE/BIN और CHD डिस्क। ZIP एक कार्ट्रिज ROM का समर्थन करता है। Sega CD और 32X के लिए आपकी अपनी BIOS फ़ाइलें आवश्यक हैं।</string>
     <string name="sega_region">क्षेत्र</string>
     <string name="sega_timing">वीडियो टाइमिंग</string>
@@ -2441,20 +2396,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="controls_editor_groups">समूह</string>
     <string name="controls_editor_individual">अलग-अलग बटन</string>
     <string name="home_platform_saturn">Saturn</string>
-    <string name="supported_systems_title">समर्थित सिस्टम और BIOS</string>
-    <string name="supported_systems_intro">नीचे अपने गेम फ़ोल्डर जोड़ें। BIOS अनुभाग में अपनी BIOS फ़ाइलें आयात करें।</string>
-    <string name="supported_systems_no_bios_title">BIOS के बिना खेलने के लिए तैयार</string>
-    <string name="supported_systems_no_bios_body">Mega Drive / Genesis · Master System · Game Gear · SG-1000 · Model 3</string>
-    <string name="supported_systems_dreamcast_body">BIOS आवश्यक है: Dreamcast गेम शुरू करने से पहले अपनी dc_boot.bin (2 MiB) या dc_bios.bin फ़ाइल आयात करें।</string>
-    <string name="supported_systems_required_title">इन सिस्टम के लिए BIOS चाहिए</string>
-    <string name="supported_systems_required_body">Sega CD / Mega-CD: गेम के क्षेत्र के अनुसार BIOS।\n32X: तीनों BIOS फ़ाइलें।\nSaturn: एक 512 KiB BIOS फ़ाइल।</string>
-    <string name="supported_systems_arcade_body">हर सिस्टम के लिए उपयुक्त आर्केड BIOS सेट आयात करें।</string>
     <string name="saturn_bios_missing">Saturn BIOS मौजूद नहीं है या अमान्य है। सेटिंग्स, लाइब्रेरी, BIOS खोलें और अपनी saturn_bios.bin, sega_101.bin या mpr-17933.bin आयात करें।</string>
-    <string name="saturn_sh2_core">SH-2 CPU इंजन</string>
-    <string name="saturn_dynarec">डायनेमिक रीकंपाइलर</string>
-    <string name="saturn_interpreter">इंटरप्रेटर</string>
-    <string name="saturn_frameskip">अपने-आप फ़्रेम छोड़ना</string>
-    <string name="saturn_frameskip_help">गेम की सामान्य गति बनाए रखने के लिए ज़रूरत पर वीडियो फ़्रेम छोड़ें। पूरा ऐनिमेशन देखने के लिए बंद रखें।</string>
     <string name="saturn_addon_cart">RAM विस्तार कार्ट्रिज</string>
     <string name="saturn_cart_4m">4 MiB</string>
     <string name="saturn_cart_1m">1 MiB</string>
@@ -2470,7 +2412,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="saturn_region_south_korea">दक्षिण कोरिया</string>
     <string name="saturn_region_asia_pal">एशिया (PAL)</string>
     <string name="onboarding_supported_consoles">समर्थित कंसोल</string>
-    <string name="settings_gpu_driver">GPU ड्राइवर</string>
     <string name="settings_gpu_driver_active_title">सक्रिय ड्राइवर</string>
     <string name="settings_gpu_driver_applied">लागू किया गया</string>
     <string name="settings_gpu_driver_apply">लागू करें</string>
@@ -2550,14 +2491,10 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_customization_menu_sound_desc">इन-गेम मेनू में ध्वनियाँ चलाएँ</string>
     <string name="settings_customization_menu_sound_help">चल रहे गेम के ऊपर दिखने वाले मेनू को खोलने, बंद करने और उपयोग करने पर ध्वनियाँ चलाता है।</string>
     <string name="settings_customization_sound_file">ध्वनि फ़ाइल</string>
-    <string name="settings_customization_sound_default">अंतर्निहित डिफ़ॉल्ट ध्वनि</string>
     <string name="settings_customization_sound_file_help">अपनी ऑडियो फ़ाइल चुनें। एक प्रति ऐप के अंदर निजी रूप से सहेजी जाती है, इसलिए मूल फ़ाइल हटाने या स्थानांतरित करने पर भी रीस्टार्ट के बाद यह काम करती रहती है। छोटे इफ़ेक्ट 5 सेकंड और 2 MB से कम होने चाहिए।</string>
-    <string name="settings_customization_sound_use_default">डिफ़ॉल्ट ध्वनि उपयोग करें</string>
-    <string name="settings_customization_sound_use_default_desc">कस्टम ऑडियो फ़ाइल हटाएँ</string>
     <string name="settings_customization_sound_volume">वॉल्यूम</string>
     <string name="settings_customization_sound_applied">कस्टम ध्वनि लागू की गई</string>
     <string name="settings_customization_sound_failed">यह ऑडियो फ़ाइल उपयोग नहीं की जा सकी</string>
-    <string name="settings_customization_sound_removed">डिफ़ॉल्ट ध्वनि बहाल की गई</string>
     <string name="settings_customization_sound_custom_unnamed">कस्टम ध्वनि</string>
     <string name="ui_sound_preset_default">डिफ़ॉल्ट</string>
     <string name="ui_sound_preset_classic">क्लासिक</string>
@@ -2717,7 +2654,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="projects_desc_r">ECR कोर, ARM64 JIT और नेटिव BIOS शेल के साथ PlayStation 1 इमुलेटर और लाइब्रेरी।</string>
     <string name="projects_desc_v">ECV कोर पर चलने वाला PlayStation Vita इमुलेटर, लाइब्रेरी, कैटलॉग और VPK/PKG इंस्टॉल के साथ।</string>
     <string name="store_title">स्टोर</string>
-    <string name="store_subtitle">थीम, वॉलपेपर, ध्वनियाँ और कंट्रोल</string>
     <string name="store_tab_themes">थीम</string>
     <string name="store_tab_wallpapers">वॉलपेपर</string>
     <string name="store_tab_sounds">ध्वनियाँ</string>
@@ -2742,8 +2678,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="store_preview_stop">रोकें</string>
     <string name="store_msg_preview_failed">पूर्वावलोकन विफल रहा। अपना कनेक्शन जाँचें।</string>
     <string name="store_font_sample">नमूना पाठ: तेज़ भूरी लोमड़ी आलसी कुत्ते के ऊपर से कूदती है। 0123456789</string>
-    <string name="store_search">स्टोर में खोजें</string>
-    <string name="store_search_hint">नाम या टैग</string>
     <string name="store_featured">विशेष</string>
     <string name="store_sort">क्रमबद्ध करें</string>
     <string name="store_shelf_for_games">आपके गेम्स के लिए</string>
@@ -2968,7 +2902,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="play_time_no_sessions_body">एक गेम लॉन्च करें और आपके खेलने के सत्र यहां दिखाई देंगे।</string>
     <string name="play_time_no_game_sessions_body">यह गेम अभी तक नहीं खेला गया है। इसे लॉन्च करें और इसके खेलने के सत्र यहां दिखाई देंगे।</string>
     <string name="play_time_today">आज</string>
-    <string name="play_time_yesterday">कल</string>
     <string name="play_time_source_profile">आपकी प्रोफ़ाइल के साथ सिंक किया गया</string>
     <string name="play_time_source_device">इस डिवाइस पर सहेजा गया</string>
     <string name="play_time_source_fallback">प्रोफ़ाइल उपलब्ध नहीं है, इस डिवाइस का डेटा दिखाया जा रहा है</string>

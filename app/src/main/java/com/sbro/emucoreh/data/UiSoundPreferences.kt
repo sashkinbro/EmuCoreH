@@ -41,12 +41,6 @@ data class UiSoundSettings(
         UiSoundKind.GAME_MENU -> menu
     }
 
-    fun with(kind: UiSoundKind, setting: UiSoundSetting): UiSoundSettings = when (kind) {
-        UiSoundKind.BACKGROUND_MUSIC -> copy(music = setting)
-        UiSoundKind.BUTTON_CLICK -> copy(click = setting)
-        UiSoundKind.GAME_MENU -> copy(menu = setting)
-    }
-
     companion object {
         const val DEFAULT_VOLUME = 60
         const val MIN_VOLUME = 0

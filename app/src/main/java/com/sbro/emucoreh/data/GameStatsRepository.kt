@@ -345,10 +345,6 @@ class GameStatsRepository(context: Context) {
         }
     }
 
-    fun clearCache() {
-        cache.clear()
-    }
-
     private suspend fun loadSummary(period: GameTopPeriod): TopGamesSnapshot? {
         val document = firestore.collection(SUMMARY_COLLECTION).document(period.docId).get().await()
         if (!document.exists()) return null

@@ -45,8 +45,6 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.Close
@@ -60,9 +58,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import com.sbro.emucoreh.ui.theme.style.Surface
 import androidx.compose.material3.Text
-import com.sbro.emucoreh.ui.theme.style.Button
-import androidx.compose.material3.OutlinedTextField
-import com.sbro.emucoreh.ui.theme.style.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -156,7 +151,6 @@ fun GameDetailScreen(
     } else {
         Dp.Unspecified
     }
-    val heroMaxWidth = if (isLandscape) 240.dp else Dp.Unspecified
     val backFocusRequester = remember { FocusRequester() }
     val shouldRequestGamepadFocus =
         LocalTvUiEnvironment.current.enabled || remember { GamepadManager.isGamepadConnected() }

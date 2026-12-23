@@ -8,7 +8,6 @@ import com.sbro.emucoreh.data.hub.HubItem
 import com.sbro.emucoreh.data.hub.HubKind
 import com.sbro.emucoreh.data.hub.HubLocaleResolver
 import com.sbro.emucoreh.data.hub.HubRepository
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

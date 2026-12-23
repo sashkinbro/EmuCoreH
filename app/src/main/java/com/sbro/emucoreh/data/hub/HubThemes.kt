@@ -18,9 +18,7 @@ data class HubThemeCatalog(
 data class HubThemeCategory(
     val id: String,
     val labels: Map<String, String> = emptyMap()
-) {
-    fun label(locale: String): String = labels.localized(locale) ?: id
-}
+)
 
 @Serializable
 data class HubThemeEntry(
@@ -38,10 +36,7 @@ data class HubThemeEntry(
     val swatch: List<String> = emptyList(),
     val preview: HubThemeFile,
     val packageFile: HubThemeFile
-) {
-    fun displayName(locale: String): String = name.localized(locale) ?: id
-    fun displayDescription(locale: String): String = description.localized(locale).orEmpty()
-}
+)
 
 @Serializable
 data class HubThemeFile(
@@ -57,11 +52,4 @@ data class HubThemeSnapshot(
     val baseUrl: String,
     val catalogRevision: Long,
     val catalog: HubThemeCatalog
-) {
-    fun url(file: HubThemeFile): String = baseUrl + file.path
-}
-
-internal fun Map<String, String>.localized(locale: String): String? {
-    val language = locale.substringBefore('-').substringBefore('_').lowercase()
-    return this[locale] ?: this[language] ?: this["en"] ?: values.firstOrNull()
-}
+)

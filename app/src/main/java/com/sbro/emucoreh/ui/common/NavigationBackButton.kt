@@ -2,11 +2,6 @@ package com.sbro.emucoreh.ui.common
 
 import com.sbro.emucoreh.ui.theme.style.HeaderSurface
 import com.sbro.emucoreh.data.theme.UiStyle
-import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.background
 import com.sbro.emucoreh.ui.theme.LocalThemeExtras
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource

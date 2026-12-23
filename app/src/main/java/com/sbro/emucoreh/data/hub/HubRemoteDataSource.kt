@@ -177,12 +177,6 @@ class HubRemoteDataSource(context: Context) {
         hardLimit = MAX_IMAGE_BYTES
     )
 
-    fun fetchThemePackage(url: String, file: HubThemeFile): ByteArray = fetchVerified(
-        url = url,
-        reference = HubFileReference(url = url, sha256 = file.sha256, bytes = file.bytes, contentType = "application/zip"),
-        hardLimit = MAX_THEME_PACKAGE_BYTES
-    )
-
     /**
      * Streams a pinned Store file into [target] while hashing it, reporting progress in 0..1.
      * Size and SHA-256 must match [file]; [target] is deleted on any failure. Blocking; [isActive]
@@ -391,7 +385,6 @@ class HubRemoteDataSource(context: Context) {
         private const val MAX_DOCUMENT_BYTES = 512L * 1024L
         private const val MAX_IMAGE_BYTES = 8L * 1024L * 1024L
         private const val MAX_THEME_CATALOG_BYTES = 2L * 1024L * 1024L
-        private const val MAX_THEME_PACKAGE_BYTES = 4L * 1024L * 1024L
         private const val SUPPORTED_THEME_CATALOG_FORMAT = 1
         private const val MAX_STORE_CATALOG_BYTES = 16L * 1024L * 1024L // ~1000 items in 18 locales is already >4 MB
         private const val SUPPORTED_STORE_CATALOG_FORMAT = 1

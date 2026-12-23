@@ -37,10 +37,6 @@ enum class TextureDownloadStatus {
     COMPLETED,
     FAILED,
     CANCELLED;
-
-    val isActive: Boolean
-        get() = this == QUEUED || this == DOWNLOADING || this == WAITING_NETWORK ||
-            this == VERIFYING || this == INSTALLING
 }
 
 data class TextureDownloadTask(

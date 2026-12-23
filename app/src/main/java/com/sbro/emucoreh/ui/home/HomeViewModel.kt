@@ -80,9 +80,6 @@ data class HomeUiState(
     val isRefreshing: Boolean = false,
     val isBootstrapping: Boolean = true,
     val gameFolderSet: Boolean = false,
-    val biosConfigured: Boolean = false,
-    val biosValid: Boolean = false,
-    val setupComplete: Boolean = false,
     val showRecentGames: Boolean = true,
     val showHomeSearch: Boolean = false,
     val homeGridScale: Float = AppPreferences.DEFAULT_HOME_GRID_SCALE,
@@ -104,9 +101,7 @@ data class HomeUiState(
     val ownedProProductIds: Set<String> = emptySet(),
     val isProPurchaseStatusVerified: Boolean = false,
     val isProProductLoading: Boolean = false,
-    val isProProductAvailable: Boolean = false,
-    val isProPurchaseInProgress: Boolean = false,
-    val proPurchaseMessageResId: Int? = null
+    val isProPurchaseInProgress: Boolean = false
 )
 
 private data class DeferredLibraryScan(
@@ -234,9 +229,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                     ownedProProductIds = proState.ownedProductIds,
                     isProPurchaseStatusVerified = proState.isPurchaseStatusVerified,
                     isProProductLoading = proState.isProductLoading,
-                    isProProductAvailable = proState.isProductAvailable,
-                    isProPurchaseInProgress = proState.isPurchaseInProgress,
-                    proPurchaseMessageResId = proState.messageResId
+                    isProPurchaseInProgress = proState.isPurchaseInProgress
                 )
             }
         }
@@ -322,26 +315,13 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 val installedBios = withContext(Dispatchers.IO) {
                     BiosImport.hasAnyBios(getApplication())
                 }
-                _uiState.value = _uiState.value.copy(
-                    biosConfigured = installedBios || paths.isNotEmpty(),
-                    biosValid = installedBios
-                )
                 biosInitialized = true
                 updateBootstrapState()
                 if (com.sbro.emucoreh.BuildConfig.DEBUG) logStartupMilestone("installed_bios_ready valid=$installedBios")
                 // Import/migration can traverse slow SAF providers; it must not hold the home loader.
-                val restoredBios = withContext(Dispatchers.IO) {
+                withContext(Dispatchers.IO) {
                     BiosImport.restoreSelections(getApplication(), paths)
-                    BiosImport.hasAnyBios(getApplication())
                 }
-                _uiState.value = _uiState.value.copy(
-                    biosConfigured = restoredBios || paths.isNotEmpty(), biosValid = restoredBios
-                )
-            }
-        }
-        viewModelScope.launch {
-            preferences.onboardingCompleted.distinctUntilChanged().collect { completed ->
-                _uiState.value = _uiState.value.copy(setupComplete = completed)
             }
         }
         viewModelScope.launch {
@@ -471,11 +451,6 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                     android.widget.Toast.LENGTH_LONG
                 ).show()
             }
-            val hasBios = BiosImport.hasAnyBios(context)
-            _uiState.value = _uiState.value.copy(
-                biosConfigured = hasBios,
-                biosValid = hasBios
-            )
             updateBootstrapState()
         }
     }
@@ -579,12 +554,6 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 HomeLibraryViewMode.SHELF
             }
             preferences.setHomeLibraryViewMode(targetMode.toPreferenceValue())
-        }
-    }
-
-    fun enableBoxart() {
-        viewModelScope.launch {
-            preferences.setFetchBoxart(true)
         }
     }
 
@@ -1212,10 +1181,6 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         source: String = "other"
     ) {
         proPurchaseManager.purchase(activity, tier, source)
-    }
-
-    fun clearProPurchaseMessage() {
-        proPurchaseManager.clearMessage()
     }
 }
 

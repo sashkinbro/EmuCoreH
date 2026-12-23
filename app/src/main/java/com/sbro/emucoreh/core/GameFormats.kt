@@ -32,7 +32,6 @@ object GameFormats {
     val playlistFormatLabels = listOf("M3U")
     /** Zip/7z sets plus the legacy `.bin`/`.dat`/`.lst` Naomi dumps. */
     val arcadeFormatLabels = listOf("ZIP", "7Z", "BIN", "DAT", "LST")
-    val segaFormatLabels = listOf("MD", "GEN", "SMD", "32X", "SMS", "GG", "SG", "BIN", "ZIP")
 
     /**
      * MIME filter for the system file picker. Providers report unknown
@@ -67,8 +66,6 @@ object GameFormats {
      * be any content the core accepts, including a lone `.bin`.
      */
     fun isLaunchableName(name: String): Boolean = isSupportedName(name) || extensionOf(name) == "bin"
-
-    fun isArchiveName(name: String): Boolean = extensionOf(name) in archives
 
     private fun extensionOf(name: String): String =
         name.substringAfterLast('/').lowercase(Locale.ROOT).substringAfterLast('.', "")

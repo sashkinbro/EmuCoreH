@@ -5,45 +5,27 @@ import com.sbro.emucoreh.R
 import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.AMBER
 import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.BLUE
 import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.FAINT
-import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.GREEN
 import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.INK
 import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.MUTED
 import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.ORANGE
-import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.PANEL
 import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.PANEL_HI
 import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.RED
 import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.TEAL
 import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.alpha
-import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.bar
 import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.chip
 import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.dot
 import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.frac
 import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.glow
-import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.label
 import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.line
 import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.mix
 import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.path
-import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.ring
 import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.rr
-import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.rrStroke
 import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.smooth
 import com.sbro.emucoreh.ui.common.helppreview.AudioAppKit.stroke
-import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.exp
-import kotlin.math.floor
-import kotlin.math.max
 import kotlin.math.sin
 
-private const val aaTAU = (2.0 * PI).toFloat()
-
 // ---- Shared audio pieces ------------------------------------------------------------------------
-
-/** A dark rounded "studio" panel that the audio drawings sit in. */
-private fun aaAudioPanel(c: Canvas, l: Float, t: Float, r: Float, b: Float) {
-    rr(c, l, t, r, b, (b - t) * 0.16f, 0xCC111925.toInt())
-    rrStroke(c, l, t, r, b, (b - t) * 0.16f, 0xFF263243.toInt(), AudioAppKit.dp)
-}
 
 /** A rich music-like aaSignal at time [x] (seconds), normalised to about -1..1. [detail] 0..1 adds overtones. */
 private fun aaSignal(x: Float, detail: Float): Float {
@@ -163,65 +145,6 @@ private fun aaPressToSound(c: Canvas, w: Float, h: Float, t: Float, latency: Flo
 
 // ---- Drawers ------------------------------------------------------------------------------------
 
-/** Lightweight SPU2: off = rich sound with reverb echoes and a busy CPU; on = flatter sound, light CPU. */
-private val aaLightweightSpu2 = PreviewDrawer { c, w, h, t, after, _, d ->
-    AudioAppKit.backdrop(c, w, h, d)
-    aaAudioPanel(c, w * 0.05f, h * 0.08f, w * 0.95f, h * 0.62f)
-    val cy = h * 0.35f
-    if (!after) {
-        // Reverb: delayed, fading copies of the same sound.
-        for (k in 3 downTo 1) {
-            aaScope(c, w * 0.08f, w * 0.92f, cy, h * 0.17f * (1f - k * 0.22f), t - k * 0.09f, 1f, alpha(BLUE, 0.5f - k * 0.12f), h * 0.009f)
-        }
-    }
-    aaScope(c, w * 0.08f, w * 0.92f, cy, h * 0.17f, t, if (after) 0.2f else 1f, TEAL, h * 0.013f)
-    // CPU load: a chip and a aaMeter.
-    val load = if (after) 0.32f + 0.03f * sin(t * 3f) else 0.8f + 0.06f * sin(t * 4.3f)
-    val my = h * 0.79f
-    AudioAppKit.chipIcon(c, w * 0.12f, my, h * 0.16f, if (after) TEAL else ORANGE)
-    val x0 = w * 0.22f
-    val x1 = w * 0.74f
-    rr(c, x0, my - h * 0.04f, x1, my + h * 0.04f, h * 0.04f, PANEL)
-    val col = if (after) TEAL else mix(AMBER, RED, smooth(0.7f, 0.9f, load))
-    rr(c, x0, my - h * 0.04f, x0 + (x1 - x0) * load, my + h * 0.04f, h * 0.04f, col)
-    glow(c, x0 + (x1 - x0) * load, my, h * 0.07f, col, 0.8f)
-    chip(c, if (after) "32%" else "80%", w * 0.85f, my, h * 0.07f, INK, PANEL_HI)
-}
-
-/** Audio backend: OpenSL ES queues several buffers (later, steady); AAudio goes almost straight through. */
-private val aaAudioBackend = PreviewDrawer { c, w, h, t, after, _, d ->
-    AudioAppKit.backdrop(c, w, h, d)
-    val y = h * 0.42f
-    val cx = w * 0.12f
-    val sx = w * 0.85f
-    AudioAppKit.chipIcon(c, cx, y, h * 0.2f, TEAL)
-    val blocks = if (after) 1 else 4
-    val travel = if (after) 0.35f else 1.15f
-    val p = frac(t / 1.6f)
-    // The buffer queue between the emulator and the speaker.
-    val qx0 = w * 0.24f
-    val qx1 = w * 0.7f
-    rr(c, qx0, y - h * 0.09f, qx1, y + h * 0.09f, h * 0.09f, PANEL)
-    rrStroke(c, qx0, y - h * 0.09f, qx1, y + h * 0.09f, h * 0.09f, 0xFF2A3646.toInt(), d)
-    val bw = (qx1 - qx0 - h * 0.06f) / 4f
-    for (i in 0 until blocks) {
-        val l = qx1 - h * 0.03f - (i + 1) * bw
-        val pulse = 0.5f + 0.5f * sin(t * 6f - i * 0.9f)
-        rr(c, l + h * 0.012f, y - h * 0.06f, l + bw - h * 0.012f, y + h * 0.06f, h * 0.035f, mix(0xFF2B6F69.toInt(), TEAL, pulse * 0.5f))
-    }
-    val k = (p / (travel / 1.6f)).coerceIn(0f, 1f)
-    if (k < 1f) {
-        val x = cx + (sx - cx) * k
-        glow(c, x, y, h * 0.08f, AMBER, 1.2f)
-        dot(c, x, y, h * 0.022f, 0xFFFFF1C9.toInt())
-    }
-    val sounding = AudioAppKit.window(p, travel / 1.6f, travel / 1.6f + 0.02f, travel / 1.6f + 0.25f, travel / 1.6f + 0.4f)
-    aaLoudSpeaker(c, sx, y, h * 0.2f, t, 0.2f + sounding)
-    chip(c, if (after) "10 ms" else "40 ms", w * 0.5f, h * 0.68f, h * 0.075f, INK, alpha(if (after) TEAL else AMBER, 0.3f))
-    // How many hops the sound takes, as dots.
-    for (i in 0 until blocks) dot(c, w * 0.5f - (blocks - 1) * h * 0.04f + i * h * 0.08f, h * 0.84f, h * 0.022f, if (after) TEAL else AMBER)
-}
-
 /** Volume and fast-forward volume: the same music at a low and at a high level. */
 private fun aaVolumeDrawer(fastForward: Boolean) = PreviewDrawer { c, w, h, t, after, _, d ->
     AudioAppKit.backdrop(c, w, h, d)
@@ -252,141 +175,6 @@ private val aaAudioMute = PreviewDrawer { c, w, h, t, after, _, d ->
     }
     aaMeter(c, w * 0.95f, y + h * 0.16f, h, t, if (after) 0.02f else 0.85f)
     aaSlider(c, w * 0.1f, w * 0.78f, h * 0.8f, 0.8f, TEAL, "80%", h, dim = if (after) 1f else 0f)
-}
-
-/** Interpolation: the same samples joined as hard steps (nearest) or as a smooth curve (Gaussian). */
-private val aaAudioInterpolation = PreviewDrawer { c, w, h, t, after, _, d ->
-    AudioAppKit.backdrop(c, w, h, d)
-    aaAudioPanel(c, w * 0.05f, h * 0.1f, w * 0.95f, h * 0.9f)
-    val x0 = w * 0.09f
-    val x1 = w * 0.91f
-    val cy = h * 0.5f
-    val amp = h * 0.27f
-    val n = 14
-    val step = (x1 - x0) / n
-    val shift = frac(t * 0.5f)
-    fun sample(i: Float) = sin((i - shift * 2f) * 0.75f) * 0.75f + sin((i - shift * 2f) * 1.9f + 1f) * 0.25f
-    // Faint grid.
-    for (i in 0..n) line(c, x0 + i * step, h * 0.18f, x0 + i * step, h * 0.82f, 0x14FFFFFF, d)
-    path.reset()
-    if (after) {
-        val steps = 160
-        for (k in 0..steps) {
-            val f = k / steps.toFloat() * n
-            val x = x0 + f * step
-            val y = cy - amp * sample(f)
-            if (k == 0) path.moveTo(x, y) else path.lineTo(x, y)
-        }
-    } else {
-        for (i in 0 until n) {
-            val y = cy - amp * sample(i.toFloat())
-            val x = x0 + i * step
-            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
-            path.lineTo(x + step, y)
-        }
-    }
-    stroke.color = if (after) TEAL else AMBER
-    stroke.strokeWidth = h * 0.014f
-    c.drawPath(path, stroke)
-    for (i in 0..n) {
-        val x = x0 + i * step
-        val y = cy - amp * sample(i.toFloat())
-        glow(c, x, y, h * 0.035f, INK, 0.6f)
-        dot(c, x, y, h * 0.014f, INK)
-    }
-}
-
-/**
- * Synchronization: the emulation speed dips now and then (top graph). Without TimeStretch the sound
- * breaks up and its pitch wobbles; with it the sound stays whole and steady.
- */
-private val aaAudioSyncMode = PreviewDrawer { c, w, h, t, after, _, d ->
-    AudioAppKit.backdrop(c, w, h, d)
-    fun speedAt(time: Float): Float {
-        val ph = frac(time / 3f)
-        return 1f - 0.28f * exp(-((ph - 0.5f) * (ph - 0.5f)) / 0.006f)
-    }
-    val x0 = w * 0.07f
-    val x1 = w * 0.76f
-    val span = 2.2f
-    // Speed graph; the audio below shares its time axis, so each dip lines up with its effect.
-    aaAudioPanel(c, w * 0.04f, h * 0.07f, w * 0.96f, h * 0.36f)
-    path.reset()
-    val steps = 90
-    for (i in 0..steps) {
-        val f = i / steps.toFloat()
-        val v = speedAt(t - (1f - f) * span)
-        val x = x0 + (x1 - x0) * f
-        val y = h * 0.3f - (v - 0.6f) / 0.4f * h * 0.18f
-        if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
-    }
-    stroke.color = AMBER
-    stroke.strokeWidth = h * 0.011f
-    c.drawPath(path, stroke)
-    val now = speedAt(t)
-    val pct = (floor(now * 100f / 2f) * 2f).toInt().coerceIn(70, 100)
-    chip(c, aaPCT[pct - 70], w * 0.86f, h * 0.215f, h * 0.065f, INK, alpha(if (pct < 95) ORANGE else TEAL, 0.3f))
-    // The audio, streaming on the same clock.
-    val wy = h * 0.66f
-    val sx = w * 0.87f
-    if (after) {
-        aaScope(c, x0, x1, wy, h * 0.17f, t, 0.35f, TEAL, h * 0.013f, span = span)
-        aaLoudSpeaker(c, sx, wy, h * 0.15f, t, 0.8f)
-    } else {
-        aaScope(c, x0, x1, wy, h * 0.17f, t, 0.35f, alpha(ORANGE, 0.95f), h * 0.013f, span = span) { f ->
-            if (speedAt(t - (1f - f) * span) < 0.9f) 0f else 1f
-        }
-        // Crackles where the sound breaks off and comes back.
-        val n = 80
-        for (i in 1..n) {
-            val fa = (i - 1) / n.toFloat()
-            val fb = i / n.toFloat()
-            val va = speedAt(t - (1f - fa) * span) < 0.9f
-            val vb = speedAt(t - (1f - fb) * span) < 0.9f
-            if (va != vb) {
-                val x = x0 + (x1 - x0) * fb
-                line(c, x - h * 0.015f, wy - h * 0.13f, x + h * 0.015f, wy + h * 0.11f, RED, h * 0.01f)
-                glow(c, x, wy, h * 0.06f, RED, 0.8f)
-            }
-        }
-        val broken = speedAt(t) < 0.9f
-        aaLoudSpeaker(c, sx, wy, h * 0.15f, t, if (broken) 0f else 0.8f)
-        if (broken) glow(c, sx, wy, h * 0.18f, RED, 1f)
-    }
-}
-
-private val aaPCT = Array(31) { "${70 + it}%" }
-
-/**
- * Buffer size: a small buffer runs dry and crackles but answers quickly; a large one stays full and
- * clean but the sound comes later.
- */
-private val aaAudioBufferSize = PreviewDrawer { c, w, h, t, after, _, d ->
-    AudioAppKit.backdrop(c, w, h, d)
-    val y = h * 0.34f
-    AudioAppKit.chipIcon(c, w * 0.1f, y, h * 0.16f, TEAL)
-    // The tank: its length is the buffer size; the fill is how much sound is waiting.
-    val x0 = w * 0.2f
-    val cap = if (after) w * 0.56f else w * 0.16f
-    val x1 = x0 + cap
-    val level = if (after) 0.82f + 0.08f * sin(t * 2.3f) else (0.45f + 0.55f * sin(t * 2.1f)).coerceIn(0f, 1f)
-    rr(c, x0, y - h * 0.09f, x1, y + h * 0.09f, h * 0.05f, PANEL)
-    val dry = level < 0.08f
-    rr(c, x0 + h * 0.015f, y - h * 0.07f, x0 + h * 0.015f + (cap - h * 0.03f) * level, y + h * 0.07f, h * 0.04f, if (dry) RED else TEAL)
-    // Block seams, so the tank reads as stacked chunks of audio.
-    var sx = x0 + h * 0.1f
-    while (sx < x1 - h * 0.02f) {
-        line(c, sx, y - h * 0.07f, sx, y + h * 0.07f, 0x55000000, d)
-        sx += h * 0.1f
-    }
-    rrStroke(c, x0, y - h * 0.09f, x1, y + h * 0.09f, h * 0.05f, 0xFF2D3A4C.toInt(), d)
-    val spk = x1 + h * 0.22f
-    aaLoudSpeaker(c, spk, y, h * 0.17f, t, if (dry) 0f else 0.8f)
-    if (dry) {
-        glow(c, spk, y, h * 0.2f, RED, 1.2f)
-        label(c, "!", spk + h * 0.16f, y - h * 0.1f, h * 0.12f, RED)
-    }
-    aaDelayBar(c, w, h, h * 0.74f, if (after) 0.62f else 0.12f, if (after) "200 ms" else "30 ms")
 }
 
 /** A ruler from the left edge whose length is the added delay, with its value. */

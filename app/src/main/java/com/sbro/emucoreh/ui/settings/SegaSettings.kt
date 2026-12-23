@@ -10,7 +10,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Gamepad
 import androidx.compose.material.icons.rounded.RestartAlt
 import com.sbro.emucoreh.ui.theme.style.FilterChip
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -20,12 +19,10 @@ import androidx.compose.ui.unit.dp
 import com.sbro.emucoreh.R
 import com.sbro.emucoreh.ui.common.premiumFilterChipColors
 import com.sbro.emucoreh.core.EmulationPlatform
-import com.sbro.emucoreh.core.SegaCdBios
 import com.sbro.emucoreh.core.SegaCoreOptions
 import com.sbro.emucoreh.core.NativeApp
 import com.sbro.emucoreh.core.SegaPlatformDetector
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
@@ -66,17 +63,6 @@ internal fun PlatformSelector(platform: EmulationPlatform, onSelect: (EmulationP
             FilterChip(selected = candidate == platform, onClick = { onSelect(candidate) }, colors = premiumFilterChipColors(),
                 label = { Text(platformLabel(candidate)) })
         }
-    }
-}
-
-@Composable
-internal fun SegaSettingsPanel(platform: EmulationPlatform) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(platformLabel(platform), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
-        if (platform == EmulationPlatform.SG_1000) Text("1 �� 2", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        else Text(stringResource(if (platform in setOf(EmulationPlatform.MASTER_SYSTEM, EmulationPlatform.GAME_GEAR, EmulationPlatform.SG_1000))
-            R.string.sega_two_button_controls else R.string.sega_six_button_controls),
-            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

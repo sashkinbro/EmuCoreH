@@ -4,7 +4,6 @@ import android.content.Context
 import android.graphics.BitmapFactory
 import android.graphics.Typeface
 import android.net.Uri
-import com.sbro.emucoreh.BuildConfig
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.InputStream
@@ -194,7 +193,6 @@ class ThemePackageRepository private constructor(context: Context) {
     }
 
     companion object {
-        const val FILE_EXTENSION = "ecxtheme"
         private const val DIRECTORY_NAME = "theme-packages"
         private const val THEME_JSON = "theme.json"
         private val FONT_NAMES = listOf("font.ttf", "font.otf")

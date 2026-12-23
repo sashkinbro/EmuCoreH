@@ -53,20 +53,9 @@ enum class HelpPreviewKind(internal val layout: PreviewLayout = PreviewLayout.Sp
     Upscale,
     TextureFiltering,
     Anisotropic,
-    Trilinear,
-    Fxaa,
-    Sharpening,
     AspectRatio(PreviewLayout.SideBySide),
     Widescreen(PreviewLayout.SideBySide),
-    Deinterlacing,
-    Dithering,
-    Brightness,
-    Contrast,
-    Gamma,
-    Saturation,
-    VSync,
-    FrameSkip,
-    FrameLimiter
+    FrameSkip
 }
 
 internal enum class PreviewLayout { Split, SideBySide }
@@ -133,7 +122,6 @@ internal class KindPreview(
 )
 
 private val OFF_ON = R.string.help_preview_off to R.string.help_preview_on
-private val LESS_MORE = R.string.help_preview_less to R.string.help_preview_more
 
 /** Help texts that have a preview, by their string resource. Shared by Settings and the per-game manager. */
 internal val PREVIEW_BY_HELP_TEXT: List<KindPreview> = listOf(
@@ -160,7 +148,7 @@ internal val PREVIEW_BY_HELP_TEXT: List<KindPreview> = listOf(
 
 /** Every custom preview, family by family. Each family file owns its own list. */
 internal val CUSTOM_PREVIEWS: List<Pair<Int, CustomPreview>> by lazy {
-    controlsPreviews + audioAppPreviews + emulationPreviews + graphicsFixPreviews +
+    controlsPreviews + audioAppPreviews + graphicsFixPreviews +
         extraInputPreviews + extraAppPreviews + dualScreenPreviews + miscPreviews + segaPreviews + flycastExtraPreviews
 }
 

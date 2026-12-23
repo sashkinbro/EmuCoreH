@@ -131,78 +131,6 @@ private fun gpuDriver(accent: Int) = PreviewDrawer { c, w, h, t, after, _, d ->
 }
 
 internal val gfxGpuDriverAdreno = gpuDriver(CORAL)
-internal val gfxGpuDriverGeneric = gpuDriver(BLUE)
-
-/**
- * GPU hardware profile: the renderer's path forks. Before it runs down the Snapdragon (Adreno) branch; after,
- * down the MediaTek branch to the Mali and PowerVR chips.
- */
-internal val gfxGpuHardwareProfile = PreviewDrawer { c, w, h, t, after, _, d ->
-    drawBackdrop(c, w, h, d)
-    val cx = w * 0.14f
-    val cy = h * 0.5f
-    val fx = w * 0.42f
-    val upY = h * 0.27f
-    val downY = h * 0.73f
-    val endX = w * 0.7f
-    link(c, cx + h * 0.12f, cy, fx, cy, t, d, true, if (after) BLUE else CORAL)
-    link(c, fx, cy, endX, upY, t, d, !after, CORAL)
-    link(c, fx, cy, endX, downY, t, d, after, BLUE)
-    GfxKit.fill.color = INK
-    c.drawCircle(fx, cy, 3.5f * d, GfxKit.fill)
-    GfxIcons.plate(c, cx, cy, h * 0.13f, h * 0.13f, d)
-    GfxIcons.layers(c, cx, cy, h * 0.17f, TEAL)
-    val s = h * 0.17f
-    val glowUp = if (!after) 1f else 0.35f
-    val glowDown = if (after) 1f else 0.35f
-    c.saveLayerAlpha(0f, 0f, w, h, (glowUp * 255).toInt())
-    GfxIcons.chip(c, endX + w * 0.13f, upY, s, CORAL, gpu = true, spin = t * 6f)
-    c.restore()
-    c.saveLayerAlpha(0f, 0f, w, h, (glowDown * 255).toInt())
-    GfxIcons.chip(c, endX + w * 0.07f, downY, s * 0.85f, BLUE, gpu = true, spin = t * 6f)
-    GfxIcons.chip(c, endX + w * 0.21f, downY, s * 0.85f, TEAL, gpu = true, spin = -t * 6f)
-    c.restore()
-}
-
-/**
- * MediaTek ANGLE: before, OpenGL calls go straight to the GPU; after, they pass through ANGLE's translation
- * box (turning gears) and come out as Vulkan calls (colour change) on their way to the GPU.
- */
-internal val gfxMediatekAngle = PreviewDrawer { c, w, h, t, after, _, d ->
-    drawBackdrop(c, w, h, d)
-    val y = h * 0.5f
-    val ax = w * 0.14f
-    val gx = w * 0.86f
-    val s = h * 0.2f
-    if (after) {
-        val bx0 = w * 0.38f
-        val bx1 = w * 0.62f
-        link(c, ax + s * 0.8f, y, bx0, y, t, d, true, AMBER)
-        link(c, bx1, y, gx - s * 0.9f, y, t + 0.4f, d, true, TEAL)
-        GfxIcons.plate(c, w / 2f, y, (bx1 - bx0) / 2f, h * 0.2f, d, 0x665FD0C5)
-        GfxIcons.gear(c, w / 2f - h * 0.065f, y - h * 0.03f, h * 0.075f, t * 1.6f, AMBER)
-        GfxIcons.gear(c, w / 2f + h * 0.07f, y + h * 0.045f, h * 0.06f, -t * 2f + 0.3f, TEAL)
-    } else {
-        link(c, ax + s * 0.8f, y, gx - s * 0.9f, y, t, d, true, AMBER)
-    }
-    GfxIcons.plate(c, ax, y, s * 0.75f, s * 0.75f, d)
-    drawCube(c, ax, y, s * 0.55f, AMBER)
-    GfxIcons.chip(c, gx, y, s, if (after) TEAL else AMBER, gpu = true, spin = t * 6f)
-}
-
-/** An isometric cube: the game's OpenGL drawing. */
-private fun drawCube(c: Canvas, cx: Float, cy: Float, s: Float, color: Int) {
-    val p = GfxKit.path
-    val f = GfxKit.fill
-    val hx = s * 0.87f
-    val hy = s * 0.5f
-    p.reset(); p.moveTo(cx, cy - s); p.lineTo(cx + hx, cy - hy); p.lineTo(cx, cy); p.lineTo(cx - hx, cy - hy); p.close()
-    f.color = color; c.drawPath(p, f)
-    p.reset(); p.moveTo(cx - hx, cy - hy); p.lineTo(cx, cy); p.lineTo(cx, cy + s); p.lineTo(cx - hx, cy + hy); p.close()
-    f.color = GfxKit.withAlpha(color, 0.7f); c.drawPath(p, f)
-    p.reset(); p.moveTo(cx + hx, cy - hy); p.lineTo(cx, cy); p.lineTo(cx, cy + s); p.lineTo(cx + hx, cy + hy); p.close()
-    f.color = GfxKit.withAlpha(color, 0.45f); c.drawPath(p, f)
-}
 
 /** A tiny game screen on a card: dusk sky, sun and ground, optionally with a CRT look. */
 private fun drawMiniScreen(c: Canvas, l: Float, tp: Float, r: Float, b: Float, crt: Boolean, d: Float) {
@@ -265,38 +193,4 @@ internal val gfxShaderScope = PreviewDrawer { c, w, h, t, after, _, d ->
         GfxIcons.disc(c, card.centerX(), card.top + card.height() * 0.76f, card.height() * 0.15f, if (own) AMBER else BLUE)
     }
     GfxIcons.globe(c, gx, gy, h * 0.1f, TEAL)
-}
-
-/**
- * Driver scope: with less (this game), only the chosen game gets the custom driver; with more (global),
- * the default driver changes for every game except one that keeps its own.
- */
-internal val gfxDriverScope = PreviewDrawer { c, w, h, t, after, _, d ->
-    drawBackdrop(c, w, h, d)
-    val gx = w / 2f
-    val gy = h * 0.2f
-    val card = GfxKit.rect2
-    for (i in 0 until 4) {
-        scopeLayout(w, h, i, card)
-        val keepsOwn = (after && i == 3) || (!after && i == 1)
-        link(c, gx, gy + h * 0.1f, card.centerX(), card.top, t, d, after && !keepsOwn, CORAL, cut = keepsOwn)
-    }
-    for (i in 0 until 4) {
-        scopeLayout(w, h, i, card)
-        val custom = if (after) i != 3 else i == 1
-        val own = (!after && i == 1) || (after && i == 3)
-        GfxKit.fill.color = 0xFF1A2330.toInt()
-        c.drawRoundRect(card, 7f * d, 7f * d, GfxKit.fill)
-        GfxKit.stroke.color = if (own) GfxKit.withAlpha(AMBER, 0.6f + 0.4f * (0.5f + 0.5f * sin(t * 3f))) else 0x40FFFFFF
-        GfxKit.stroke.strokeWidth = if (own) 2.2f * d else 1f * d
-        c.drawRoundRect(card, 7f * d, 7f * d, GfxKit.stroke)
-        val chipColor = when {
-            custom -> CORAL
-            after && i == 3 -> BLUE
-            else -> MUTED
-        }
-        GfxIcons.chip(c, card.centerX(), card.top + card.height() * 0.32f, card.width() * 0.32f, chipColor, gpu = true, spin = t * 5f)
-        GfxIcons.disc(c, card.centerX(), card.top + card.height() * 0.76f, card.height() * 0.15f, TEAL)
-    }
-    GfxIcons.globe(c, gx, gy, h * 0.1f, if (after) CORAL else MUTED)
 }

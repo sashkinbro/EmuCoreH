@@ -8,7 +8,6 @@ import android.net.NetworkCapabilities
 import android.util.Log
 import com.sbro.emucoreh.core.DocumentPathResolver
 import com.sbro.emucoreh.core.GameFormats
-import com.sbro.emucoreh.core.EmulationPlatform
 import com.sbro.emucoreh.core.EmulatorBridge
 import com.sbro.emucoreh.core.SegaPlatformDetector
 import com.sbro.emucoreh.data.igdb.catalogPlatformName
@@ -109,9 +108,6 @@ class CoverArtRepository(context: Context) {
             if (com.sbro.emucoreh.BuildConfig.DEBUG) Log.d(TAG, "Box art cache directory created: $absolutePath")
         }
     }
-
-    /** Clears only automatically downloaded covers. User-selected covers live in filesDir and are preserved. */
-    fun clearCache(): CoverCacheClearResult = clearDirectories(listOf(coverCacheDirectory, legacyCacheRoots.first()))
 
     /** Clears all temporary cover/image downloads without touching library metadata or custom artwork. */
     fun clearAllTemporaryImageCaches(): CoverCacheClearResult =

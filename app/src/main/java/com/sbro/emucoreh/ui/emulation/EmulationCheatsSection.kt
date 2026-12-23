@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import com.sbro.emucoreh.ui.theme.style.Surface
 import com.sbro.emucoreh.ui.theme.style.Switch
-import com.sbro.emucoreh.ui.theme.style.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember

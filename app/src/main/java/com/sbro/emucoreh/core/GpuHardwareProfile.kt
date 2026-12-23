@@ -17,10 +17,6 @@ object GpuHardwareProfiles {
         else -> MALI
     }
 
-    fun isMediatekProfile(profile: Int): Boolean {
-        return normalize(profile) == MALI || normalize(profile) == POWERVR
-    }
-
     // The native renderer uses GL_RENDERER/VkPhysicalDeviceProperties for the
     // actual GPU, which matters because older MediaTek generations can use
     // PowerVR instead of Mali.

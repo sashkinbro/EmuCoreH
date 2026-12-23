@@ -95,7 +95,7 @@ class StoreApplier(context: Context) {
             when (item.kind) {
                 StoreKind.THEME -> applyTheme(item, installed)
                 StoreKind.WALLPAPER -> applyWallpaper(installed)
-                StoreKind.SOUNDS -> applySounds(item, installed)
+                StoreKind.SOUNDS -> applySounds(installed)
                 StoreKind.CONTROLS -> applyControls(installed)
                 StoreKind.FONT -> applyFont(installed)
                 StoreKind.HANDLE -> applyHandle(installed)
@@ -181,7 +181,7 @@ class StoreApplier(context: Context) {
     }
 
     /** Switches only the sound kinds the pack actually contains; a pack without a kind leaves that kind alone. */
-    private suspend fun applySounds(item: StoreItem, installed: InstalledStoreItem): StoreApplyResult {
+    private suspend fun applySounds(installed: InstalledStoreItem): StoreApplyResult {
         val contents = StoreSoundPacks.contents(appContext, installed.id)
         if (contents.isEmpty()) return StoreApplyResult.NOT_INSTALLED
         val kinds = buildSet {

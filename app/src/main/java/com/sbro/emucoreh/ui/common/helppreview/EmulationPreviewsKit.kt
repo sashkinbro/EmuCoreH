@@ -8,11 +8,8 @@ import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
-import kotlin.math.PI
-import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.max
-import kotlin.math.min
 import kotlin.math.sin
 
 /**
@@ -89,8 +86,6 @@ internal object EmuKit {
     fun alpha(color: Int, a: Float): Int =
         ((((color ushr 24) and 0xFF) * a.coerceIn(0f, 1f)).toInt() shl 24) or (color and 0xFFFFFF)
 
-    fun mix(a: Int, b: Int, f: Float): Int = MiniScene.mix(a, b, f)
-
     fun hash(i: Int): Float = frac(sin(i * 12.9898f + 1.7f) * 43758.547f)
 
     fun frac(v: Float) = v - floor(v)
@@ -112,26 +107,6 @@ internal object EmuKit {
         c.drawCircle(x, y, r * 1.9f, fill)
         fill.color = color
         c.drawCircle(x, y, r, fill)
-    }
-
-    /** A rounded block of work with a soft halo and a lighter top edge. */
-    fun block(c: Canvas, l: Float, t: Float, r: Float, b: Float, color: Int, u: Float) {
-        if (r - l < 0.5f) return
-        val rad = min(min(u * 1.8f, (b - t) * 0.3f), (r - l) / 2f)
-        fill.style = Paint.Style.FILL
-        val halo = u * 0.9f
-        rect.set(l - halo, t - halo, r + halo, b + halo)
-        fill.color = alpha(color, 0.16f)
-        c.drawRoundRect(rect, rad + halo, rad + halo, fill)
-        rect.set(l, t, r, b)
-        fill.color = color
-        c.drawRoundRect(rect, rad, rad, fill)
-        val inset = max(rad * 0.7f, u * 0.6f)
-        if (r - l > inset * 2f + u) {
-            rect.set(l + inset, t + (b - t) * 0.14f, r - inset, t + (b - t) * 0.26f)
-            fill.color = 0x45FFFFFF
-            c.drawRoundRect(rect, rad, rad, fill)
-        }
     }
 
     /** A glassy dark card. */
@@ -208,23 +183,6 @@ internal object EmuKit {
         }
     }
 
-    /** A half-circle dial from 0 to 1 with a needle. */
-    fun gauge(c: Canvas, cx: Float, cy: Float, r: Float, v: Float, color: Int, u: Float) {
-        rect.set(cx - r, cy - r, cx + r, cy + r)
-        stroke.strokeWidth = r * 0.2f
-        stroke.color = 0x30FFFFFF
-        c.drawArc(rect, 180f, 180f, false, stroke)
-        stroke.color = color
-        c.drawArc(rect, 180f, 180f * v.coerceIn(0.01f, 1f), false, stroke)
-        val a = (180f + 180f * v.coerceIn(0f, 1f)) * (PI.toFloat() / 180f)
-        stroke.color = INK
-        stroke.strokeWidth = max(u * 0.6f, r * 0.08f)
-        c.drawLine(cx, cy, cx + cos(a) * r * 0.78f, cy + sin(a) * r * 0.78f, stroke)
-        fill.style = Paint.Style.FILL
-        fill.color = INK
-        c.drawCircle(cx, cy, r * 0.12f, fill)
-    }
-
     /** A round badge with a check mark (or a cross when [ok] is false). */
     fun badge(c: Canvas, cx: Float, cy: Float, r: Float, ok: Boolean, u: Float) {
         val color = if (ok) GREEN else CORAL
@@ -246,62 +204,6 @@ internal object EmuKit {
             c.drawLine(cx - k, cy - k, cx + k, cy + k, stroke)
             c.drawLine(cx - k, cy + k, cx + k, cy - k, stroke)
         }
-    }
-
-    /** Two right-pointing triangles: fast-forward. */
-    fun fastForward(c: Canvas, cx: Float, cy: Float, s: Float, color: Int) {
-        fill.style = Paint.Style.FILL
-        fill.color = color
-        for (k in 0..1) {
-            val x0 = cx - s + k * s
-            path.reset()
-            path.moveTo(x0, cy - s * 0.6f)
-            path.lineTo(x0 + s, cy)
-            path.lineTo(x0, cy + s * 0.6f)
-            path.close()
-            c.drawPath(path, fill)
-        }
-    }
-
-    /** A circular arrow, the "spinning in a loop" sign; [turn] rotates it. */
-    fun loopArrow(c: Canvas, cx: Float, cy: Float, r: Float, color: Int, turn: Float, u: Float) {
-        rect.set(cx - r, cy - r, cx + r, cy + r)
-        stroke.color = color
-        stroke.strokeWidth = max(u * 0.5f, r * 0.24f)
-        val start = turn * 360f
-        c.drawArc(rect, start, 290f, false, stroke)
-        val a = (start + 290f) * (PI.toFloat() / 180f)
-        val ex = cx + cos(a) * r
-        val ey = cy + sin(a) * r
-        val tx = -sin(a)
-        val ty = cos(a)
-        fill.style = Paint.Style.FILL
-        fill.color = color
-        path.reset()
-        path.moveTo(ex + tx * r * 0.55f, ey + ty * r * 0.55f)
-        path.lineTo(ex + cos(a) * r * 0.42f, ey + sin(a) * r * 0.42f)
-        path.lineTo(ex - cos(a) * r * 0.42f, ey - sin(a) * r * 0.42f)
-        path.close()
-        c.drawPath(path, fill)
-    }
-
-    /** A gear, for "compiling" or "handled in software". */
-    fun gear(c: Canvas, cx: Float, cy: Float, r: Float, color: Int, turn: Float) {
-        fill.style = Paint.Style.FILL
-        fill.color = color
-        path.reset()
-        val teeth = 8
-        for (i in 0 until teeth * 2) {
-            val a = (turn + i / (teeth * 2f)) * 2f * PI.toFloat()
-            val a2 = (turn + (i + 1) / (teeth * 2f)) * 2f * PI.toFloat()
-            val rr = if (i % 2 == 0) r else r * 0.78f
-            if (i == 0) path.moveTo(cx + cos(a) * rr, cy + sin(a) * rr) else path.lineTo(cx + cos(a) * rr, cy + sin(a) * rr)
-            path.lineTo(cx + cos(a2) * rr, cy + sin(a2) * rr)
-        }
-        path.close()
-        c.drawPath(path, fill)
-        fill.color = 0xFF0B121B.toInt()
-        c.drawCircle(cx, cy, r * 0.34f, fill)
     }
 
     private val nums = arrayOfNulls<String>(1000)

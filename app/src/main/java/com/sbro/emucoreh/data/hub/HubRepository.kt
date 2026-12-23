@@ -37,9 +37,6 @@ class HubRepository private constructor(context: Context) {
     private val themeCatalogFile = File(appContext.filesDir, "hub-themes.json")
     private val _themes = MutableStateFlow(readThemeSnapshot())
 
-    /** Last verified theme catalog, persisted so the Themes tab works offline. */
-    val themes: StateFlow<HubThemeSnapshot?> = _themes.asStateFlow()
-
     private val _storeSync = MutableStateFlow<StoreSnapshot?>(null)
 
     /** Store catalog of the latest successful sync; StoreRepository persists and republishes it. */
@@ -52,8 +49,6 @@ class HubRepository private constructor(context: Context) {
             entities.map { entity -> entity.toDomain(entity.id in favoriteIds) }
         }
     }
-
-    fun observeFavorites(): Flow<Set<String>> = dao.observeFavorites().combineWithIds()
 
     /**
      * [storeCatalogRevision] is the revision the Store already holds (-1 for none) when the Store asks;
@@ -219,20 +214,6 @@ class HubRepository private constructor(context: Context) {
             )
             true
         }
-    }
-
-    suspend fun setFavorite(contentId: String, favorite: Boolean): Boolean = withContext(Dispatchers.IO) {
-        val entity = dao.item(contentId) ?: return@withContext false
-        val item = entity.toDomain(dao.favorite(contentId) != null)
-        val currentlyFavorite = dao.favorite(contentId) != null
-        if (currentlyFavorite == favorite) return@withContext favorite
-        toggleFavorite(item)
-    }
-
-    /** Downloads a theme package pinned by the catalog's commit and SHA-256. */
-    suspend fun downloadThemePackage(entry: HubThemeEntry): ByteArray = withContext(Dispatchers.IO) {
-        val snapshot = _themes.value ?: error("Hub themes are unavailable")
-        remote.fetchThemePackage(snapshot.url(entry.packageFile), entry.packageFile)
     }
 
     /** Streams a pinned Store file into [target]; see [HubRemoteDataSource.downloadVerified]. */
@@ -443,10 +424,6 @@ class HubRepository private constructor(context: Context) {
             instance ?: HubRepository(context).also { instance = it }
         }
     }
-}
-
-private fun Flow<List<HubFavoriteEntity>>.combineWithIds(): Flow<Set<String>> = map { favorites ->
-    favorites.mapTo(LinkedHashSet()) { it.contentId }
 }
 
 private fun File.sha256(): String {

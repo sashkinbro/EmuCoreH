@@ -206,7 +206,6 @@
     <string name="emulation_cheat_packs_hint">Встановіть пак для цієї гри, а потім увімкніть потрібні чіти нижче.</string>
     <string name="emulation_cheat_packs_import">Імпортувати файл чітів</string>
     <string name="emulation_cheat_packs_installing">Встановлення…</string>
-    <string name="emulation_cheat_packs_installed">Встановлено</string>
     <string name="emulation_cheat_packs_show">Показати паки читів</string>
     <string name="emulation_cheat_packs_hide">Сховати паки читів</string>
     <string name="emulation_cheats_group_enable">Увімкнути всі в групі</string>
@@ -273,7 +272,6 @@
     <string name="onboarding_page_2_subtitle">Flycast / Supermodel і jgenesis об’єднують підтримувані консолі Sega та аркадні системи.</string>
     <string name="onboarding_page_3_title">Ваша бібліотека ігор</string>
     <string name="onboarding_page_3_subtitle">Створіть особисту бібліотеку ігор з гарними обкладинками, детальною інформацією та швидким доступом до улюблених ігор.</string>
-    <string name="onboarding_page_4_title">Готові до гри</string>
     <string name="onboarding_page_4_subtitle">Виберіть папки з іграми та місце зберігання даних емулятора, щоб почати.</string>
     <string name="onboarding_title">Готуйтеся до гри</string>
     <string name="onboarding_subtitle">Виберіть папки з іграми та надайте доступ до файлів.</string>
@@ -450,7 +448,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_search_placeholder">Пошук налаштувань</string>
     <string name="settings_search_results_title">Результати пошуку</string>
     <string name="settings_search_no_results">Відповідних налаштувань не знайдено.</string>
-    <string name="settings_bios_picker_desc">Виберіть теку з файлами BIOS Dreamcast (dc_boot.bin, dc_flash.bin) та наборами BIOS для аркад (naomi.zip, naomi2.zip, awbios.zip).</string>
     <string name="settings_bios_picker_action">Вибрати теку</string>
     <string name="detail_igdb_source_note">Опис гри та метадані на цьому екрані надаються через API IGDB.</string>
     <string name="settings_prefer_english_game_titles">Надавати перевагу англійським назвам ігор</string>
@@ -521,9 +518,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="home_game_menu_custom_cover">Вибрати обкладинку</string>
     <string name="home_game_menu_custom_cover_applied">Власну обкладинку застосовано.</string>
     <string name="home_game_menu_custom_cover_failed">Не вдалося застосувати власну обкладинку.</string>
-    <string name="home_shelf_games_counter">%1$d з %2$d</string>
-    <string name="home_shelf_enable_3d_title">Використовувати обкладинки в каруселі</string>
-    <string name="home_shelf_enable_3d_action">Увімкнути</string>
     <string name="home_view_shelf">Показати полицю з обкладинками</string>
     <string name="home_exit_shelf">Закрити полицю з обкладинками</string>
     <string name="settings_language_italian">Італійська</string>
@@ -580,7 +574,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="onboarding_status_custom_folder">Вибрано користувацьку папку</string>
     <string name="settings_emulator_data_path">Папка емулятора</string>
     <string name="settings_fetch_boxart">Завантажувати обкладинки</string>
-    <string name="settings_fetch_boxart_desc">Завантажувати обкладинки для кожної платформи з каталогів EmuCoreH, IGDB, зображень дисків та аркад, а також TheGamesDB.</string>
     <string name="shell_texture_manager">Менеджер текстур</string>
     <string name="texture_manager_title">Менеджер текстур</string>
     <string name="texture_manager_import_zip">Імпорт ZIP</string>
@@ -724,7 +717,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="onboarding_games_selected_count">Вибрано папок: %1$d. Натисніть, щоб додати ще одну.</string>
     <string name="settings_game_folders_count">Вибрано папок: %1$d</string>
     <string name="game_folders_remove">Видалити папку</string>
-    <string name="settings_gamepad_action_pressure">Модифікатор натискання</string>
     <string name="settings_customization_tab">Кастомізація</string>
     <string name="settings_customization_preview">Попередній перегляд</string>
     <string name="settings_customization_preview_caption">Ваша бібліотека, налаштована для цього пристрою</string>
@@ -905,7 +897,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_touchscreen_left_stick_sensitivity">Чутливість лівого стіка на сенсорному екрані</string>
     <string name="settings_help_touchscreen_left_stick_sensitivity">Регулює, наскільки сильно відстань протягування на екрані керує віртуальним лівим стіком. Це не змінює чутливість видимого лівого стіка.</string>
     <string name="shell_cheat_manager">Менеджер чітів</string>
-    <string name="content_select_game">Виберіть гру з бібліотеки</string>
     <string name="content_library_empty">У бібліотеці не знайдено сумісних ігор.</string>
     <string name="content_serial_unknown">Серійник невідомий</string>
     <string name="content_catalog_loading">Завантаження онлайн-каталогу…</string>
@@ -979,7 +970,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="cheat_manager_category_stats">Статистика та рекорди</string>
     <string name="cheat_manager_category_hotkeys">Комбінації кнопок</string>
     <string name="cheat_manager_category_other">Інше</string>
-    <string name="content_select_game_named">Вибрана гра: %1$s</string>
     <string name="game_picker_search_hint">Пошук ігор…</string>
     <string name="game_picker_no_results">Ігор не знайдено за вашим запитом</string>
     <string name="game_picker_tap_to_select">Натисніть, щоб вибрати гру</string>
@@ -1037,12 +1027,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="theme_manager_category_outlines">Контури</string>
     <string name="theme_manager_category_errors">Статус</string>
     <string name="theme_manager_category_shapes">Форми</string>
-    <string name="theme_manager_group_actions">Кнопки та вибрані елементи</string>
-    <string name="theme_manager_group_accents">Другорядні акценти та виділення</string>
-    <string name="theme_manager_group_surfaces">Тло програми, картки та панелі</string>
-    <string name="theme_manager_group_text">Заголовки, основний текст і підписи</string>
-    <string name="theme_manager_group_outlines">Контури та розділювачі</string>
-    <string name="theme_manager_group_errors">Помилки та попередження</string>
     <string name="theme_manager_hex_color">Колір Hex</string>
     <string name="theme_manager_hex_hint">Використовуйте #RRGGBB</string>
     <string name="theme_manager_color_primary">Основний акцент</string>
@@ -1192,25 +1176,17 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="hub_tab_videos">Відео</string>
     <string name="hub_tab_history">Історія Sega</string>
     <string name="hub_tab_manuals">Посібники</string>
-    <string name="hub_tab_themes">Теми</string>
-    <string name="hub_empty_themes">Завантажуваних тем поки немає.</string>
     <string name="hub_theme_filter_all">Усі</string>
     <string name="hub_theme_filter_free">Безкоштовні</string>
     <string name="hub_theme_filter_pro">Pro</string>
-    <string name="hub_theme_filter_dark">Темні</string>
-    <string name="hub_theme_filter_light">Світлі</string>
     <string name="hub_theme_installed">Установлено</string>
     <string name="hub_theme_applied">Застосовано</string>
     <string name="hub_theme_update_available">Доступне оновлення</string>
     <string name="hub_theme_requires_newer_app">Потрібна новіша версія застосунку</string>
     <string name="hub_theme_action_install">Установити</string>
-    <string name="hub_theme_action_install_apply">Установити й застосувати</string>
     <string name="hub_theme_action_update">Оновити</string>
     <string name="hub_theme_action_apply">Застосувати</string>
     <string name="hub_theme_action_remove">Видалити</string>
-    <string name="hub_theme_install_failed">Не вдалося встановити тему</string>
-    <string name="hub_theme_installed_message">Тему встановлено</string>
-    <string name="hub_theme_requires_pro">Ця тема потребує Pro</string>
     <string name="hub_related_materials">Пов\'язані матеріали</string>
     <string name="hub_tab_favorites">Збережене</string>
     <string name="hub_mode_discover">Огляд</string>
@@ -1242,7 +1218,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="hub_image_save_failed">Не вдалося зберегти зображення.</string>
     <string name="hub_source_count">%1$d джерел(а)</string>
     <string name="hub_image_counter">%1$d з %2$d</string>
-    <string name="hub_sort_and_filter">Сортування й фільтри</string>
     <string name="hub_sort_by">Сортувати за</string>
     <string name="hub_filter_by">Фільтрувати за</string>
     <string name="hub_featured_only">Лише рекомендоване</string>
@@ -1361,8 +1336,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="discord_friends_empty">Зараз ніхто з ваших друзів у Discord не користується EmuCoreH.</string>
     <string name="settings_theme_neon">Неон</string>
 
-    <string name="settings_frame_limit">Обмеження кадрів</string>
-    <string name="settings_frame_limit_desc">Обмежує емуляцію частотою оновлення консолі. Вимкніть, щоб працювати так швидко, як дозволяє пристрій.</string>
     <string name="settings_target_fps">Цільова частота кадрів</string>
     <string name="settings_target_fps_desc">Авто використовує частоту кадрів, яку повідомляє активне ядро. Ручні значення задають швидкість емуляції; ігри можуть відмальовувати менше кадрів. Вибір 25 для гри на 50 Гц або 30 для гри на 60 Гц уповільнює емуляцію приблизно вдвічі, разом зі звуком.</string>
     <string name="settings_display_crop">Обрізання зображення</string>
@@ -2323,7 +2296,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="library_disc_file">Образ диска</string>
 
     <string name="settings_cover_art_style">Стиль обкладинок</string>
-    <string name="settings_cover_art_style_desc">Виберіть вигляд обкладинок ігор у бібліотеці. Стиль 3D автоматично підлаштовується під активну тему (темну або світлу).</string>
     <string name="settings_cover_art_style_3d">3D</string>
     <string name="settings_cover_art_style_flat">Плоскі</string>
     <string name="settings_cover_art_style_disabled">Вимкнено</string>
@@ -2361,7 +2333,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_mouse_aim_left_stick">Лівий стік</string>
     <string name="settings_mouse_aim_mode_desc">Рухайте аналоговий стік мишею.</string>
     <string name="settings_mouse_sensitivity">Чутливість миші</string>
-    <string name="settings_mouse_sensitivity_desc">Налаштуйте, наскільки миша рухає емульований стік.</string>
     <string name="settings_mouse_invert_y">Інвертувати Y миші</string>
     <string name="settings_mouse_invert_y_desc">Інвертує вертикальне прицілювання мишею.</string>
     <string name="settings_mouse_capture">Захоплювати курсор миші</string>
@@ -2375,7 +2346,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_keyboard_mouse_use_global">Використовувати глобальні налаштування клавіатури/миші</string>
     <string name="settings_keyboard_mouse_use_global_desc">Видалити налаштування клавіатури та миші для цієї гри.</string>
     <string name="settings_mouse_smoothing">Згладжування миші</string>
-    <string name="settings_mouse_smoothing_desc">Згладжує невеликі рухи миші для стабільнішого прицілювання.</string>
     <string name="settings_mouse_invert_x">Інвертувати X миші</string>
     <string name="settings_mouse_invert_x_desc">Інвертує горизонтальне прицілювання мишею.</string>
     <string name="settings_mouse_left_handed">Миша для лівші</string>
@@ -2390,27 +2360,12 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_mouse_wheel_pulse">Тривалість натискання колеса</string>
     <string name="settings_mouse_vertical_sensitivity">Вертикальна чутливість</string>
     <string name="settings_mouse_wheel_shoulders">L1 / R1</string>
-    <string name="settings_gamepad_mapping_use_global_desc">Прибрати перевизначення кнопок геймпада для цієї гри.</string>
 
     <!-- Sega systems: labels, firmware and supported core options. -->
     <string name="sega_flycast_systems">Dreamcast / аркади</string>
-    <string name="sega_six_button_controls">Шестикнопковий геймпад: A, B, C, X, Y, Z, Start і Mode.</string>
-    <string name="sega_two_button_controls">Двокнопковий геймпад: 1 і 2, Start або пауза залежно від системи.</string>
-    <string name="sega_bios_title">BIOS Sega CD</string>
-    <string name="sega_bios_description">Виберіть регіон та імпортуйте власний файл BIOS розміром 128 КіБ.</string>
-    <string name="sega_bios_import">Імпортувати BIOS</string>
-    <string name="sega_bios_installed">BIOS встановлено</string>
-    <string name="sega_bios_invalid">Виберіть файл BIOS розміром рівно 128 КіБ.</string>
     <string name="sega_bios_missing">BIOS Sega CD відсутній. Відкрийте налаштування, бібліотеку та імпортуйте теку BIOS.</string>
     <string name="sega_bios_wrong_region">Непідходящий регіон BIOS Sega CD для цієї гри. Додайте BIOS регіону %1$s (%2$s) у теку BIOS.</string>
-    <string name="sega_32x_bios_file">%1$s · %2$d байтів · CRC32 %3$s</string>
     <string name="sega_32x_bios_missing">Файли BIOS 32X відсутні або недійсні. Відкрийте налаштування, бібліотеку та імпортуйте теку BIOS.</string>
-    <string name="sega_32x_bios_invalid">Цей файл не відповідає вибраному BIOS 32X. Перевірте розмір файлу та контрольну суму.</string>
-    <string name="sega_32x_bios_slave">BIOS допоміжного SH-2</string>
-    <string name="sega_32x_bios_master">BIOS основного SH-2</string>
-    <string name="sega_32x_bios_m68k">BIOS 68000</string>
-    <string name="sega_32x_bios_description">Імпортуйте свої три файли BIOS 32X. Усі три обов’язкові, і кожен файл перевіряється перед встановленням.</string>
-    <string name="sega_32x_bios_title">BIOS Sega 32X</string>
     <string name="formats_sega_body">ROM для Mega Drive, 32X, Master System, Game Gear і SG-1000; диски Sega CD CUE/BIN і CHD. ZIP підтримує один ROM картриджа. Sega CD і 32X потребують власних файлів BIOS.</string>
     <string name="sega_region">Регіон</string>
     <string name="sega_timing">Відеостандарт</string>
@@ -2452,20 +2407,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="controls_editor_groups">Групи</string>
     <string name="controls_editor_individual">Окремі кнопки</string>
     <string name="home_platform_saturn">Saturn</string>
-    <string name="supported_systems_title">Підтримувані системи та BIOS</string>
-    <string name="supported_systems_intro">Додайте папки з іграми нижче. Власні файли BIOS імпортуйте в розділі BIOS.</string>
-    <string name="supported_systems_no_bios_title">Можна грати без BIOS</string>
-    <string name="supported_systems_no_bios_body">Mega Drive / Genesis · Master System · Game Gear · SG-1000 · Model 3</string>
-    <string name="supported_systems_dreamcast_body">BIOS обов’язковий: перед запуском ігор Dreamcast імпортуй власний dc_boot.bin (2 MiB) або dc_bios.bin.</string>
-    <string name="supported_systems_required_title">Для цих систем потрібен BIOS</string>
-    <string name="supported_systems_required_body">Sega CD / Mega-CD: BIOS відповідного регіону гри.\n32X: усі три файли BIOS.\nSaturn: один файл BIOS розміром 512 КіБ.</string>
-    <string name="supported_systems_arcade_body">Імпортуйте відповідний набір аркадного BIOS для кожної системи.</string>
     <string name="saturn_bios_missing">BIOS Saturn відсутній або недійсний. Відкрийте Налаштування, Бібліотека, BIOS та імпортуйте власний saturn_bios.bin, sega_101.bin або mpr-17933.bin.</string>
-    <string name="saturn_sh2_core">Режим процесорів SH-2</string>
-    <string name="saturn_dynarec">Динамічна перекомпіляція</string>
-    <string name="saturn_interpreter">Інтерпретатор</string>
-    <string name="saturn_frameskip">Автоматичний пропуск кадрів</string>
-    <string name="saturn_frameskip_help">За потреби пропускає відеокадри, щоб гра працювала зі звичайною швидкістю. Вимкніть для повної анімації.</string>
     <string name="saturn_addon_cart">Картридж розширення пам’яті</string>
     <string name="saturn_cart_4m">4 МіБ</string>
     <string name="saturn_cart_1m">1 МіБ</string>
@@ -2481,7 +2423,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="saturn_region_south_korea">Південна Корея</string>
     <string name="saturn_region_asia_pal">Азія (PAL)</string>
     <string name="onboarding_supported_consoles">Підтримувані консолі</string>
-    <string name="settings_gpu_driver">Драйвер GPU</string>
     <string name="settings_gpu_driver_active_title">Активний драйвер</string>
     <string name="settings_gpu_driver_applied">Застосовано</string>
     <string name="settings_gpu_driver_apply">Застосувати</string>
@@ -2555,14 +2496,10 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_customization_menu_sound_desc">Відтворювати звуки в ігровому меню</string>
     <string name="settings_customization_menu_sound_help">Відтворює звуки під час відкриття, закриття та використання меню, яке показується поверх запущеної гри.</string>
     <string name="settings_customization_sound_file">Звуковий файл</string>
-    <string name="settings_customization_sound_default">Вбудований звук за замовчуванням</string>
     <string name="settings_customization_sound_file_help">Виберіть власний аудіофайл. Копія зберігається приватно всередині застосунку, тож вона працюватиме після перезапуску, навіть якщо оригінал буде переміщено або видалено. Короткі ефекти мають бути коротшими за 5 секунд і меншими за 2 МБ.</string>
-    <string name="settings_customization_sound_use_default">Використовувати звук за замовчуванням</string>
-    <string name="settings_customization_sound_use_default_desc">Видалити власний аудіофайл</string>
     <string name="settings_customization_sound_volume">Гучність</string>
     <string name="settings_customization_sound_applied">Власний звук застосовано</string>
     <string name="settings_customization_sound_failed">Не вдалося використати цей аудіофайл</string>
-    <string name="settings_customization_sound_removed">Звук за замовчуванням відновлено</string>
     <string name="settings_customization_sound_custom_unnamed">Власний звук</string>
     <string name="ui_sound_preset_default">За замовчуванням</string>
     <string name="ui_sound_preset_classic">Класичний</string>
@@ -2722,7 +2659,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="projects_desc_r">Емулятор і бібліотека PlayStation 1 з ядром ECR, JIT для ARM64 та власною оболонкою BIOS.</string>
     <string name="projects_desc_v">Емулятор PlayStation Vita на ядрі ECV із бібліотекою, каталогом і встановленням VPK/PKG.</string>
     <string name="store_title">Магазин</string>
-    <string name="store_subtitle">Теми, шпалери, звуки та керування</string>
     <string name="store_tab_themes">Теми</string>
     <string name="store_tab_wallpapers">Шпалери</string>
     <string name="store_tab_sounds">Звуки</string>
@@ -2747,8 +2683,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="store_preview_stop">Зупинити</string>
     <string name="store_msg_preview_failed">Не вдалося завантажити попередній перегляд. Перевірте з\'єднання.</string>
     <string name="store_font_sample">Чуєш їх, доцю, га? Кумедна ж ти, прощайся без ґольфів! 0123456789</string>
-    <string name="store_search">Пошук у Магазині</string>
-    <string name="store_search_hint">Назва або тег</string>
     <string name="store_featured">Рекомендовані</string>
     <string name="store_sort">Сортування</string>
     <string name="store_shelf_for_games">Для ваших ігор</string>
@@ -2973,7 +2907,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="play_time_no_sessions_body">Запустіть гру, і ваші ігрові сеанси з\'являться тут.</string>
     <string name="play_time_no_game_sessions_body">У цю гру ще не грали. Запустіть її, і її ігрові сеанси з\'являться тут.</string>
     <string name="play_time_today">Сьогодні</string>
-    <string name="play_time_yesterday">Вчора</string>
     <string name="play_time_source_profile">Синхронізовано з профілем</string>
     <string name="play_time_source_device">Збережено на цьому пристрої</string>
     <string name="play_time_source_fallback">Профіль недоступний, показано дані цього пристрою</string>

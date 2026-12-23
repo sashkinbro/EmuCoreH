@@ -7,11 +7,9 @@ import android.graphics.Path
 import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
-import android.graphics.Typeface
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas as ComposeCanvas
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -76,7 +74,6 @@ internal fun OnboardingSceneCard(
         }
     }
     val primary = MaterialTheme.colorScheme.primary.toArgb()
-    val tertiary = MaterialTheme.colorScheme.tertiary.toArgb()
     val renderer = remember(scene) { OnboardingSceneRenderer(scene) }
     val configuration = LocalConfiguration.current
     val aspect = if (compact) 2f else 16f / 10f
@@ -111,7 +108,7 @@ internal fun OnboardingSceneCard(
         ) {
             val t = time
             drawIntoCanvas { canvas ->
-                renderer.draw(canvas.nativeCanvas, size.width, size.height, t, density, primary, tertiary, light)
+                renderer.draw(canvas.nativeCanvas, size.width, size.height, t, density, primary, light)
             }
         }
     }
@@ -120,19 +117,18 @@ internal fun OnboardingSceneCard(
 private class OnboardingSceneRenderer(private val scene: OnboardingScene) {
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
-    private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD); textAlign = Paint.Align.CENTER }
     private val path = Path()
     private val path2 = Path()
     private val rect = RectF()
     private var d = 1f
     private var light = false
 
-    fun draw(c: Canvas, w: Float, h: Float, t: Float, density: Float, primary: Int, tertiary: Int, light: Boolean = false) {
+    fun draw(c: Canvas, w: Float, h: Float, t: Float, density: Float, primary: Int, light: Boolean = false) {
         d = density
         this.light = light
         when (scene) {
             OnboardingScene.Screens -> screens(c, w, h, t, primary)
-            OnboardingScene.Lanes -> lanes(c, w, h, t, primary, tertiary)
+            OnboardingScene.Lanes -> lanes(c, w, h, t, primary)
             OnboardingScene.Shelf -> shelf(c, w, h, t, primary)
             OnboardingScene.Pro -> pro(c, w, h, t, primary)
         }
@@ -517,7 +513,7 @@ private class OnboardingSceneRenderer(private val scene: OnboardingScene) {
         }
     }
 
-    private fun lanes(c: Canvas, w: Float, h: Float, t: Float, accent: Int, second: Int) {
+    private fun lanes(c: Canvas, w: Float, h: Float, t: Float, accent: Int) {
         backdrop(c, w, h, accent)
         val u = h
         val period = 9f
@@ -735,25 +731,6 @@ private class OnboardingSceneRenderer(private val scene: OnboardingScene) {
     private fun lerp(a: Float, b: Float, f: Float) = a + (b - a) * f
 
     private fun clamp01(x: Float) = x.coerceIn(0f, 1f)
-
-    /** A point at [q] (0..1) along a polyline given as x,y pairs, measured by length. */
-    private fun pointOn(tr: FloatArray, q: Float): FloatArray {
-        var total = 0f
-        var j = 2
-        while (j < tr.size) { total += kotlin.math.hypot(tr[j] - tr[j - 2], tr[j + 1] - tr[j - 1]); j += 2 }
-        var left = q.coerceIn(0f, 1f) * total
-        j = 2
-        while (j < tr.size) {
-            val seg = kotlin.math.hypot(tr[j] - tr[j - 2], tr[j + 1] - tr[j - 1])
-            if (left <= seg || j == tr.size - 2) {
-                val f = if (seg > 0f) (left / seg).coerceIn(0f, 1f) else 0f
-                return floatArrayOf(tr[j - 2] + (tr[j] - tr[j - 2]) * f, tr[j - 1] + (tr[j + 1] - tr[j - 1]) * f)
-            }
-            left -= seg
-            j += 2
-        }
-        return floatArrayOf(tr[tr.size - 2], tr[tr.size - 1])
-    }
 
     private fun heart(c: Canvas, x: Float, y: Float, s: Float, color: Int) {
         path.reset()

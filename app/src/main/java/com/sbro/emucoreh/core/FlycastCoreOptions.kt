@@ -24,9 +24,6 @@ object FlycastCoreOptions {
         val choices: List<Choice>,
         val defaultValue: String,
     ) {
-        /** The option's short key without the `reicast_` prefix. */
-        val shortKey: String get() = key.removePrefix("reicast_")
-
         /** True for plain on/off options whose only values are enabled/disabled. */
         val isBooleanToggle: Boolean
             get() = choices.map { it.value.lowercase() }.toSet() == setOf("enabled", "disabled")

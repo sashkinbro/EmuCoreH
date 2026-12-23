@@ -20,7 +20,6 @@ import com.sbro.emucoreh.ui.common.helppreview.EmuKit.rect
 import com.sbro.emucoreh.ui.common.helppreview.EmuKit.stroke
 import kotlin.math.abs
 import kotlin.math.floor
-import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
 

@@ -131,8 +131,3 @@ object DeviceGpuInfoProvider {
         return enumValues<T>().firstOrNull { it.name == raw }
     }
 }
-
-object HardwareWarningPolicy {
-    fun shouldShow(tier: GpuTier, warningAlreadyShown: Boolean): Boolean =
-        tier == GpuTier.RED && !warningAlreadyShown
-}

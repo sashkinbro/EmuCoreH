@@ -1,12 +1,9 @@
 package com.sbro.emucoreh.core
 
 import android.content.Context
-import android.net.Uri
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.InputStream
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption
 import java.util.zip.CRC32
 
 /** User-provided firmware only; this object never carries firmware payload bytes. */
@@ -24,55 +21,9 @@ object Sega32XBios {
         return Part.entries.firstOrNull { it.fileName.equals(fileName, ignoreCase = true) }
     }
 
-    fun partForSize(size: Long): Part? =
-        Part.entries.firstOrNull { it.size.toLong() == size }
-
     fun isInstalled(context: Context, part: Part): Boolean = runCatching {
         val file = File(directory(context), part.fileName)
         file.isFile && file.length() == part.size.toLong() && isValid(file.readBytes(), part)
-    }.getOrDefault(false)
-
-    fun install(context: Context, uri: Uri, part: Part): Boolean =
-        installTo(context, uri, part, directory(context))
-
-    /**
-     * Accepts correctly sized dumps even when a provider renamed the file
-     * (for example 32X_G_BIOS.rom). The CRC32 still determines the exact role,
-     * so a renamed file can never be installed into the wrong slot.
-     */
-    internal fun installDetectedTo(
-        context: Context,
-        uri: Uri,
-        size: Long,
-        directory: File
-    ): Part? {
-        val part = partForSize(size) ?: return null
-        return part.takeIf { installTo(context, uri, it, directory) }
-    }
-
-    internal fun installTo(
-        context: Context,
-        uri: Uri,
-        part: Part,
-        directory: File
-    ): Boolean = runCatching {
-        val bytes = context.contentResolver.openInputStream(uri)?.use { input ->
-            readValidated(input, part)
-        } ?: return false
-        check(directory.mkdirs() || directory.isDirectory)
-        val temporary = File.createTempFile("${part.fileName}.", ".tmp", directory)
-        try {
-            temporary.outputStream().use { it.write(bytes) }
-            Files.move(
-                temporary.toPath(),
-                File(directory, part.fileName).toPath(),
-                StandardCopyOption.REPLACE_EXISTING,
-                StandardCopyOption.ATOMIC_MOVE
-            )
-        } finally {
-            temporary.delete()
-        }
-        true
     }.getOrDefault(false)
 
     internal fun isValid(bytes: ByteArray, part: Part): Boolean =

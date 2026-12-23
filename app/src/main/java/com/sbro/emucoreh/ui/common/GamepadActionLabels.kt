@@ -20,7 +20,6 @@ fun gamepadActionLabelRes(actionId: String): Int = when (actionId) {
     "l3" -> R.string.settings_gamepad_action_l3
     "r3" -> R.string.settings_gamepad_action_r3
     "select" -> R.string.settings_gamepad_action_select
-    "pressure" -> R.string.settings_gamepad_action_pressure
     "gun_trigger" -> R.string.settings_gamepad_action_gun_trigger
     "gun_pedal" -> R.string.settings_gamepad_action_gun_pedal
     "gun_reload" -> R.string.settings_gamepad_action_gun_reload

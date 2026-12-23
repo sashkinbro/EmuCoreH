@@ -11,7 +11,6 @@ import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.MainThread
-import com.sbro.emucoreh.R
 import com.sbro.emucoreh.data.UiSoundKind
 import com.sbro.emucoreh.data.UiSoundPresets
 import com.sbro.emucoreh.data.UiSoundRepository

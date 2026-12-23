@@ -18,8 +18,6 @@ import java.util.Locale
  */
 class CoverIndexRepository(private val context: Context) {
 
-    data class Cover(val url: String, val sourceUrl: String = "", val sha256: String = "")
-
     private val learned by lazy {
         context.getSharedPreferences("cover_serial_map", Context.MODE_PRIVATE)
     }
@@ -124,16 +122,6 @@ class CoverIndexRepository(private val context: Context) {
         return findArcadeCover(romset, style = style, isLight = isLight)
     }
 
-    /** Legacy method maintained for backward compatibility with IgdbCatalogRepository. */
-    fun find(serial: String?, title: String?, threeDimensional: Boolean = false, platform: String = "Dreamcast"): Cover? {
-        val style = if (threeDimensional) AppPreferences.COVER_ART_STYLE_3D else AppPreferences.COVER_ART_STYLE_FLAT
-        val url = findCoverBySerial(serial, style, platform = platform)
-            ?: findCoverByTitle(title, style, platform = platform)
-            ?: (if (catalogPlatformName(platform) == "Dreamcast") findArcadeCover(title, serial, style) else null)
-            ?: return null
-        return Cover(url, url, "")
-    }
-
     /** Product code -> catalogue id from the bundled serial map plus learned aliases. */
     fun gameIdForSerial(serial: String?, platform: String = "Dreamcast"): Long? {
         val norm = normalizeSerial(serial) ?: return null
@@ -151,15 +139,6 @@ class CoverIndexRepository(private val context: Context) {
         val path = loadForPlatform(platform)?.optJSONObject("titles")?.optString(key)
             ?.takeIf(String::isNotBlank) ?: return null
         return path.substringAfterLast('/').substringBeforeLast('.').toLongOrNull()
-    }
-
-    fun recordLearnedSerial(serial: String?, pathOrTitle: String?, platform: String = "Dreamcast") {
-        val norm = normalizeSerial(serial) ?: return
-        if (norm.length < 4) return
-        val normTitle = normalizeTitle(pathOrTitle.orEmpty())
-        val index = loadForPlatform(platform) ?: return
-        val path = index.optJSONObject("titles")?.optString(normTitle)?.takeIf { it.isNotBlank() } ?: return
-        learned.edit().putString(learnedKey(norm, platform), path).apply()
     }
 
     private fun learnedKey(serial: String, platform: String): String =

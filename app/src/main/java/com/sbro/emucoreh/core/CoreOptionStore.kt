@@ -29,11 +29,6 @@ object CoreOptionStore {
         prefs?.edit()?.putString(key, value)?.apply()
     }
 
-    fun remove(key: String) {
-        cache.remove(key)
-        prefs?.edit()?.remove(key)?.apply()
-    }
-
     /** Global Flycast overrides for backups (local file, Google Drive, cloud profiles). */
     @Synchronized
     fun exportJson(context: Context): JSONObject {

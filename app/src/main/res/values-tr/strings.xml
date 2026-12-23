@@ -18,9 +18,6 @@
     <string name="home_search">Oyun ara</string>
     <string name="home_game_count">Toplam oyun: %d</string>
     <string name="home_recent_title">Son açılanlar</string>
-    <string name="home_shelf_games_counter">%1$d / %2$d</string>
-    <string name="home_shelf_enable_3d_title">Karuzelde kapak resimlerini kullan</string>
-    <string name="home_shelf_enable_3d_action">Etkinleştir</string>
     <string name="home_sort_title_asc">İsim A-Z</string>
     <string name="home_sort_title_desc">İsim Z-A</string>
     <string name="home_sort_recent_desc">Son güncellenenler</string>
@@ -209,7 +206,6 @@
     <string name="settings_aspect_ratio_107">10:7</string>
     <string name="settings_paths">Dosyalar</string>
     <string name="settings_bios_path">BIOS Klasörü</string>
-    <string name="settings_bios_picker_desc">Dreamcast BIOS dosyalarınızı (dc_boot.bin, dc_flash.bin) ve arcade BIOS setlerini (naomi.zip, naomi2.zip, awbios.zip) içeren bir klasör seçin.</string>
     <string name="settings_bios_picker_action">Klasör seç</string>
     <string name="settings_game_path">Oyun Klasörü</string>
     <string name="settings_not_set">Ayarlanmadı</string>
@@ -348,7 +344,6 @@
     <string name="emulation_cheat_packs_hint">Bu oyun için bir paket kurun, ardından aşağıdan istediğiniz hileleri etkinleştirin.</string>
     <string name="emulation_cheat_packs_import">Hile dosyası içe aktar</string>
     <string name="emulation_cheat_packs_installing">Kuruluyor…</string>
-    <string name="emulation_cheat_packs_installed">Kuruldu</string>
     <string name="emulation_cheat_packs_show">Hile paketlerini göster</string>
     <string name="emulation_cheat_packs_hide">Hile paketlerini gizle</string>
     <string name="emulation_cheats_group_enable">Gruptaki tümünü etkinleştir</string>
@@ -421,7 +416,6 @@
     <string name="onboarding_page_2_subtitle">Flycast / Supermodel ve jgenesis, desteklenen Sega konsollarını ve arcade sistemlerini bir araya getirir.</string>
     <string name="onboarding_page_3_title">Oyun Kütüphaneniz</string>
     <string name="onboarding_page_3_subtitle">Güzel kapaklar, detaylı bilgiler ve favorilerinize hızlı erişim ile kişisel oyun kütüphanenizi oluşturun.</string>
-    <string name="onboarding_page_4_title">Oynamaya Hazır</string>
     <string name="onboarding_page_4_subtitle">Başlamak için oyun klasörlerinizi ve emülatör verilerinin konumunu seçin.</string>
     <string name="onboarding_title">Oynamak için hazırlanın</string>
     <string name="onboarding_subtitle">Oyun klasörlerinizi seçin ve dosya erişimine izin verin.</string>
@@ -562,7 +556,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="onboarding_status_custom_folder">Özel klasör seçildi</string>
     <string name="settings_emulator_data_path">Emülatör Klasörü</string>
     <string name="settings_fetch_boxart">Kapak resimlerini indir</string>
-    <string name="settings_fetch_boxart_desc">EmuCoreH katalogları, IGDB, disk ve arcade görselleri ile TheGamesDB kaynaklarından platforma özgü kapaklar indirin.</string>
     <string name="shell_texture_manager">Doku Yöneticisi</string>
     <string name="texture_manager_title">Doku Yöneticisi</string>
     <string name="texture_manager_import_zip">ZIP İçe Aktar</string>
@@ -706,7 +699,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="onboarding_games_selected_count">%1$d klasör seçildi. Başka bir tane eklemek için dokunun.</string>
     <string name="settings_game_folders_count">%1$d klasör seçildi</string>
     <string name="game_folders_remove">Klasörü kaldır</string>
-    <string name="settings_gamepad_action_pressure">Basınç Düzenleyici</string>
     <string name="settings_customization_tab">Özelleştirme</string>
     <string name="settings_customization_preview">Canlı önizleme</string>
     <string name="settings_customization_preview_caption">Kütüphaneniz, bu cihaz için ayarlandı</string>
@@ -885,7 +877,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_touchscreen_left_stick_sensitivity">Dokunmatik sol çubuk hassasiyeti</string>
     <string name="settings_help_touchscreen_left_stick_sensitivity">Ekrandaki sürükleme mesafesinin sanal sol çubuğu ne kadar güçlü kontrol ettiğini ayarlar. Görünür sol çubuğun hassasiyetini değiştirmez.</string>
     <string name="shell_cheat_manager">Hile yöneticisi</string>
-    <string name="content_select_game">Kütüphanenizden bir oyun seçin</string>
     <string name="content_library_empty">Kütüphanede uyumlu oyun bulunamadı.</string>
     <string name="content_serial_unknown">Seri numarası bilinmiyor</string>
     <string name="content_catalog_loading">Çevrimiçi katalog yükleniyor…</string>
@@ -959,7 +950,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="cheat_manager_category_stats">İstatistikler ve rekorlar</string>
     <string name="cheat_manager_category_hotkeys">Tuş kombinasyonları</string>
     <string name="cheat_manager_category_other">Diğer</string>
-    <string name="content_select_game_named">Seçili oyun: %1$s</string>
     <string name="settings_theme_manager">Tema Yöneticisi</string>
     <string name="settings_theme_manager_desc">Eksiksiz ve özel bir arayüz teması oluşturun ve önizleyin</string>
     <string name="theme_manager_title">Tema Yöneticisi</string>
@@ -1011,12 +1001,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="theme_manager_category_outlines">Kenarlıklar</string>
     <string name="theme_manager_category_errors">Durum</string>
     <string name="theme_manager_category_shapes">Şekiller</string>
-    <string name="theme_manager_group_actions">Butonlar ve seçili öğeler</string>
-    <string name="theme_manager_group_accents">İkincil vurgular ve öne çıkanlar</string>
-    <string name="theme_manager_group_surfaces">Uygulama arka planı, kartlar ve paneller</string>
-    <string name="theme_manager_group_text">Başlıklar, gövde metni ve açıklamalar</string>
-    <string name="theme_manager_group_outlines">Kenarlıklar ve ayırıcılar</string>
-    <string name="theme_manager_group_errors">Hatalar ve uyarılar</string>
     <string name="theme_manager_hex_color">Hex renk</string>
     <string name="theme_manager_hex_hint">#RRGGBB kullanın</string>
     <string name="theme_manager_color_primary">Birincil vurgu</string>
@@ -1166,25 +1150,17 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="hub_tab_videos">Videolar</string>
     <string name="hub_tab_history">Sega Tarihi</string>
     <string name="hub_tab_manuals">Kılavuzlar</string>
-    <string name="hub_tab_themes">Temalar</string>
-    <string name="hub_empty_themes">Henüz indirilebilir tema yok.</string>
     <string name="hub_theme_filter_all">Tümü</string>
     <string name="hub_theme_filter_free">Ücretsiz</string>
     <string name="hub_theme_filter_pro">Pro</string>
-    <string name="hub_theme_filter_dark">Koyu</string>
-    <string name="hub_theme_filter_light">Açık</string>
     <string name="hub_theme_installed">Yüklü</string>
     <string name="hub_theme_applied">Uygulandı</string>
     <string name="hub_theme_update_available">Güncelleme mevcut</string>
     <string name="hub_theme_requires_newer_app">Uygulamanın daha yeni bir sürümü gerekli</string>
     <string name="hub_theme_action_install">Yükle</string>
-    <string name="hub_theme_action_install_apply">Yükle ve uygula</string>
     <string name="hub_theme_action_update">Güncelle</string>
     <string name="hub_theme_action_apply">Uygula</string>
     <string name="hub_theme_action_remove">Kaldır</string>
-    <string name="hub_theme_install_failed">Tema yüklenemedi</string>
-    <string name="hub_theme_installed_message">Tema yüklendi</string>
-    <string name="hub_theme_requires_pro">Bu tema için Pro gerekli</string>
     <string name="hub_related_materials">İlgili materyaller</string>
     <string name="hub_tab_favorites">Kaydedilenler</string>
     <string name="hub_mode_discover">Keşfet</string>
@@ -1216,7 +1192,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="hub_image_save_failed">Resim kaydedilemedi.</string>
     <string name="hub_source_count">%1$d kaynak</string>
     <string name="hub_image_counter">%1$d / %2$d</string>
-    <string name="hub_sort_and_filter">Sırala ve filtrele</string>
     <string name="hub_sort_by">Sıralama ölçütü</string>
     <string name="hub_filter_by">Filtreleme ölçütü</string>
     <string name="hub_featured_only">Yalnızca öne çıkanlar</string>
@@ -1350,8 +1325,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="save_manager_import_partial">İçe aktarıldı: %1$d. Başarısız: %2$d.</string>
     <string name="settings_theme_neon">Neon</string>
 
-    <string name="settings_frame_limit">Kare sınırı</string>
-    <string name="settings_frame_limit_desc">Emülasyonu konsolun yenileme hızıyla sınırlar. Cihazın izin verdiği kadar hızlı çalışması için kapatın.</string>
     <string name="settings_target_fps">Hedef kare hızı</string>
     <string name="settings_target_fps_desc">Otomatik, etkin çekirdeğin bildirdiği kare hızını kullanır. Elle girilen değerler emülasyon hızını belirler; oyunlar daha az kare işleyebilir. 50 Hz oyun için 25 veya 60 Hz oyun için 30 seçmek, ses dahil emülasyonu yaklaşık yarı hıza düşürür.</string>
     <string name="settings_display_crop">Görüntü kırpma</string>
@@ -2312,7 +2285,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="library_disc_file">Disk görüntüsü</string>
 
     <string name="settings_cover_art_style">Kapak Resmi Stili</string>
-    <string name="settings_cover_art_style_desc">Kütüphanede oyun kapaklarının nasıl görüntüleneceğini seçin. 3D stili aktif temaya (karanlık veya aydınlık) göre otomatik uyarlanır.</string>
     <string name="settings_cover_art_style_3d">3D</string>
     <string name="settings_cover_art_style_flat">Düz</string>
     <string name="settings_cover_art_style_disabled">Devre Dışı</string>
@@ -2350,7 +2322,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_mouse_aim_left_stick">Sol çubuk</string>
     <string name="settings_mouse_aim_mode_desc">Analog çubuğu fareyle hareket ettirin.</string>
     <string name="settings_mouse_sensitivity">Fare hassasiyeti</string>
-    <string name="settings_mouse_sensitivity_desc">Farenin emüle edilen çubuğu ne kadar hareket ettireceğini ayarlayın.</string>
     <string name="settings_mouse_invert_y">Fare Y eksenini ters çevir</string>
     <string name="settings_mouse_invert_y_desc">Fareyle dikey nişan almayı ters çevirir.</string>
     <string name="settings_mouse_capture">Fare imlecini yakala</string>
@@ -2364,7 +2335,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_keyboard_mouse_use_global">Genel klavye/fare ayarlarını kullan</string>
     <string name="settings_keyboard_mouse_use_global_desc">Bu oyuna özel klavye ve fare geçersiz kılmasını kaldır.</string>
     <string name="settings_mouse_smoothing">Fare yumuşatma</string>
-    <string name="settings_mouse_smoothing_desc">Daha sabit nişan alma için küçük fare hareketlerini yumuşatır.</string>
     <string name="settings_mouse_invert_x">Fare X eksenini ters çevir</string>
     <string name="settings_mouse_invert_x_desc">Fareyle yatay nişan almayı ters çevirir.</string>
     <string name="settings_mouse_left_handed">Sol elli fare</string>
@@ -2379,27 +2349,12 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_mouse_wheel_pulse">Tekerlek basılı tutma süresi</string>
     <string name="settings_mouse_vertical_sensitivity">Dikey hassasiyet</string>
     <string name="settings_mouse_wheel_shoulders">L1 / R1</string>
-    <string name="settings_gamepad_mapping_use_global_desc">Bu oyun için denetleyici düğmesi atamalarını kaldırır.</string>
 
     <!-- Sega systems: labels, firmware and supported core options. -->
     <string name="sega_flycast_systems">Dreamcast / arcade</string>
-    <string name="sega_six_button_controls">Altı düğmeli oyun kolu: A, B, C, X, Y, Z, Start ve Mode.</string>
-    <string name="sega_two_button_controls">İki düğmeli oyun kolu: 1 ve 2, sisteme göre Start veya Duraklat.</string>
-    <string name="sega_bios_title">Sega CD BIOS</string>
-    <string name="sega_bios_description">Bölge seçip kendi 128 KiB BIOS dosyanızı içe aktarın.</string>
-    <string name="sega_bios_import">BIOS içe aktar</string>
-    <string name="sega_bios_installed">BIOS yüklendi</string>
-    <string name="sega_bios_invalid">Tam olarak 128 KiB boyutunda bir BIOS dosyası seçin.</string>
     <string name="sega_bios_missing">Sega CD BIOS eksik. Ayarlar, Kitaplık bölümünü açın ve BIOS klasörünüzü içe aktarın.</string>
     <string name="sega_bios_wrong_region">Bu oyun için Sega CD BIOS bölgesi uyumsuz. BIOS klasörünüze %1$s BIOS (%2$s) dosyasını ekleyin.</string>
-    <string name="sega_32x_bios_file">%1$s · %2$d bayt · CRC32 %3$s</string>
     <string name="sega_32x_bios_missing">32X BIOS dosyaları eksik veya geçersiz. Ayarlar, Kitaplık bölümünü açın ve BIOS klasörünüzü içe aktarın.</string>
-    <string name="sega_32x_bios_invalid">Bu dosya seçilen 32X BIOS ile eşleşmiyor. Dosya boyutunu ve sağlama toplamını kontrol edin.</string>
-    <string name="sega_32x_bios_slave">İkincil SH-2 BIOS</string>
-    <string name="sega_32x_bios_master">Ana SH-2 BIOS</string>
-    <string name="sega_32x_bios_m68k">68000 BIOS</string>
-    <string name="sega_32x_bios_description">Kendi üç 32X BIOS dosyanızı içe aktarın. Üçü de gereklidir ve her dosya kurulumdan önce doğrulanır.</string>
-    <string name="sega_32x_bios_title">Sega 32X BIOS</string>
     <string name="formats_sega_body">Mega Drive, 32X, Master System, Game Gear ve SG-1000 ROM’ları; Sega CD CUE/BIN ve CHD diskleri. ZIP bir kartuş ROM’unu destekler. Sega CD ve 32X kendi BIOS dosyalarınızı gerektirir.</string>
     <string name="sega_region">Bölge</string>
     <string name="sega_timing">Video zamanlaması</string>
@@ -2441,20 +2396,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="controls_editor_groups">Gruplar</string>
     <string name="controls_editor_individual">Tek tek düğmeler</string>
     <string name="home_platform_saturn">Saturn</string>
-    <string name="supported_systems_title">Desteklenen sistemler ve BIOS</string>
-    <string name="supported_systems_intro">Oyun klasörlerinizi aşağıdan ekleyin. Kendi BIOS dosyalarınızı BIOS bölümünden içe aktarın.</string>
-    <string name="supported_systems_no_bios_title">BIOS olmadan oynamaya hazır</string>
-    <string name="supported_systems_no_bios_body">Mega Drive / Genesis · Master System · Game Gear · SG-1000 · Model 3</string>
-    <string name="supported_systems_dreamcast_body">BIOS gerekli: Dreamcast oyunlarını başlatmadan önce kendi dc_boot.bin (2 MiB) veya dc_bios.bin dosyanı içe aktar.</string>
-    <string name="supported_systems_required_title">Bu sistemler BIOS gerektirir</string>
-    <string name="supported_systems_required_body">Sega CD / Mega-CD: oyunun bölgesine uygun BIOS.\n32X: üç BIOS dosyasının tamamı.\nSaturn: bir adet 512 KiB BIOS dosyası.</string>
-    <string name="supported_systems_arcade_body">Her sistem için uygun arcade BIOS setini içe aktarın.</string>
     <string name="saturn_bios_missing">Saturn BIOS eksik veya geçersiz. Ayarlar, Kütüphane, BIOS bölümünü açıp kendi saturn_bios.bin, sega_101.bin veya mpr-17933.bin dosyanızı içe aktarın.</string>
-    <string name="saturn_sh2_core">SH-2 işlemci motoru</string>
-    <string name="saturn_dynarec">Dinamik yeniden derleyici</string>
-    <string name="saturn_interpreter">Yorumlayıcı</string>
-    <string name="saturn_frameskip">Otomatik kare atlama</string>
-    <string name="saturn_frameskip_help">Normal oyun hızını korumak için gerektiğinde görüntü karelerini atlar. Animasyonun tamamı için kapalı bırakın.</string>
     <string name="saturn_addon_cart">RAM genişletme kartuşu</string>
     <string name="saturn_cart_4m">4 MiB</string>
     <string name="saturn_cart_1m">1 MiB</string>
@@ -2470,7 +2412,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="saturn_region_south_korea">Güney Kore</string>
     <string name="saturn_region_asia_pal">Asya (PAL)</string>
     <string name="onboarding_supported_consoles">Desteklenen konsollar</string>
-    <string name="settings_gpu_driver">GPU Sürücüsü</string>
     <string name="settings_gpu_driver_active_title">Aktif sürücü</string>
     <string name="settings_gpu_driver_applied">Uygulandı</string>
     <string name="settings_gpu_driver_apply">Uygula</string>
@@ -2550,14 +2491,10 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="settings_customization_menu_sound_desc">Oyun içi menüde sesler çal</string>
     <string name="settings_customization_menu_sound_help">Çalışan oyunun üzerinde gösterilen menüyü açarken, kapatırken ve kullanırken sesler çalar.</string>
     <string name="settings_customization_sound_file">Ses dosyası</string>
-    <string name="settings_customization_sound_default">Yerleşik varsayılan ses</string>
     <string name="settings_customization_sound_file_help">Kendi ses dosyanızı seçin. Bir kopyası uygulama içinde özel olarak saklanır; bu nedenle orijinal dosya taşınsa veya silinse bile yeniden başlatmadan sonra çalışmaya devam eder. Kısa efektler 5 saniyenin ve 2 MB\'ın altında olmalıdır.</string>
-    <string name="settings_customization_sound_use_default">Varsayılan sesi kullan</string>
-    <string name="settings_customization_sound_use_default_desc">Özel ses dosyasını kaldır</string>
     <string name="settings_customization_sound_volume">Ses düzeyi</string>
     <string name="settings_customization_sound_applied">Özel ses uygulandı</string>
     <string name="settings_customization_sound_failed">Bu ses dosyası kullanılamadı</string>
-    <string name="settings_customization_sound_removed">Varsayılan ses geri yüklendi</string>
     <string name="settings_customization_sound_custom_unnamed">Özel ses</string>
     <string name="ui_sound_preset_default">Varsayılan</string>
     <string name="ui_sound_preset_classic">Klasik</string>
@@ -2717,7 +2654,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="projects_desc_r">ECR çekirdeği, ARM64 JIT ve yerel BIOS kabuğuyla PlayStation 1 emülatörü ve kütüphanesi.</string>
     <string name="projects_desc_v">ECV çekirdeğiyle çalışan, kütüphane, katalog ve VPK/PKG kurulumu sunan PlayStation Vita emülatörü.</string>
     <string name="store_title">Mağaza</string>
-    <string name="store_subtitle">Temalar, duvar kağıtları, sesler ve kontroller</string>
     <string name="store_tab_themes">Temalar</string>
     <string name="store_tab_wallpapers">Duvar kağıdı</string>
     <string name="store_tab_sounds">Sesler</string>
@@ -2742,8 +2678,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="store_preview_stop">Durdur</string>
     <string name="store_msg_preview_failed">Önizleme başarısız oldu. Bağlantınızı kontrol edin.</string>
     <string name="store_font_sample">Pijamalı hasta yağız şoföre çabucak güvendi. 0123456789</string>
-    <string name="store_search">Mağazada ara</string>
-    <string name="store_search_hint">Ad veya etiket</string>
     <string name="store_featured">Öne çıkanlar</string>
     <string name="store_sort">Sırala</string>
     <string name="store_shelf_for_games">Oyunların için</string>
@@ -2968,7 +2902,6 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="play_time_no_sessions_body">Bir oyun başlatın ve oynama oturumlarınız burada görünecektir.</string>
     <string name="play_time_no_game_sessions_body">Bu oyun henüz oynanmadı. Başlatın ve oynama oturumları burada görünecektir.</string>
     <string name="play_time_today">Bugün</string>
-    <string name="play_time_yesterday">Dün</string>
     <string name="play_time_source_profile">Profilinizle eşitlendi</string>
     <string name="play_time_source_device">Bu cihazda kayıtlı</string>
     <string name="play_time_source_fallback">Profil kullanılamıyor, bu cihazın verileri gösteriliyor</string>

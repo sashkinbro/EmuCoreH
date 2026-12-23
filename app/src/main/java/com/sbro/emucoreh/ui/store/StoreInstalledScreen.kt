@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -46,7 +45,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sbro.emucoreh.R
 import com.sbro.emucoreh.data.store.StoreItem
-import com.sbro.emucoreh.data.store.StoreKind
 import com.sbro.emucoreh.ui.common.ScreenTopBar
 import com.sbro.emucoreh.ui.common.appScreenTopPadding
 import com.sbro.emucoreh.ui.common.gamepadFocusableCard
@@ -61,7 +59,7 @@ import com.sbro.emucoreh.ui.theme.style.Surface
 import com.sbro.emucoreh.ui.common.FadingLazyColumn
 
 /** One installed Store item; [item] is null once it has left the catalog, so it can be removed but not applied. */
-private class InstalledEntry(val id: String, val kind: StoreKind, val item: StoreItem?)
+private class InstalledEntry(val id: String, val item: StoreItem?)
 
 @Composable
 fun StoreInstalledScreen(
@@ -93,7 +91,7 @@ fun StoreInstalledScreen(
         StoreTab.entries.mapNotNull { tab ->
             val entries = installed.values
                 .filter { it.kind in tab.kinds }
-                .map { InstalledEntry(it.id, it.kind, byId[it.id]?.takeIf { item -> item.kind == it.kind }) }
+                .map { InstalledEntry(it.id, byId[it.id]?.takeIf { item -> item.kind == it.kind }) }
                 .sortedWith(compareBy<InstalledEntry, String>(String.CASE_INSENSITIVE_ORDER) { it.item?.displayName(locale) ?: it.id })
             if (entries.isEmpty()) null else tab to entries
         }

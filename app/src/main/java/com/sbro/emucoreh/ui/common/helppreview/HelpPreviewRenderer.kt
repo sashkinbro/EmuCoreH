@@ -2,16 +2,12 @@ package com.sbro.emucoreh.ui.common.helppreview
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.ColorMatrix
-import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RectF
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.max
-import kotlin.math.pow
-import kotlin.math.roundToInt
 
 /**
  * Draws one [HelpPreviewKind] as "before" and "after" on the [MiniScene]. Everything is code-drawn;
@@ -23,10 +19,8 @@ internal class HelpPreviewRenderer(private val kind: HelpPreviewKind?, private v
     private val smooth = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
     private val nearest = Paint().apply { isFilterBitmap = false; isAntiAlias = false }
     private val divider = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val layerPaint = Paint()
     private val src = Rect()
     private val dst = RectF()
-    private var gammaPixels = IntArray(0)
 
     fun setStyle(style: SceneStyle) {
         scene.style = style
@@ -118,42 +112,11 @@ internal class HelpPreviewRenderer(private val kind: HelpPreviewKind?, private v
             HelpPreviewKind.TextureFiltering -> scene.drawTextureCloseup(c, w, h, t, filtered = after)
             HelpPreviewKind.Anisotropic ->
                 scene.draw(c, w, h, t, o.copy(floor = if (after) FloorBlur.None else FloorBlur.Anisotropic))
-            HelpPreviewKind.Trilinear ->
-                scene.draw(c, w, h, t, o.copy(floor = if (after) FloorBlur.Trilinear else FloorBlur.Bilinear))
-            HelpPreviewKind.Fxaa ->
-                drawLow(c, "aa", w, h, t, 0.34f, smoothScale = after, o.copy(antiAlias = after))
-            HelpPreviewKind.Sharpening ->
-                if (after) drawFiltered(c, w, h, t, o, sharpenMatrix) else drawLow(c, "cas", w, h, t, 0.45f, true, o)
-            HelpPreviewKind.Deinterlacing -> drawInterlaced(c, w, h, t, combed = !after)
-            HelpPreviewKind.Dithering -> scene.drawSkyCloseup(c, w, h, t, dithered = after)
-            HelpPreviewKind.Brightness -> drawFiltered(c, w, h, t, o, if (after) brighter else darker)
-            HelpPreviewKind.Contrast -> drawFiltered(c, w, h, t, o, if (after) moreContrast else lessContrast)
-            HelpPreviewKind.Gamma -> drawGamma(c, w, h, t, if (after) 0.62f else 1.45f)
-            HelpPreviewKind.Saturation -> drawFiltered(c, w, h, t, o, if (after) moreSaturation else lessSaturation)
-            HelpPreviewKind.VSync -> {
-                val fast = o.copy(pan = t * w * 0.75f, carSpeed = 3.2f)
-                if (after) {
-                    scene.draw(c, w, h, t, fast)
-                } else {
-                    // The new frame replaces the old one mid-scan: the picture is torn sideways.
-                    val tear = h * (0.22f + 0.56f * frac(t * 0.83f))
-                    c.save(); c.clipRect(0f, 0f, w, tear)
-                    scene.draw(c, w, h, t, fast)
-                    c.restore()
-                    val old = t - 1f / 24f
-                    c.save(); c.clipRect(0f, tear, w, h)
-                    scene.draw(c, w, h, old, fast.copy(pan = old * w * 0.75f))
-                    c.restore()
-                }
-            }
             HelpPreviewKind.FrameSkip -> {
                 // Skipping frames: the picture only updates every few frames, so motion stutters.
                 val shown = if (after) floor(t * 12f) / 12f else t
                 scene.draw(c, w, h, shown, o.copy(carSpeed = 2.4f))
             }
-            HelpPreviewKind.FrameLimiter ->
-                // Without the limiter the game runs as fast as the device can: far too fast.
-                scene.draw(c, w, h, if (after) t else t * 2.8f, o)
             HelpPreviewKind.AspectRatio, HelpPreviewKind.Widescreen -> scene.draw(c, w, h, t, o)
         }
     }
@@ -175,74 +138,5 @@ internal class HelpPreviewRenderer(private val kind: HelpPreviewKind?, private v
         bc.drawColor(0xFF000000.toInt())
         scene.draw(bc, bw.toFloat(), bh.toFloat(), t, o)
         return bmp
-    }
-
-    private fun drawFiltered(c: Canvas, w: Float, h: Float, t: Float, o: SceneOptions, matrix: ColorMatrix) {
-        layerPaint.colorFilter = ColorMatrixColorFilter(matrix)
-        c.saveLayer(0f, 0f, w, h, layerPaint)
-        scene.draw(c, w, h, t, o)
-        c.restore()
-    }
-
-    /** Gamma bends the mid-tones only: blacks and whites stay where they are. */
-    private fun drawGamma(c: Canvas, w: Float, h: Float, t: Float, gamma: Float) {
-        val key = if (gamma < 1f) "gHi" else "gLo"
-        val bmp = render(key, w * 0.5f, h * 0.5f, t, SceneOptions())
-        val n = bmp.width * bmp.height
-        if (gammaPixels.size < n) gammaPixels = IntArray(n)
-        val lut = if (gamma < 1f) lutHigh else lutLow
-        bmp.getPixels(gammaPixels, 0, bmp.width, 0, 0, bmp.width, bmp.height)
-        for (i in 0 until n) {
-            val p = gammaPixels[i]
-            gammaPixels[i] = (p and 0xFF000000.toInt()) or
-                (lut[(p shr 16) and 0xFF] shl 16) or (lut[(p shr 8) and 0xFF] shl 8) or lut[p and 0xFF]
-        }
-        bmp.setPixels(gammaPixels, 0, bmp.width, 0, 0, bmp.width, bmp.height)
-        src.set(0, 0, bmp.width, bmp.height)
-        dst.set(0f, 0f, w, h)
-        c.drawBitmap(bmp, src, dst, smooth)
-    }
-
-    /** Interlaced video shows odd and even lines from two moments; moving edges comb. */
-    private fun drawInterlaced(c: Canvas, w: Float, h: Float, t: Float, combed: Boolean) {
-        val o = SceneOptions(carSpeed = 3.6f, pan = t * w * 0.35f)
-        if (!combed) {
-            drawLow(c, "di", w, h, t, 0.5f, smoothScale = true, o)
-            return
-        }
-        val now = render("diA", w * 0.5f, h * 0.5f, t, o)
-        val prev = t - 1f / 20f
-        val old = render("diB", w * 0.5f, h * 0.5f, prev, o.copy(pan = prev * w * 0.35f))
-        val rowH = h / now.height
-        var y = 0
-        while (y < now.height) {
-            val bmp = if (y % 2 == 0) now else old
-            src.set(0, y, bmp.width, y + 1)
-            dst.set(0f, y * rowH, w, (y + 1) * rowH + 0.5f)
-            c.drawBitmap(bmp, src, dst, smooth)
-            y++
-        }
-    }
-
-    private companion object {
-        fun frac(v: Float) = v - floor(v)
-
-        fun offset(v: Float) = ColorMatrix(floatArrayOf(1f, 0f, 0f, 0f, v, 0f, 1f, 0f, 0f, v, 0f, 0f, 1f, 0f, v, 0f, 0f, 0f, 1f, 0f))
-        fun contrast(k: Float): ColorMatrix {
-            val o = 128f * (1f - k)
-            return ColorMatrix(floatArrayOf(k, 0f, 0f, 0f, o, 0f, k, 0f, 0f, o, 0f, 0f, k, 0f, o, 0f, 0f, 0f, 1f, 0f))
-        }
-        fun saturation(s: Float) = ColorMatrix().apply { setSaturation(s) }
-        fun lut(gamma: Float) = IntArray(256) { (255f * (it / 255f).pow(gamma)).roundToInt().coerceIn(0, 255) }
-
-        val darker = offset(-38f)
-        val brighter = offset(38f)
-        val lessContrast = contrast(0.68f)
-        val moreContrast = contrast(1.42f)
-        val lessSaturation = saturation(0.25f)
-        val moreSaturation = saturation(1.75f)
-        val sharpenMatrix = contrast(1.08f)
-        val lutLow = lut(1.45f)
-        val lutHigh = lut(0.62f)
     }
 }

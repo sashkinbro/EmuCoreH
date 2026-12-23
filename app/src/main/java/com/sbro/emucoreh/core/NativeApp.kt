@@ -6,10 +6,8 @@ import android.content.Context
 import android.util.Log
 import android.view.Surface
 import java.io.File
-import java.io.FileInputStream
 import java.lang.ref.WeakReference
 import androidx.core.net.toUri
-import android.os.ParcelFileDescriptor
 import android.os.Handler
 import android.os.Looper
 import java.security.MessageDigest
@@ -147,22 +145,6 @@ object NativeApp {
         CoreRuntime.bridge.scrapeDisc(path, pngPath)
     }.getOrNull()
     @JvmStatic fun isBiosPath(path: String): Boolean = File(path).let { it.isFile && it.length() == BIOS_SIZE_BYTES }
-    /** Takes ownership of [fd] and always closes it before returning. */
-    @JvmStatic fun isBiosFd(fd: Int): Boolean = runCatching {
-        ParcelFileDescriptor.adoptFd(fd).use { descriptor ->
-            FileInputStream(descriptor.fileDescriptor).use { input ->
-                var total = 0L
-                val buffer = ByteArray(16 * 1024)
-                while (true) {
-                    val read = input.read(buffer)
-                    if (read < 0) break
-                    total += read
-                    if (total > BIOS_SIZE_BYTES) break
-                }
-                total == BIOS_SIZE_BYTES
-            }
-        }
-    }.getOrDefault(false)
     @JvmStatic fun setPerformanceMetricsEnabled(visible: Boolean, detailed: Boolean) {
         CoreRuntime.setPerformanceMetricsEnabled(visible, detailed)
     }
@@ -540,11 +522,6 @@ object NativeApp {
     @JvmStatic fun getSaveStateScreenshot(path: String): ByteArray? = null
     @JvmStatic fun convertIsoToChd(inputIsoPath: String): Int = -1
 
-    @JvmStatic fun startJitProfiler() = Unit
-    @JvmStatic fun stopJitProfiler() = Unit
-    @JvmStatic fun startHangTrace() = Unit
-    @JvmStatic fun stopHangTrace() = Unit
-
     @JvmStatic
     fun initializeOnce(context: Context) {
         contextRef = WeakReference(context.applicationContext)
@@ -589,18 +566,6 @@ object NativeApp {
     fun logCrashBreadcrumb(message: String) {
         if (com.sbro.emucoreh.BuildConfig.DEBUG) Log.i(TAG, message)
         CrashLogger.logStep("Native", message)
-    }
-
-    @JvmStatic
-    fun openContentUri(uriString: String): Int {
-        val context = getContext() ?: return -1
-        return try {
-            val sanitized = uriString.substringBefore('|')
-            val descriptor = context.contentResolver.openFileDescriptor(sanitized.toUri(), "r")
-            descriptor?.detachFd() ?: -1
-        } catch (_: Exception) {
-            -1
-        }
     }
 
 

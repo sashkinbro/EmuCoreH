@@ -93,8 +93,6 @@ class AndroidGyroscopeInput(
         if (mode == 3) onLightGunAim?.invoke(0.5f, 0.5f)
     }
 
-    fun recenter() = recalibrate()
-
     override fun onSensorChanged(event: SensorEvent) {
         val validSample = when (mode) {
             1, 3 -> readAimValues(event)

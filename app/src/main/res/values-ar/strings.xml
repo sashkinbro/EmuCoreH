@@ -18,9 +18,6 @@
     <string name="home_search">البحث عن ألعاب</string>
     <string name="home_game_count">إجمالي الألعاب: %d</string>
     <string name="home_recent_title">تم فتحها مؤخرًا</string>
-    <string name="home_shelf_games_counter">%1$d من %2$d</string>
-    <string name="home_shelf_enable_3d_title">استخدام أغلفة الألعاب في العرض الدوار</string>
-    <string name="home_shelf_enable_3d_action">تفعيل</string>
     <string name="home_sort_title_asc">العنوان أ-ي</string>
     <string name="home_sort_title_desc">العنوان ي-أ</string>
     <string name="home_sort_recent_desc">تم تحديثها مؤخرًا</string>
@@ -209,7 +206,6 @@
     <string name="settings_aspect_ratio_107">10:7</string>
     <string name="settings_paths">الملفات</string>
     <string name="settings_bios_path">مجلد BIOS</string>
-    <string name="settings_bios_picker_desc">اختر مجلدًا يحتوي على ملفات BIOS الخاصة بـ Dreamcast (dc_boot.bin وdc_flash.bin) ومجموعات BIOS للأركيد (naomi.zip وnaomi2.zip وawbios.zip).</string>
     <string name="settings_bios_picker_action">اختيار مجلد</string>
     <string name="settings_game_path">مجلد الألعاب</string>
     <string name="settings_not_set">غير محدد</string>
@@ -348,7 +344,6 @@
     <string name="emulation_cheat_packs_hint">ثبّت حزمة لهذه اللعبة ثم فعّل الشفرات المطلوبة أدناه.</string>
     <string name="emulation_cheat_packs_import">استيراد ملف شفرات</string>
     <string name="emulation_cheat_packs_installing">جارٍ التثبيت…</string>
-    <string name="emulation_cheat_packs_installed">تم التثبيت</string>
     <string name="emulation_cheat_packs_show">إظهار حزم الشفرات</string>
     <string name="emulation_cheat_packs_hide">إخفاء حزم الشفرات</string>
     <string name="emulation_cheats_group_enable">تفعيل الكل في المجموعة</string>
@@ -421,7 +416,6 @@
     <string name="onboarding_page_2_subtitle">يجمع Flycast / Supermodel وjgenesis أجهزة Sega المنزلية وأجهزة الآركيد المدعومة.</string>
     <string name="onboarding_page_3_title">مكتبة ألعابك</string>
     <string name="onboarding_page_3_subtitle">قم ببناء مكتبة ألعابك الشخصية مع أغلفة جميلة، ومعلومات مفصلة، ووصول سريع إلى ألعابك المفضلة.</string>
-    <string name="onboarding_page_4_title">جاهز للعب</string>
     <string name="onboarding_page_4_subtitle">اختر مجلد الألعاب ومكان تخزين بيانات المحاكي للبدء.</string>
     <string name="onboarding_title">استعد للعب</string>
     <string name="onboarding_subtitle">اختر مجلدات ألعابك وامنح إذن الوصول إلى الملفات.</string>
@@ -562,7 +556,6 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="onboarding_status_custom_folder">تم تحديد مجلد مخصص</string>
     <string name="settings_emulator_data_path">مجلد المحاكي</string>
     <string name="settings_fetch_boxart">جلب أغلفة الألعاب</string>
-    <string name="settings_fetch_boxart_desc">تنزيل أغلفة خاصة بكل منصة من فهارس EmuCoreH وIGDB ورسومات الأقراص والآركيد وTheGamesDB.</string>
     <string name="shell_texture_manager">مدير الإكساءات</string>
     <string name="texture_manager_title">مدير الإكساءات</string>
     <string name="texture_manager_import_zip">استيراد ملف ZIP</string>
@@ -706,7 +699,6 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="onboarding_games_selected_count">تم تحديد %1$d مجلد/مجلدات. انقر لإضافة مجلد آخر.</string>
     <string name="settings_game_folders_count">تم تحديد %1$d مجلد/مجلدات</string>
     <string name="game_folders_remove">إزالة المجلد</string>
-    <string name="settings_gamepad_action_pressure">مُعدِّل الضغط</string>
     <string name="settings_customization_tab">التخصيص</string>
     <string name="settings_customization_preview">معاينة مباشرة</string>
     <string name="settings_customization_preview_caption">مكتبتك، مضبوطة لهذا الجهاز</string>
@@ -889,7 +881,6 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="settings_touchscreen_left_stick_sensitivity">حساسية العصا اليسرى عبر شاشة اللمس</string>
     <string name="settings_help_touchscreen_left_stick_sensitivity">يضبط مدى قوة تأثير مسافة السحب على الشاشة في العصا اليسرى الافتراضية. لا يغيّر حساسية العصا اليسرى الظاهرة.</string>
     <string name="shell_cheat_manager">مدير الغش</string>
-    <string name="content_select_game">اختر لعبة من مكتبتك</string>
     <string name="content_library_empty">لم يتم العثور على ألعاب متوافقة في المكتبة.</string>
     <string name="content_serial_unknown">الرقم التسلسلي غير معروف</string>
     <string name="content_catalog_loading">جارٍ تحميل الكتالوج عبر الإنترنت…</string>
@@ -963,7 +954,6 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="cheat_manager_category_stats">الإحصاءات والسجلات</string>
     <string name="cheat_manager_category_hotkeys">مجموعات الأزرار</string>
     <string name="cheat_manager_category_other">أخرى</string>
-    <string name="content_select_game_named">اللعبة المحددة: %1$s</string>
     <string name="settings_theme_manager">مدير السمات</string>
     <string name="settings_theme_manager_desc">إنشاء ومعاينة سمة واجهة مخصصة بالكامل</string>
     <string name="theme_manager_title">مدير السمات</string>
@@ -1015,12 +1005,6 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="theme_manager_category_outlines">حدود</string>
     <string name="theme_manager_category_errors">الحالة</string>
     <string name="theme_manager_category_shapes">أشكال</string>
-    <string name="theme_manager_group_actions">الأزرار والعناصر المحددة</string>
-    <string name="theme_manager_group_accents">اللمسات الثانوية والتمييزات</string>
-    <string name="theme_manager_group_surfaces">خلفية التطبيق والبطاقات واللوحات</string>
-    <string name="theme_manager_group_text">العناوين والنص الأساسي والشروح</string>
-    <string name="theme_manager_group_outlines">الحدود والفواصل</string>
-    <string name="theme_manager_group_errors">الأخطاء والتحذيرات</string>
     <string name="theme_manager_hex_color">لون سداسي عشري (Hex)</string>
     <string name="theme_manager_hex_hint">استخدم #RRGGBB</string>
     <string name="theme_manager_color_primary">لمسة أساسية</string>
@@ -1170,25 +1154,17 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="hub_tab_videos">الفيديوهات</string>
     <string name="hub_tab_history">تاريخ Sega</string>
     <string name="hub_tab_manuals">الأدلة</string>
-    <string name="hub_tab_themes">السمات</string>
-    <string name="hub_empty_themes">لا توجد سمات قابلة للتنزيل بعد.</string>
     <string name="hub_theme_filter_all">الكل</string>
     <string name="hub_theme_filter_free">مجانية</string>
     <string name="hub_theme_filter_pro">Pro</string>
-    <string name="hub_theme_filter_dark">داكنة</string>
-    <string name="hub_theme_filter_light">فاتحة</string>
     <string name="hub_theme_installed">مثبّتة</string>
     <string name="hub_theme_applied">مُطبّقة</string>
     <string name="hub_theme_update_available">يتوفر تحديث</string>
     <string name="hub_theme_requires_newer_app">يتطلب إصدارًا أحدث من التطبيق</string>
     <string name="hub_theme_action_install">تثبيت</string>
-    <string name="hub_theme_action_install_apply">تثبيت وتطبيق</string>
     <string name="hub_theme_action_update">تحديث</string>
     <string name="hub_theme_action_apply">تطبيق</string>
     <string name="hub_theme_action_remove">إزالة</string>
-    <string name="hub_theme_install_failed">فشل تثبيت السمة</string>
-    <string name="hub_theme_installed_message">تم تثبيت السمة</string>
-    <string name="hub_theme_requires_pro">تتطلب هذه السمة Pro</string>
     <string name="hub_related_materials">مواد ذات صلة</string>
     <string name="hub_tab_favorites">المحفوظات</string>
     <string name="hub_mode_discover">استكشاف</string>
@@ -1220,7 +1196,6 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="hub_image_save_failed">تعذر حفظ الصورة.</string>
     <string name="hub_source_count">%1$d مصادر</string>
     <string name="hub_image_counter">%1$d من %2$d</string>
-    <string name="hub_sort_and_filter">الفرز والتصفية</string>
     <string name="hub_sort_by">الفرز حسب</string>
     <string name="hub_filter_by">التصفية حسب</string>
     <string name="hub_featured_only">المميز فقط</string>
@@ -1358,8 +1333,6 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
 
 
 
-    <string name="settings_frame_limit">حد الإطارات</string>
-    <string name="settings_frame_limit_desc">يحد من المحاكاة بمعدل تحديث وحدة التحكم. أوقفه للتشغيل بأقصى سرعة يسمح بها الجهاز.</string>
     <string name="settings_target_fps">معدل الإطارات المستهدف</string>
     <string name="settings_target_fps_desc">يستخدم الوضع التلقائي معدل الإطارات الذي تبلغ عنه النواة النشطة. تحدد القيم اليدوية سرعة المحاكاة؛ وقد تعرض الألعاب إطارات أقل. اختيار 25 للعبة بتردد 50 هرتز أو 30 للعبة بتردد 60 هرتز يبطئ المحاكاة والصوت إلى نصف السرعة تقريبًا.</string>
     <string name="settings_display_crop">قص الصورة</string>
@@ -2320,7 +2293,6 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="library_disc_file">صورة القرص</string>
 
     <string name="settings_cover_art_style">نمط أغلفة الألعاب</string>
-    <string name="settings_cover_art_style_desc">اختر كيفية عرض أغلفة الألعاب في المكتبة. يتكيف النمط ثلاثي الأبعاد 3D تلقائيًا مع السمة النشطة (داكنة أو فاتحة).</string>
     <string name="settings_cover_art_style_3d">ثلاثي الأبعاد (3D)</string>
     <string name="settings_cover_art_style_flat">مسطح</string>
     <string name="settings_cover_art_style_disabled">معطّل</string>
@@ -2358,7 +2330,6 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="settings_mouse_aim_left_stick">العصا اليسرى</string>
     <string name="settings_mouse_aim_mode_desc">حرّك عصا تناظرية باستخدام الفأرة.</string>
     <string name="settings_mouse_sensitivity">حساسية الفأرة</string>
-    <string name="settings_mouse_sensitivity_desc">اضبط مدى حركة الفأرة للعصا المحاكاة.</string>
     <string name="settings_mouse_invert_y">عكس المحور Y للفأرة</string>
     <string name="settings_mouse_invert_y_desc">اعكس التصويب العمودي بالفأرة.</string>
     <string name="settings_mouse_capture">تثبيت مؤشر الفأرة</string>
@@ -2372,7 +2343,6 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="settings_keyboard_mouse_use_global">استخدام إعدادات لوحة المفاتيح/الفأرة العامة</string>
     <string name="settings_keyboard_mouse_use_global_desc">إزالة تجاوز لوحة المفاتيح والفأرة الخاص بهذه اللعبة.</string>
     <string name="settings_mouse_smoothing">تنعيم الفأرة</string>
-    <string name="settings_mouse_smoothing_desc">تنعيم حركات الفأرة الصغيرة لتصويب أكثر ثباتًا.</string>
     <string name="settings_mouse_invert_x">عكس المحور X للفأرة</string>
     <string name="settings_mouse_invert_x_desc">اعكس التصويب الأفقي بالفأرة.</string>
     <string name="settings_mouse_left_handed">فأرة لليد اليسرى</string>
@@ -2387,27 +2357,12 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="settings_mouse_wheel_pulse">مدة ضغط عجلة الفأرة</string>
     <string name="settings_mouse_vertical_sensitivity">حساسية عمودية</string>
     <string name="settings_mouse_wheel_shoulders">L1 / R1</string>
-    <string name="settings_gamepad_mapping_use_global_desc">إزالة تجاوزات أزرار ذراع التحكم لهذه اللعبة.</string>
 
     <!-- Sega systems: labels, firmware and supported core options. -->
     <string name="sega_flycast_systems">Dreamcast / آركيد</string>
-    <string name="sega_six_button_controls">وحدة تحكم بستة أزرار: A وB وC وX وY وZ وStart وMode.</string>
-    <string name="sega_two_button_controls">وحدة تحكم بزرين: 1 و2، مع بدء أو إيقاف مؤقت حسب النظام.</string>
-    <string name="sega_bios_title">BIOS لـ Sega CD</string>
-    <string name="sega_bios_description">اختر المنطقة واستورد ملف BIOS الخاص بك بحجم 128 KiB.</string>
-    <string name="sega_bios_import">استيراد BIOS</string>
-    <string name="sega_bios_installed">تم تثبيت BIOS</string>
-    <string name="sega_bios_invalid">اختر ملف BIOS بحجم 128 KiB بالضبط.</string>
     <string name="sega_bios_missing">BIOS Sega CD مفقود. افتح الإعدادات، المكتبة، واستورد مجلد BIOS.</string>
     <string name="sega_bios_wrong_region">منطقة BIOS Sega CD غير مناسبة لهذه اللعبة. أضف BIOS لمنطقة %1$s (%2$s) إلى مجلد BIOS.</string>
-    <string name="sega_32x_bios_file">%1$s · %2$d بايت · CRC32 %3$s</string>
     <string name="sega_32x_bios_missing">ملفات BIOS 32X مفقودة أو غير صالحة. افتح الإعدادات، المكتبة، واستورد مجلد BIOS.</string>
-    <string name="sega_32x_bios_invalid">هذا الملف لا يطابق BIOS Sega 32X المحدد. تحقق من حجم الملف والمجموع الاختباري.</string>
-    <string name="sega_32x_bios_slave">BIOS الثانوي لـ SH-2</string>
-    <string name="sega_32x_bios_master">BIOS الرئيسي لـ SH-2</string>
-    <string name="sega_32x_bios_m68k">BIOS 68000</string>
-    <string name="sega_32x_bios_description">استورد ملفات BIOS الثلاثة الخاصة بـ Sega 32X. جميعها مطلوبة ويتم التحقق من كل ملف قبل التثبيت.</string>
-    <string name="sega_32x_bios_title">BIOS Sega 32X</string>
     <string name="formats_sega_body">رومات Mega Drive و32X وMaster System وGame Gear وSG-1000؛ أقراص Sega CD بصيغ CUE/BIN وCHD. يدعم ZIP روم خرطوشة واحدة. تتطلب Sega CD و32X ملفات BIOS خاصة بك.</string>
     <string name="sega_region">المنطقة</string>
     <string name="sega_timing">توقيت الفيديو</string>
@@ -2449,20 +2404,7 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="controls_editor_groups">مجموعات</string>
     <string name="controls_editor_individual">أزرار منفردة</string>
     <string name="home_platform_saturn">Saturn</string>
-    <string name="supported_systems_title">الأنظمة المدعومة وBIOS</string>
-    <string name="supported_systems_intro">أضف مجلدات ألعابك أدناه. استورد ملفات BIOS الخاصة بك من قسم BIOS.</string>
-    <string name="supported_systems_no_bios_title">جاهزة للعب دون BIOS</string>
-    <string name="supported_systems_no_bios_body">Mega Drive / Genesis · Master System · Game Gear · SG-1000 · Model 3</string>
-    <string name="supported_systems_dreamcast_body">ملف BIOS مطلوب: استورد dc_boot.bin (2 MiB) أو dc_bios.bin الخاص بك قبل تشغيل ألعاب Dreamcast.</string>
-    <string name="supported_systems_required_title">تتطلب هذه الأنظمة BIOS</string>
-    <string name="supported_systems_required_body">Sega CD / Mega-CD: ملف BIOS المطابق لمنطقة اللعبة.\n32X: ملفات BIOS الثلاثة جميعها.\nSaturn: ملف BIOS واحد بحجم 512 KiB.</string>
-    <string name="supported_systems_arcade_body">استورد مجموعة BIOS الآركيد المطابقة لكل نظام.</string>
     <string name="saturn_bios_missing">ملف BIOS لجهاز Saturn مفقود أو غير صالح. افتح الإعدادات، المكتبة، BIOS واستورد ملف saturn_bios.bin أو sega_101.bin أو mpr-17933.bin الخاص بك.</string>
-    <string name="saturn_sh2_core">محرك معالج SH-2</string>
-    <string name="saturn_dynarec">إعادة الترجمة الديناميكية</string>
-    <string name="saturn_interpreter">المفسّر</string>
-    <string name="saturn_frameskip">تخطي الإطارات تلقائيًا</string>
-    <string name="saturn_frameskip_help">يتخطى إطارات الفيديو عند الحاجة للحفاظ على سرعة اللعب العادية. اتركه معطلًا لعرض الرسوم المتحركة كاملة.</string>
     <string name="saturn_addon_cart">خرطوشة توسيع الذاكرة</string>
     <string name="saturn_cart_4m">4 MiB</string>
     <string name="saturn_cart_1m">1 MiB</string>
@@ -2478,7 +2420,6 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="saturn_region_south_korea">كوريا الجنوبية</string>
     <string name="saturn_region_asia_pal">آسيا (PAL)</string>
     <string name="onboarding_supported_consoles">الأجهزة المدعومة</string>
-    <string name="settings_gpu_driver">تعريف GPU</string>
     <string name="settings_gpu_driver_active_title">التعريف النشط</string>
     <string name="settings_gpu_driver_applied">تم التطبيق</string>
     <string name="settings_gpu_driver_apply">تطبيق</string>
@@ -2558,14 +2499,10 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="settings_customization_menu_sound_desc">تشغيل أصوات في قائمة اللعبة</string>
     <string name="settings_customization_menu_sound_help">يشغّل أصواتًا عند فتح القائمة المعروضة فوق اللعبة الجارية وإغلاقها واستخدامها.</string>
     <string name="settings_customization_sound_file">ملف الصوت</string>
-    <string name="settings_customization_sound_default">الصوت الافتراضي المدمج</string>
     <string name="settings_customization_sound_file_help">اختر ملفًا صوتيًا خاصًا بك. يتم حفظ نسخة منه داخل التطبيق بشكل خاص، لذا يستمر عمله بعد إعادة التشغيل حتى لو نُقل الأصل أو حُذف. يجب أن تكون المؤثرات القصيرة أقل من 5 ثوانٍ و2 ميغابايت.</string>
-    <string name="settings_customization_sound_use_default">استخدام الصوت الافتراضي</string>
-    <string name="settings_customization_sound_use_default_desc">إزالة الملف الصوتي المخصص</string>
     <string name="settings_customization_sound_volume">مستوى الصوت</string>
     <string name="settings_customization_sound_applied">تم تطبيق الصوت المخصص</string>
     <string name="settings_customization_sound_failed">تعذر استخدام هذا الملف الصوتي</string>
-    <string name="settings_customization_sound_removed">تمت استعادة الصوت الافتراضي</string>
     <string name="settings_customization_sound_custom_unnamed">صوت مخصص</string>
     <string name="ui_sound_preset_default">الافتراضي</string>
     <string name="ui_sound_preset_classic">كلاسيكي</string>
@@ -2725,7 +2662,6 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="projects_desc_r">محاكي ومكتبة PlayStation 1 بنواة ECR ومترجم JIT لمعمارية ARM64 وواجهة BIOS أصلية.</string>
     <string name="projects_desc_v">محاكي PlayStation Vita بنواة ECV مع مكتبة وكتالوج وتثبيت VPK/PKG.</string>
     <string name="store_title">المتجر</string>
-    <string name="store_subtitle">السمات والخلفيات والأصوات وأزرار التحكم</string>
     <string name="store_tab_themes">السمات</string>
     <string name="store_tab_wallpapers">الخلفيات</string>
     <string name="store_tab_sounds">الأصوات</string>
@@ -2750,8 +2686,6 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="store_preview_stop">إيقاف</string>
     <string name="store_msg_preview_failed">فشلت المعاينة. تحقق من اتصالك.</string>
     <string name="store_font_sample">نص تجريبي: أسرع ثعلب بني يقفز فوق الكلب الكسول. 0123456789</string>
-    <string name="store_search">ابحث في المتجر</string>
-    <string name="store_search_hint">الاسم أو الوسم</string>
     <string name="store_featured">مميزة</string>
     <string name="store_sort">ترتيب</string>
     <string name="store_shelf_for_games">لألعابك</string>
@@ -2976,7 +2910,6 @@ Sega 32X: 32X_G_BIOS.bin، 32X_M_BIOS.bin، 32X_S_BIOS.bin</string>
     <string name="play_time_no_sessions_body">قم بتشغيل لعبة وستظهر جلسات اللعب الخاصة بك هنا.</string>
     <string name="play_time_no_game_sessions_body">لم يتم لعب هذه اللعبة بعد. قم بتشغيلها وستظهر جلسات اللعب الخاصة بها هنا.</string>
     <string name="play_time_today">اليوم</string>
-    <string name="play_time_yesterday">أمس</string>
     <string name="play_time_source_profile">متزامن مع ملفك الشخصي</string>
     <string name="play_time_source_device">محفوظ على هذا الجهاز</string>
     <string name="play_time_source_fallback">الملف الشخصي غير متاح، يتم عرض بيانات هذا الجهاز</string>

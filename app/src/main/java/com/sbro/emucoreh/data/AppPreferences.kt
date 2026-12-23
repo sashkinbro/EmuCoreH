@@ -49,7 +49,6 @@ data class SettingsSnapshot(
     val appFontChoice: AppFontChoice = AppFontChoice.SYSTEM,
     val appFontScale: Float = AppPreferences.DEFAULT_APP_FONT_SCALE,
     val customFontName: String? = null,
-    val customFontRevision: Int = 0,
     val uiSounds: UiSoundSettings = UiSoundSettings(),
     val homeGridScale: Float = AppPreferences.DEFAULT_HOME_GRID_SCALE,
     val homeBackgroundType: HomeBackgroundType = HomeBackgroundType.NONE,
@@ -95,26 +94,18 @@ data class SettingsSnapshot(
     val fpsOverlayMetrics: Int = PerformanceOverlayMetrics.DEFAULT,
     val confirmSaveLoadActions: Boolean = true,
     val backButtonExitsGame: Boolean = false,
-    val compactControls: Boolean = true,
     val keepScreenOn: Boolean = true,
     val respectDisplayCutout: Boolean = false,
     val showRecentGames: Boolean = true,
     val showHomeSearch: Boolean = false,
-    val showDebugOptions: Boolean = false,
-    val profilerLogcat: Boolean = false,
     val preferEnglishGameTitles: Boolean = false,
     val biosPath: String? = null,
     val biosPaths: List<String> = emptyList(),
-    val biosValid: Boolean = false,
-    val gamePath: String? = null,
     val gamePaths: List<String> = emptyList(),
     val emulatorDataPath: String? = null,
-    val fetchBoxart: Boolean = true,
     val coverArtStyle: Int = AppPreferences.COVER_ART_STYLE_3D,
-    val setupComplete: Boolean = false,
     val overlayScale: Int = 100,
     val overlayOpacity: Int = AppPreferences.DEFAULT_OVERLAY_OPACITY,
-    val overlayShow: Boolean = true,
     val racingMode: Boolean = false,
     val stickyButtons: Set<String> = emptySet(),
     val touchscreenRightStick: Boolean = AppPreferences.DEFAULT_TOUCHSCREEN_RIGHT_STICK,
@@ -156,12 +147,9 @@ data class SettingsSnapshot(
     val gamepadRightStickDownToL2: Boolean = false,
     val gamepadButtonHaptics: Boolean = false,
     val pressureModifierAmount: Int = AppPreferences.DEFAULT_PRESSURE_MODIFIER_AMOUNT,
-    val gamepadBindings: Map<String, Int> = emptyMap(),
     val gamepadBindingsByPad: Map<Int, Map<String, Int>> = emptyMap(),
     /** Independent controller mappings for arcade content (Naomi, Naomi 2, Atomiswave, System SP). */
     val gamepadArcadeBindingsByPad: Map<Int, Map<String, Int>> = emptyMap(),
-    val gamepadDeviceAssignments: Map<Int, String> = emptyMap(),
-    val ignoredGamepadDevices: Set<String> = emptySet(),
     val frameLimitEnabled: Boolean = true,
     val vSyncEnabled: Boolean = false,
     val fastForwardSpeed: Float = AppPreferences.DEFAULT_FAST_FORWARD_SPEED,
@@ -188,7 +176,6 @@ data class OverlayLayoutSnapshot(
     val invertRightStick: Boolean = false,
     val invertLeftStickHorizontal: Boolean = false,
     val invertRightStickHorizontal: Boolean = false,
-    val stickSurfaceMode: Boolean = false,
     val controlLayouts: Map<String, OverlayControlLayout> = AppPreferences.defaultOverlayControlLayouts()
 )
 
@@ -365,11 +352,8 @@ class AppPreferences(private val context: Context) {
             }.toString()
         }
 
-        const val DEFAULT_LOCAL_LINK_PORT = 19072
         private const val CURRENT_OVERLAY_LAYOUT_VERSION = 18
         const val DEFAULT_NTSC_FRAMERATE = 59.94f
-        const val MIN_REGION_FRAMERATE = 50f
-        const val MAX_REGION_FRAMERATE = 65f
         const val DEFAULT_PAL_FRAMERATE = 50f
         const val DEFAULT_FAST_FORWARD_SPEED = 2.0f
         const val DEFAULT_APP_FONT_SCALE = 1.0f
@@ -1035,16 +1019,6 @@ class AppPreferences(private val context: Context) {
         .map { prefs -> EmulationSideArtwork.fromPreference(prefs[EMULATION_SIDE_ARTWORK]) }
         .distinctUntilChanged()
 
-    val emulationSideArtworkRevision: Flow<Int> = context.dataStore.data
-        .map { prefs -> (prefs[EMULATION_SIDE_ARTWORK_REVISION] ?: 0).coerceAtLeast(0) }
-        .distinctUntilChanged()
-
-    val emulationSideArtworkDim: Flow<Int> = context.dataStore.data
-        .map { prefs ->
-            (prefs[EMULATION_SIDE_ARTWORK_DIM] ?: DEFAULT_EMULATION_SIDE_ARTWORK_DIM).coerceIn(0, 85)
-        }
-        .distinctUntilChanged()
-
     val localMultiplayerMode: Flow<Int> = context.dataStore.data
         .map { prefs -> normalizeLocalMultiplayerMode(prefs[LOCAL_MULTIPLAYER_MODE]) }
         .distinctUntilChanged()
@@ -1157,11 +1131,6 @@ class AppPreferences(private val context: Context) {
             prefs[CUSTOM_THEME_LIBRARY_JSON] = library.encode()
             prefs[CUSTOM_THEME_JSON] = safeConfig.encode()
         }
-    }
-
-    suspend fun applyCustomTheme(config: CustomThemeConfig) {
-        setCustomTheme(config)
-        setThemeMode(ThemeMode.CUSTOM)
     }
 
     suspend fun setCustomThemeLibrary(library: CustomThemeLibrary, activate: Boolean) {
@@ -1630,10 +1599,6 @@ class AppPreferences(private val context: Context) {
         RendererDefaults.normalizeModel3Renderer(prefs[MODEL3_RENDERER])
     }
 
-    val gpuHardwareProfile: Flow<Int> = context.dataStore.data.map { prefs ->
-        GpuHardwareProfiles.normalize(prefs[GPU_HARDWARE_PROFILE] ?: GpuHardwareProfiles.ADRENO)
-    }
-
 
     suspend fun setCustomDriverPath(path: String?) {
         context.dataStore.edit { prefs ->
@@ -1686,30 +1651,12 @@ class AppPreferences(private val context: Context) {
     }
 
 
-    val audioOutputLatencyMs: Flow<Int> = context.dataStore.data.map { prefs ->
-        AudioDefaults.coerceOutputLatencyMs(
-            prefs[AUDIO_OUTPUT_LATENCY_MS] ?: AudioDefaults.OUTPUT_LATENCY_MS_DEFAULT
-        )
-    }
-
     suspend fun setAudioOutputLatencyMs(value: Int) {
         context.dataStore.edit { it[AUDIO_OUTPUT_LATENCY_MS] = AudioDefaults.coerceOutputLatencyMs(value) }
     }
 
-    val audioMinimalOutputLatency: Flow<Boolean> = context.dataStore.data.map { prefs ->
-        prefs[AUDIO_MINIMAL_OUTPUT_LATENCY] ?: AudioDefaults.MINIMAL_OUTPUT_LATENCY_DEFAULT
-    }
-
     suspend fun setAudioMinimalOutputLatency(enabled: Boolean) {
         context.dataStore.edit { it[AUDIO_MINIMAL_OUTPUT_LATENCY] = enabled }
-    }
-
-    val vSyncEnabled: Flow<Boolean> = context.dataStore.data.map { prefs ->
-        prefs[VSYNC_ENABLED] ?: false
-    }
-
-    val fastForwardSpeed: Flow<Float> = context.dataStore.data.map { prefs ->
-        sanitizeFastForwardSpeed(prefs[FAST_FORWARD_SPEED])
     }
 
     val targetFps: Flow<Int> = context.dataStore.data.map { prefs ->
@@ -1777,10 +1724,6 @@ class AppPreferences(private val context: Context) {
 
     val biosPath: Flow<String?> = biosPaths.map { it.lastOrNull() }
 
-    suspend fun setBiosPath(path: String) {
-        setBiosPaths(listOf(path))
-    }
-
     suspend fun setBiosPaths(paths: List<String>) {
         val normalized = paths.map(String::trim).filter(String::isNotBlank).distinct()
         context.dataStore.edit { prefs ->
@@ -1829,25 +1772,6 @@ class AppPreferences(private val context: Context) {
 
     // Game Path
     val gamePaths: Flow<List<String>> = context.dataStore.data.map(::readGamePaths)
-
-    val gamePath: Flow<String?> = gamePaths.map { it.firstOrNull() }
-
-    suspend fun setGamePath(path: String) {
-        setGamePaths(listOf(path))
-    }
-
-    suspend fun setGamePaths(paths: List<String>) {
-        val normalized = paths.map(String::trim).filter(String::isNotBlank).distinct()
-        context.dataStore.edit { prefs ->
-            if (normalized.isEmpty()) {
-                prefs.remove(GAME_PATHS)
-                prefs.remove(GAME_PATH)
-            } else {
-                prefs[GAME_PATHS] = JSONArray(normalized).toString()
-                prefs[GAME_PATH] = normalized.first()
-            }
-        }
-    }
 
     suspend fun addGamePath(path: String) {
         val normalized = path.trim()
@@ -1909,12 +1833,6 @@ class AppPreferences(private val context: Context) {
         readFetchBoxart(prefs)
     }
 
-    suspend fun setFetchBoxart(enabled: Boolean) {
-        context.dataStore.edit { prefs ->
-            prefs[FETCH_BOXART] = enabled
-        }
-    }
-
     fun getFetchBoxartSync(): Boolean {
         return kotlinx.coroutines.runBlocking {
             context.dataStore.data.map { prefs ->
@@ -1922,10 +1840,6 @@ class AppPreferences(private val context: Context) {
             }.first()
         }
     }
-
-    val coverArtStyle: Flow<Int> = context.dataStore.data.map { prefs ->
-        readCoverArtStyle(prefs)
-    }.distinctUntilChanged()
 
     suspend fun setCoverArtStyle(style: Int) {
         context.dataStore.edit { prefs ->
@@ -1987,18 +1901,6 @@ class AppPreferences(private val context: Context) {
         }
     }
 
-    fun getThemeModeSync(): ThemeMode {
-        return kotlinx.coroutines.runBlocking {
-            context.dataStore.data.map { readThemeMode(it) }.first()
-        }
-    }
-
-    fun getCustomThemeSync(): CustomThemeConfig {
-        return kotlinx.coroutines.runBlocking {
-            context.dataStore.data.map { readCustomThemeLibrary(it).activeTheme()?.config ?: CustomThemeConfig.Default }.first()
-        }
-    }
-
     val onboardingCompleted: Flow<Boolean> = context.dataStore.data.map { prefs ->
         prefs[ONBOARDING_COMPLETED] ?: false
     }
@@ -2042,7 +1944,6 @@ class AppPreferences(private val context: Context) {
                 appFontScale = (prefs[APP_FONT_SCALE] ?: DEFAULT_APP_FONT_SCALE)
                     .coerceIn(MIN_APP_FONT_SCALE, MAX_APP_FONT_SCALE),
                 customFontName = prefs[CUSTOM_FONT_NAME]?.takeIf(String::isNotBlank),
-                customFontRevision = (prefs[CUSTOM_FONT_REVISION] ?: 0).coerceAtLeast(0),
                 uiSounds = readUiSoundSettings(prefs),
                 homeGridScale = (prefs[HOME_GRID_SCALE] ?: DEFAULT_HOME_GRID_SCALE)
                     .coerceIn(MIN_HOME_GRID_SCALE, MAX_HOME_GRID_SCALE),
@@ -2108,26 +2009,19 @@ class AppPreferences(private val context: Context) {
                 ),
                 confirmSaveLoadActions = prefs[CONFIRM_SAVE_LOAD_ACTIONS] ?: true,
                 backButtonExitsGame = prefs[BACK_BUTTON_EXITS_GAME] ?: false,
-                compactControls = prefs[COMPACT_CONTROLS] ?: true,
                 keepScreenOn = prefs[KEEP_SCREEN_ON] ?: true,
                 respectDisplayCutout = prefs[RESPECT_DISPLAY_CUTOUT] ?: false,
                 showRecentGames = prefs[SHOW_RECENT_GAMES] ?: true,
                 showHomeSearch = prefs[SHOW_HOME_SEARCH] ?: false,
-                showDebugOptions = prefs[SHOW_DEBUG_OPTIONS] ?: false,
-                profilerLogcat = prefs[PROFILER_LOGCAT] ?: false,
                 preferEnglishGameTitles = prefs[PREFER_ENGLISH_GAME_TITLES] ?: false,
                 biosPath = biosPaths.lastOrNull(),
                 biosPaths = biosPaths,
-                gamePath = readGamePaths(prefs).firstOrNull(),
                 gamePaths = readGamePaths(prefs),
                 emulatorDataPath = prefs[EMULATOR_DATA_PATH],
-                fetchBoxart = readFetchBoxart(prefs),
                 coverArtStyle = readCoverArtStyle(prefs),
-                setupComplete = prefs[ONBOARDING_COMPLETED] ?: false,
                 overlayScale = prefs[OVERLAY_SCALE] ?: 100,
                 overlayOpacity = (prefs[OVERLAY_OPACITY] ?: DEFAULT_OVERLAY_OPACITY)
                     .coerceIn(OVERLAY_OPACITY_MIN, OVERLAY_OPACITY_MAX),
-                overlayShow = prefs[OVERLAY_SHOW] ?: true,
                 racingMode = prefs[RACING_MODE] ?: false,
                 stickyButtons = prefs[STICKY_BUTTONS] ?: emptySet(),
                 touchscreenRightStick = prefs[TOUCHSCREEN_RIGHT_STICK] ?: DEFAULT_TOUCHSCREEN_RIGHT_STICK,
@@ -2178,11 +2072,8 @@ class AppPreferences(private val context: Context) {
                 gamepadRightStickDownToL2 = prefs[GAMEPAD_RIGHT_STICK_DOWN_TO_L2] ?: false,
                 gamepadButtonHaptics = prefs[GAMEPAD_BUTTON_HAPTICS] ?: false,
                 pressureModifierAmount = (prefs[PRESSURE_MODIFIER_AMOUNT] ?: DEFAULT_PRESSURE_MODIFIER_AMOUNT).coerceIn(1, 100),
-                gamepadBindings = decodeGamepadBindings(prefs[GAMEPAD_BINDINGS]),
                 gamepadBindingsByPad = decodeGamepadBindingsByPad(prefs[GAMEPAD_BINDINGS]),
                 gamepadArcadeBindingsByPad = decodeGamepadBindingsByPad(prefs[GAMEPAD_ARCADE_BINDINGS]),
-                gamepadDeviceAssignments = decodeGamepadDeviceAssignments(prefs[GAMEPAD_DEVICE_ASSIGNMENTS]),
-                ignoredGamepadDevices = decodeIgnoredGamepadDevices(prefs[GAMEPAD_IGNORED_DEVICES]),
                 frameLimitEnabled = prefs[FRAME_LIMIT_ENABLED] ?: true,
                 floatingQuickActionsEnabled = prefs[FLOATING_QUICK_ACTIONS_ENABLED] ?: false,
                 vSyncEnabled = prefs[VSYNC_ENABLED] ?: false,
@@ -2237,7 +2128,6 @@ class AppPreferences(private val context: Context) {
                 invertRightStick = prefs[INVERT_RIGHT_STICK] ?: false,
                 invertLeftStickHorizontal = prefs[INVERT_LEFT_STICK_HORIZONTAL] ?: false,
                 invertRightStickHorizontal = prefs[INVERT_RIGHT_STICK_HORIZONTAL] ?: false,
-                stickSurfaceMode = prefs[STICK_SURFACE_MODE] ?: false,
                 controlLayouts = decodeControlLayouts(prefs[CONTROL_LAYOUTS])
             )
         }
@@ -2444,10 +2334,6 @@ class AppPreferences(private val context: Context) {
         (prefs[PRESSURE_MODIFIER_AMOUNT] ?: DEFAULT_PRESSURE_MODIFIER_AMOUNT).coerceIn(1, 100)
     }
 
-    suspend fun setPressureModifierAmount(value: Int) {
-        context.dataStore.edit { it[PRESSURE_MODIFIER_AMOUNT] = value.coerceIn(1, 100) }
-    }
-
     val showFps: Flow<Boolean> = context.dataStore.data.map { prefs ->
         prefs[SHOW_FPS] ?: false
     }
@@ -2519,20 +2405,8 @@ class AppPreferences(private val context: Context) {
         context.dataStore.edit { it[CONFIRM_SAVE_LOAD_ACTIONS] = enabled }
     }
 
-    val backButtonExitsGame: Flow<Boolean> = context.dataStore.data.map { prefs ->
-        prefs[BACK_BUTTON_EXITS_GAME] ?: false
-    }.distinctUntilChanged()
-
-    suspend fun setBackButtonExitsGame(enabled: Boolean) {
-        context.dataStore.edit { it[BACK_BUTTON_EXITS_GAME] = enabled }
-    }
-
     val compactControls: Flow<Boolean> = context.dataStore.data.map { prefs ->
         prefs[COMPACT_CONTROLS] ?: true
-    }
-
-    suspend fun setCompactControls(enabled: Boolean) {
-        context.dataStore.edit { it[COMPACT_CONTROLS] = enabled }
     }
 
     val keepScreenOn: Flow<Boolean> = context.dataStore.data.map { prefs ->
@@ -2541,10 +2415,6 @@ class AppPreferences(private val context: Context) {
 
     suspend fun setKeepScreenOn(enabled: Boolean) {
         context.dataStore.edit { it[KEEP_SCREEN_ON] = enabled }
-    }
-
-    val respectDisplayCutout: Flow<Boolean> = context.dataStore.data.map { prefs ->
-        prefs[RESPECT_DISPLAY_CUTOUT] ?: false
     }
 
     suspend fun setRespectDisplayCutout(enabled: Boolean) {
@@ -2567,22 +2437,6 @@ class AppPreferences(private val context: Context) {
         context.dataStore.edit { it[SHOW_HOME_SEARCH] = enabled }
     }
 
-    val showDebugOptions: Flow<Boolean> = context.dataStore.data.map { prefs ->
-        prefs[SHOW_DEBUG_OPTIONS] ?: false
-    }
-
-    suspend fun setShowDebugOptions(enabled: Boolean) {
-        context.dataStore.edit { it[SHOW_DEBUG_OPTIONS] = enabled }
-    }
-
-
-    val profilerLogcat: Flow<Boolean> = context.dataStore.data.map { prefs ->
-        prefs[PROFILER_LOGCAT] ?: false
-    }
-
-    suspend fun setProfilerLogcat(enabled: Boolean) {
-        context.dataStore.edit { it[PROFILER_LOGCAT] = enabled }
-    }
 
     fun profilerLogcatSync(): Boolean {
         return kotlinx.coroutines.runBlocking {
@@ -2620,7 +2474,7 @@ class AppPreferences(private val context: Context) {
 
     suspend fun markGameLaunched(path: String, title: String, serial: String? = null) {
         context.dataStore.edit { prefs ->
-            val cleanTitle = sanitizeRecentTitle(path, title, serial)
+            val cleanTitle = sanitizeRecentTitle(path, title)
             val updated = buildList {
                 add(
                     RecentGameEntry(
@@ -2651,7 +2505,7 @@ class AppPreferences(private val context: Context) {
                     add(
                         RecentGameEntry(
                             path = path,
-                            title = sanitizeRecentTitle(path, item.optString("title"), serial),
+                            title = sanitizeRecentTitle(path, item.optString("title")),
                             lastPlayedAt = item.optLong("lastPlayedAt"),
                             serial = serial
                         )
@@ -2661,7 +2515,7 @@ class AppPreferences(private val context: Context) {
         }.getOrDefault(emptyList())
     }
 
-    private fun sanitizeRecentTitle(path: String, rawTitle: String, serial: String?): String {
+    private fun sanitizeRecentTitle(path: String, rawTitle: String): String {
         return EmulatorBridge.cleanGameDisplayTitle(rawTitle, path)
     }
 
@@ -2707,10 +2561,6 @@ class AppPreferences(private val context: Context) {
                 if (legacy.isEmpty()) emptyMap() else mapOf(0 to legacy)
             }
         }.getOrDefault(emptyMap())
-    }
-
-    private fun decodeGamepadBindings(raw: String?): Map<String, Int> {
-        return decodeGamepadBindingsByPad(raw)[0].orEmpty()
     }
 
     private fun encodeGamepadBindingsByPad(bindingsByPad: Map<Int, Map<String, Int>>): String {
@@ -2795,42 +2645,8 @@ class AppPreferences(private val context: Context) {
         }
     }
 
-    private fun updateKeyboardMouseBindingsForPad(
-        prefs: MutablePreferences,
-        key: Preferences.Key<String>,
-        padIndex: Int,
-        transform: (MutableMap<String, Int>) -> Unit
-    ) {
-        val normalizedPadIndex = normalizeGamepadPadIndex(padIndex)
-        val updated = decodeGamepadBindingsByPad(prefs[key])
-            .mapValues { (_, bindings) -> bindings.toMutableMap() }
-            .toMutableMap()
-        val padBindings = updated[normalizedPadIndex]?.toMutableMap() ?: mutableMapOf()
-        transform(padBindings)
-        if (padBindings.isEmpty()) {
-            updated.remove(normalizedPadIndex)
-        } else {
-            updated[normalizedPadIndex] = padBindings
-        }
-        if (updated.isEmpty()) {
-            prefs.remove(key)
-        } else {
-            prefs[key] = encodeGamepadBindingsByPad(updated)
-        }
-    }
-
-    // Overlay customization
-    val overlayScale: Flow<Int> = context.dataStore.data.map { prefs ->
-        prefs[OVERLAY_SCALE] ?: 100
-    }
-
     suspend fun setOverlayScale(scale: Int) {
         context.dataStore.edit { it[OVERLAY_SCALE] = scale.coerceIn(50, 150) }
-    }
-
-    val overlayOpacity: Flow<Int> = context.dataStore.data.map { prefs ->
-        (prefs[OVERLAY_OPACITY] ?: DEFAULT_OVERLAY_OPACITY)
-            .coerceIn(OVERLAY_OPACITY_MIN, OVERLAY_OPACITY_MAX)
     }
 
     suspend fun setOverlayOpacity(opacity: Int) {
@@ -3023,10 +2839,6 @@ class AppPreferences(private val context: Context) {
         prefs[TEXTURE_REPLACEMENTS_ASYNC] ?: true
     }
 
-    suspend fun setTextureReplacementsAsync(enabled: Boolean) {
-        context.dataStore.edit { it[TEXTURE_REPLACEMENTS_ASYNC] = enabled }
-    }
-
     val textureReplacementsPrecache: Flow<Boolean> = context.dataStore.data.map { prefs ->
         prefs[TEXTURE_REPLACEMENTS_PRECACHE] ?: false
     }
@@ -3037,10 +2849,6 @@ class AppPreferences(private val context: Context) {
 
     val textureDumpingEnabled: Flow<Boolean> = context.dataStore.data.map { prefs ->
         prefs[TEXTURE_DUMPING_ENABLED] ?: false
-    }
-
-    suspend fun setTextureDumpingEnabled(enabled: Boolean) {
-        context.dataStore.edit { it[TEXTURE_DUMPING_ENABLED] = enabled }
     }
 
     // Gamepad auto-detect
@@ -3059,11 +2867,6 @@ class AppPreferences(private val context: Context) {
 
     suspend fun setPreferExternalGamepadPlayerOne(enabled: Boolean) {
         context.dataStore.edit { it[PREFER_EXTERNAL_GAMEPAD_PLAYER_ONE] = enabled }
-    }
-
-    // Hide overlay when gamepad connected
-    val hideOverlayOnGamepad: Flow<Boolean> = context.dataStore.data.map { prefs ->
-        prefs[HIDE_OVERLAY_ON_GAMEPAD] ?: true
     }
 
     suspend fun setHideOverlayOnGamepad(enabled: Boolean) {
@@ -3260,216 +3063,6 @@ class AppPreferences(private val context: Context) {
         }
     }
 
-    val keyboardEnabled: Flow<Boolean> = context.dataStore.data.map { prefs ->
-        prefs[KEYBOARD_ENABLED] ?: true
-    }
-
-    suspend fun setKeyboardEnabled(enabled: Boolean) {
-        context.dataStore.edit { it[KEYBOARD_ENABLED] = enabled }
-    }
-
-    val mouseEnabled: Flow<Boolean> = context.dataStore.data.map { prefs ->
-        prefs[MOUSE_ENABLED] ?: true
-    }
-
-    suspend fun setMouseEnabled(enabled: Boolean) {
-        context.dataStore.edit { it[MOUSE_ENABLED] = enabled }
-    }
-
-    val keyboardTargetPad: Flow<Int> = context.dataStore.data.map { prefs ->
-        (prefs[KEYBOARD_TARGET_PAD] ?: 0).coerceIn(0, 1)
-    }
-
-    suspend fun setKeyboardTargetPad(padIndex: Int) {
-        context.dataStore.edit { it[KEYBOARD_TARGET_PAD] = padIndex.coerceIn(0, 1) }
-    }
-
-    val mouseTargetPad: Flow<Int> = context.dataStore.data.map { prefs ->
-        (prefs[MOUSE_TARGET_PAD] ?: 0).coerceIn(0, 1)
-    }
-
-    suspend fun setMouseTargetPad(padIndex: Int) {
-        context.dataStore.edit { it[MOUSE_TARGET_PAD] = padIndex.coerceIn(0, 1) }
-    }
-
-    val keyboardBindingsByPad: Flow<Map<Int, Map<String, Int>>> = context.dataStore.data.map { prefs ->
-        decodeGamepadBindingsByPad(prefs[KEYBOARD_BINDINGS])
-    }
-
-    suspend fun setKeyboardBinding(padIndex: Int, actionId: String, keyCode: Int) {
-        context.dataStore.edit { prefs ->
-            updateKeyboardMouseBindingsForPad(prefs, KEYBOARD_BINDINGS, padIndex) { updated ->
-                val assigned = KeyboardMouseBindings.assign(updated, actionId, keyCode)
-                updated.clear()
-                updated.putAll(assigned)
-            }
-        }
-    }
-
-    suspend fun clearKeyboardBinding(padIndex: Int, actionId: String) {
-        context.dataStore.edit { prefs ->
-            updateKeyboardMouseBindingsForPad(prefs, KEYBOARD_BINDINGS, padIndex) { updated ->
-                val cleared = KeyboardMouseBindings.clear(updated, actionId)
-                updated.clear()
-                updated.putAll(cleared)
-            }
-        }
-    }
-
-    suspend fun resetKeyboardBindingsForPad(padIndex: Int) {
-        context.dataStore.edit { prefs ->
-            updateKeyboardMouseBindingsForPad(prefs, KEYBOARD_BINDINGS, padIndex) { updated ->
-                updated.clear()
-            }
-        }
-    }
-
-    val mouseBindingsByPad: Flow<Map<Int, Map<String, Int>>> = context.dataStore.data.map { prefs ->
-        decodeGamepadBindingsByPad(prefs[MOUSE_BINDINGS])
-    }
-
-    suspend fun setMouseBinding(padIndex: Int, actionId: String, button: Int) {
-        context.dataStore.edit { prefs ->
-            updateKeyboardMouseBindingsForPad(prefs, MOUSE_BINDINGS, padIndex) { updated ->
-                val assigned = KeyboardMouseBindings.assign(updated, actionId, button)
-                updated.clear()
-                updated.putAll(assigned)
-            }
-        }
-    }
-
-    suspend fun clearMouseBinding(padIndex: Int, actionId: String) {
-        context.dataStore.edit { prefs ->
-            updateKeyboardMouseBindingsForPad(prefs, MOUSE_BINDINGS, padIndex) { updated ->
-                val cleared = KeyboardMouseBindings.clear(updated, actionId)
-                updated.clear()
-                updated.putAll(cleared)
-            }
-        }
-    }
-
-    suspend fun resetMouseBindingsForPad(padIndex: Int) {
-        context.dataStore.edit { prefs ->
-            updateKeyboardMouseBindingsForPad(prefs, MOUSE_BINDINGS, padIndex) { updated ->
-                updated.clear()
-            }
-        }
-    }
-
-    val mouseAimMode: Flow<Int> = context.dataStore.data.map { prefs ->
-        (prefs[MOUSE_AIM_MODE] ?: MOUSE_AIM_OFF).coerceIn(MOUSE_AIM_OFF, MOUSE_AIM_LEFT_STICK)
-    }
-
-    suspend fun setMouseAimMode(mode: Int) {
-        context.dataStore.edit {
-            it[MOUSE_AIM_MODE] = mode.coerceIn(MOUSE_AIM_OFF, MOUSE_AIM_LEFT_STICK)
-        }
-    }
-
-    val mouseSensitivity: Flow<Int> = context.dataStore.data.map { prefs ->
-        (prefs[MOUSE_SENSITIVITY] ?: DEFAULT_MOUSE_SENSITIVITY)
-            .coerceIn(MOUSE_SENSITIVITY_MIN, MOUSE_SENSITIVITY_MAX)
-    }
-
-    suspend fun setMouseSensitivity(value: Int) {
-        context.dataStore.edit {
-            it[MOUSE_SENSITIVITY] = value.coerceIn(MOUSE_SENSITIVITY_MIN, MOUSE_SENSITIVITY_MAX)
-        }
-    }
-
-    val mouseVerticalSensitivity: Flow<Int> = context.dataStore.data.map { prefs ->
-        (prefs[MOUSE_VERTICAL_SENSITIVITY] ?: DEFAULT_MOUSE_VERTICAL_SENSITIVITY)
-            .coerceIn(MOUSE_VERTICAL_SENSITIVITY_MIN, MOUSE_VERTICAL_SENSITIVITY_MAX)
-    }
-
-    suspend fun setMouseVerticalSensitivity(value: Int) {
-        context.dataStore.edit {
-            it[MOUSE_VERTICAL_SENSITIVITY] = value.coerceIn(
-                MOUSE_VERTICAL_SENSITIVITY_MIN,
-                MOUSE_VERTICAL_SENSITIVITY_MAX
-            )
-        }
-    }
-
-    val mouseSmoothing: Flow<Int> = context.dataStore.data.map { prefs ->
-        (prefs[MOUSE_SMOOTHING] ?: DEFAULT_MOUSE_SMOOTHING)
-            .coerceIn(MOUSE_SMOOTHING_MIN, MOUSE_SMOOTHING_MAX)
-    }
-
-    suspend fun setMouseSmoothing(value: Int) {
-        context.dataStore.edit {
-            it[MOUSE_SMOOTHING] = value.coerceIn(MOUSE_SMOOTHING_MIN, MOUSE_SMOOTHING_MAX)
-        }
-    }
-
-    val mouseAimDeadzone: Flow<Int> = context.dataStore.data.map { prefs ->
-        (prefs[MOUSE_AIM_DEADZONE] ?: DEFAULT_MOUSE_DEADZONE)
-            .coerceIn(MOUSE_DEADZONE_MIN, MOUSE_DEADZONE_MAX)
-    }
-
-    suspend fun setMouseAimDeadzone(value: Int) {
-        context.dataStore.edit {
-            it[MOUSE_AIM_DEADZONE] = value.coerceIn(MOUSE_DEADZONE_MIN, MOUSE_DEADZONE_MAX)
-        }
-    }
-
-    val mouseWheelPulseMs: Flow<Int> = context.dataStore.data.map { prefs ->
-        (prefs[MOUSE_WHEEL_PULSE_MS] ?: DEFAULT_MOUSE_WHEEL_PULSE_MS)
-            .coerceIn(MOUSE_WHEEL_PULSE_MIN_MS, MOUSE_WHEEL_PULSE_MAX_MS)
-    }
-
-    suspend fun setMouseWheelPulseMs(value: Int) {
-        context.dataStore.edit {
-            it[MOUSE_WHEEL_PULSE_MS] = value.coerceIn(
-                MOUSE_WHEEL_PULSE_MIN_MS,
-                MOUSE_WHEEL_PULSE_MAX_MS
-            )
-        }
-    }
-
-    val mouseInvertX: Flow<Boolean> = context.dataStore.data.map { prefs ->
-        prefs[MOUSE_INVERT_X] ?: false
-    }
-
-    suspend fun setMouseInvertX(enabled: Boolean) {
-        context.dataStore.edit { it[MOUSE_INVERT_X] = enabled }
-    }
-
-    val mouseInvertY: Flow<Boolean> = context.dataStore.data.map { prefs ->
-        prefs[MOUSE_INVERT_Y] ?: false
-    }
-
-    suspend fun setMouseInvertY(enabled: Boolean) {
-        context.dataStore.edit { it[MOUSE_INVERT_Y] = enabled }
-    }
-
-    val mouseCaptureCursor: Flow<Boolean> = context.dataStore.data.map { prefs ->
-        prefs[MOUSE_CAPTURE_CURSOR] ?: true
-    }
-
-    suspend fun setMouseCaptureCursor(enabled: Boolean) {
-        context.dataStore.edit { it[MOUSE_CAPTURE_CURSOR] = enabled }
-    }
-
-    val mouseLeftHanded: Flow<Boolean> = context.dataStore.data.map { prefs ->
-        prefs[MOUSE_LEFT_HANDED] ?: false
-    }
-
-    suspend fun setMouseLeftHanded(enabled: Boolean) {
-        context.dataStore.edit { it[MOUSE_LEFT_HANDED] = enabled }
-    }
-
-    val mouseWheelMode: Flow<Int> = context.dataStore.data.map { prefs ->
-        (prefs[MOUSE_WHEEL_MODE] ?: MOUSE_WHEEL_OFF)
-            .coerceIn(MOUSE_WHEEL_OFF, MOUSE_WHEEL_SHOULDERS)
-    }
-
-    suspend fun setMouseWheelMode(mode: Int) {
-        context.dataStore.edit {
-            it[MOUSE_WHEEL_MODE] = mode.coerceIn(MOUSE_WHEEL_OFF, MOUSE_WHEEL_SHOULDERS)
-        }
-    }
-
     val gamepadBindingsByPad: Flow<Map<Int, Map<String, Int>>> = context.dataStore.data.map { prefs ->
         decodeGamepadBindingsByPad(prefs[GAMEPAD_BINDINGS])
     }
@@ -3579,42 +3172,11 @@ class AppPreferences(private val context: Context) {
         prefs.remove(STICK_SURFACE_MODE)
     }
 
-    val dpadOffset: Flow<Pair<Float, Float>> = context.dataStore.data.map {
-        parseOffsetStr(it[DPAD_OFFSET], DEFAULT_DPAD_OFFSET_X to DEFAULT_DPAD_OFFSET_Y)
-    }
-    val lstickOffset: Flow<Pair<Float, Float>> = context.dataStore.data.map {
-        parseOffsetStr(it[LSTICK_OFFSET], DEFAULT_LSTICK_OFFSET_X to DEFAULT_LSTICK_OFFSET_Y)
-    }
-    val rstickOffset: Flow<Pair<Float, Float>> = context.dataStore.data.map {
-        parseOffsetStr(it[RSTICK_OFFSET], DEFAULT_RSTICK_OFFSET_X to DEFAULT_RSTICK_OFFSET_Y)
-    }
-    val actionOffset: Flow<Pair<Float, Float>> = context.dataStore.data.map {
-        parseOffsetStr(it[ACTION_OFFSET], DEFAULT_ACTION_OFFSET_X to DEFAULT_ACTION_OFFSET_Y)
-    }
-    val lbtnOffset: Flow<Pair<Float, Float>> = context.dataStore.data.map {
-        parseOffsetStr(it[LBTN_OFFSET], DEFAULT_LBTN_OFFSET_X to DEFAULT_LBTN_OFFSET_Y)
-    }
-    val rbtnOffset: Flow<Pair<Float, Float>> = context.dataStore.data.map {
-        parseOffsetStr(it[RBTN_OFFSET], DEFAULT_RBTN_OFFSET_X to DEFAULT_RBTN_OFFSET_Y)
-    }
-    val centerOffset: Flow<Pair<Float, Float>> = context.dataStore.data.map {
-        parseOffsetStr(it[CENTER_OFFSET], DEFAULT_CENTER_OFFSET_X to DEFAULT_CENTER_OFFSET_Y)
-    }
-
-    val stickScale: Flow<Int> = context.dataStore.data.map {
-        (it[STICK_SCALE] ?: OVERLAY_CONTROL_SCALE_DEFAULT)
-            .coerceIn(OVERLAY_CONTROL_SCALE_MIN, OVERLAY_CONTROL_SCALE_MAX)
-    }
-
-    val leftStickSensitivity: Flow<Int> = context.dataStore.data.map { it[LEFT_STICK_SENSITIVITY] ?: 100 }
-
     suspend fun setLeftStickSensitivity(value: Int) {
         context.dataStore.edit { prefs ->
             prefs[LEFT_STICK_SENSITIVITY] = value.coerceIn(50, 200)
         }
     }
-
-    val rightStickSensitivity: Flow<Int> = context.dataStore.data.map { it[RIGHT_STICK_SENSITIVITY] ?: 100 }
 
     suspend fun setRightStickSensitivity(value: Int) {
         context.dataStore.edit { prefs ->

@@ -5,7 +5,6 @@ import android.database.sqlite.SQLiteDatabase
 import android.util.Log
 import com.sbro.emucoreh.data.catalog.CoverIndexRepository
 import java.io.File
-import java.io.FileOutputStream
 import java.text.Normalizer
 import java.util.Locale
 
@@ -47,19 +46,6 @@ class IgdbCatalogRepository(private val context: Context) {
     }
 
     fun hasCatalog(): Boolean = ensureDatabaseReady()
-
-    fun search(query: String, limit: Int = 60, offset: Int = 0, platform: String? = null): List<IgdbCatalogSummary> {
-        if (!ensureDatabaseReady()) return emptyList()
-        return search(
-            query = query,
-            genre = null,
-            year = null,
-            minRating = null,
-            limit = limit,
-            offset = offset,
-            platform = platform
-        )
-    }
 
     fun search(
         query: String,

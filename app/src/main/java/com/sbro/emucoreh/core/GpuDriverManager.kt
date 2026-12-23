@@ -86,14 +86,6 @@ class GpuDriverManager(private val context: Context) {
         return null
     }
 
-    fun isVendorCompatible(libraryFile: File): Boolean =
-        isCompatibleForCurrentDevice(libraryFile, GpuDriverCompatibility.installedDriverVendor(libraryFile))
-
-    fun isVendorCompatible(libraryPath: String?): Boolean {
-        val file = libraryPath?.takeIf { it.isNotBlank() }?.let(::File) ?: return false
-        return isVendorCompatible(file)
-    }
-
     private fun installFromArchive(
         input: InputStream,
         archiveName: String,
