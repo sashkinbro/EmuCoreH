@@ -370,11 +370,10 @@ impl Sh2 {
                 self.execute_single_instruction(bus, body, opcode_table);
             }
             ticks -= 1;
-            // Interrupts are sampled at the start of every execute() slice and
-            // the slice length is 50 instructions, so polling only the cycle
-            // budget here removes two global register reads per guest
-            // instruction while keeping IRQ latency below two microseconds at
-            // the 32X's 23 MHz SH-2 clock.
+            // Interrupts are sampled at the start of every execute() slice (at
+            // most 256 instructions on the 32X), so only the cycle budget is
+            // checked here: that removes two global register reads per guest
+            // instruction.
             if bus.should_stop_execution() {
                 return;
             }

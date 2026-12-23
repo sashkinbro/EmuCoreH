@@ -518,18 +518,27 @@ fn store_directories() {
     let _ = std::fs::create_dir_all(&assets_dir);
 }
 
-fn read_genesis_inputs(input_state: retro_input_state_t) -> GenesisInputs {
+/// The buttons held on one port, one bit per joypad id. With `bitmasks` the frontend gives them all in one call, so
+/// a button that changes meanwhile cannot be seen half of the time.
+fn read_pad(input_state: retro_input_state_t, bitmasks: bool, port: u32) -> u16 {
+    if bitmasks {
+        return unsafe { input_state(port, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_MASK) } as u16;
+    }
+    (0..16)
+        .filter(|&id| unsafe { input_state(port, RETRO_DEVICE_JOYPAD, 0, id) } != 0)
+        .fold(0, |held, id| held | (1 << id))
+}
+
+fn read_genesis_inputs(input_state: retro_input_state_t, bitmasks: bool) -> GenesisInputs {
     let mut inputs = GenesisInputs {
         p1: GenesisController::new(GenesisControllerType::SixButton),
         p2: GenesisController::new(GenesisControllerType::SixButton),
     };
 
-    let pressed =
-        |port: u32, id: u32| unsafe { input_state(port, RETRO_DEVICE_JOYPAD, 0, id) != 0 };
-
     for (player, port) in [(Player::One, 0u32), (Player::Two, 1u32)] {
+        let held = read_pad(input_state, bitmasks, port);
         let mut set = |button: GenesisButton, id: u32| {
-            if pressed(port, id) {
+            if held & (1 << id) != 0 {
                 inputs.set_field(button, player, true);
             }
         };
@@ -550,14 +559,15 @@ fn read_genesis_inputs(input_state: retro_input_state_t) -> GenesisInputs {
     inputs
 }
 
-fn read_smsgg_inputs(input_state: retro_input_state_t) -> SmsGgInputs {
+fn read_smsgg_inputs(input_state: retro_input_state_t, bitmasks: bool) -> SmsGgInputs {
     let mut inputs = SmsGgInputs::default();
-    let pressed =
-        |port: u32, id: u32| unsafe { input_state(port, RETRO_DEVICE_JOYPAD, 0, id) != 0 };
+    let mut pause = false;
 
     for (player, port) in [(Player::One, 0u32), (Player::Two, 1u32)] {
+        let held = read_pad(input_state, bitmasks, port);
+        pause |= port == 0 && held & (1 << RETRO_DEVICE_ID_JOYPAD_START) != 0;
         let mut set = |button: SmsGgButton, id: u32| {
-            if pressed(port, id) {
+            if held & (1 << id) != 0 {
                 inputs.set_field(button, player, true);
             }
         };
@@ -571,7 +581,7 @@ fn read_smsgg_inputs(input_state: retro_input_state_t) -> SmsGgInputs {
         set(SmsGgButton::Button2, RETRO_DEVICE_ID_JOYPAD_X);
     }
 
-    if pressed(0, RETRO_DEVICE_ID_JOYPAD_START) {
+    if pause {
         inputs.set_field(SmsGgButton::Pause, Player::One, true);
     }
 
@@ -1059,13 +1069,16 @@ fn run_inner() {
         core.apply_cheats();
     }
 
+    let bitmasks = frontend.is_some_and(|callback| unsafe {
+        callback(RETRO_ENVIRONMENT_GET_INPUT_BITMASKS, std::ptr::null_mut())
+    });
     let inputs = match &core.emulator {
         Emulator::Genesis(_) => Inputs::Genesis(match input_state {
-            Some(state) => read_genesis_inputs(state),
+            Some(state) => read_genesis_inputs(state, bitmasks),
             None => GenesisInputs::default(),
         }),
         Emulator::SmsGg(_) => Inputs::SmsGg(match input_state {
-            Some(state) => read_smsgg_inputs(state),
+            Some(state) => read_smsgg_inputs(state, bitmasks),
             None => SmsGgInputs::default(),
         }),
     };

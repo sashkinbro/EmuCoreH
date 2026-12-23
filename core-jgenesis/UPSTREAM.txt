@@ -7,6 +7,9 @@ License: GNU General Public License version 3 (see LICENSE).
 Local additions: frontend/jgenesis-libretro, core-jgenesis-android Gradle wrapper.
 Local backend patches: expose Genesis battery-save flush and add SMS/GG shutdown
 save flush. All modifications remain in the source tree under the upstream GPLv3.
+Local speed work, checked against upstream by comparing states, frames and sound
+(tools/oracle/host_jg.sh): the AArch64 SH-2 recompiler with its idle-loop skip,
+longer SH-2 slices on the 32X, table-driven VDP layer priority, SMS/GG batching.
 Removed because this port is Android-only: the desktop GUI, native driver, native
 config, debugger frontend and egui/SDL3 crates, their CI workflow, BUILD.md and
 icon. Cargo.lock was pruned accordingly; no remaining version changed.

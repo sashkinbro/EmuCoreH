@@ -10,7 +10,7 @@ jit-preview = ["jit-runtime", "jgenesis-common/jit-preview"]
 native-arm64 = ["jgenesis-common/native-code", "dep:rustc-hash"]
 # Host differential testing of the block engine (recording/replaying buses, lockstep checks)
 jit-verify = []
-# Work-in-progress AArch64 block compiler (encoder only so far; not wired into execution)
+# AArch64 block compiler; the libretro build turns it on and selects it with jgenesis_sh2_jit
 jit-arm64 = []
 
 [dependencies]

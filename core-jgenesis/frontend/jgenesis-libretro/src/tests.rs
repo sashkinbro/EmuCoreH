@@ -456,11 +456,20 @@ fn exercise_libretro() {
     unsafe extern "C" fn cross(_: u32, _: u32, _: u32, id: u32) -> i16 {
         i16::from(id == RETRO_DEVICE_ID_JOYPAD_B)
     }
-    let inputs = read_genesis_inputs(cross);
+    let inputs = read_genesis_inputs(cross, false);
     let GenesisController::SixButton(p1) = inputs.p1 else { panic!("six-button pad") };
     assert!(p1.b);
     assert!(!p1.a && !p1.c);
-    assert!(read_smsgg_inputs(cross).p1.button1);
+    assert!(read_smsgg_inputs(cross, false).p1.button1);
+    // One call for all buttons gives the same as one call for each.
+    unsafe extern "C" fn mask(port: u32, _: u32, _: u32, id: u32) -> i16 {
+        let held: u16 = if port == 0 { 0x8f3d } else { 0x04c2 };
+        if id == RETRO_DEVICE_ID_JOYPAD_MASK { held as i16 } else { i16::from(held & (1 << id) != 0) }
+    }
+    for port in 0..2 {
+        assert_eq!(read_pad(mask, true, port), read_pad(mask, false, port));
+    }
+    assert_eq!(read_pad(mask, true, 0), 0x8f3d);
     exercise_sega_cd(&directory);
     retro_deinit();
     std::fs::remove_dir_all(directory).unwrap();

@@ -28,7 +28,9 @@ const RETRO_ENVIRONMENT_SET_VARIABLES: u32 = 16;
 const RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE: u32 = 17;
 const RETRO_ENVIRONMENT_GET_CORE_ASSETS_DIRECTORY: u32 = 30;
 const RETRO_ENVIRONMENT_GET_SAVE_DIRECTORY: u32 = 31;
+const RETRO_ENVIRONMENT_GET_INPUT_BITMASKS: u32 = 51;
 const RETRO_DEVICE_JOYPAD: u32 = 1;
+const RETRO_DEVICE_ID_JOYPAD_MASK: u32 = 256;
 
 #[repr(C)]
 struct RetroVariable {
@@ -84,7 +86,9 @@ unsafe extern "C" fn environment(cmd: u32, data: *mut c_void) -> bool {
                 *data.cast::<bool>() = false;
                 true
             }
-            RETRO_ENVIRONMENT_SET_PIXEL_FORMAT | RETRO_ENVIRONMENT_SET_VARIABLES => true,
+            RETRO_ENVIRONMENT_SET_PIXEL_FORMAT
+            | RETRO_ENVIRONMENT_SET_VARIABLES
+            | RETRO_ENVIRONMENT_GET_INPUT_BITMASKS => true,
             RETRO_ENVIRONMENT_GET_CAN_DUPE => {
                 *data.cast::<bool>() = true;
                 true
@@ -123,6 +127,11 @@ unsafe extern "C" fn input_poll() {}
 unsafe extern "C" fn input_state(port: u32, device: u32, _index: u32, id: u32) -> i16 {
     if port != 0 || device != RETRO_DEVICE_JOYPAD {
         return 0;
+    }
+    if id == RETRO_DEVICE_ID_JOYPAD_MASK {
+        return (0..16).fold(0, |held, id| {
+            held | (unsafe { input_state(port, device, 0, id) } << id)
+        });
     }
     // App pad bit layout (see native_bridge.cpp RetroInputState), pressed = 1.
     let mask = PAD_MASK.load(Ordering::Relaxed);

@@ -445,7 +445,27 @@ void RegisterCoreOptionsV2(const retro_core_options_v2* v2) {
         }
         g_frontend.registered_options[definition.key] = std::move(option);
     }
-    LOGI("Registered %zu Flycast core options", g_frontend.registered_options.size());
+    LOGI("Registered %zu core options", g_frontend.registered_options.size());
+}
+
+// The older way to announce options: "Description; default|other|other".
+void RegisterVariables(const retro_variable* variable) {
+    if (variable == nullptr) return;
+    std::lock_guard<std::mutex> lock(g_frontend.mutex);
+    for (; variable->key != nullptr && variable->value != nullptr; variable++) {
+        const std::string_view text(variable->value);
+        const size_t separator = text.find("; ");
+        if (separator == std::string_view::npos) continue;
+        CoreOption option;
+        for (size_t from = separator + 2; from <= text.size();) {
+            const size_t to = std::min(text.find('|', from), text.size());
+            option.values.emplace_back(text.substr(from, to - from));
+            from = to + 1;
+        }
+        option.default_value = option.values.empty() ? "" : option.values.front();
+        g_frontend.registered_options[variable->key] = std::move(option);
+    }
+    LOGI("Registered %zu core options", g_frontend.registered_options.size());
 }
 
 bool EnvironmentCallback(unsigned cmd, void* data) {
@@ -520,6 +540,9 @@ bool EnvironmentCallback(unsigned cmd, void* data) {
             g_frontend.disk_control = *callback;
             return true;
         }
+        case RETRO_ENVIRONMENT_SET_VARIABLES:
+            RegisterVariables(static_cast<const retro_variable*>(data));
+            return true;
         case RETRO_ENVIRONMENT_SET_CORE_OPTIONS_V2: {
             RegisterCoreOptionsV2(static_cast<const retro_core_options_v2*>(data));
             return true;

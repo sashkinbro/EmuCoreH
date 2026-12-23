@@ -7,6 +7,7 @@ const OPTIONS: &[(&CStr, &CStr)] = &[
     (c"jgenesis_jit_backend", c"QA experimental CPU backend; interpreter|native"),
     (c"jgenesis_sh2_predecode", c"32X SH-2 predecoded blocks; disabled|enabled"),
     (c"jgenesis_sh2_jit", c"32X SH-2 JIT recompiler; enabled|disabled"),
+    (c"jgenesis_32x_sh2_clock", c"32X CPU speed; 100|67|33"),
     (c"jgenesis_region", c"Region (restart); auto|americas|europe|japan"),
     (c"jgenesis_timing", c"Timing (restart); auto|ntsc|pal"),
     (c"jgenesis_remove_sprite_limit", c"Remove sprite limit; disabled|enabled"),
