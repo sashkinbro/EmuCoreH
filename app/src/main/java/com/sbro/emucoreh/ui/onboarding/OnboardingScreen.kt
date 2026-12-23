@@ -517,7 +517,8 @@ fun OnboardingScreen(
                                             gamePaths = uiState.gamePaths,
                                             emulatorDataPath = uiState.emulatorDataPath,
                                             sdCardDataPath = uiState.sdCardDataPath,
-                                            gamePathValid = uiState.gamePathValid,
+                                            gameFolderReady = uiState.gameFolderReady,
+                                            gamesFound = uiState.gamesFound,
                                             biosPath = uiState.biosPath,
                                             biosPaths = uiState.biosPaths,
                                             biosValid = uiState.biosValid,
@@ -676,7 +677,8 @@ fun OnboardingScreen(
                                         gamePaths = uiState.gamePaths,
                                         emulatorDataPath = uiState.emulatorDataPath,
                                         sdCardDataPath = uiState.sdCardDataPath,
-                                        gamePathValid = uiState.gamePathValid,
+                                        gameFolderReady = uiState.gameFolderReady,
+                                        gamesFound = uiState.gamesFound,
                                         biosPath = uiState.biosPath,
                                         biosPaths = uiState.biosPaths,
                                         biosValid = uiState.biosValid,
@@ -1309,7 +1311,8 @@ private fun OnboardingSetupContent(
     gamePaths: List<String>,
     emulatorDataPath: String?,
     sdCardDataPath: String?,
-    gamePathValid: Boolean,
+    gameFolderReady: Boolean,
+    gamesFound: Boolean?,
     biosPath: String?,
     biosPaths: List<String>,
     biosValid: Boolean,
@@ -1333,7 +1336,7 @@ private fun OnboardingSetupContent(
             val _ = runCatching { firstSetupFocusRequester.requestFocus() }
         }
     }
-    val completionProgress = (if (gamePathValid) 1 else 0) + (if (biosValid) 1 else 0)
+    val completionProgress = (if (gameFolderReady) 1 else 0) + (if (biosValid) 1 else 0)
     Row(
         modifier = modifier.padding(end = endInset),
         verticalAlignment = Alignment.Top
@@ -1405,13 +1408,16 @@ private fun OnboardingSetupContent(
                 },
                 status = when {
                     gamePath == null -> stringResource(R.string.onboarding_status_required)
-                    gamePathValid -> stringResource(R.string.onboarding_status_ready)
+                    !gameFolderReady -> stringResource(R.string.onboarding_status_invalid_folder)
+                    gamesFound == null -> stringResource(R.string.loading)
+                    gamesFound -> stringResource(R.string.onboarding_status_ready)
                     else -> stringResource(R.string.home_empty_title)
                 },
                 statusColor = when {
-                    gamePath == null -> MaterialTheme.colorScheme.tertiary
-                    gamePathValid -> Color(0xFF1B8A5A)
-                    else -> MaterialTheme.colorScheme.error
+                    gamePath != null && !gameFolderReady -> MaterialTheme.colorScheme.error
+                    gamesFound == true -> Color(0xFF1B8A5A)
+                    // A folder without games is a hint, not an error: it does not stop the setup.
+                    else -> MaterialTheme.colorScheme.tertiary
                 },
                 onClick = launchGamePicker,
                 modifier = Modifier.focusRequester(firstSetupFocusRequester)

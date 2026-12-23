@@ -365,6 +365,10 @@ fun HomeScreen(
         onBiosSelected = viewModel::onBiosFolderSelected,
         onGameFolderSelected = viewModel::onFolderSelected
     )
+    val pickGameFolder: () -> Unit = {
+        if (tvUiEnabled) tvStorageRequest = TvStorageRequest.GAME_FOLDER
+        else folderPicker.safeLaunch(null) { context.showNoDocumentPickerMessage() }
+    }
     var pendingCustomCoverGame by remember { mutableStateOf<GameItem?>(null) }
     var gameAwaitingPickerLaunch by remember { mutableStateOf<GameItem?>(null) }
     val customCoverAppliedMessage = stringResource(R.string.home_game_menu_custom_cover_applied)
@@ -493,10 +497,7 @@ fun HomeScreen(
         } else if (!uiState.gameFolderSet) {
             EmptyState(
                 gamesReady = uiState.gameFolderSet,
-                onFolderClick = {
-                    if (tvUiEnabled) tvStorageRequest = TvStorageRequest.GAME_FOLDER
-                    else folderPicker.safeLaunch(null) { context.showNoDocumentPickerMessage() }
-                },
+                onFolderClick = pickGameFolder,
                 topInset = topInset
             )
         } else if (isShelfView) {
@@ -598,7 +599,10 @@ fun HomeScreen(
 
                             if (uiState.games.isEmpty()) {
                                 item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
-                                    NoGamesState()
+                                    NoGamesState(
+                                        libraryEmpty = uiState.availablePlatforms.isEmpty(),
+                                        onFolderClick = pickGameFolder
+                                    )
                                 }
                             } else {
                                 if (uiState.recentGames.isNotEmpty()) {
@@ -1473,8 +1477,9 @@ private fun StatusCard(
     }
 }
 
+/** [libraryEmpty]: the folders have no games at all, as opposed to a search or filter without a match. */
 @Composable
-internal fun NoGamesState() {
+private fun NoGamesState(libraryEmpty: Boolean, onFolderClick: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -1487,22 +1492,38 @@ internal fun NoGamesState() {
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Icon(
-                imageVector = Icons.Rounded.Search,
+                imageVector = if (libraryEmpty) Icons.Rounded.SportsEsports else Icons.Rounded.Search,
                 contentDescription = null,
                 modifier = Modifier.size(56.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.25f)
             )
             Text(
-                text = stringResource(R.string.home_empty_search_title),
+                text = stringResource(if (libraryEmpty) R.string.home_empty_title else R.string.home_empty_search_title),
                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Medium),
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
-                text = stringResource(R.string.home_empty_search_subtitle),
+                text = stringResource(
+                    if (libraryEmpty) R.string.home_empty_subtitle else R.string.home_empty_search_subtitle
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )
+            if (libraryEmpty) {
+                FilledTonalButton(
+                    shape = neonButtonShape(),
+                    colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    ),
+                    onClick = onFolderClick
+                ) {
+                    Icon(Icons.Rounded.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(stringResource(R.string.settings_game_path))
+                }
+            }
         }
     }
 }

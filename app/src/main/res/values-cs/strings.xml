@@ -560,6 +560,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="onboarding_status_ready">Připraveno</string>
     <string name="onboarding_status_custom_folder">Byla vybrána vlastní složka</string>
     <string name="onboarding_status_invalid_bios">Soubory nenalezeny</string>
+    <string name="onboarding_status_invalid_folder">Složka nenalezena</string>
     <string name="onboarding_hint_title">Další krok</string>
     <string name="onboarding_hint_body">Je dokončeno %1$d z %2$d kroků nastavení. Po dokončení nastavení se vaše hry objeví v knihovně.</string>
     <string name="onboarding_finishing">Příprava vaší knihovny</string>

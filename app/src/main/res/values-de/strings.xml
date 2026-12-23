@@ -278,6 +278,7 @@
     <string name="onboarding_status_required">Erforderlich</string>
     <string name="onboarding_status_ready">Bereit</string>
     <string name="onboarding_status_invalid_bios">Dateien nicht gefunden</string>
+    <string name="onboarding_status_invalid_folder">Ordner nicht gefunden</string>
     <string name="onboarding_hint_title">Nächster Schritt</string>
     <string name="onboarding_hint_body">%1$d von %2$d Einrichtungsschritten sind abgeschlossen. Sobald die Einrichtung abgeschlossen ist, werden deine Spiele in der Bibliothek angezeigt.</string>
     <string name="onboarding_finishing">Bibliothek wird vorbereitet</string>

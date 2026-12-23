@@ -431,6 +431,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="onboarding_status_required">Gerekli</string>
     <string name="onboarding_status_ready">Hazır</string>
     <string name="onboarding_status_invalid_bios">Dosyalar bulunamadı</string>
+    <string name="onboarding_status_invalid_folder">Klasör bulunamadı</string>
     <string name="onboarding_hint_title">Sonraki adım</string>
     <string name="onboarding_hint_body">%2$d kurulum adımından %1$d adımı tamamlandı. Kurulum bittiğinde oyunlarınız kütüphanede görünecektir.</string>
     <string name="onboarding_finishing">Kütüphaneniz hazırlanıyor</string>

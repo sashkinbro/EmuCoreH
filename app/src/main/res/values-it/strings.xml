@@ -391,6 +391,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="onboarding_status_required">Richiesto</string>
     <string name="onboarding_status_ready">Pronto</string>
     <string name="onboarding_status_invalid_bios">File non trovati</string>
+    <string name="onboarding_status_invalid_folder">Cartella non trovata</string>
     <string name="onboarding_hint_title">Prossimo passo</string>
     <string name="onboarding_hint_body">%1$d di %2$d passaggi di configurazione completati. Una volta terminata la configurazione, i tuoi giochi appariranno nella libreria.</string>
     <string name="onboarding_finishing">Preparazione della tua libreria</string>

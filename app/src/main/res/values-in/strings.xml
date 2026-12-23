@@ -537,6 +537,7 @@ Sega 32X: 32X_G_BIOS.bin, 32X_M_BIOS.bin, 32X_S_BIOS.bin</string>
     <string name="onboarding_status_ready">Siap</string>
     <string name="onboarding_status_custom_folder">Folder kustom dipilih</string>
     <string name="onboarding_status_invalid_bios">File tidak ditemukan</string>
+    <string name="onboarding_status_invalid_folder">Folder tidak ditemukan</string>
     <string name="onboarding_hint_title">Langkah selanjutnya</string>
     <string name="onboarding_hint_body">%1$d dari %2$d langkah penyiapan telah selesai. Setelah penyiapan selesai, game Anda akan muncul di pustaka.</string>
     <string name="onboarding_finishing">Mempersiapkan pustaka Anda</string>
