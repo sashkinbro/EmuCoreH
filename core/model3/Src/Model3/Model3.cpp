@@ -1669,7 +1669,7 @@ void CModel3::Write32(UINT32 addr, UINT32 data)
 
   // Real3D configuration registers
   case 0x9C:  // 9Cxxxxxx
-    //printf("%08X=%08X\n", addr, data);  //TODO: flip endian?
+    GPU.WriteConfigurationRegister(addr, FLIPENDIAN32(data));
     break;
 
   // Real3D DMA

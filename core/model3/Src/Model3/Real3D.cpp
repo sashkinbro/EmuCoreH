@@ -103,7 +103,11 @@ void CReal3D::SaveState(CBlockFile *SaveState)
   SaveState->Write(m_internalRenderConfig, sizeof(m_internalRenderConfig));
   SaveState->Write(commandPortWritten);
   SaveState->Write(&m_pingPong, sizeof(m_pingPong));
-  for (int i = 0; i < 39; i++)
+  // The writes that wait for the next frame are in low culling RAM
+  SaveState->Write(&m_configRegisters[0], sizeof(m_configRegisters[0]));
+  SaveState->Write(&m_configRegisters[2], sizeof(m_configRegisters[2]));
+  SaveState->Write(m_updateBuffers, sizeof(m_updateBuffers));
+  for (int i = 0; i < 39 - 8 - (int)sizeof(m_updateBuffers); i++)
   {
     uint8_t nul = 0;
     SaveState->Write(&nul, sizeof(uint8_t));
@@ -143,7 +147,22 @@ void CReal3D::LoadState(CBlockFile *SaveState)
   SaveState->Read(&m_pingPong, sizeof(m_pingPong));
   m_pingPongCopy = m_pingPong;
   m_tilegenDrawFrame = false;
-  for (int i = 0; i < 39; i++)
+  SaveState->Read(&m_configRegisters[0], sizeof(m_configRegisters[0]));
+  SaveState->Read(&m_configRegisters[2], sizeof(m_configRegisters[2]));
+  SaveState->Read(m_updateBuffers, sizeof(m_updateBuffers));
+  for (UpdateBuffer &buffer : m_updateBuffers)
+  {
+    if (buffer.used > 0x400000 / 4 || buffer.run + 2 >= buffer.used)
+      buffer.used = 0;
+  }
+  if (m_configRegisters[2] <= m_configRegisters[0])
+  {
+    // An older state has zeros here. The games set the registers only when they start, so take the smallest
+    // area that any game uses.
+    m_configRegisters[0] = 0x5FFC;
+    m_configRegisters[2] = 0x18000;
+  }
+  for (int i = 0; i < 39 - 8 - (int)sizeof(m_updateBuffers); i++)
   {
     uint8_t nul;
     SaveState->Read(&nul, sizeof(uint8_t));
@@ -182,6 +201,10 @@ void CReal3D::BeginVBlank(int statusCycles)
     return;
 
   m_pingPongCopy = m_pingPong;
+
+  // What the game sent since the flip belongs to the frame that starts now
+  ApplyUpdateBuffer(false);
+  ApplyUpdateBuffer(true);
 
   if (commandPortWritten)
     FlushTextures();
@@ -795,8 +818,92 @@ void CReal3D::WriteLowCullingRAM(uint32_t addr, uint32_t data)
   cullingRAMLo[addr/4] = data;
 }
 
+void CReal3D::WriteConfigurationRegister(unsigned reg, uint32_t data)
+{
+  // The waiting writes are where the old values put them
+  ApplyUpdateBuffer(false);
+  ApplyUpdateBuffer(true);
+  m_configRegisters[(reg & 0xF) / 4] = data;
+}
+
+bool CReal3D::UpdateBuffersActive(void) const
+{
+  return m_pingPong != m_pingPongCopy && m_configRegisters[2] > m_configRegisters[0];
+}
+
+void CReal3D::UpdateArea(bool polygons, uint32_t &begin, uint32_t &end) const
+{
+  const uint32_t words = 0x400000 / 4;
+  begin = polygons ? std::min(m_configRegisters[0], words) : 0;
+  end = std::min(m_configRegisters[polygons ? 2 : 0], words);
+}
+
+// Returns false if there is no room: then the write goes directly to memory, after those that wait
+bool CReal3D::AddToUpdateBuffer(bool polygons, uint32_t wordAddr, uint32_t data)
+{
+  UpdateBuffer &buffer = m_updateBuffers[polygons];
+  uint32_t begin, end;
+  UpdateArea(polygons, begin, end);
+  uint32_t *const area = &cullingRAMLo[begin];
+  const uint32_t room = end - begin;
+
+  if (buffer.used && area[buffer.run] + area[buffer.run + 1] == wordAddr)
+  {
+    if (buffer.used < room)
+    {
+      area[buffer.run + 1]++;
+      area[buffer.used++] = data;
+      return true;
+    }
+  }
+  else if (buffer.used + 3 <= room)
+  {
+    buffer.run = buffer.used;
+    area[buffer.used++] = wordAddr;
+    area[buffer.used++] = 1;
+    area[buffer.used++] = data;
+    return true;
+  }
+
+  ApplyUpdateBuffer(polygons);
+  return false;
+}
+
+void CReal3D::ApplyUpdateBuffer(bool polygons)
+{
+  UpdateBuffer &buffer = m_updateBuffers[polygons];
+  if (!buffer.used)
+    return;
+
+  uint32_t *const dst = polygons ? polyRAM : cullingRAMHi;
+  const uint32_t dstWords = (polygons ? 0x400000 : 0x100000) / 4;
+  uint8_t *const dirty = polygons ? polyRAMDirty : cullingRAMHiDirty;
+  uint32_t begin, end;
+  UpdateArea(polygons, begin, end);
+  const uint32_t *const area = &cullingRAMLo[begin];
+  const uint32_t used = std::min(buffer.used, end - begin);
+
+  for (uint32_t pos = 0; pos + 2 < used; )
+  {
+    const uint32_t addr = area[pos], count = area[pos + 1];
+    pos += 2;
+    if (count == 0 || count > used - pos || addr >= dstWords || count > dstWords - addr)
+      break;  // cannot happen, unless a damaged state was loaded
+    memcpy(&dst[addr], &area[pos], count * 4);
+    if (m_gpuMultiThreaded)
+    {
+      for (uint32_t i = 0; i < count; i++)
+        MARK_DIRTY(dirty, (addr + i) * 4);
+    }
+    pos += count;
+  }
+  buffer.used = 0;
+}
+
 void CReal3D::WriteHighCullingRAM(uint32_t addr, uint32_t data)
 {
+  if (UpdateBuffersActive() && AddToUpdateBuffer(false, addr / 4, data))
+    return;
   if (m_gpuMultiThreaded)
     MARK_DIRTY(cullingRAMHiDirty, addr);
   cullingRAMHi[addr/4] = data;
@@ -804,6 +911,8 @@ void CReal3D::WriteHighCullingRAM(uint32_t addr, uint32_t data)
 
 void CReal3D::WritePolygonRAM(uint32_t addr, uint32_t data)
 {
+  if (UpdateBuffersActive() && AddToUpdateBuffer(true, addr / 4, data))
+    return;
   if (m_gpuMultiThreaded)
     MARK_DIRTY(polyRAMDirty, addr);
   polyRAM[addr/4] = data;
@@ -951,6 +1060,8 @@ void CReal3D::Reset(void)
 
   fifoIdx = 0;
   m_vromTextureFIFOIdx = 0;
+  memset(m_configRegisters, 0, sizeof(m_configRegisters));
+  memset(m_updateBuffers, 0, sizeof(m_updateBuffers));
 
   dmaSrc = 0;
   dmaDest = 0;
@@ -1115,6 +1226,8 @@ CReal3D::CReal3D(const Util::Config::Node &config)
   m_vromTextureFIFO[0] = 0;
   m_vromTextureFIFO[1] = 0;
   m_vromTextureFIFOIdx = 0;
+  memset(m_configRegisters, 0, sizeof(m_configRegisters));
+  memset(m_updateBuffers, 0, sizeof(m_updateBuffers));
   m_internalRenderConfig[0] = 0;
   m_internalRenderConfig[1] = 0;
   DebugLog("Built Real3D\n");

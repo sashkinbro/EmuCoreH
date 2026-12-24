@@ -283,6 +283,18 @@ public:
    *    data  Data to write.
    */
   void WritePolygonRAM(uint32_t addr, uint32_t data);
+
+  /*
+   * WriteConfigurationRegister(reg, data):
+   *
+   * Writes the registers at 0x9C000000. Registers 0 and 8 give the room for
+   * the writes that wait for the next frame, see UpdateBuffersActive().
+   *
+   * Parameters:
+   *    reg   Register offset: 0, 4, 8 or 0xC.
+   *    data  Data to write.
+   */
+  void WriteConfigurationRegister(unsigned reg, uint32_t data);
   
   /*
    * WriteJTAGRegister(instruction, data):
@@ -452,6 +464,24 @@ private:
   uint32_t  UpdateSnapshots(bool copyWhole);
   uint32_t  UpdateSnapshot(bool copyWhole, uint8_t *src, uint8_t *dst, unsigned size, uint8_t *dirty);
   void      FlushTextures();
+
+  /*
+   * The Real3D draws a frame while the game already sends the next one. From
+   * the ping-pong flip on, writes to high culling RAM and polygon RAM must not
+   * change the frame that is drawn: they wait in low culling RAM, in the area
+   * that the configuration registers reserve for them, until the next VBlank.
+   * Each of the two buffers is a list of runs: first word address, number of
+   * words, data. (Follows Real3D.cpp of Supermodel.)
+   */
+  struct UpdateBuffer
+  {
+    uint32_t used;  // words in use
+    uint32_t run;   // where the last run starts, valid if used is not 0
+  };
+  bool      UpdateBuffersActive(void) const;
+  void      UpdateArea(bool polygons, uint32_t &begin, uint32_t &end) const;
+  bool      AddToUpdateBuffer(bool polygons, uint32_t wordAddr, uint32_t data);
+  void      ApplyUpdateBuffer(bool polygons);
   bool      PollPingPong();
   void      DrawFrame();
 
@@ -480,6 +510,8 @@ private:
   uint32_t  fifoIdx;            // index into texture FIFO
   uint32_t  m_vromTextureFIFO[2];
   uint32_t  m_vromTextureFIFOIdx;
+  uint32_t  m_configRegisters[4]; // 0: words for high culling RAM, 2: words for both buffers
+  UpdateBuffer m_updateBuffers[2];  // high culling RAM, polygon RAM
   
   // Read-only snapshots
   uint32_t  *cullingRAMLoRO;    // 4MB of culling RAM at 8C000000 [read-only snapshot]
