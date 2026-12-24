@@ -38,6 +38,7 @@ class Model3SettingsBackupInstrumentedTest {
     }
     private val model3 = mapOf(0 to mapOf("cross" to 30, "l2" to 40),
         1 to mapOf("circle" to 31, "r2" to 41, "l3" to 42))
+    private val model3Value = "50"
     private val genesis = mapOf(0 to mapOf("cross" to 50, "square" to 51))
 
     @Before fun keepProcessWideDataStoreOnItsNormalOwner() = runBlocking {
@@ -80,6 +81,7 @@ class Model3SettingsBackupInstrumentedTest {
     private fun installProfiles() {
         com.sbro.emucoreh.core.SaturnCoreOptions.set(context, "ech_ss_midsync", "enabled")
         com.sbro.emucoreh.core.SaturnCoreOptions.set(context, "ech_ss_cdimagecache", "enabled")
+        com.sbro.emucoreh.core.Model3CoreOptions.set(context, com.sbro.emucoreh.core.Model3CoreOptions.CPU_SPEED_KEY, model3Value)
         SegaControlProfiles.save(context, EmulationPlatform.MODEL_3, model3)
         SegaControlProfiles.save(context, EmulationPlatform.GENESIS, genesis)
         context.getSharedPreferences("legacy-layout-proof", 0).edit().putString("layout", "untouched").commit()
@@ -91,12 +93,13 @@ class Model3SettingsBackupInstrumentedTest {
         val nested = settings.getJSONObject("segaSettings")
         assertEquals("enabled", nested.getJSONObject("coreOptions").getJSONObject("SATURN").getString("ech_ss_midsync"))
         assertTrue(nested.getJSONObject("gamepadProfiles").has(EmulationPlatform.MODEL_3.name))
-        assertFalse(nested.getJSONObject("coreOptions").has(EmulationPlatform.MODEL_3.name))
+        assertEquals(model3Value, nested.getJSONObject("coreOptions").getJSONObject(EmulationPlatform.MODEL_3.name).getString(com.sbro.emucoreh.core.Model3CoreOptions.CPU_SPEED_KEY))
         SegaSettingsBackup.resetAll(context)
         assertTrue(SegaControlProfiles.load(context, EmulationPlatform.MODEL_3).isEmpty())
         runBlocking { SegaSettingsBackup.restore(context, nested) }
         assertEquals("enabled", com.sbro.emucoreh.core.SaturnCoreOptions.value(context, "ech_ss_midsync"))
         assertEquals("enabled", com.sbro.emucoreh.core.SaturnCoreOptions.value(context, "ech_ss_cdimagecache"))
+        assertEquals(model3Value, com.sbro.emucoreh.core.Model3CoreOptions.value(context, com.sbro.emucoreh.core.Model3CoreOptions.CPU_SPEED_KEY))
         assertEquals(model3, SegaControlProfiles.load(context, EmulationPlatform.MODEL_3))
         assertEquals(genesis, SegaControlProfiles.load(context, EmulationPlatform.GENESIS))
         assertEquals("untouched", context.getSharedPreferences("legacy-layout-proof", 0).getString("layout", null))
