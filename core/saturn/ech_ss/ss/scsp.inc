@@ -965,6 +965,10 @@ static INLINE uint32 int_to_dspfloat(const uint32 inv)
  return ret;
 }
 
+#if defined(__aarch64__)
+ #include "scsp_dsp_jit.inc"
+#endif
+
 INLINE void SS_SCSP::RunDSP(void)
 {
  //
@@ -1046,7 +1050,14 @@ INLINE void SS_SCSP::RunDSP(void)
    ds.flags = f;
   }
   DSP.MPROG_Dirty = false;
+#if defined(__aarch64__)
+  SCSP_DSP_JIT::Invalidate();
+#endif
  }
+#if defined(__aarch64__)
+ if(ECH_LIKELY(SCSP_DSP_JIT::Run(DSP, RAM, EXTS, RBL, RBP)))
+  return;
+#endif
  const unsigned exec_steps = DSP.ExecSteps;
  for(unsigned step = 0; step < exec_steps; step++)
  {
