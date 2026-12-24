@@ -16,6 +16,33 @@
 #include <unistd.h>
 #endif
 
+// Tells whether there is so much work in a frame that a second thread is worth it. With little work it is
+// worse than none: the system then sees two light threads, lowers the clock and picks slow cores, and
+// frames become several times longer than in turn. So this counts all the work, no matter who does it.
+class FrameLoad
+{
+public:
+  // Seconds of work in a frame, waiting left out
+  void Add(double work)
+  {
+    m_work += work;
+    if (++m_frames < FRAMES)
+      return;
+    m_high = m_work / FRAMES > (m_high ? 0.0065 : 0.008);
+    m_work = 0;
+    m_frames = 0;
+  }
+
+  bool High() const { return m_high; }
+
+  static constexpr int FRAMES = 32;
+
+private:
+  double m_work = 0;
+  int m_frames = 0;
+  bool m_high = false;
+};
+
 // One thread that does a part of a frame while the caller does another. Start gives it work, Finish
 // waits for that work, so nothing runs between frames and a frame ends with everything done.
 //

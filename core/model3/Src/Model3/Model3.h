@@ -312,7 +312,8 @@ private:
   FrameTimings timings;
 
   bool m_drawFrames = true;
-  FrameWorker m_soundWorker;       // Runs the sound board while the frame is drawn
+  FrameWorker m_soundWorker;       // Runs the sound board while the frame is drawn, when there is much to do
+  FrameLoad m_frameLoad;
 
   // Other devices
   CIRQ        IRQ;            // Model 3 IRQ controller

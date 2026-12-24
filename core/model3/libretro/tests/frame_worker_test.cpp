@@ -13,6 +13,17 @@ int main()
   assert(FrameWorker::FastCores({300, 0, 1024}, 0.5) == 0);                  // a core that is switched off
   assert(FrameWorker::FastCores({}, 0.5) == 0);
 
+  // The work of 32 frames decides: more than 8 ms are much, and it stays so down to 6.5 ms.
+  FrameLoad load;
+  const auto frames = [&](double busy, int count) { for (int i = 0; i < count; i++) load.Add(busy); };
+  assert(!load.High());
+  frames(0.004, 32); assert(!load.High());
+  frames(0.012, 31); assert(!load.High());
+  frames(0.012, 1); assert(load.High());
+  frames(0.007, 64); assert(load.High());
+  frames(0.004, 32); assert(!load.High());
+  frames(0.007, 64); assert(!load.High());
+
   {
     FrameWorker unused;
   }

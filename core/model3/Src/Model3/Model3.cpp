@@ -236,6 +236,7 @@
 #include "OSD/Video.h"
 #include "Util/Format.h"
 #include "Util/ByteSwap.h"
+#include <chrono>
 #include <functional>
 #include <set>
 #include <iostream>
@@ -2030,10 +2031,15 @@ void CModel3::RunFrame(void)
   }
   else
   {
-    // The main board, then the picture and the sound of that frame at the same time: neither of the two
-    // looks at what the other one does, so the result is the same as in turn and nothing is delayed.
+    const auto now = [] { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); };
+    const double frameStart = now();
+    double soundTime = 0, waitTime = 0; // of a sound board that ran in its own thread
+
+    // The main board, then the picture and the sound of that frame. When there is much to do, these two run at
+    // the same time: neither looks at what the other one does, so the result is the same as in turn and
+    // nothing is delayed.
     RunMainBoardFrame();
-    if (m_drawFrames)
+    if (m_drawFrames && m_frameLoad.High())
     {
       struct Finish
       {
@@ -2041,15 +2047,23 @@ void CModel3::RunFrame(void)
         bool done = false;
         ~Finish() { if (!done) try { worker.Finish(); } catch (...) {} }
       } sound{m_soundWorker};
-      m_soundWorker.Start("ECH-M3-sound", [this] { RunSoundBoardFrame(); });
+      m_soundWorker.Start("ECH-M3-sound", [&] {
+        const double soundStart = now();
+        RunSoundBoardFrame();
+        soundTime = now() - soundStart;
+      });
       SyncGPUs();
       RenderFrame();
       sound.done = true;
+      const double waitStart = now();
       m_soundWorker.Finish();
+      waitTime = now() - waitStart;
     }
     else
     {
       SyncGPUs();
+      if (m_drawFrames)
+        RenderFrame();
       RunSoundBoardFrame();
     }
     if (DriveBoard->IsAttached())
@@ -2058,6 +2072,7 @@ void CModel3::RunFrame(void)
     if (NetBoard->IsRunning())
       RunNetBoardFrame();
 #endif
+    m_frameLoad.Add(now() - frameStart - waitTime + soundTime);
   }
 
   timings.frameTicks = CThread::GetTicks() - start;
