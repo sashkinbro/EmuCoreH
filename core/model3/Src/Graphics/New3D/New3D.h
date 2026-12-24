@@ -212,7 +212,8 @@ private:
 
 	// building the scene
 	void SetMeshValues(SortingMesh *currentMesh, PolyHeader &ph);
-	void CacheModel(Model *m, const UINT32 *data);
+	struct KeptModel;
+	void CacheModel(Model *m, const UINT32 *data, KeptModel *keep = nullptr);
 	void CopyVertexData(const R3DPoly& r3dPoly, std::vector<FVertex>& vertexArray);
 
 	bool RenderScene(int priority, bool renderOverlay, Layer layer);		// returns if has overlay plane
@@ -284,6 +285,25 @@ private:
 	Vertex			m_prev[4];				// these are class variables because sega bass fishing starts meshes with shared vertices from the previous one
 	UINT16			m_prevTexCoords[4][2];	// basically relying on undefined behavour
 
+	// A dynamic model as it was taken apart last. Most of them come again with the same data in the
+	// next frame, and comparing the data costs far less than taking them apart.
+	struct KeptModel
+	{
+		std::vector<UINT32> source;							// polygon data
+		std::vector<std::pair<UINT32, UINT32>> colors;		// address in poly RAM and value
+		std::vector<Mesh> meshes;							// vboOffset counts from the start of verts
+		std::vector<FVertex> verts;
+		Vertex prev[4];										// what the next model finds in m_prev
+		UINT16 prevTexCoords[4][2];
+		UINT32 frame = 0;									// used last
+	};
+	static constexpr size_t MAX_KEPT_VERTS = 200000;
+	std::unordered_map<UINT64, KeptModel> m_keptModels;		// by model address and color table
+	size_t m_keptVerts = 0;
+	UINT32 m_keptFrame = 0;
+	bool UseKeptModel(Model *m, const KeptModel& kept, const UINT32 *data);
+	void TrimKeptModels();
+
 	void ClearNodes();
 	std::shared_ptr<std::vector<Mesh>> NewMeshes();
 
@@ -329,6 +349,7 @@ private:
 	void MultVec			(const float matrix[16], const float in[4], float out[4]);
 	Clip ClipBox			(const BBox& box, Plane planes[5]);
 	void ClipModel			(const Model *m);
+	static bool IsOutside	(const ClipVertex* points, int count, const Plane planes[4]);
 	void ClipPolygon		(ClipPoly& clipPoly, Plane planes[5]);
 	void CalcBoxExtents		(const BBox& box);
 	void CalcViewport		(Viewport* vp, float near, float far);
