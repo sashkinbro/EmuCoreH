@@ -122,8 +122,14 @@ class CoreOracleInstrumentedTest {
                         assertTrue("Graphics context", bridge.ensureHardwareContext())
                         var segmentWall = 0L
                         var segmentCpu = 0L
+                        // The average hides a hitch: the slowest frames and how many missed 60 Hz are kept too.
+                        val frameTimes = ArrayList<Long>(every)
                         var appliedMask = -1
+                        // A state of another build, loaded after a second of running: players keep theirs when they update.
+                        val startState = args.getString("oracleStartState")
                         for (frame in 1..frames) {
+                            if (frame == 60 && startState != null)
+                                assertEquals("loadState $startState", 0, bridge.loadState(handle, startState))
                             val mask = input.firstOrNull { frame in it.first }?.second ?: 0
                             if (mask != appliedMask) {
                                 bridge.setPadButtons(handle, 0, 0xffff xor mask)
@@ -140,7 +146,9 @@ class CoreOracleInstrumentedTest {
                             val cpu0 = Debug.threadCpuTimeNanos()
                             val wall0 = System.nanoTime()
                             bridge.runFrame(handle)
-                            segmentWall += System.nanoTime() - wall0
+                            val frameWall = System.nanoTime() - wall0
+                            segmentWall += frameWall
+                            frameTimes += frameWall
                             segmentCpu += Debug.threadCpuTimeNanos() - cpu0
                             if (frame % 64 == 0) bridge.resetAudioQueue()
                             if (checkpoint) {
@@ -158,6 +166,9 @@ class CoreOracleInstrumentedTest {
                                     bitmap.recycle()
                                     sha256(buffer.array())
                                 }
+                                val slowest = frameTimes.sortedDescending().take(3).joinToString("/") { String.format(Locale.US, "%.1f", it / 1e6) }
+                                val late = frameTimes.count { it > 16_700_000L }
+                                frameTimes.clear()
                                 val segmentFrames = if (frame % every == 0) every else frame % every
                                 val state = File(work, "state.bin")
                                 assertEquals("saveState at $frame", 0, bridge.saveState(handle, state.absolutePath))
@@ -178,11 +189,13 @@ class CoreOracleInstrumentedTest {
                                     .put("presented", presentedHash ?: JSONObject.NULL)
                                     .put("wallMsPerFrame", segmentWall / 1e6 / segmentFrames)
                                     .put("cpuMsPerFrame", segmentCpu / 1e6 / segmentFrames)
+                                    .put("slowestMs", slowest)
+                                    .put("lateFrames", late)
                                 checkpoints.put(point)
                                 val line = String.format(Locale.US,
-                                    "ORACLE label=%s run=%d frame=%d state=%s frame_hash=%s img=%s wall_ms=%.3f cpu_ms=%.3f",
+                                    "ORACLE label=%s run=%d frame=%d state=%s frame_hash=%s img=%s wall_ms=%.3f cpu_ms=%.3f slowest=%s late=%d",
                                     label, run, frame, stateHash.take(16), frameHash?.take(16) ?: "-", presentedHash?.take(16) ?: "-",
-                                    segmentWall / 1e6 / segmentFrames, segmentCpu / 1e6 / segmentFrames)
+                                    segmentWall / 1e6 / segmentFrames, segmentCpu / 1e6 / segmentFrames, slowest, late)
                                 Log.i(TAG, line)
                                 instrumentation.sendStatus(0, Bundle().apply { putString("stream", "$line\n") })
                                 segmentWall = 0L

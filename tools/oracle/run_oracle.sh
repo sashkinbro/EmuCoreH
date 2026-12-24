@@ -3,6 +3,7 @@
 # Usage: tools/oracle/run_oracle.sh <serial> <out-dir> <suite-name> [label-suffix]
 # KEEP=1 pulls the checkpoint states, RELOAD=1 loads each checkpoint state right after saving it.
 # TIME_CONTROL=1 runs in fast forward.
+# START_STATE=<file on the device> loads that state at frame 60, e.g. one written by an older version.
 # SURFACE=rgbx: for devices that reject the RGBA picture ("producer output buffer format 0x2").
 # Suites are defined in tools/oracle/suites.sh. Content must be pushed to
 #   /sdcard/Android/data/com.sbro.emucoreh/files/oracle-content/
@@ -27,6 +28,7 @@ args=(-e class com.sbro.emucoreh.core.CoreOracleInstrumentedTest
 [ "${KEEP:-0}" = 1 ] && args+=(-e oracleKeepStates true)
 [ -n "${TIME_CONTROL:-}" ] && args+=(-e oracleTimeControl "$TIME_CONTROL")
 [ -n "${SURFACE:-}" ] && args+=(-e oracleSurface "$SURFACE")
+[ -n "${START_STATE:-}" ] && args+=(-e oracleStartState "$START_STATE")
 [ "${RELOAD:-0}" = 1 ] && args+=(-e oracleReloadStates true)
 [ -n "$sysfiles" ] && args+=(-e oracleSystemFiles "${sysfiles//@C@/$C}")
 # am instrument -e values may not contain spaces unquoted: quote every argument for the device shell.
