@@ -912,6 +912,35 @@ INLINE int SS_SCSP::GetPLFO(Slot* s)
  return ret;
 }
 
+INLINE void SS_SCSP::RunLoopPoint(Slot* s)
+{
+ if(!s->InLoop)
+ {
+  if((uint16)(s->CurrentAddr + 1) > s->LoopStart)
+  {
+   if(s->LoopMode == 2)
+    s->LoopSub = true;
+
+   s->InLoop = true;
+  }
+ }
+ else
+ {
+  const bool cres = s->LoopSub ? ((uint16)(s->LoopEnd - s->CurrentAddr + s->LoopStart) <= s->LoopStart) : ((uint16)(s->CurrentAddr + 1) > s->LoopEnd);
+
+  if(cres)
+  {
+   if(s->LoopMode == 0)
+    s->WFAllowAccess = false;
+
+   if(s->LoopMode == 3)
+    s->LoopSub = !s->LoopSub;
+
+   s->CurrentAddr += s->LoopStart - s->LoopEnd;
+  }
+ }
+}
+
 INLINE void SS_SCSP::RunLFO(Slot* s)
 {
  s->LFOTimeCounter--;
@@ -1289,6 +1318,35 @@ INLINE void SS_SCSP::RunSample(int16* outlr)
   else
    key_eg_scale = std::max<int>(0x00, std::min<int>(0x0F, s->KRS + (s->Octave ^ 0x8) - 0x8));
 
+  // A slot that has faded out and reads nothing gives a sample of 0. Only its counters go on.
+  if(!s->WFAllowAccess && s->EnvPhase == ENV_PHASE_RELEASE && s->EnvLevel == 0x3FF && s->SourceControl != 1 && !SB_XOR_Table[s->SBControl] && !(KeyExecute && s->KeyBit))
+  {
+   const unsigned ERate = std::min<unsigned>(0x18, key_eg_scale + s->EnvRates[ENV_PHASE_RELEASE]);
+
+   s->EnvGCBTPrev = (GlobalCounter >> ((0x22 - ERate) >> 1)) & 1;
+   RunLoopPoint(s);
+   RunLFO(s);
+   LFSR = (LFSR >> 1) | (((LFSR >> 5) ^ LFSR) & 1) << 16;
+
+   if(!Slots[(GlobalCounter - 4) & 0x1F].StackWriteInhibit)
+    SoundStack[(GlobalCounter - 4) & 0x3F] = SoundStackDelayer[3];
+
+   SoundStackDelayer[3] = SoundStackDelayer[2];
+   SoundStackDelayer[2] = SoundStackDelayer[1];
+   SoundStackDelayer[1] = SoundStackDelayer[0];
+   SoundStackDelayer[0] = 0;
+
+   if(SlotMonitorWhich == slot)
+    SlotMonitorData = (ENV_PHASE_RELEASE << 5) | (0x3FF >> 5);
+
+   const uint16 eff_sample = (slot & 0x10) ? ((slot & 0xE) ? 0 : EXTS[slot & 0x1]) : DSP.EFREG[slot];
+
+   out_accum[0] += ((int16)eff_sample * s->EffectVolume[0]) >> 14;
+   out_accum[1] += ((int16)eff_sample * s->EffectVolume[1]) >> 14;
+   GlobalCounter++;
+   continue;
+  }
+
   RunEG(s, key_eg_scale);
 
   if(KeyExecute && (s->EnvPhase == ENV_PHASE_RELEASE) == s->KeyBit)
@@ -1320,34 +1378,7 @@ INLINE void SS_SCSP::RunSample(int16* outlr)
 
   sample ^= SB_XOR_Table[s->SBControl];	// For zero and noise case only; waveform playback needs it to occur before linear interpolation.
 
-  if(1) //s->WFAllowAccess)
-  {
-   if(!s->InLoop)
-   {
-    if((uint16)(s->CurrentAddr + 1) > s->LoopStart)
-    {
-     if(s->LoopMode == 2)
-      s->LoopSub = true;
-
-     s->InLoop = true;
-    }
-   }
-   else
-   {
-    const bool cres = s->LoopSub ? ((uint16)(s->LoopEnd - s->CurrentAddr + s->LoopStart) <= s->LoopStart) : ((uint16)(s->CurrentAddr + 1) > s->LoopEnd);
-
-    if(cres)
-    {
-     if(s->LoopMode == 0)
-      s->WFAllowAccess = false;
-    
-     if(s->LoopMode == 3)
-      s->LoopSub = !s->LoopSub;
- 
-     s->CurrentAddr += s->LoopStart - s->LoopEnd;
-    }
-   }
-  }
+  RunLoopPoint(s);	// Also when the waveform is not read
 
   if(s->WFAllowAccess)
   {

@@ -158,6 +158,7 @@ class SS_SCSP
  uint8 GetALFO(Slot* s);
  int GetPLFO(Slot* s);
  void RunLFO(Slot* s);
+ void RunLoopPoint(Slot* s);
 
  uint16 SoundStack[0x40];
  uint16 SoundStackDelayer[4];
