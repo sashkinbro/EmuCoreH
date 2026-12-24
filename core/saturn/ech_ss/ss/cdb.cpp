@@ -3352,6 +3352,11 @@ void CDB_ResetTS(void)
 }
 
 
+const uint16* CDB_GetHIRQPointer(void)
+{
+ return &HIRQ;
+}
+
 uint16 CDB_Read(uint32 offset)
 {
  uint16 ret = 0; //0xFFFF;

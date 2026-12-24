@@ -496,6 +496,60 @@ class SH7095 final
  sscpu_timestamp_t IdleEventLimit(void) const;
  bool IdleIntUnchanged(void);
 
+ //
+ // The master moves the bus time, so it is never virtual. A wait of its own is skipped instead: once
+ // a loop is known to repeat exactly, whole periods are added to the time fields, up to the next
+ // event. The loop may also read work RAM over the bus; as long as the slave does not run either,
+ // only an event can change what it finds there. See IdleSkip() in sh7095.inc.
+ //
+ enum { IDLE_MAX_READS = 8 };
+
+ struct IdleRead
+ {
+  const void* p;
+  uint32 v;
+  uint32 len;
+ };
+
+ IdleRead IdleReads[IDLE_MAX_READS];
+ struct { const uint8* p; uint64 v; } IdleOps[IDLE_MAX_STEPS];	// the instruction words around every step, as they were fetched while recording
+ unsigned IdleReadCount;
+ uint32 IdleBusDB;		// SH7095_DB at the head of the loop
+ int32 IdleBusAhead;		// SH7095_mem_timestamp - timestamp there
+ int32 IdleSnapDelta;
+ bool IdleOnChip;		// The loop reads on-chip registers, which takes a different time at odd and even times.
+ sscpu_timestamp_t IdleEffBase;
+ int32 IdleEffOffs[IDLE_MAX_STEPS + 1];	// effective time of every step boundary of the period
+
+ bool IdleSameShifted(const IdleRec& a, const IdleRec& b, int32* delta, uint8* moving) const;
+ void IdleNoteRead(uint32 A);
+ bool IdleRecordStep(sscpu_timestamp_t eff_ts);
+ bool IdlePollEmpty(void);
+ sscpu_timestamp_t IdleBoundary(sscpu_timestamp_t eff_ts, sscpu_timestamp_t ts) const;
+ bool IdleReplayable(const IdleRec& cur) const;
+ bool IdleSameBus(void) const;
+ void IdleSearch(const IdleRec& cur, sscpu_timestamp_t eff_ts);
+ void IdleMiss(void);
+ sscpu_timestamp_t IdleSkip(sscpu_timestamp_t eff_ts);
+
+ // Called after every event: takes the current PC as the head of a possible loop now and then.
+ INLINE void IdleArm(void)
+ {
+  if(ECH_LIKELY(--IdleCountdown))
+   return;
+
+  IdleCountdown = IdleBackoff;
+
+  if(IdleRecording || (IdlePC != ~0U && (timestamp - IdleLastHit) < 2048))
+   return;
+
+  IdlePC = PC;
+  IdleSnapValid = false;
+  IdleHaveRec = false;
+  IdleMisses = 0;
+  IdleLastHit = timestamp;
+ }
+
  INLINE void IdleTick(void)
  {
   if(ECH_UNLIKELY(!--IdleCountdown))

@@ -1460,6 +1460,12 @@ static void SCU_DoDMAEnd(const unsigned level)
  CheckDMAStart(&DMALevel[level]);    
 }
 
+// Would SCU_UpdateDMA() find nothing to transfer?
+static INLINE bool SCU_DMAIdle(void)
+{
+ return !(DMALevel[0].Active | DMALevel[1].Active | DMALevel[2].Active);
+}
+
 sscpu_timestamp_t SCU_UpdateDMA(sscpu_timestamp_t timestamp)
 {
  if(timestamp < SH7095_mem_timestamp)

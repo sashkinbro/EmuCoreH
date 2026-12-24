@@ -471,6 +471,15 @@ sscpu_timestamp_t SH7095::DMA_Update(sscpu_timestamp_t et)
   return dma_lastts + ((DMA_SGCounter < 0) ? 32 : 128);
  }
 
+ // With nothing to transfer, all it can change for a waiting master is EPending, which IdleSkip() compares.
+ struct TaintKeeper
+ {
+  SH7095* const cpu;
+  const bool clean;
+
+  ~TaintKeeper() { if(clean) cpu->IdleTaint = false; }
+ } keeper = { this, this == &CPU[0] && !IdleTaint && !ExtHalt && !DMA_RunCond(0) && !DMA_RunCond(1) };
+
  IdleExtGuard ig(this);
 
  if(ECH_UNLIKELY(ExtHalt))
@@ -1371,6 +1380,8 @@ INLINE T SH7095::OnChipRegRead(uint32 A)
  if(!(sizeof(T) == 1 && (A & 0x1FF) == 0x011))
   IdleTaint = true;
 
+ IdleOnChip = true;
+
  if(A & 0x100)
  {
   uint32 ret = 0;
@@ -1743,9 +1754,16 @@ INLINE T SH7095::ExtBusRead(uint32 A)
 {
  T ret;
 
- IdleTaint = true;
-
  A &= (1U << 27) - 1;
+
+ // Work RAM, or the HIRQ register of the CD block
+ if(!BurstHax && this == &CPU[0] && (A >= 0x06000000 || (A & 0x07E00000) == 0x00200000 || (A & 0x07F0703C) == 0x05800008))
+ {
+  if(ECH_UNLIKELY(IdleRecording))
+   IdleNoteRead(A);
+ }
+ else
+  IdleTaint = true;
 
  if(timestamp > SH7095_mem_timestamp)
   SH7095_mem_timestamp = timestamp;
@@ -1900,6 +1918,7 @@ INLINE T SH7095::MemReadRT(uint32 A)
 				  //
 				  // Load cache line.
 				  //
+	  IdleTaint = true;
 	  cent->Tag[way_match] = ATM;
 
 	  {
@@ -2670,7 +2689,7 @@ INLINE bool SH7095::StepNext(const sscpu_timestamp_t ts)
  if(which)
   return CPU[0].timestamp > ts && !((PC == IdlePC) | IdleRecording);
 
- if(ECH_UNLIKELY(DMA_PenaltyKludgeAccum))
+ if(ECH_UNLIKELY(DMA_PenaltyKludgeAccum) || ECH_UNLIKELY((PC == IdlePC) | IdleRecording))
   return false;
 
  if(CPU[1].IdleVirtual)
@@ -5077,6 +5096,313 @@ bool SH7095::IdleIntUnchanged(void)
  const bool was_pending = (bool)(IdleRecs[0].EPending & (1U << (PEX_INT + EPENDING_PEXBITS_SHIFT)));
 
  return pending == was_pending;
+}
+
+//
+//
+// Skipping the waits of the master.
+//
+// The argument is the one above, with these differences:
+//  - Nothing is replayed. IdleSkip() runs between two instructions, with the loop at its head, and
+//    adds whole periods to the live time fields. A period is skipped only if it ends before the next
+//    event and the next FRT/WDT event, and if the slave would not run in it.
+//  - The checks for DMA transfers come every 128 cycles for each processor and the SCU. While there is
+//    nothing to transfer they are not a reason to stop: they are run on the way, each at the step
+//    boundary where RunLoop() would have come to it.
+//  - Work RAM may be read over the bus: the cost is constant and the time of the bus moves along.
+//    Between events nobody writes there, and after one the values that were read are compared again.
+//    The same holds for the HIRQ register of the CD block, which games poll for a sector.
+//    And for the instruction words.
+//  - A period with an odd length is fine as well: two in a row were seen to be alike, one for each
+//    parity. With an even length only the parity that was seen counts. Loops that read on-chip
+//    registers must have an even one, because their steps in between may differ.
+//
+static INLINE const uint8* IdleRAMPointer(const uint32 A)
+{
+ return (const uint8*)(SH7095_FastMap[A >> SH7095_EXT_MAP_GRAN_BITS] + A);
+}
+
+void NO_INLINE SH7095::IdleNoteRead(uint32 A)
+{
+ if(IdleReadCount >= IDLE_MAX_READS)
+ {
+  IdleTaint = true;
+  return;
+ }
+
+ const bool cd = (A & 0x07E00000) != 0x00200000 && A < 0x06000000;
+ IdleRead* const r = &IdleReads[IdleReadCount++];
+
+ r->p = cd ? (const void*)CDB_GetHIRQPointer() : IdleRAMPointer(A &~ 3);
+ r->len = cd ? sizeof(uint16) : sizeof(r->v);
+ r->v = 0;
+ memcpy(&r->v, r->p, r->len);
+}
+
+bool SH7095::IdleSameShifted(const IdleRec& a, const IdleRec& b, int32* delta, uint8* moving) const
+{
+ const int32 d = b.TS[0] - a.TS[0];
+
+ if(d <= 0 || !IdleSameNonTime(a, b))
+  return false;
+
+ uint8 m = 1;
+
+ for(unsigned i = 1; i < idle_ts_count; i++)
+ {
+  if(b.TS[i] - a.TS[i] == d)
+   m |= 1U << i;
+  else if(b.TS[i] != a.TS[i] || a.TS[i] > a.TS[0])
+   return false;
+ }
+
+ *delta = d;
+ *moving = m;
+ return true;
+}
+
+// Is the bus as it was at the head of the loop? A transfer may keep it busy past the master's time.
+bool SH7095::IdleSameBus(void) const
+{
+ return SH7095_DB == IdleBusDB && SH7095_mem_timestamp - timestamp == IdleBusAhead;
+}
+
+void SH7095::IdleMiss(void)
+{
+ IdleRecording = false;
+ IdleHaveRec = false;
+ IdleSnapValid = false;
+
+ if(++IdleMisses >= 8)
+ {
+  // Not a wait; look again later.
+  IdlePC = ~0U;
+  IdleBackoff = std::min<uint32>(IdleBackoff * 2, 256);
+  IdleCountdown = IdleBackoff;
+ }
+}
+
+// While recording, after every step. True: the loop is back at its head and the period can be skipped.
+bool SH7095::IdleRecordStep(const sscpu_timestamp_t eff_ts)
+{
+ if(IdleTaint || IdleSteps >= IDLE_MAX_STEPS)
+ {
+  IdleMiss();
+  return false;
+ }
+
+ const uint32 pc = PC & 0x07FFFFFE;
+
+ if(!(pc >= 0x06000004 || (pc >= 0x00200004 && pc < 0x003FFFF8) || (pc >= 4 && pc < 0x000FFFF8)) || (((pc - 4) ^ (pc + 3)) >> SH7095_EXT_MAP_GRAN_BITS))
+ {
+  IdleMiss();
+  return false;
+ }
+
+ auto* const op = &IdleOps[IdleSteps++];
+
+ op->p = IdleRAMPointer(pc - 4);
+ memcpy(&op->v, op->p, sizeof(op->v));
+ IdleEffOffs[IdleSteps] = eff_ts - IdleEffBase;
+
+ if(PC != IdlePC)
+  return false;
+
+ IdleRecording = false;
+ IdleSnapValid = false;
+
+ IdleRec cur;
+ int32 delta;
+ uint8 moving;
+
+ IdleCapture(&cur);
+
+ if(!IdleSameShifted(IdleRecs[0], cur, &delta, &moving) || delta != IdleSnapDelta || delta != IdleEffOffs[IdleSteps] ||
+	((delta & 1) && IdleOnChip) || !IdleSameBus())
+ {
+  IdleMiss();
+  return false;
+ }
+
+ IdleRecs[0] = cur;
+ IdleDelta = delta;
+ IdleMoving = moving;
+ IdleHaveRec = true;
+ IdleMisses = 0;
+ IdleBackoff = 8;
+
+ return IdleReplayable(cur);
+}
+
+// Would the next period be the recorded one again?
+bool SH7095::IdleReplayable(const IdleRec& cur) const
+{
+ const IdleRec& rec = IdleRecs[0];
+ const int32 shift = cur.TS[0] - rec.TS[0];
+
+ if(IdleTaint || (!(IdleDelta & 1) && (shift & 1)) || !IdleSameBus() || !IdleSameNonTime(rec, cur))
+  return false;
+
+ for(unsigned i = 1; i < idle_ts_count; i++)
+ {
+  if(cur.TS[i] != rec.TS[i] + (((IdleMoving >> i) & 1) ? shift : 0))
+   return false;
+ }
+
+ for(unsigned i = 0; i < IdleReadCount; i++)
+ {
+  if(memcmp(IdleReads[i].p, &IdleReads[i].v, IdleReads[i].len))
+   return false;
+ }
+
+ for(unsigned i = 0; i < IdleSteps; i++)
+ {
+  if(memcmp(IdleOps[i].p, &IdleOps[i].v, sizeof(IdleOps[i].v)))
+   return false;
+ }
+
+ return true;
+}
+
+// At the head of a loop that is not known.
+void SH7095::IdleSearch(const IdleRec& cur, const sscpu_timestamp_t eff_ts)
+{
+ uint8 moving;
+
+ if(IdleSnapValid)
+ {
+  if(!IdleTaint && IdleSameBus() && IdleSameShifted(IdleSnap, cur, &IdleSnapDelta, &moving))
+  {
+   IdleRecs[0] = cur;
+   IdleSteps = 0;
+   IdleReadCount = 0;
+   IdleOnChip = false;
+   IdleRecording = true;
+   IdleEffBase = eff_ts;
+   IdleEffOffs[0] = 0;
+   return;
+  }
+
+  IdleMiss();
+ }
+
+ IdleSnap = cur;
+ IdleSnapValid = true;
+ IdleBusDB = SH7095_DB;
+ IdleBusAhead = SH7095_mem_timestamp - timestamp;
+ IdleTaint = false;
+}
+
+// Would DMA_Update() only move its counters now?
+bool SH7095::IdlePollEmpty(void)
+{
+ if(DMA_RunCond(0) || DMA_RunCond(1))
+  return false;
+
+ if(this == &CPU[0])
+  return !ExtHalt && (GetPendingInt(NULL) > ((SR >> 4) & 0xF)) == (bool)(EPending & (1U << (PEX_INT + EPENDING_PEXBITS_SHIFT)));
+
+ return !IdleVirtual || ExtHalt || IdleIntUnchanged();
+}
+
+// The first step boundary at or after ts, with the loop at its head at eff_ts.
+sscpu_timestamp_t SH7095::IdleBoundary(const sscpu_timestamp_t eff_ts, const sscpu_timestamp_t ts) const
+{
+ if(ts <= eff_ts)
+  return eff_ts;
+
+ const int32 periods = (ts - eff_ts) / IdleDelta;
+ const int32 rem = (ts - eff_ts) - periods * IdleDelta;
+ unsigned i = 0;
+
+ while(IdleEffOffs[i] < rem)
+  i++;
+
+ return eff_ts + periods * IdleDelta + IdleEffOffs[i];
+}
+
+//
+// Called by RunLoop() at the end of its turn, before it looks for events, while recording or with
+// the master at IdlePC. Returns the new effective time.
+//
+sscpu_timestamp_t NO_INLINE SH7095::IdleSkip(sscpu_timestamp_t eff_ts)
+{
+ const int32 slave_room = (CPU[1].IdleVirtual ? CPU[1].IdleLimit : CPU[1].timestamp) - timestamp;
+
+ IdleLastHit = timestamp;
+
+ // A slave at work may answer any moment, and it uses the bus.
+ if(!CPU[1].IdleVirtual && slave_room < 512)
+ {
+  IdleRecording = false;
+  IdleSnapValid = false;
+
+  if(++IdleMisses >= 16)
+  {
+   IdleHaveRec = false;
+   IdlePC = ~0U;
+   IdleCountdown = IdleBackoff;
+  }
+  return eff_ts;
+ }
+
+ if(IdleRecording)
+ {
+  if(!IdleRecordStep(eff_ts))
+   return eff_ts;
+ }
+ else
+ {
+  if(IdleHaveRec && IdleHorizon() - eff_ts <= IdleDelta)
+   return eff_ts;
+
+  IdleRec cur;
+
+  IdleCapture(&cur);
+
+  if(!IdleHaveRec || !IdleReplayable(cur))
+  {
+   IdleHaveRec = false;
+   IdleSearch(cur, eff_ts);
+   return eff_ts;
+  }
+ }
+
+ if(DMA_PenaltyKludgeAmount || SH7095_mem_timestamp != eff_ts || !SCU_DMAIdle())
+  return eff_ts;
+
+ //
+ // How far may the time go?
+ //
+ int32 room = std::min<sscpu_timestamp_t>(IdleHorizon() - eff_ts, IdleEventLimit() - timestamp) - 1;
+
+ room = std::min<int32>(room, slave_room);
+
+ if(room < IdleDelta)
+  return eff_ts;
+
+ const int32 shift = room - room % IdleDelta;
+
+ // The checks for transfers on the way find nothing to do, but they do move their own counters.
+ while(next_event_ts <= eff_ts + shift)
+ {
+  SH7095_mem_timestamp = IdleBoundary(eff_ts, next_event_ts);
+  IdleRunPoll();
+ }
+ SH7095_mem_timestamp = eff_ts + shift;
+
+ IdleMisses = 0;
+ timestamp += shift;
+ if(IdleMoving & 0x02) MA_until += shift;
+ if(IdleMoving & 0x04) MM_until += shift;
+ if(IdleMoving & 0x08) write_finish_timestamp += shift;
+ if(IdleMoving & 0x10) divide_finish_timestamp += shift;
+ IdleLastHit = timestamp;
+
+ if(CPU[1].IdleVirtual)
+  CPU[1].IdleSyncTS = timestamp;
+
+ return eff_ts + shift;
 }
 
 //

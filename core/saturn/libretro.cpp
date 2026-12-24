@@ -584,6 +584,8 @@ void SS_SetPhysMemMap(uint32 Astart, uint32 Aend, uint16* ptr, uint32 length, bo
 }
 
 static sscpu_timestamp_t next_event_ts;
+static sscpu_timestamp_t IdleHorizon(void);
+static void IdleRunPoll(void);
 #include "ech_ss/ss/sh7095.inc"
 
 static bool Running;
@@ -751,6 +753,28 @@ static void CheckEventsByMemTS(void)
 }
 
 
+// For SH7095::IdleSkip(): the time of the first event that is more than an empty check for transfers.
+static sscpu_timestamp_t IdleHorizon(void)
+{
+ if(next_event_ts == 0 || SH7095_BusLock)
+  return next_event_ts;
+
+ for(event_list_entry* e = events[SS_EVENT__SYNFIRST].next; ; e = e->next)
+ {
+  if(!((e == &events[SS_EVENT_SH2_M_DMA] && CPU[0].IdlePollEmpty()) ||
+       (e == &events[SS_EVENT_SH2_S_DMA] && CPU[1].IdlePollEmpty()) ||
+       (e == &events[SS_EVENT_SCU_DMA] && SCU_DMAIdle())))
+   return e->event_time;
+ }
+}
+
+static void IdleRunPoll(void)
+{
+ event_list_entry* const e = events[SS_EVENT__SYNFIRST].next;
+
+ SS_SetEventNT(e, e->event_handler(e->event_time));
+}
+
 void SS_RequestMLExit(void)
 {
  Running = 0;
@@ -768,6 +792,7 @@ template<bool EmulateICache, bool DebugMode>
 static int32 NO_INLINE RunLoop(EmulateSpecStruct* espec)
 {
  sscpu_timestamp_t eff_ts = 0;
+ bool go_on;
 
  do
  {
@@ -815,8 +840,20 @@ static int32 NO_INLINE RunLoop(EmulateSpecStruct* espec)
     eff_ts = SH7095_mem_timestamp;
    else
     SH7095_mem_timestamp = eff_ts;
+
+   if(!EmulateICache && !DebugMode && ECH_UNLIKELY((CPU[0].PC == CPU[0].IdlePC) | CPU[0].IdleRecording))
+    eff_ts = CPU[0].IdleSkip(eff_ts);
   } while(ECH_LIKELY(eff_ts < next_event_ts));
- } while(ECH_LIKELY(EventHandler(eff_ts)));
+
+  if(!EmulateICache && !DebugMode)
+   CPU[0].IdleArm();
+
+  go_on = EventHandler(eff_ts);
+
+  // An event that moved the time of the bus also moved the step boundaries that are being recorded.
+  if(SH7095_mem_timestamp != eff_ts)
+   CPU[0].IdleTaint = true;
+ } while(ECH_LIKELY(go_on));
 
  return eff_ts;
 }
