@@ -416,6 +416,7 @@ enum PCMSType
 struct ChannelEx
 {
 	static ChannelEx Chans[64];
+	static u64 enabledChans;	// a bit for every channel with enabled set, the others are not visited
 
 	ChannelCommonData* ccd;
 
@@ -595,6 +596,7 @@ struct ChannelEx
 	void disable()
 	{
 		enabled = false;
+		enabledChans &= ~(1ull << ChannelNumber);
 		SetAegState(EG_Release);
 		AEG.SetValue(0x3FF);
 		CA = 0;
@@ -603,6 +605,7 @@ struct ChannelEx
 	void enable()
 	{
 		enabled = true;
+		enabledChans |= 1ull << ChannelNumber;
 	}
 
 	SampleType InterpolateSample()
@@ -715,8 +718,8 @@ struct ChannelEx
 
 	static void StepAll(SampleType& mixl, SampleType& mixr)
 	{
-		for (ChannelEx& channel : Chans)
-			channel.Step(mixl, mixr);
+		for (u64 left = enabledChans; left != 0; left &= left - 1)
+			Chans[__builtin_ctzll(left)].Step(mixl, mixr);
 	}
 
 	void SetAegState(EGState newstate)
@@ -1462,6 +1465,7 @@ static void staticinitialise()
 static OnLoad staticInit(staticinitialise);
 
 ChannelEx ChannelEx::Chans[64];
+u64 ChannelEx::enabledChans;
 
 #define Chans ChannelEx::Chans
 
@@ -1715,6 +1719,10 @@ void deserialize(Deserializer& deser)
 		deser >> channel.lfo.state;
 		channel.UpdateLFO(true);
 		deser >> channel.enabled;
+		if (channel.enabled)
+			channel.enable();
+		else
+			ChannelEx::enabledChans &= ~(1ull << channel.ChannelNumber);
 		channel.quiet = false;
 	}
 	beep.deserialize(deser);
