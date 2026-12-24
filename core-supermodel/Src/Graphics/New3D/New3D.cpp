@@ -19,7 +19,9 @@
 #endif
 
 #define MAX_RAM_VERTS 150000
-#define MAX_ROM_VERTS 500000
+// Enough for a long play: Daytona USA 2 fills 520000 in two minutes. When it is full, all models are
+// dropped and built again, which costs one long frame without them.
+#define MAX_ROM_VERTS 1000000
 
 #define BYTE_TO_FLOAT(B)	((2.0f * (B) + 1.0f) * (float)(1.0/255.0))
 

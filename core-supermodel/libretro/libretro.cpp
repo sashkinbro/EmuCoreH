@@ -40,7 +40,7 @@ using namespace model3retro;
 namespace {
 constexpr unsigned width=Resolution::native_width,height=Resolution::native_height;
 constexpr const char* resolution_key="supermodel_internal_resolution";
-const retro_variable core_variables[]={{resolution_key,"Internal resolution; 1x|2x|3x|4x"},{nullptr,nullptr}};
+const retro_variable core_variables[]={{resolution_key,"Internal resolution; 1x|2x|3x|4x|5x|6x|7x|8x|9x|10x"},{nullptr,nullptr}};
 retro_environment_t environment=nullptr;
 retro_video_refresh_t video=nullptr;
 retro_audio_sample_t sample=nullptr;
@@ -434,8 +434,8 @@ RETRO_API void retro_run(){
     host->model->SetDrawFrames(!host->skipped_frame);
     if(host->skipped_frame){poll_inputs();host->model->RunFrame();if(video)video(nullptr,geometry.base_width,geometry.base_height,0);return;}
     poll_inputs();glBindFramebuffer(GL_FRAMEBUFFER,SupermodelFrontendFramebuffer());glViewport(0,0,geometry.base_width,geometry.base_height);
-    // The framebuffer is made for the highest resolution (4x): clear only the part in use, and
-    // everything once after a change, because scaling reads the texels next to the picture.
+    // Clear only the part in use, and everything once after a change, because scaling reads the
+    // texels next to the picture.
     glScissor(0,0,geometry.base_width,geometry.base_height);
     if(host->cleared_width==geometry.base_width&&host->cleared_height==geometry.base_height)glEnable(GL_SCISSOR_TEST);
     host->cleared_width=geometry.base_width;host->cleared_height=geometry.base_height;glClearColor(0,0,0,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT|GL_STENCIL_BUFFER_BIT);glEnable(GL_SCISSOR_TEST);

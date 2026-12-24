@@ -3,18 +3,18 @@
 #include <cstdio>
 #include <cstdlib>
 #include <initializer_list>
+#include <string>
 using namespace model3retro;
 static void check(bool value,const char* reason){if(!value){std::fprintf(stderr,"FAIL: %s\n",reason);std::exit(1);}}
 int main(){
   Resolution resolution;
   check(resolution.Geometry().base_width==496&&resolution.Geometry().base_height==384,"default is native");
-  for(unsigned n=1;n<=4;++n){
-    const char* values[]={"1x","2x","3x","4x"};
-    Resolution selected(values[n-1]);const auto g=selected.Geometry();
+  for(unsigned n=1;n<=10;++n){
+    Resolution selected((std::to_string(n)+"x").c_str());const auto g=selected.Geometry();
     check(g.base_width==496*n&&g.base_height==384*n,"bounded integer output targets");
-    check(g.max_width==1984&&g.max_height==1536&&g.aspect_ratio==4.f/3.f,"maximum and display aspect stay fixed");
+    check(g.max_width==g.base_width&&g.max_height==g.base_height&&g.aspect_ratio==4.f/3.f,"framebuffer fits the scale, display aspect stays fixed");
   }
-  for(const char* invalid:std::initializer_list<const char*>{nullptr,"","0x","5x","99x","2","2xjunk","-1x"}){
+  for(const char* invalid:std::initializer_list<const char*>{nullptr,"","0x","11x","99x","2","2xjunk","-1x"}){
     check(Resolution(invalid).Scale()==1,"missing or invalid options fall back to native");
   }
   unsigned publishes=0,frames=0,drawWidth=496;

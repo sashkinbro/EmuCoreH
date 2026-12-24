@@ -7,8 +7,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.semantics.SemanticsActions
@@ -28,6 +32,12 @@ import org.junit.Test
 class SharedGraphicsSettingsInstrumentedTest {
     @get:Rule val compose = createComposeRule()
 
+    /** A row with an explanation has the mark of its help button in the title. */
+    private fun row(title: Int) = compose.onNode(
+        hasText(InstrumentationRegistry.getInstrumentation().targetContext.getString(title)) or
+            hasText(InstrumentationRegistry.getInstrumentation().targetContext.getString(title) + "\u00A0(?)")
+    )
+
     @Test fun model3HidesRendererAndCustomDriverChoicesForLegacyVulkanProfiles() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val platform = mutableStateOf(EmulationPlatform.MODEL_3)
@@ -40,12 +50,12 @@ class SharedGraphicsSettingsInstrumentedTest {
                 }
             }
         }
-        compose.onNodeWithText(context.getString(R.string.settings_renderer)).assertDoesNotExist()
-        compose.onNodeWithText(context.getString(R.string.settings_gpu_driver_manage)).assertDoesNotExist()
-        compose.onNodeWithText(context.getString(R.string.settings_renderer_vulkan)).assertDoesNotExist()
+        row(R.string.settings_renderer).assertDoesNotExist()
+        row(R.string.settings_gpu_driver_manage).assertDoesNotExist()
+        row(R.string.settings_renderer_vulkan).assertDoesNotExist()
         compose.runOnIdle { platform.value = EmulationPlatform.DREAMCAST }
-        compose.onNodeWithText(context.getString(R.string.settings_renderer)).assertExists()
-        compose.onNodeWithText(context.getString(R.string.settings_gpu_driver_manage)).assertExists()
+        row(R.string.settings_renderer).assertExists()
+        row(R.string.settings_gpu_driver_manage).assertExists()
     }
 
     @Test fun everyCoreExposesShadersAndOnlySupportedCoresExposeInternalResolution() {
@@ -62,13 +72,39 @@ class SharedGraphicsSettingsInstrumentedTest {
         }
         for (value in EmulationPlatform.entries) {
             compose.runOnIdle { platform.value = value }
-            compose.onNodeWithText(context.getString(R.string.settings_shader_preset))
+            row(R.string.settings_shader_preset)
                 .performScrollTo().assertIsDisplayed()
             compose.onNodeWithText(context.getString(R.string.settings_retroarch_shaders)).assertExists()
-            val resolution = compose.onNodeWithText(context.getString(R.string.settings_upscale))
+            val resolution = row(R.string.settings_upscale)
             if (value.supportsInternalResolution) resolution.assertExists() else resolution.assertDoesNotExist()
         }
     }
+
+    @Test fun model3AndDreamcastGoUpToTenTimesTheResolution() {
+        val platform = mutableStateOf(EmulationPlatform.MODEL_3)
+        val initial = PerGameSettings("qa-resolution", "QA resolution")
+        val draft = mutableStateOf(initial)
+        compose.setContent {
+            EmuCoreHTheme {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    GameSettingsTabContent(platform.value, draft.value, initial, GameSettingsManagerTab.Core,
+                        platform.value.maxInternalResolutionMultiplier, emptyList(), { true }, {}, false,
+                        { draft.value = it })
+                }
+            }
+        }
+        for (value in listOf(EmulationPlatform.MODEL_3, EmulationPlatform.DREAMCAST)) {
+            compose.runOnIdle { platform.value = value; draft.value = initial }
+            row(R.string.settings_upscale).performScrollTo()
+            // The list only has the choices on the screen, so go to its end first.
+            compose.onNode(hasScrollToNodeAction() and hasAnyDescendant(hasText("5x"))).performScrollToNode(hasText("10x"))
+            compose.onNodeWithText("11x").assertDoesNotExist()
+            compose.onNodeWithText("10x").performClick()
+            compose.runOnIdle { assertEquals(10f, draft.value.upscaleMultiplier) }
+            android.os.SystemClock.sleep(600)
+        }
+    }
+
     @Test fun perGameShaderChoiceSupportsOwnPresetDisabledAndGlobalInheritance() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val initial = PerGameSettings("qa-saturn-shader", "QA Saturn")
