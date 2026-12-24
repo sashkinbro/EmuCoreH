@@ -35,6 +35,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include "SCSPDSPJit.h"
 
 #pragma warning(disable:4311)
 
@@ -239,6 +240,9 @@ void SCSPDSP_Decode(_SCSPDSP *DSP)
 		ds.flags = flags;
 	}
 	DSP->DecodedValid = true;
+#if defined(__aarch64__)
+	dspjit::Invalidate(DSP);
+#endif
 }
 
 //#ifndef DYNDSP
@@ -262,6 +266,11 @@ void SCSPDSP_Step(_SCSPDSP *DSP)
 
 	if (__builtin_expect(!DSP->DecodedValid, 0))
 		SCSPDSP_Decode(DSP);
+
+#if defined(__aarch64__)
+	if (__builtin_expect(dspjit::Run(DSP), 1))
+		return;
+#endif
 
 	memset(DSP->EFREG, 0, 2 * 16);
 	for (step = 0; step </*128*/DSP->LastStep; ++step)
