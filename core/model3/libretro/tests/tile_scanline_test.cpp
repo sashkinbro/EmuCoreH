@@ -5,10 +5,83 @@
 #include <cassert>
 #include <cstdint>
 #include <iostream>
+#include <random>
 #include <vector>
+
+// Random writes with a renderer that draws only what has changed and one that draws everything
+static void CheckChangedLines()
+{
+  Util::Config::Node config("tile-test");
+  CRender2D changed(config), full(config);
+  assert(changed.Init(0, 0, 496, 384, 496, 384) && full.Init(0, 0, 496, 384, 496, 384));
+  std::vector<uint32_t> vram(0x120000 / 4), pal[2] = {std::vector<uint32_t>(32768), std::vector<uint32_t>(32768)};
+  uint32_t regs[64] = {};
+  const uint32_t *palettes[2] = {pal[0].data(), pal[1].data()};
+  TileChanges changes;
+  std::mt19937 random(7);
+  for (uint32_t &word : vram) word = random();
+  for (auto &colors : pal) for (uint32_t &color : colors) color = random() | ((random() & 1) ? 0xFF000000u : 0);
+  for (CRender2D *renderer : {&changed, &full})
+  {
+    renderer->AttachVRAM(reinterpret_cast<const uint8_t *>(vram.data()));
+    renderer->AttachPalette(palettes);
+    renderer->AttachRegisters(regs);
+  }
+  changed.AttachChanges(&changes);
+  const auto writeTile = [&](unsigned addr, uint32_t data) {
+    changes.patterns |= uint64_t(1) << (addr >> 14);
+    if (addr >= 0xF8000)
+      changes.names[(addr - 0xF8000) >> 13] |= uint64_t(1) << ((addr >> 7) & 63);
+    vram[addr / 4] = data;
+  };
+  std::vector<uint32_t> shown[2] = {std::vector<uint32_t>(496 * 384), std::vector<uint32_t>(496 * 384)};
+  for (int frame = 0; frame < 200; ++frame)
+  {
+    changed.BeginScanlineFrame();
+    full.BeginScanlineFrame();
+    for (unsigned y = 0; y < 384; ++y)
+    {
+      if (frame % 4 < 2 && random() % 64 == 0)
+      {
+        switch (random() % 6)
+        {
+        case 0: regs[0x60 / 4 + random() % 4] = random(); break;
+        case 1: regs[0x20 / 4] = random(); break;
+        case 2: writeTile(0xF6000 + (random() % 0x800) * 4, random()); break;  // line scroll and masks
+        case 3: writeTile(0xF8000 + (random() % 0x2000) * 4, random()); break; // name tables
+        case 4: writeTile((random() % 0x3D800) * 4, random()); break;          // patterns
+        default:
+          const unsigned layers = random() % 2, color = random() % 32768;
+          changes.palette |= uint64_t(1) << (layers * 32 + (color >> 10));
+          pal[layers][color] = random() | 0xFF000000u;
+        }
+      }
+      changed.DrawScanline(y);
+      full.DrawScanline(y);
+    }
+    for (CRender2D *renderer : {&changed, &full})
+    {
+      renderer->PreRenderFrame();
+      renderer->RenderFrameBottom();
+    }
+    assert(changed.HasTopSurface() == full.HasTopSurface());
+    assert(std::equal(full.GetFrameBufferARGB(), full.GetFrameBufferARGB() + 496 * 384, changed.GetFrameBufferARGB()));
+    assert(std::equal(full.GetTopSurfaceARGB(), full.GetTopSurfaceARGB() + 496 * 384, changed.GetTopSurfaceARGB()));
+    // A texture that takes over only the changed rows shows the same
+    int first = 0, count = 0;
+    const bool any = changed.TakeChangedRows(true, first, count);
+    assert(frame % 4 != 3 || !any); // the frame before still had writes made after a line was drawn
+    if (any)
+      std::copy_n(changed.GetTopSurfaceARGB() + first * 496, count * 496, shown[1].begin() + first * 496);
+    assert(std::equal(shown[1].begin(), shown[1].end(), full.GetTopSurfaceARGB()));
+    changed.EndFrame();
+    full.EndFrame();
+  }
+}
 
 int main()
 {
+  CheckChangedLines();
   Util::Config::Node config("tile-test");
   CRender2D renderer(config);
   assert(renderer.Init(0, 0, 496, 384, 496, 384));

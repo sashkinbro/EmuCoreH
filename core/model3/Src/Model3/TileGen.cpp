@@ -153,6 +153,7 @@ void CTileGen::BeginScanlineFrame()
   Render2D->AttachVRAM(vram);
   Render2D->AttachRegisters(regs);
   Render2D->AttachPalette((const UINT32 **)pal);
+  Render2D->AttachChanges(&changes);
   Render2D->BeginScanlineFrame();
 }
 
@@ -304,6 +305,12 @@ void CTileGen::WriteRAM32(unsigned addr, UINT32 data)
 {
 	if (m_gpuMultiThreaded)
 		MARK_DIRTY(vramDirty, addr);
+	if (*(UINT32 *) &vram[addr] != data && addr < 0x100000)
+	{
+		changes.patterns |= uint64_t(1) << (addr >> 14);
+		if (addr >= 0xF8000)
+			changes.names[(addr - 0xF8000) >> 13] |= uint64_t(1) << ((addr >> 7) & 63);
+	}
 	*(UINT32 *) &vram[addr] = data;
 		
 	// Update palette if required
@@ -422,8 +429,14 @@ void CTileGen::WritePalette(unsigned color, UINT32 data)
 		r = ((data & 0x1F) * 255) / 31;
 	}
 
-	pal[0][color] = AddColorOffset(r, g, b, a, regs[0x40/4]);	// A/A'
-	pal[1][color] = AddColorOffset(r, g, b, a, regs[0x44/4]);	// B/B'
+	const UINT32 colorA = AddColorOffset(r, g, b, a, regs[0x40/4]);	// A/A'
+	const UINT32 colorB = AddColorOffset(r, g, b, a, regs[0x44/4]);	// B/B'
+	if (pal[0][color] != colorA)
+		changes.palette |= uint64_t(1) << (color >> 10);
+	if (pal[1][color] != colorB)
+		changes.palette |= uint64_t(1) << (32 + (color >> 10));
+	pal[0][color] = colorA;
+	pal[1][color] = colorB;
 }
 
 UINT32 CTileGen::ReadRegister(unsigned reg)
@@ -479,6 +492,11 @@ void CTileGen::Reset(void)
 	
 	InitPalette();
 	recomputePalettes = false;
+
+	// The memory was cleared without going through the writes
+	changes.patterns = changes.palette = ~uint64_t(0);
+	for (uint64_t &rows : changes.names)
+		rows = ~uint64_t(0);
 
 	DebugLog("Tile Generator reset\n");
 }

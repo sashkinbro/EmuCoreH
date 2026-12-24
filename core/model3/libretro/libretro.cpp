@@ -138,7 +138,11 @@ std::unique_ptr<Host> host;
 std::vector<retro_input_descriptor> descriptors;
 bool fail(const std::string& reason){error=reason;FatalLog(reason.c_str());return false;}
 void fatal_runtime(const char* reason){fail(reason);if(environment)environment(RETRO_ENVIRONMENT_SHUTDOWN,nullptr);}
-void tile_blit(const uint32_t* pixels,int w,int h,bool blend){if(host&&host->gl_ready&&pixels){host->presenter.UpdateFrameARGB(pixels,w,h);host->presenter.Render(blend);}}
+void show_tiles(const uint32_t* pixels,int w,int h,bool top,bool blend){
+  int first=0,count=0;host->render2d.TakeChangedRows(top,first,count);
+  host->presenter.UpdateFrameARGB(pixels,w,h,top,first,count);host->presenter.Render(blend);
+}
+void tile_blit(const uint32_t* pixels,int w,int h,bool blend){if(host&&host->gl_ready&&pixels)show_tiles(pixels,w,h,false,blend);}
 void destroy_graphics(){
   if(!host||!host->gl_ready)return;
   if(host->model)host->model->AttachRenderers(&host->render2d,&host->null3d);
@@ -341,7 +345,7 @@ bool model3_audio(unsigned n,INT16* lf,INT16* rf,INT16* lr,INT16* rr,bool flip){
         host->audio_fingerprint=(host->audio_fingerprint^(bits>>8))*1099511628211ULL;}
     }
 #endif
-    // All core work is synchronous. Never block the emulation worker on a full frontend ring.
+    // Called while the frame is drawn, never between frames. Never block the emulation worker on a full frontend ring.
   if(batch){size_t consumed=0;while(consumed<n){size_t accepted=batch(pcm.data()+consumed*2,n-consumed);if(accepted==0||accepted>n-consumed)break;consumed+=accepted;}}
   else if(sample)for(unsigned i=0;i<n;i++)sample(pcm[i*2],pcm[i*2+1]);return true;
 }
@@ -443,7 +447,7 @@ RETRO_API void retro_run(){
     // geometry. Preserve the frontend's opaque black clear above.
     if(host->accurate)glClearColor(0,0,0,0);
     host->model->RunFrame();
-    if(host->render2d.HasTopSurface()){host->presenter.UpdateFrameARGB(host->render2d.GetTopSurfaceARGB(),host->render2d.GetFrameWidth(),host->render2d.GetFrameHeight(),true);host->presenter.Render(true);}
+    if(host->render2d.HasTopSurface())show_tiles(host->render2d.GetTopSurfaceARGB(),host->render2d.GetFrameWidth(),host->render2d.GetFrameHeight(),true,true);
     // Depth and stencil start every frame cleared: a tiled GPU need not write them to memory.
     glDisable(GL_SCISSOR_TEST);glBindFramebuffer(GL_FRAMEBUFFER,EchM3FrontendFramebuffer());
     {const GLenum unused=GL_DEPTH_STENCIL_ATTACHMENT;glInvalidateFramebuffer(GL_FRAMEBUFFER,1,&unused);}

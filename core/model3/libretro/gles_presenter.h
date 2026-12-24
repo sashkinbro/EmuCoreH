@@ -20,7 +20,9 @@ public:
   // pixelsARGB: 0xAARRGGBB packed.
   // The bottom and the top 2D layer have a texture each: writing one that the GPU still reads for
   // this frame makes the driver wait or copy.
-  void UpdateFrameARGB(const uint32_t* pixelsARGB, int width, int height, bool top = false);
+  // Only the changed rows are uploaded; without any the texture of the last frame is shown again.
+  void UpdateFrameARGB(const uint32_t* pixelsARGB, int width, int height, bool top, int firstRow, int rowCount);
+  void UpdateFrameARGB(const uint32_t* pixelsARGB, int width, int height) { UpdateFrameARGB(pixelsARGB, width, height, false, 0, height); }
   void Render(bool alphaBlend);
   void RenderCrosshair(float xNorm, float yNorm, float r, float g, float b, float aspect, int viewX, int viewY, int viewW, int viewH);
 
@@ -41,6 +43,7 @@ private:
   unsigned m_vao = 0;
   unsigned m_vbo = 0;
   unsigned m_texLayers[2] = {0, 0};
+  bool m_texFilled[2] = {false, false};
   unsigned m_tex = 0;  // the layer uploaded last
   int m_uTex = -1;
 

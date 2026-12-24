@@ -33,6 +33,17 @@
 #include <vector>
 namespace Util { namespace Config { class Node; } }
 
+// What was written to the tile memory since the renderer looked at it last. Only writes that change
+// something count. The line scroll and mask tables are not here: the renderer compares their values.
+struct TileChanges
+{
+  uint64_t patterns = 0;       // one bit for 16 KB of tile memory
+  uint64_t palette = 0;        // one bit for 1024 colors: A/A' in the lower half, B/B' in the upper one
+  uint64_t names[4] = {};      // one bit for a row of 64 tiles in the name table of a layer
+
+  bool Any() const { return (patterns | palette | names[0] | names[1] | names[2] | names[3]) != 0; }
+};
+
 // Android software renderer: captures tile scanlines into ARGB8888 surfaces.
 class CRender2D
 {
@@ -44,6 +55,9 @@ public:
 
   static void SetAndroidTileBlit(AndroidTileBlitFn fn);
   static bool HasAndroidTileBlit();
+
+  // The rows of a surface that have changed since the last call. False when there are none.
+  bool TakeChangedRows(bool top, int &first, int &count);
 
   // Capture live tile memory before executing each visible scanline's CPU work.
   void BeginScanlineFrame();
@@ -57,6 +71,8 @@ public:
   void AttachVRAM(const uint8_t *vramPtr);
   void AttachPalette(const uint32_t *palPtr[2]);
   void AttachRegisters(const uint32_t *regPtr);
+  // The renderer clears what it has read. Without it every line is drawn in every frame.
+  void AttachChanges(TileChanges *changes);
   bool Init(unsigned xOffset, unsigned yOffset, unsigned xRes, unsigned yRes, unsigned totalXRes, unsigned totalYRes);
 
   const uint32_t* GetFrameBufferARGB() const { return m_frame.data(); }
@@ -67,7 +83,21 @@ public:
   bool HasTopSurface() const { return m_surfacesPresent.first; }
 
 private:
+  static constexpr unsigned kMaxLines = 384;
+
+  // What a line of a surface was drawn from
+  struct LineSource
+  {
+    uint64_t layers[4] = {};   // scroll, mask and format, 0 for a layer that is not in the surface
+    uint64_t patterns = 0;
+    uint64_t palette = 0;
+    bool valid = false;
+  };
+
   std::pair<bool, bool> DrawTilemapLine(uint32_t *pixelsBottom, uint32_t *pixelsTop, unsigned y);
+  bool DrawSurfaceLine(uint32_t *pixels, unsigned y, bool top);
+  void CollectChanges();
+  void ForgetLines();
   void CompositeTopOntoFrame();
 
   const Util::Config::Node &m_config;
@@ -83,6 +113,12 @@ private:
   std::vector<uint32_t> m_frame;
   std::pair<bool, bool> m_surfacesPresent{false, false}; // top, bottom
   bool m_scanlineCapture = false;
+
+  TileChanges *m_changes = nullptr;
+  TileChanges m_lineChanges[kMaxLines];     // since the line was drawn last
+  LineSource m_lineSource[2][kMaxLines];    // bottom, top
+  int m_changedFirst[2] = {0, 0};           // rows that TakeChangedRows has not returned yet
+  int m_changedEnd[2] = {0, 0};
 };
 
 

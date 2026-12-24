@@ -263,7 +263,7 @@ void GlesPresenter::Resize(int outputW, int outputH)
   UpdateQuadVerts();
 }
 
-void GlesPresenter::UpdateFrameARGB(const uint32_t* pixelsARGB, int width, int height, bool top)
+void GlesPresenter::UpdateFrameARGB(const uint32_t* pixelsARGB, int width, int height, bool top, int firstRow, int rowCount)
 {
   if (!pixelsARGB || width <= 0 || height <= 0)
     return;
@@ -281,20 +281,31 @@ void GlesPresenter::UpdateFrameARGB(const uint32_t* pixelsARGB, int width, int h
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, m_srcW, m_srcH, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
     }
     glBindTexture(GL_TEXTURE_2D, 0);
+    m_texFilled[0] = m_texFilled[1] = false;
     UpdateQuadVerts();
   }
+
+  if (!m_texFilled[top ? 1 : 0])
+  {
+    firstRow = 0;
+    rowCount = m_srcH;
+    m_texFilled[top ? 1 : 0] = true;
+  }
+  if (rowCount <= 0)
+    return;
+  pixelsARGB += static_cast<size_t>(firstRow) * static_cast<size_t>(m_srcW);
 
   if (m_bgraUpload)
   {
     glBindTexture(GL_TEXTURE_2D, m_tex);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
-    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, m_srcW, m_srcH, GL_BGRA_EXT, GL_UNSIGNED_BYTE, pixelsARGB);
+    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, firstRow, m_srcW, rowCount, GL_BGRA_EXT, GL_UNSIGNED_BYTE, pixelsARGB);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
     glBindTexture(GL_TEXTURE_2D, 0);
     return;
   }
 
-  const size_t count = static_cast<size_t>(width) * static_cast<size_t>(height);
+  const size_t count = static_cast<size_t>(width) * static_cast<size_t>(rowCount);
   m_uploadRGBA.resize(count * 4);
 
   // Convert ARGB (0xAARRGGBB) -> RGBA8 bytes.
@@ -314,7 +325,7 @@ void GlesPresenter::UpdateFrameARGB(const uint32_t* pixelsARGB, int width, int h
 
   glBindTexture(GL_TEXTURE_2D, m_tex);
   glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-  glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, m_srcW, m_srcH, GL_RGBA, GL_UNSIGNED_BYTE, m_uploadRGBA.data());
+  glTexSubImage2D(GL_TEXTURE_2D, 0, 0, firstRow, m_srcW, rowCount, GL_RGBA, GL_UNSIGNED_BYTE, m_uploadRGBA.data());
   glBindTexture(GL_TEXTURE_2D, 0);
 }
 

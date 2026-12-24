@@ -57,7 +57,9 @@ static inline void DrawTileLine(uint32_t *line,
                                 int patternLine,
                                 const uint32_t *vram,
                                 const uint32_t *palette,
-                                uint16_t mask)
+                                uint16_t mask,
+                                uint64_t &patternsUsed,
+                                uint32_t &paletteUsed)
 {
   static_assert(bits == 4 || bits == 8, "Tiles are either 4- or 8-bit");
 
@@ -81,6 +83,8 @@ static inline void DrawTileLine(uint32_t *line,
   uint32_t colorHi = tile & ((bits == 4) ? 0x7FF0 : 0x7F00);
 
   const uint32_t *pal = palette + colorHi;
+  patternsUsed |= uint64_t(1) << (patternOffset >> 12);
+  paletteUsed |= uint32_t(1) << (colorHi >> 10);
 
   // Most tiles of the upper layers are empty
   if (alphaTest && (pal[0] >> 24) == 0 &&
@@ -156,55 +160,68 @@ static inline void DrawTileLine(uint32_t *line,
   }
 }
 
-template <int bits, bool alphaTest>
-static void DrawLayerLine(uint32_t *pixels, int layerNum, const uint32_t *vram, const uint32_t *regs, const uint32_t *palette, unsigned y)
+// A layer in one line: everything that picks its tiles and pixels except the tile memory itself.
+// Bits 0-8 horizontal scroll, 9-17 vertical scroll, 18 4-bit tiles, 19 in use, 32-47 mask.
+static inline uint64_t LayerLine(int layerNum, const uint32_t *vram, const uint32_t *regs, unsigned y)
 {
-  const uint16_t *nameTableBase = (const uint16_t *)&vram[(0xF8000 + layerNum * 0x2000) / 4];
   const uint16_t *hScrollTable = (const uint16_t *)&vram[(0xF6000 + layerNum * 0x400) / 4];
-  bool lineScrollMode = (regs[0x60 / 4 + layerNum] & 0x8000) != 0;
-  int hFullScroll = regs[0x60 / 4 + layerNum] & 0x3FF;
-  int vScroll = (regs[0x60 / 4 + layerNum] >> 16) & 0x1FF;
+  const uint32_t scroll = regs[0x60 / 4 + layerNum];
+  const uint32_t hScroll = ((scroll & 0x8000) ? hScrollTable[y] : scroll) & 0x1FF;
+  const uint32_t vScroll = (scroll >> 16) & 0x1FF;
+  const uint32_t is4Bit = (regs[0x20 / 4] >> (12 + layerNum)) & 1;
 
   const uint16_t *maskTable = (const uint16_t *)&vram[0xF7000 / 4];
-  if (layerNum < 2)
-    maskTable += 1;
+  const uint16_t mask = maskTable[y * 2 + (layerNum < 2 ? 1 : 0)] ^ ((layerNum & 1) ? 0xFFFF : 0x0000);
 
-  const uint16_t maskPolarity = (layerNum & 1) ? 0xFFFF : 0x0000;
+  return (uint64_t(mask) << 32) | (1u << 19) | (is4Bit << 18) | (vScroll << 9) | hScroll;
+}
 
-  uint32_t *line = pixels + y * 496;
-  maskTable += y * 2;
-    int hScroll = (lineScrollMode ? hScrollTable[y] : hFullScroll) & 0x1FF;
-    int hTile = hScroll / 8;
-    int hFine = hScroll & 7;
-    int vFine = (y + vScroll) & 7;
-    const uint16_t *nameTable = &nameTableBase[(64 * ((y + vScroll) / 8)) & 0xFFF];
-    uint16_t mask = *maskTable ^ maskPolarity;
+static inline unsigned NameTableRow(uint64_t layerLine, unsigned y)
+{
+  return ((y + ((layerLine >> 9) & 0x1FF)) / 8) & 63;
+}
 
-    if (mask == 0)
-    {
-      if (!alphaTest)
-        std::memset(line, 0, 496 * sizeof(uint32_t));
-      return;
-    }
+template <int bits, bool alphaTest>
+static void DrawLayerLine(uint32_t *line, int layerNum, uint64_t layerLine, const uint32_t *vram, const uint32_t *palette, unsigned y,
+                          uint64_t &patternsUsed, uint32_t &paletteUsed)
+{
+  const uint16_t mask = uint16_t(layerLine >> 32);
+  if (mask == 0)
+  {
+    if (!alphaTest)
+      std::memset(line, 0, 496 * sizeof(uint32_t));
+    return;
+  }
 
-    int pixelOffset = -hFine;
-    int extraTile = (hFine != 0) ? 1 : 0;
+  const uint16_t *nameTableBase = (const uint16_t *)&vram[(0xF8000 + layerNum * 0x2000) / 4];
+  const uint16_t *nameTable = &nameTableBase[64 * NameTableRow(layerLine, y)];
+  const int hScroll = int(layerLine & 0x1FF);
+  const int vFine = (y + ((layerLine >> 9) & 0x1FF)) & 7;
+  const int hFine = hScroll & 7;
+  int hTile = hScroll / 8;
 
-    DrawTileLine<bits, alphaTest, true>(line, pixelOffset, nameTable[(hTile ^ 1) & 63], vFine, vram, palette, mask);
+  // Kept in registers: the pixels could alias the references
+  uint64_t patterns = 0;
+  uint32_t colors = 0;
+
+  int pixelOffset = -hFine;
+  int extraTile = (hFine != 0) ? 1 : 0;
+
+  DrawTileLine<bits, alphaTest, true>(line, pixelOffset, nameTable[(hTile ^ 1) & 63], vFine, vram, palette, mask, patterns, colors);
+  ++hTile;
+  pixelOffset += 8;
+
+  for (int tx = 1; tx < (62 - 1 + extraTile); tx++)
+  {
+    DrawTileLine<bits, alphaTest, false>(line, pixelOffset, nameTable[(hTile ^ 1) & 63], vFine, vram, palette, mask, patterns, colors);
     ++hTile;
     pixelOffset += 8;
+  }
 
-    for (int tx = 1; tx < (62 - 1 + extraTile); tx++)
-    {
-      DrawTileLine<bits, alphaTest, false>(line, pixelOffset, nameTable[(hTile ^ 1) & 63], vFine, vram, palette, mask);
-      ++hTile;
-      pixelOffset += 8;
-    }
+  DrawTileLine<bits, alphaTest, true>(line, pixelOffset, nameTable[(hTile ^ 1) & 63], vFine, vram, palette, mask, patterns, colors);
 
-    DrawTileLine<bits, alphaTest, true>(line, pixelOffset, nameTable[(hTile ^ 1) & 63], vFine, vram, palette, mask);
-    ++hTile;
-    pixelOffset += 8;
-
+  patternsUsed |= patterns;
+  paletteUsed |= colors;
 }
 } // namespace
 
@@ -232,91 +249,150 @@ bool CRender2D::Init(unsigned /*xOffset*/, unsigned /*yOffset*/, unsigned xRes, 
   m_topSurface.assign(m_xPixels * m_yPixels, 0);
   m_bottomSurface.assign(m_xPixels * m_yPixels, 0);
   m_frame.assign(m_xPixels * m_yPixels, ARGB(0xFF, 0, 0, 0));
+  ForgetLines();
   return true;
 }
 
 void CRender2D::AttachRegisters(const uint32_t *regPtr) { m_regs = regPtr; }
 void CRender2D::AttachPalette(const uint32_t *palPtr[2])
 {
+  if (m_palette[0] != palPtr[0] || m_palette[1] != palPtr[1])
+    ForgetLines();
   m_palette[0] = palPtr[0];
   m_palette[1] = palPtr[1];
 }
-void CRender2D::AttachVRAM(const uint8_t *vramPtr) { m_vram = reinterpret_cast<const uint32_t *>(vramPtr); }
+void CRender2D::AttachVRAM(const uint8_t *vramPtr)
+{
+  if (m_vram != reinterpret_cast<const uint32_t *>(vramPtr))
+    ForgetLines();
+  m_vram = reinterpret_cast<const uint32_t *>(vramPtr);
+}
+void CRender2D::AttachChanges(TileChanges *changes)
+{
+  if (m_changes != changes)
+    ForgetLines();
+  m_changes = changes;
+}
+
+void CRender2D::ForgetLines()
+{
+  for (auto &surface : m_lineSource)
+    for (LineSource &source : surface)
+      source.valid = false;
+}
+
+void CRender2D::CollectChanges()
+{
+  if (!m_changes || !m_changes->Any())
+    return;
+  for (TileChanges &line : m_lineChanges)
+  {
+    line.patterns |= m_changes->patterns;
+    line.palette |= m_changes->palette;
+    for (int i = 0; i < 4; i++)
+      line.names[i] |= m_changes->names[i];
+  }
+  *m_changes = TileChanges();
+}
+
+bool CRender2D::TakeChangedRows(bool top, int &first, int &count)
+{
+  first = m_changedFirst[top];
+  count = m_changedEnd[top] - first;
+  m_changedFirst[top] = m_changedEnd[top] = 0;
+  return count > 0;
+}
 
 void CRender2D::BeginFrame(void) {}
+
+// Draws a line of a surface when something it is made of has changed. Returns whether a layer is in it.
+bool CRender2D::DrawSurfaceLine(uint32_t *pixels, unsigned y, bool top)
+{
+  const unsigned priority = (m_regs[0x20 / 4] >> 8) & 0xF;
+
+  LineSource now;
+  bool present = false;
+  for (int layerNum = 0; layerNum < 4; layerNum++)
+  {
+    const bool enabled = (m_regs[0x60 / 4 + layerNum] & 0x80000000) != 0;
+    const bool above = (priority & (1 << layerNum)) != 0;
+    if (enabled && above == top)
+    {
+      now.layers[layerNum] = LayerLine(layerNum, m_vram, m_regs, y);
+      present = true;
+    }
+  }
+
+  LineSource &drawn = m_lineSource[top][y];
+  if (m_changes && drawn.valid && std::equal(now.layers, now.layers + 4, drawn.layers))
+  {
+    const TileChanges &changes = m_lineChanges[y];
+    bool changed = (changes.patterns & drawn.patterns) != 0 || (changes.palette & drawn.palette) != 0;
+    for (int layerNum = 0; layerNum < 4; layerNum++)
+      if (now.layers[layerNum] != 0)
+        changed |= ((changes.names[layerNum] >> NameTableRow(now.layers[layerNum], y)) & 1) != 0;
+    if (!changed)
+      return present;
+  }
+
+  // The first layer writes all 496 pixels of the line, so a line only needs clearing without layers.
+  uint32_t line[496];
+  uint32_t paletteUsed[2] = {0, 0};
+  bool first = true;
+  for (int layerNum = 3; layerNum >= 0; layerNum--)
+  {
+    const uint64_t layer = now.layers[layerNum];
+    if (layer == 0)
+      continue;
+    const bool is4Bit = (layer & (1u << 18)) != 0;
+    const uint32_t *palette = m_palette[layerNum / 2];
+    uint32_t &colors = paletteUsed[layerNum / 2];
+    if (first)
+    {
+      if (is4Bit)
+        DrawLayerLine<4, false>(line, layerNum, layer, m_vram, palette, y, now.patterns, colors);
+      else
+        DrawLayerLine<8, false>(line, layerNum, layer, m_vram, palette, y, now.patterns, colors);
+    }
+    else
+    {
+      if (is4Bit)
+        DrawLayerLine<4, true>(line, layerNum, layer, m_vram, palette, y, now.patterns, colors);
+      else
+        DrawLayerLine<8, true>(line, layerNum, layer, m_vram, palette, y, now.patterns, colors);
+    }
+    first = false;
+  }
+  if (first)
+    std::fill_n(line, 496, 0);
+
+  now.palette = paletteUsed[0] | (uint64_t(paletteUsed[1]) << 32);
+  now.valid = true;
+  drawn = now;
+
+  // Games write the same menu again and again: such a line needs no upload
+  uint32_t *shown = pixels + y * 496;
+  if (std::memcmp(shown, line, sizeof(line)) == 0)
+    return present;
+  std::memcpy(shown, line, sizeof(line));
+
+  if (m_changedEnd[top] == 0)
+    m_changedFirst[top] = int(y);
+  m_changedFirst[top] = std::min(m_changedFirst[top], int(y));
+  m_changedEnd[top] = std::max(m_changedEnd[top], int(y) + 1);
+  return present;
+}
 
 std::pair<bool, bool> CRender2D::DrawTilemapLine(uint32_t *pixelsBottom, uint32_t *pixelsTop, unsigned y)
 {
   if (!m_regs || !m_vram || !m_palette[0] || !m_palette[1])
     return {false, false};
 
-  // EmuCoreH: the first (non-alpha-tested) layer of a surface writes all 496 pixels
-  // of the line, so a surface only needs clearing when no layer is drawn into it.
-
-  unsigned priority = (m_regs[0x20 / 4] >> 8) & 0xF;
-
-  bool noBottomSurface = true;
-  static const int bottomOrder[4] = {3, 2, 1, 0};
-  for (int i = 0; i < 4; i++)
-  {
-    int layerNum = bottomOrder[i];
-    bool is4Bit = (m_regs[0x20 / 4] & (1 << (12 + layerNum))) != 0;
-    bool enabled = (m_regs[0x60 / 4 + layerNum] & 0x80000000) != 0;
-    bool selected = (priority & (1 << layerNum)) == 0;
-    if (enabled && selected)
-    {
-      if (noBottomSurface)
-      {
-        if (is4Bit)
-          DrawLayerLine<4, false>(pixelsBottom, layerNum, m_vram, m_regs, m_palette[layerNum / 2], y);
-        else
-          DrawLayerLine<8, false>(pixelsBottom, layerNum, m_vram, m_regs, m_palette[layerNum / 2], y);
-      }
-      else
-      {
-        if (is4Bit)
-          DrawLayerLine<4, true>(pixelsBottom, layerNum, m_vram, m_regs, m_palette[layerNum / 2], y);
-        else
-          DrawLayerLine<8, true>(pixelsBottom, layerNum, m_vram, m_regs, m_palette[layerNum / 2], y);
-      }
-      noBottomSurface = false;
-    }
-  }
-
-  bool noTopSurface = true;
-  static const int topOrder[4] = {3, 2, 1, 0};
-  for (int i = 0; i < 4; i++)
-  {
-    int layerNum = topOrder[i];
-    bool is4Bit = (m_regs[0x20 / 4] & (1 << (12 + layerNum))) != 0;
-    bool enabled = (m_regs[0x60 / 4 + layerNum] & 0x80000000) != 0;
-    bool selected = (priority & (1 << layerNum)) != 0;
-    if (enabled && selected)
-    {
-      if (noTopSurface)
-      {
-        if (is4Bit)
-          DrawLayerLine<4, false>(pixelsTop, layerNum, m_vram, m_regs, m_palette[layerNum / 2], y);
-        else
-          DrawLayerLine<8, false>(pixelsTop, layerNum, m_vram, m_regs, m_palette[layerNum / 2], y);
-      }
-      else
-      {
-        if (is4Bit)
-          DrawLayerLine<4, true>(pixelsTop, layerNum, m_vram, m_regs, m_palette[layerNum / 2], y);
-        else
-          DrawLayerLine<8, true>(pixelsTop, layerNum, m_vram, m_regs, m_palette[layerNum / 2], y);
-      }
-      noTopSurface = false;
-    }
-  }
-
-  if (noBottomSurface)
-    std::fill_n(pixelsBottom + y * 496, 496, 0);
-  if (noTopSurface)
-    std::fill_n(pixelsTop + y * 496, 496, 0);
-
-  return { !noTopSurface, !noBottomSurface };
+  CollectChanges();
+  const bool bottom = DrawSurfaceLine(pixelsBottom, y, false);
+  const bool top = DrawSurfaceLine(pixelsTop, y, true);
+  m_lineChanges[y] = TileChanges();
+  return { top, bottom };
 }
 
 void CRender2D::PreRenderFrame(void)

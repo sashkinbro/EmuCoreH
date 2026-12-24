@@ -279,6 +279,7 @@ private:
 	UINT8   *vram;          	// 1.125MB of VRAM
 	UINT32	*pal[2];			// 2 x 0x20000 byte (32K colors) palette
 	bool	recomputePalettes;	// whether to recompute palettes A/A' and B/B' during sync
+	TileChanges	changes;		// what the renderer has to draw anew
 
 	// Read-only snapshots
 	UINT8   *vramRO;        // 1.125MB of VRAM                       [read-only snapshot]	
