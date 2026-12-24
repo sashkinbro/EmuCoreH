@@ -25,6 +25,7 @@
 #include "Graphics/New3D/New3D.h"
 #include "Graphics/Render2D.h"
 #include "OSD/Outputs.h"
+#include <algorithm>
 #include <chrono>
 #include <cstdint>
 #include <cstdio>
@@ -322,6 +323,7 @@ unsigned EchM3FrontendFramebuffer() { return 0; }
 int main(int argc, char** argv) {
   std::string rom, xml, label = "m3", json, input, dump, profile;
   int frames = 600, every = 300;
+  int slowest = 0;
   int reload_at = 0;
   bool reload_file = false;
   bool scene_hash = true;
@@ -338,6 +340,7 @@ int main(int argc, char** argv) {
     else if (a == "--reload-at") reload_at = std::stoi(next());  // save and load a state after this frame
     else if (a == "--reload-from") reload_file = next() == "file";  // memory (default) or file
     else if (a == "--json") json = next();
+    else if (a == "--slowest") slowest = std::stoi(next());  // list this many of the longest frames
     else if (a == "--dump-state") dump = next();
     else if (a == "--profile") profile = next();
     else if (a == "--no-scene-hash") scene_hash = false;
@@ -400,6 +403,8 @@ int main(int argc, char** argv) {
   Hash all, tiles;
   double total = 0, segment = 0;
   std::vector<unsigned char> last_state;
+  struct LongFrame { double ms; int frame; unsigned ppc, sync, render, sound, drive, net; };
+  std::vector<LongFrame> long_frames;
   for (int frame = 1; frame <= frames; frame++) {
     g_mask = 0;
     for (const auto& r : script) if (frame >= r.from && frame <= r.to) { g_mask = r.mask; break; }
@@ -410,6 +415,10 @@ int main(int argc, char** argv) {
     model->RunFrame();
     const double elapsed = ms_since(start) - (consumer.hash_ms - hashed_before);
     total += elapsed; segment += elapsed;
+    if (slowest > 0) {
+      const auto t = model->GetTimings();
+      long_frames.push_back({elapsed, frame, t.ppcTicks, t.syncTicks, t.renderTicks, t.sndTicks, t.drvTicks, t.netTicks});
+    }
     // 2D layers the device consumer composites (bottom frame + optional top surface).
     if (scene_hash) {
       const unsigned w = render2d.GetFrameWidth(), h = render2d.GetFrameHeight();
@@ -457,6 +466,10 @@ int main(int argc, char** argv) {
   std::error_code ec; fs::remove(temp, ec);
   if (!dump.empty()) { std::ofstream f(dump, std::ios::binary); f.write(reinterpret_cast<const char*>(last_state.data()), static_cast<std::streamsize>(last_state.size())); }
   const double ms_per_frame = total / frames;
+  std::sort(long_frames.begin(), long_frames.end(), [](const LongFrame& a, const LongFrame& b) { return a.ms > b.ms; });
+  for (size_t i = 0; i < long_frames.size() && i < size_t(slowest); i++)
+    std::printf("LONG frame=%d ms=%.2f ppc=%u sync=%u render=%u sound=%u drive=%u net=%u\n", long_frames[i].frame, long_frames[i].ms,
+      long_frames[i].ppc, long_frames[i].sync, long_frames[i].render, long_frames[i].sound, long_frames[i].drive, long_frames[i].net);
   std::printf("ORACLE_SUMMARY label=%s frames=%d digest=%s run_ms=%.1f ms_per_frame=%.4f load_ms=%.1f\n",
     label.c_str(), frames, hex64(all.h).c_str(), total, ms_per_frame, load_ms);
   if (!json.empty()) {

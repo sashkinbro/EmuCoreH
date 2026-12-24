@@ -23,6 +23,12 @@
 // dropped and built again, which costs one long frame without them.
 #define MAX_ROM_VERTS 1000000
 
+// Kept models share the buffer with the ROM models and lie behind them, in two halves of this size
+#define KEPT_HALF_VERTS 100000
+
+// Offsets from here on count in the buffer of the frame
+#define RAM_VERTS_BASE (MAX_ROM_VERTS + 2 * KEPT_HALF_VERTS)
+
 #define BYTE_TO_FLOAT(B)	((2.0f * (B) + 1.0f) * (float)(1.0/255.0))
 
 namespace New3D {
@@ -95,7 +101,7 @@ void CNew3D::SetStepping(int stepping)
 
 	if (!m_sceneConsumer)
 	{
-		m_vbo.Create(GL_ARRAY_BUFFER, GL_DYNAMIC_DRAW, sizeof(FVertex) * MAX_ROM_VERTS);
+		m_vbo.Create(GL_ARRAY_BUFFER, GL_DYNAMIC_DRAW, sizeof(FVertex) * RAM_VERTS_BASE);
 		for (VBO& vbo : m_ramVbos) {
 			vbo.Create(GL_ARRAY_BUFFER, GL_DYNAMIC_DRAW, sizeof(FVertex) * MAX_RAM_VERTS);
 		}
@@ -282,11 +288,11 @@ bool CNew3D::RenderScene(int priority, bool renderOverlay, Layer layer)
 				}
 				
 				m_r3dShader.SetMeshUniforms(&mesh);
-				const bool ram = mesh.vboOffset >= MAX_ROM_VERTS;
+				const bool ram = mesh.vboOffset >= RAM_VERTS_BASE;
 				if (ram != m_ramBound) {
 					BindVertices(ram);
 				}
-				glDrawArrays(m_primType, ram ? mesh.vboOffset - MAX_ROM_VERTS : mesh.vboOffset, mesh.vertexCount);
+				glDrawArrays(m_primType, ram ? mesh.vboOffset - RAM_VERTS_BASE : mesh.vboOffset, mesh.vertexCount);
 			}
 		}
 	}
@@ -445,6 +451,13 @@ void CNew3D::UploadGeometry()
 	m_ramVbos[m_ramFrame].BufferSubData(0, m_polyBufferRam.size() * sizeof(FVertex), m_polyBufferRam.data());
 	m_vbo.Bind(true);
 
+	if (!m_keptUpload.empty()) {
+		const int half = (m_keptRound & 1) ? 0 : KEPT_HALF_VERTS;
+		const int first = MAX_ROM_VERTS + half + m_keptFill - (int)m_keptUpload.size();
+		m_vbo.Write(first * sizeof(FVertex), m_keptUpload.size() * sizeof(FVertex), m_keptUpload.data());
+		m_keptUpload.clear();
+	}
+
 	if (!m_polyBufferRom.empty()) {
 
 		// sync rom memory with vbo
@@ -501,7 +514,7 @@ void CNew3D::RenderFrame(void)
 			const auto& pair=m_nfPairs[node.viewport.priority];
 			CalcViewport(&node.viewport,std::abs(pair.zNear*0.96f),std::abs(pair.zFar*1.05f));
 		}
-		SceneFrame frame{m_nodes,m_polyBufferRam,m_polyBufferRom,m_textureRAM,MAX_ROM_VERTS,m_totalXRes,m_totalYRes};
+		SceneFrame frame{m_nodes,m_polyBufferRam,m_polyBufferRom,m_textureRAM,RAM_VERTS_BASE,m_totalXRes,m_totalYRes};
 		for (unsigned i=0;i<4;++i) frame.zRanges[i]={m_nfPairs[i].zNear,m_nfPairs[i].zFar};
 #ifdef MODEL3_RENDER_SNAPSHOT
 		static bool captured=false;
@@ -767,12 +780,17 @@ bool CNew3D::DrawModel(UINT32 modelAddr)
 	m->page = m_nodeAttribs.currentPage;
 	m->scale = m_nodeAttribs.currentModelScale;
 
+	const KeptModel* placed = nullptr;
+
 	if (!cached) {
 		if (m->dynamic && modelAddress) {
 			KeptModel& kept = m_keptModels[((UINT64)modelAddr << 32) | m_colorTableAddr];
 			kept.frame = m_keptFrame;
 			if (!UseKeptModel(m, kept, modelAddress)) {
 				CacheModel(m, modelAddress, &kept);
+			}
+			else if (m->meshes == kept.placed) {
+				placed = &kept;
 			}
 		}
 		else {
@@ -781,7 +799,16 @@ bool CNew3D::DrawModel(UINT32 modelAddr)
 	}
 
 	if (m_nodeAttribs.currentClipStatus != Clip::INSIDE) {
-		ClipModel(m);	// not storing clipped values, only working out the Z range
+		// not storing clipped values, only working out the Z range
+		if (placed) {
+			if (!placed->meshes.empty()) ClipModel(m, placed->verts.data(), m->meshes->front().vboOffset - placed->meshes.front().vboOffset);
+		}
+		else if (m->dynamic) {
+			ClipModel(m, m_polyBufferRam.data(), RAM_VERTS_BASE);
+		}
+		else {
+			ClipModel(m, m_polyBufferRom.data(), 0);
+		}
 	}
 
 	return true;
@@ -1364,7 +1391,50 @@ void CNew3D::SetMeshValues(SortingMesh *currentMesh, PolyHeader &ph)
 	}
 }
 
-bool CNew3D::UseKeptModel(Model *m, const KeptModel& kept, const UINT32 *data)
+// Puts a kept model into the GPU's memory unless it is there. It is drawn from the buffer of the frame when that is not possible.
+bool CNew3D::PlaceKeptModel(KeptModel& kept)
+{
+	if (m_sceneConsumer) {
+		return false;		// draws from the vertices of the frame
+	}
+
+	if (kept.placed) {
+		if (kept.round == m_keptRound) {
+			return true;
+		}
+		// The half in turn is getting full: move over to it, so that the other one is idle by then
+		if (kept.round + 1 == m_keptRound && m_keptFill < KEPT_HALF_VERTS / 4 * 3) {
+			m_keptOldUse = m_keptFrame;
+			return true;
+		}
+	}
+
+	const int count = (int)kept.verts.size();
+	if (count > KEPT_HALF_VERTS / 4) {
+		return false;
+	}
+	if (m_keptFill + count > KEPT_HALF_VERTS) {
+		if (!m_keptUpload.empty() || m_keptFrame - m_keptOldUse <= RAM_FRAMES) {
+			return false;
+		}
+		m_keptRound++;
+		m_keptFill = 0;
+		m_keptOldUse = m_keptFrame;
+	}
+
+	const int offset = MAX_ROM_VERTS + ((m_keptRound & 1) ? 0 : KEPT_HALF_VERTS) + m_keptFill;
+	m_keptUpload.insert(m_keptUpload.end(), kept.verts.begin(), kept.verts.end());
+	m_keptFill += count;
+
+	kept.placed = std::make_shared<std::vector<Mesh>>(kept.meshes);		// the last frame may still use the old ones
+	for (auto& mesh : *kept.placed) {
+		mesh.vboOffset += offset;
+	}
+	kept.round = m_keptRound;
+	return true;
+}
+
+bool CNew3D::UseKeptModel(Model *m, KeptModel& kept, const UINT32 *data)
 {
 	if (kept.source.empty() || memcmp(kept.source.data(), data, kept.source.size() * sizeof(UINT32)) != 0) {
 		return false;
@@ -1375,12 +1445,19 @@ bool CNew3D::UseKeptModel(Model *m, const KeptModel& kept, const UINT32 *data)
 		}
 	}
 
-	const int offset = (int)m_polyBufferRam.size() + MAX_ROM_VERTS;
-	m->meshes->assign(kept.meshes.begin(), kept.meshes.end());
-	for (auto& mesh : *m->meshes) {
-		mesh.vboOffset += offset;
+	if (PlaceKeptModel(kept)) {
+		m_spareMeshes.emplace_back(std::move(m->meshes));
+		m->meshes = kept.placed;
+		m->dynamic = false;
 	}
-	m_polyBufferRam.insert(m_polyBufferRam.end(), kept.verts.begin(), kept.verts.end());
+	else {
+		const int offset = (int)m_polyBufferRam.size() + RAM_VERTS_BASE;
+		m->meshes->assign(kept.meshes.begin(), kept.meshes.end());
+		for (auto& mesh : *m->meshes) {
+			mesh.vboOffset += offset;
+		}
+		m_polyBufferRam.insert(m_polyBufferRam.end(), kept.verts.begin(), kept.verts.end());
+	}
 
 	std::copy(std::begin(kept.prev), std::end(kept.prev), m_prev);
 	memcpy(m_prevTexCoords, kept.prevTexCoords, sizeof(m_prevTexCoords));
@@ -1411,6 +1488,7 @@ void CNew3D::CacheModel(Model *m, const UINT32 *data, KeptModel *keep)
 	const size_t firstVert = m_polyBufferRam.size();
 	if (keep) {
 		keep->source.clear();		// stays empty when the model cannot be used again
+		keep->placed.reset();
 		keep->colors.clear();
 	}
 	if (data == NULL)
@@ -1621,7 +1699,7 @@ void CNew3D::CacheModel(Model *m, const UINT32 *data, KeptModel *keep)
 		if (m->dynamic) {
 
 			// calculate VBO values for current mesh
-			it.second.vboOffset		= (int)m_polyBufferRam.size() + MAX_ROM_VERTS;
+			it.second.vboOffset		= (int)m_polyBufferRam.size() + RAM_VERTS_BASE;
 			it.second.vertexCount	= (int)it.second.verts.size();
 
 			// copy poly data to main buffer
@@ -1654,7 +1732,7 @@ void CNew3D::CacheModel(Model *m, const UINT32 *data, KeptModel *keep)
 		m_keptVerts += keep->verts.size();
 		keep->meshes.assign(m->meshes->begin(), m->meshes->end());
 		for (auto& mesh : keep->meshes) {
-			mesh.vboOffset -= (int)firstVert + MAX_ROM_VERTS;
+			mesh.vboOffset -= (int)firstVert + RAM_VERTS_BASE;
 		}
 		std::copy(std::begin(m_prev), std::end(m_prev), keep->prev);
 		memcpy(keep->prevTexCoords, m_prevTexCoords, sizeof(m_prevTexCoords));
@@ -1946,23 +2024,9 @@ bool CNew3D::IsOutside(const ClipVertex* points, int count, const Plane planes[4
 	return false;
 }
 
-void CNew3D::ClipModel(const Model *m)
+void CNew3D::ClipModel(const Model *m, const FVertex* vertices, int offset)
 {
-	//===============================
-	ClipPoly				clipPoly;
-	std::vector<FVertex>*	vertices;
-	int						offset;
-	//===============================
-
-	if (m->dynamic) {
-		vertices = &m_polyBufferRam;
-		offset = MAX_ROM_VERTS;
-	}
-	else {
-		vertices = &m_polyBufferRom;
-		offset = 0;
-	}
-
+	ClipPoly clipPoly;
 	NFPair& range = m_nfPairs[m_currentPriority];
 
 	for (const auto &mesh : *m->meshes) {
@@ -1971,7 +2035,7 @@ void CNew3D::ClipModel(const Model *m)
 		
 		for (int i = 0; i < mesh.vertexCount; i += m_numPolyVerts) {							// inc to next poly
 
-			const FVertex* const poly = &(*vertices)[start + i];
+			const FVertex* const poly = &vertices[start + i];
 
 			// A polygon that lies between the nearest and the farthest point so far cannot change them,
 			// whatever is clipped off. That is true for nearly all of them.

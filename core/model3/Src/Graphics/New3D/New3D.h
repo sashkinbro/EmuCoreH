@@ -296,12 +296,22 @@ private:
 		Vertex prev[4];										// what the next model finds in m_prev
 		UINT16 prevTexCoords[4][2];
 		UINT32 frame = 0;									// used last
+		std::shared_ptr<std::vector<Mesh>> placed;			// meshes of the copy in the GPU's memory
+		UINT32 round = 0;									// m_keptRound of that copy
 	};
 	static constexpr size_t MAX_KEPT_VERTS = 200000;
 	std::unordered_map<UINT64, KeptModel> m_keptModels;		// by model address and color table
 	size_t m_keptVerts = 0;
 	UINT32 m_keptFrame = 0;
-	bool UseKeptModel(Model *m, const KeptModel& kept, const UINT32 *data);
+	bool UseKeptModel(Model *m, KeptModel& kept, const UINT32 *data);
+
+	// Kept models also stay in the GPU's memory. The room for them has two halves that are filled in turn:
+	// a half is written again only when no unfinished frame draws from it.
+	bool PlaceKeptModel(KeptModel& kept);
+	std::vector<FVertex> m_keptUpload;						// what goes there in this frame
+	int m_keptFill = 0;										// used part of the half in turn
+	UINT32 m_keptRound = 1;									// counts the halves, odd is the first one
+	UINT32 m_keptOldUse = 0;								// frame that used the other half last
 	void TrimKeptModels();
 
 	void ClearNodes();
@@ -348,7 +358,7 @@ private:
 	void TransformBox		(const float *m, BBox& box);
 	void MultVec			(const float matrix[16], const float in[4], float out[4]);
 	Clip ClipBox			(const BBox& box, Plane planes[5]);
-	void ClipModel			(const Model *m);
+	void ClipModel			(const Model *m, const FVertex* vertices, int offset);
 	static bool IsOutside	(const ClipVertex* points, int count, const Plane planes[4]);
 	void ClipPolygon		(ClipPoly& clipPoly, Plane planes[5]);
 	void CalcBoxExtents		(const BBox& box);
