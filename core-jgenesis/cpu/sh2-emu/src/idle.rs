@@ -153,6 +153,8 @@ pub(crate) struct IdleState {
     head: u32,
     phase: Phase,
     attempts: u8,
+    // Observations cut short because the cache was still being filled, not counted as attempts
+    cache_changes: u8,
     // Instructions and cycles an observation must have left to have a chance of completing
     min_ticks: u64,
     min_budget: u64,
@@ -184,6 +186,7 @@ impl Default for IdleState {
             head: NO_WATCH,
             phase: Phase::Armed,
             attempts: 0,
+            cache_changes: 0,
             min_ticks: 0,
             min_budget: 0,
             observations: 0,
@@ -224,6 +227,33 @@ impl Default for IdleStash {
             next_victim: 0,
         }
     }
+}
+
+/// Address range of the ports read by a loop that reads nothing else, if they hold what it read.
+/// The loop may also store values that memory already holds (it saves the return address on the
+/// stack before it calls the function that reads the ports).
+fn idle_polled_ports<Bus: BusInterface>(events: &[Event], bus: &mut Bus) -> Option<(u32, u32)> {
+    let mut range: Option<(u32, u32)> = None;
+    for event in events {
+        let (address, size, value) = match *event {
+            Event::Read { address, size, value, .. } => (address, size, value),
+            Event::Write { address, size, value } => {
+                if !bus.idle_write_is_noop(address, size, value) {
+                    return None;
+                }
+                continue;
+            }
+        };
+        if bus.idle_read_deadline(address, size) == Some(u64::MAX)
+            || bus.idle_peek(address, size) != Some(value)
+        {
+            return None;
+        }
+        let last = address + op_size_len(size) - 1;
+        let (low, high) = range.unwrap_or((address, last));
+        range = Some((low.min(address), high.max(last)));
+    }
+    range
 }
 
 fn op_size_len(size: u8) -> u32 {
@@ -319,6 +349,7 @@ impl Sh2 {
             idle.head = target;
             idle.phase = Phase::Armed;
             idle.attempts = 0;
+            idle.cache_changes = 0;
             idle.min_ticks = 0;
             idle.min_budget = 0;
             idle.mismatches.set(0);
@@ -444,8 +475,8 @@ impl Sh2 {
 
             if self.cache.epoch() != start_epoch {
                 *self.idle_recording = false;
-                self.idle.attempts += 1;
-                if self.idle.attempts >= MAX_CACHE_CHANGED_ATTEMPTS {
+                self.idle.cache_changes += 1;
+                if self.idle.cache_changes >= MAX_CACHE_CHANGED_ATTEMPTS {
                     self.idle_reject(head);
                 }
                 return Some(ticks);
@@ -488,6 +519,8 @@ impl Sh2 {
                 let AccessContext::Data { pc, opcode } = self.data_ctx else { unreachable!() };
                 let idle = &mut *self.idle;
                 idle.phase = Phase::Verified;
+                idle.attempts = 0;
+                idle.cache_changes = 0;
                 idle.registers = self.registers.clone();
                 idle.epoch = start_epoch;
                 idle.cycles = bus.idle_cycle_counter() - start_counter;
@@ -671,8 +704,41 @@ impl Sh2 {
             }
         }
 
+        // The other processor is busy, and this one does nothing but read the ports that the other
+        // one writes. Instead of running it from read to read, a dozen cycles at a time, run it
+        // until it changes what this loop reads
+        let mut ran_other = false;
+        if max_iterations < unrestricted
+            && unrestricted > 1
+            && let Some((first, last)) = idle_polled_ports(&idle.events, bus)
+        {
+            // Cycle counts up to which the reads of the first iteration run the other processor
+            let first_reads = idle.events.iter().filter_map(|event| match *event {
+                Event::Read { offset, size, .. } => Some((size, start + offset)),
+                Event::Write { .. } => None,
+            });
+            let last_iteration = (unrestricted - 1) * idle.cycles;
+            let run_limit = first_reads
+                .clone()
+                .map(|(size, counter)| bus.idle_sync_counter(size, counter) + last_iteration)
+                .max()
+                .unwrap_or(0);
+            if let Some(changed_at) = bus.idle_run_other(first, last, run_limit) {
+                // A read sees the change when it runs the other processor past its start
+                ran_other = true;
+                max_iterations = first_reads.fold(unrestricted, |iterations, (size, counter)| {
+                    let first_read = bus.idle_sync_counter(size, counter);
+                    iterations.min(if changed_at < first_read {
+                        0
+                    } else {
+                        ((changed_at - first_read) / idle.cycles).saturating_add(1)
+                    })
+                });
+            }
+        }
+
         let mut iterations = max_iterations;
-        if iterations != 0 {
+        if iterations != 0 && !ran_other {
             for event in &idle.events {
                 let ok = match *event {
                     Event::Read { offset, address, size, value } => {
@@ -759,6 +825,19 @@ impl Sh2 {
                     })
             },
         )
+    }
+
+    /// Whether running this processor for any number of cycles ends in the same state no matter how
+    /// the run is split into `execute` calls: nothing that is sampled at the start of a call is
+    /// waiting. (It can still arise from what the processor itself does.)
+    pub fn idle_can_run_through<Bus: BusInterface>(&self, bus: &Bus) -> bool {
+        !self.reset_pending
+            && !bus.reset()
+            && bus.interrupt_level() == 0
+            && self.sh7604.internal_interrupt.priority == 0
+            && !(self.dmac.operation.dma_master_enabled
+                && !self.dmac.operation.address_error
+                && self.dmac.any_channel_pending())
     }
 
     /// Records a data read made while an iteration is under observation.

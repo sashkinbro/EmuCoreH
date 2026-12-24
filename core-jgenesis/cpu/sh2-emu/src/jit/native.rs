@@ -2216,6 +2216,8 @@ extern "C" fn write_slow<Bus: BusInterface>(ctx: *mut Ctx, arg: u64) -> u64 {
         let val = ctx.write_val;
         let now = bus.idle_cycle_counter();
         bus.increment_cycle_counter(ctx.counter - now);
+        bus.note_instruction_start();
+        let limit = bus.idle_cycle_limit();
         if (addr >> 29) == 1 && Bus::IDLE_LOOPS {
             // Uncached external bus (32X FB/VDP/COMM): cache and code lines are untouched.
             let ext = addr & crate::EXTERNAL_ADDRESS_MASK;
@@ -2227,7 +2229,8 @@ extern "C" fn write_slow<Bus: BusInterface>(ctx: *mut Ctx, arg: u64) -> u64 {
             }
             bus.increment_cycle_counter(1);
             ctx.counter = bus.idle_cycle_counter();
-            return 0;
+            // The write may have moved the limit, of which the generated code has a copy
+            return u64::from(bus.idle_cycle_limit() != limit);
         }
         let op = block.ops.get_unchecked(uop_idx);
         cpu.data_ctx = AccessContext::Data { pc: op.addr, opcode: op.opcode };
@@ -2260,6 +2263,9 @@ extern "C" fn write_slow<Bus: BusInterface>(ctx: *mut Ctx, arg: u64) -> u64 {
         }
         bus.increment_cycle_counter(1);
         ctx.counter = bus.idle_cycle_counter();
+        if bus.idle_cycle_limit() != limit {
+            return 1;
+        }
         let inval = (op.flags & super::F_MEM != 0)
             && cpu.cache.code_gen() != old_code_gen
             && !block.valid(&cpu.cache);
@@ -2336,6 +2342,8 @@ pub(crate) unsafe fn run_with_ctx<Bus: BusInterface>(
         let now = (*bus).idle_cycle_counter();
         (*bus).increment_cycle_counter(ret.counter - now);
         let c = &*ctx;
+        // A write may have moved it
+        let limit = (*bus).idle_cycle_limit();
         super::stat!(s => s.native_chained_instructions += c.total);
         let exit = run_exit(ret, limit, c);
         (exit, c.block)

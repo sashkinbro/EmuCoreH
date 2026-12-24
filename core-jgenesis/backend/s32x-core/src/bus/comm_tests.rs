@@ -104,3 +104,74 @@ fn communication_route_preserves_values_peer_cpu_full_bus_and_cycles() {
     let (value, _, _) = run::<{ OpSize::WORD }>(&fixture(), 0x4020, 100, 100, 0, true, false);
     assert_eq!(value, 0x55, "the peer write must occur before the communication read");
 }
+
+/// The slave polls two ports and logs what it sees when they differ; the master changes them one
+/// after the other at varying moments.
+fn run_polling(slice: u64) -> (Vec<u8>, usize) {
+    const LOG: usize = 0x1000 / 2;
+
+    let mut master = [0; 2048];
+    let mut slave = [0; 1024];
+    master[..8].copy_from_slice(&[0x26, 0, 0x02, 0, 0x26, 0x01, 0, 0]);
+    slave[..8].copy_from_slice(&[0x26, 0, 0, 0, 0x26, 0x01, 0x80, 0]);
+    let mut source = Sega32XBus::new(
+        TimingMode::Ntsc,
+        None,
+        &Sega32XEmulatorConfig::default(),
+        BootRoms::new([0; 256], master, slave),
+    );
+    for (start, target) in [(0, 0x0040), (0x200, 0x0240)] {
+        // Enable the cache, GBR=the uncached ports, R6=log, continue at the cached address of `target`
+        source.sdram[start / 2..][..20].copy_from_slice(&[
+            0xD105, 0xE011, 0x2100, 0xD105, 0x411E, 0xD605, 0xD105, 0x412B, 0x0009, 0x0009, 0x0009,
+            0x0009, 0xFFFF, 0xFE92, 0x2000, 0x4020, 0x0600, 0x1000, 0x0600, target,
+        ]);
+    }
+    source.sdram[0x40 / 2..][..10].copy_from_slice(&[
+        0xC40D, 0x6103, 0xC40C, 0x3100, 0x89FA, 0x7501, 0x2602, 0x7604, 0xAFF6, 0x0009,
+    ]);
+    source.sdram[0x240 / 2..][..18].copy_from_slice(&[
+        0x7203, 0x6023, 0xC91F, 0x7001, 0x4010, 0x8BFD, 0x7401, 0x6043, 0xC00D, 0x6023, 0xC907,
+        0x7001, 0x4010, 0x8BFD, 0x6043, 0xC00C, 0xAFEE, 0x0009,
+    ]);
+
+    let mut cpus = [Sh2::new("Master".into()), Sh2::new("Slave".into())];
+    let mut cycles = [0, 0];
+    for tick in 1..=300 {
+        let limit = tick * 1001;
+        for which in [WhichCpu::Slave, WhichCpu::Master] {
+            let [master, slave] = &mut cpus;
+            let [master_cycles, slave_cycles] = &mut cycles;
+            let (cpu, own_cycles, other, slice) = match which {
+                WhichCpu::Slave => (slave, slave_cycles, (master, master_cycles), slice),
+                WhichCpu::Master => (master, master_cycles, (slave, slave_cycles), 256),
+            };
+            let mut bus = Sh2Bus::create(&mut source, which, *own_cycles, limit, Some(other));
+            while bus.cycle_counter < bus.cycle_limit {
+                cpu.execute(slice, &mut *bus);
+            }
+            let end = bus.cycle_counter;
+            drop(bus);
+            *own_cycles = end;
+        }
+    }
+
+    let logged = source.sdram[LOG..].iter().filter(|&&word| word != 0).count();
+    let state =
+        bincode::encode_to_vec((&source, &cpus[0], &cpus[1], cycles), bincode::config::standard());
+    (state.unwrap(), logged)
+}
+
+#[test]
+fn polling_a_busy_cpu_ends_in_the_same_state_with_and_without_skipping() {
+    // The interpreter executes every iteration
+    crate::set_sh2_jit(false);
+    let (expected, logged) = run_polling(256);
+    assert!(logged > 500, "the ports changed only {logged} times");
+    crate::set_sh2_jit(true);
+    let states = [1, 7, 64, 256].map(|slice| (slice, run_polling(slice).0));
+    crate::set_sh2_jit(false);
+    for (slice, state) in states {
+        assert!(state == expected, "slice {slice}");
+    }
+}

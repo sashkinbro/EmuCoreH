@@ -430,6 +430,7 @@ impl Sh2 {
     #[inline(always)]
     fn prepare_instruction<Bus: BusInterface>(&mut self, bus: &mut Bus) -> u16 {
         let pc = self.registers.pc;
+        bus.note_instruction_start();
         let opcode = self.read_opcode(pc, bus);
 
         bus.check_execute(pc, opcode, self);

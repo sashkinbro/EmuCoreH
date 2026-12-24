@@ -83,6 +83,22 @@ pub struct Sh2Bus {
     pub which: WhichCpu,
     pub cycle_counter: u64,
     pub cycle_limit: u64,
+    // Cycle count at the start of the current instruction, kept for instructions that access the bus
+    instruction_start: u64,
+    port_watch: Option<PortWatch>,
+    // Set when the other processor ran past a port change that this one has not reached yet: reads
+    // up to this cycle count still see the ports as they were
+    old_ports_until: u64,
+    old_ports: [u16; 8],
+}
+
+/// Ends the run of a processor when it changes a communication port that the other one polls
+#[derive(Clone, Copy)]
+struct PortWatch {
+    first: u32,
+    last: u32,
+    changed_at: u64,
+    ports_before: [u16; 8],
 }
 
 pub struct Sh2BusGuard<'bus, 'cartridge, 'other> {
@@ -285,6 +301,10 @@ impl Sh2Bus {
                 which,
                 cycle_counter,
                 cycle_limit,
+                instruction_start: cycle_counter,
+                port_watch: None,
+                old_ports_until: 0,
+                old_ports: [0; 8],
             },
             _bus_marker: PhantomData,
             _cartridge_marker: PhantomData,
@@ -342,7 +362,35 @@ impl Sh2Bus {
             which: self.which.other(),
             cycle_counter,
             cycle_limit,
+            instruction_start: cycle_counter,
+            port_watch: None,
+            old_ports_until: 0,
+            old_ports: [0; 8],
             other_sh2: None,
+        }
+    }
+
+    #[inline(always)]
+    fn sees_old_ports(&self) -> bool {
+        self.cycle_counter < self.old_ports_until
+    }
+
+    /// After a write to $4000-$402F: ends the run if a watched port changed, or if the write may
+    /// have changed the interrupts, which are sampled when the next run starts.
+    #[cold]
+    fn check_port_watch(&mut self, address: u32, before: &[u16; 8]) {
+        let Some(watch) = self.port_watch else { return };
+        let after = &self.s32x_bus_shared().registers.communication_ports;
+        let watched = (watch.first - 0x4020) as usize / 2..=(watch.last - 0x4020) as usize / 2;
+        if address < 0x4020 || before[watched.clone()] != after[watched] {
+            if watch.changed_at == u64::MAX {
+                self.port_watch = Some(PortWatch {
+                    changed_at: self.instruction_start,
+                    ports_before: *before,
+                    ..watch
+                });
+            }
+            self.cycle_limit = self.cycle_limit.min(self.cycle_counter);
         }
     }
 
@@ -374,6 +422,12 @@ impl Sh2Bus {
         self.cycle_counter += if SIZE == OpSize::LONGWORD { 2 } else { 1 };
         log::trace!("SH-2 {:?} read {} {address:08X}", self.which, OpSize::display::<SIZE>());
         self.maybe_sync_other_cpu(address);
+        if self.cycle_counter <= self.old_ports_until && address >= 0x4020 {
+            let ports = &self.old_ports;
+            return sh2_read_register::<SIZE>(address, |address| {
+                ports[((address - 0x4020) >> 1) as usize]
+            });
+        }
         let which = self.which;
         sh2_read_register::<SIZE>(address, |address| {
             let bus = self.s32x_bus();
@@ -549,6 +603,7 @@ impl Sh2Bus {
 
                 self.maybe_sync_other_cpu(address);
 
+                let ports = self.port_watch.map(|_| self.s32x_bus().registers.communication_ports);
                 let which = self.which;
                 sh2_write_register::<SIZE>(
                     self.s32x_bus(),
@@ -559,6 +614,9 @@ impl Sh2Bus {
                         bus.registers.sh2_write(address, word, which, &mut bus.vdp);
                     },
                 );
+                if let Some(ports) = ports {
+                    self.check_port_watch(address, &ports);
+                }
             }
             0x4030..=0x403F => {
                 // 32X PWM registers
@@ -882,6 +940,10 @@ impl BusInterface for Sh2Bus {
         // SAFETY: Same pointer `sync_other_cpu` reads; valid for the lifetime of the bus
         let other_counter = unsafe { other.cycle_counter.read() };
         let charge = if size == OpSize::LONGWORD { 2 } else { 1 };
+        if self.sees_old_ports() {
+            // Reads after that see other values
+            return cmp::min(other_counter, self.old_ports_until).checked_sub(charge);
+        }
         other_counter.checked_sub(charge)
     }
 
@@ -917,6 +979,9 @@ impl BusInterface for Sh2Bus {
         else {
             return false;
         };
+        if self.sees_old_ports() {
+            return false;
+        }
 
         // SAFETY: Same pointers and bus copy as `sync_other_cpu`
         unsafe {
@@ -931,6 +996,57 @@ impl BusInterface for Sh2Bus {
         self.cycle_counter = read_counter + if size == OpSize::LONGWORD { 2 } else { 1 };
         self.maybe_sync_other_cpu(address);
         self.cycle_counter = saved;
+    }
+
+    fn idle_sync_counter(&self, size: u8, read_counter: u64) -> u64 {
+        read_counter + if size == OpSize::LONGWORD { 2 } else { 1 }
+    }
+
+    fn idle_peek(&mut self, address: u32, size: u8) -> Option<u32> {
+        if self.sees_old_ports() || !(0x4020..=0x4030 - idle_len(size)).contains(&address) {
+            return None;
+        }
+        let ports = &self.s32x_bus_shared().registers.communication_ports;
+        let word = |address: u32| u32::from(ports[((address - 0x4020) >> 1) as usize]);
+        Some(match size {
+            OpSize::BYTE => (word(address) >> if address.bit(0) { 0 } else { 8 }) & 0xFF,
+            OpSize::WORD => word(address),
+            _ => (word(address) << 16) | word(address + 2),
+        })
+    }
+
+    fn idle_run_other(&mut self, first: u32, last: u32, limit: u64) -> Option<u64> {
+        let Some(OtherCpu { cpu: mut other_cpu, cycle_counter: other_cycle_counter }) =
+            self.other_sh2
+        else {
+            return None;
+        };
+
+        // SAFETY: Same pointers and bus copy as `sync_other_cpu`
+        unsafe {
+            let mut bus =
+                self.fork_other(other_cycle_counter.read(), cmp::min(self.cycle_limit, limit));
+            if !other_cpu.as_ref().idle_can_run_through(&bus) {
+                return None;
+            }
+            bus.port_watch =
+                Some(PortWatch { first, last, changed_at: u64::MAX, ports_before: [0; 8] });
+            while bus.cycle_counter < bus.cycle_limit {
+                other_cpu.as_mut().execute(crate::api::SH2_EXECUTION_SLICE_LEN, &mut bus);
+            }
+            other_cycle_counter.write(bus.cycle_counter);
+            let watch = bus.port_watch?;
+            if watch.changed_at != u64::MAX {
+                self.old_ports_until = watch.changed_at;
+                self.old_ports = watch.ports_before;
+            }
+            Some(watch.changed_at)
+        }
+    }
+
+    #[inline(always)]
+    fn note_instruction_start(&mut self) {
+        self.instruction_start = self.cycle_counter;
     }
 
     fn idle_write_is_noop(&mut self, address: u32, size: u8, value: u32) -> bool {

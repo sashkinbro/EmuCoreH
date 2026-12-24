@@ -289,6 +289,29 @@ pub trait BusInterface: Sized {
     /// Performs the synchronization that a read of `address` with the cycle counter at
     /// `read_counter` (before the read's charge) performs, exactly as `read` would.
     fn idle_advance_other(&mut self, _address: u32, _size: u8, _read_counter: u64) {}
+
+    /// Cycle count up to which a read of a synchronizing address runs the other processor when it
+    /// is made with the cycle counter at `read_counter` (before the read's charge).
+    fn idle_sync_counter(&self, _size: u8, read_counter: u64) -> u64 {
+        read_counter
+    }
+
+    /// Value a read of a synchronizing address would return now, without synchronizing.
+    fn idle_peek(&mut self, _address: u32, _size: u8) -> Option<u32> {
+        None
+    }
+
+    /// Runs the other processor up to `limit` in one go, but not past the instruction that changes
+    /// a synchronizing port within `first..=last`. Returns the cycle count at which that
+    /// instruction started (`u64::MAX`: there was none), or `None` when running in one go could
+    /// differ from running in many short slices; nothing has run in that case.
+    fn idle_run_other(&mut self, _first: u32, _last: u32, _limit: u64) -> Option<u64> {
+        None
+    }
+
+    /// Called with the cycle counter at the start of an instruction that may access the bus.
+    #[inline(always)]
+    fn note_instruction_start(&mut self) {}
 }
 
 #[macro_export]

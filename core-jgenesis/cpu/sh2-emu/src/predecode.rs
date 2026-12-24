@@ -477,6 +477,7 @@ impl Sh2 {
             // SAFETY: `handler` was taken from this bus type's opcode table, which
             // `BlockCache::ensure_table` keyed the cache on
             let handler = unsafe { std::mem::transmute::<usize, OpcodeFn<Bus>>(op.handler) };
+            bus.note_instruction_start();
             handler(self, op.opcode, bus);
             bus.increment_cycle_counter(1);
             i += 1;

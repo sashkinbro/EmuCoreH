@@ -1093,6 +1093,7 @@ impl Sh2 {
         self.registers.next_op_in_delay_slot = false;
         self.data_ctx = AccessContext::Data { pc: op.addr, opcode: op.opcode };
 
+        bus.note_instruction_start();
         self.jit_callout(op, bus);
         bus.increment_cycle_counter(1);
         let i = i + 1;
