@@ -346,7 +346,7 @@ void CDSB1::IOWrite8(UINT32 addr, UINT8 data)
 		break;
 
 	case 0xE8:	// MPEG volume
-		volume = 0x7F-data;
+		volume = ~data & 0x7F;	// MSB use is unknown
 		//printf("Set Volume: %02X\n", volume);
 		break;
 
@@ -471,7 +471,24 @@ void CDSB1::RunFrame(INT16 *audioL, INT16 *audioR)
 
 	// Decode MPEG for this frame
 	MpegDec::DecodeAudio(&mpegL[retainedSamples], &mpegR[retainedSamples], 32000 / 60 - retainedSamples + 2);
-	retainedSamples = Resampler.UpSampleAndMix(audioL, audioR, mpegL, mpegR, v, v, NUM_SAMPLES_PER_FRAME, 32000/60+2, 44100, 32000);
+
+	// Some streams hold two mono tracks, one in each channel. Port 0xE9 selects
+	// the channel to send to both speakers (MAME: 1 = left, 2 = right).
+	INT16 *leftChannelSource = mpegL;
+	INT16 *rightChannelSource = mpegR;
+	switch (stereo & 3)
+	{
+	case 1:
+		rightChannelSource = mpegL;
+		break;
+	case 2:
+		leftChannelSource = mpegR;
+		break;
+	default:
+		break;
+	}
+
+	retainedSamples = Resampler.UpSampleAndMix(audioL, audioR, leftChannelSource, rightChannelSource, v, v, NUM_SAMPLES_PER_FRAME, 32000/60+2, 44100, 32000);
 }
 
 void CDSB1::Reset(void)

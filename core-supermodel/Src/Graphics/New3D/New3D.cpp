@@ -1193,9 +1193,15 @@ void CNew3D::RenderViewport(UINT32 addr)
 		// Set up coordinate system and base matrix
 		InitMatrixStack(matrixBase, m_modelMat);
 
+		// Virtua Fighter 3 draws while it boots, before the matrix memory is set up. Going through the
+		// models with such a matrix makes the start take very long.
+		const float* matrix = m_modelMat.currentMatrix;
+		const bool garbageMatrix = std::fpclassify(matrix[0]) == FP_SUBNORMAL &&
+			std::fpclassify(matrix[1]) == FP_SUBNORMAL && std::fpclassify(matrix[2]) == FP_SUBNORMAL;
+
 		// Descend down the node link. Need to start with a culling node because that defines our culling radius.
 		auto childptr = vpnode[0x02];
-		if (((childptr >> 24) & 0x5) == 0) {
+		if (!garbageMatrix && ((childptr >> 24) & 0x5) == 0) {
 			DescendNodePtr(vpnode[0x02]);
 		}
 	}
