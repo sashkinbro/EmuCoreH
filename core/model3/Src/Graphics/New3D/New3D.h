@@ -329,8 +329,11 @@ private:
 	VBO m_ramVbos[RAM_FRAMES];
 	int m_ramFrame = 0;
 	GLsync m_ramFences[RAM_FRAMES] = {};
-	bool m_ramBound = false;				// which vertices the attributes point to
-	void BindVertices(bool ram);
+	VBO m_keptVbos[2];						// kept models, on their own because they are written while the ROM models are drawn
+	enum VertexSource { ROM_VERTICES, KEPT_VERTICES, KEPT_VERTICES_2, RAM_VERTICES };
+	VertexSource m_boundVertices = ROM_VERTICES;	// which vertices the attributes point to
+	void BindVertices(VertexSource source);
+	void DrawVertices(const Mesh& mesh);
 	bool m_romRestarted = false;			// the ROM part is filled from the start again
 	void UploadGeometry();
 	R3DShader m_r3dShader;

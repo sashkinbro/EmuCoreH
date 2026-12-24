@@ -23,7 +23,7 @@
 // dropped and built again, which costs one long frame without them.
 #define MAX_ROM_VERTS 1000000
 
-// Kept models share the buffer with the ROM models and lie behind them, in two halves of this size
+// Offsets of kept models follow those of the ROM models. They have two buffers of this size.
 #define KEPT_HALF_VERTS 100000
 
 // Offsets from here on count in the buffer of the frame
@@ -68,6 +68,9 @@ CNew3D::~CNew3D()
 		if (fence) glDeleteSync(fence);
 	}
 	m_vbo.Destroy();
+	for (VBO& vbo : m_keptVbos) {
+		vbo.Destroy();
+	}
 	for (VBO& vbo : m_ramVbos) {
 		vbo.Destroy();
 	}
@@ -101,7 +104,10 @@ void CNew3D::SetStepping(int stepping)
 
 	if (!m_sceneConsumer)
 	{
-		m_vbo.Create(GL_ARRAY_BUFFER, GL_DYNAMIC_DRAW, sizeof(FVertex) * RAM_VERTS_BASE);
+		m_vbo.Create(GL_ARRAY_BUFFER, GL_DYNAMIC_DRAW, sizeof(FVertex) * MAX_ROM_VERTS);
+		for (VBO& vbo : m_keptVbos) {
+			vbo.Create(GL_ARRAY_BUFFER, GL_DYNAMIC_DRAW, sizeof(FVertex) * KEPT_HALF_VERTS);
+		}
 		for (VBO& vbo : m_ramVbos) {
 			vbo.Create(GL_ARRAY_BUFFER, GL_DYNAMIC_DRAW, sizeof(FVertex) * MAX_RAM_VERTS);
 		}
@@ -288,11 +294,7 @@ bool CNew3D::RenderScene(int priority, bool renderOverlay, Layer layer)
 				}
 				
 				m_r3dShader.SetMeshUniforms(&mesh);
-				const bool ram = mesh.vboOffset >= RAM_VERTS_BASE;
-				if (ram != m_ramBound) {
-					BindVertices(ram);
-				}
-				glDrawArrays(m_primType, ram ? mesh.vboOffset - RAM_VERTS_BASE : mesh.vboOffset, mesh.vertexCount);
+				DrawVertices(mesh);
 			}
 		}
 	}
@@ -347,10 +349,35 @@ static const FVertexOffsets& GetFVertexOffsets()
 }
 } // namespace
 
-void CNew3D::BindVertices(bool ram)
+void CNew3D::DrawVertices(const Mesh& mesh)
 {
-	(ram ? m_ramVbos[m_ramFrame] : m_vbo).Bind(true);
-	m_ramBound = ram;
+	VertexSource source = ROM_VERTICES;
+	int first = mesh.vboOffset;
+	if (first >= RAM_VERTS_BASE) {
+		source = RAM_VERTICES;
+		first -= RAM_VERTS_BASE;
+	}
+	else if (first >= MAX_ROM_VERTS) {
+		first -= MAX_ROM_VERTS;
+		source = first < KEPT_HALF_VERTS ? KEPT_VERTICES : KEPT_VERTICES_2;
+		first %= KEPT_HALF_VERTS;
+	}
+
+	if (source != m_boundVertices) {
+		BindVertices(source);
+	}
+	glDrawArrays(m_primType, first, mesh.vertexCount);
+}
+
+void CNew3D::BindVertices(VertexSource source)
+{
+	switch (source) {
+	case ROM_VERTICES:		m_vbo.Bind(true); break;
+	case KEPT_VERTICES:		m_keptVbos[0].Bind(true); break;
+	case KEPT_VERTICES_2:	m_keptVbos[1].Bind(true); break;
+	case RAM_VERTICES:		m_ramVbos[m_ramFrame].Bind(true); break;
+	}
+	m_boundVertices = source;
 
 	// before draw, specify vertex and index arrays with their offsets, offsetof is maybe evil ..
 	const auto& offsets = GetFVertexOffsets();
@@ -373,7 +400,7 @@ void CNew3D::SetRenderStates()
 	glEnableVertexAttribArray(4);
 	glEnableVertexAttribArray(5);
 
-	BindVertices(false);
+	BindVertices(ROM_VERTICES);
 
 	glDepthFunc		(GL_LEQUAL);
 	glEnable		(GL_DEPTH_TEST);
@@ -449,14 +476,15 @@ void CNew3D::UploadGeometry()
 	}
 	m_ramVbos[m_ramFrame].Bind(true);
 	m_ramVbos[m_ramFrame].BufferSubData(0, m_polyBufferRam.size() * sizeof(FVertex), m_polyBufferRam.data());
-	m_vbo.Bind(true);
 
 	if (!m_keptUpload.empty()) {
-		const int half = (m_keptRound & 1) ? 0 : KEPT_HALF_VERTS;
-		const int first = MAX_ROM_VERTS + half + m_keptFill - (int)m_keptUpload.size();
-		m_vbo.Write(first * sizeof(FVertex), m_keptUpload.size() * sizeof(FVertex), m_keptUpload.data());
+		VBO& kept = m_keptVbos[(m_keptRound & 1) ? 0 : 1];
+		kept.Bind(true);
+		kept.Write((m_keptFill - m_keptUpload.size()) * sizeof(FVertex), m_keptUpload.size() * sizeof(FVertex), m_keptUpload.data());
 		m_keptUpload.clear();
 	}
+
+	m_vbo.Bind(true);
 
 	if (!m_polyBufferRom.empty()) {
 
