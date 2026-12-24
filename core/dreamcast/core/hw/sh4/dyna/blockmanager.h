@@ -76,6 +76,7 @@ RuntimeBlockInfoPtr DYNACALL bm_GetBlock(u32 addr);
 
 void bm_AddBlock(RuntimeBlockInfo* blk);
 void bm_DiscardBlock(RuntimeBlockInfo* block);
+void bm_DiscardModifiedCode(RuntimeBlockInfo* block);
 void bm_Reset();
 void bm_ResetCache();
 void bm_ResetTempCache(bool full);

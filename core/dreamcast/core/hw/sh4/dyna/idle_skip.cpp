@@ -64,6 +64,15 @@ struct Loop
 	Word words[MAX_WORDS];
 	Code code[MAX_BLOCKS];
 	u8 codeCopy[512];
+	// The blocks of the last passes. Something changes at nearly every event, so the same loop needs
+	// many passes, and finding its blocks would take longer than running them.
+	RuntimeBlockInfoPtr blocks[MAX_BLOCKS];
+	u32 blockCount = 0;
+
+	void forget() {
+		while (blockCount > 0)
+			blocks[--blockCount].reset();
+	}
 };
 
 // Running a pass takes much longer than a time slice, so only what looks like an idle loop gets one:
@@ -99,6 +108,7 @@ public:
 private:
 	bool step(const RuntimeBlockInfo& block);
 	bool addCode(const RuntimeBlockInfo& block);
+	const RuntimeBlockInfo *find(u32 pc);
 	bool closed() const;
 
 	u32& reg(const shil_param& param) {
@@ -118,7 +128,7 @@ private:
 	Loop& loop;
 	alignas(Sh4Context) u8 regs[sizeof(Sh4Context)];
 	u32 current[MAX_WORDS];		// the words as the pass has left them
-	RuntimeBlockInfoPtr blocks[MAX_BLOCKS];
+	const RuntimeBlockInfo *blocks[MAX_BLOCKS];		// held by the loop
 	u32 codeSize = 0;
 };
 
@@ -181,6 +191,20 @@ bool Pass::addCode(const RuntimeBlockInfo& block)
 	memcpy(&loop.codeCopy[codeSize], ptr, size);
 	codeSize += size;
 	return true;
+}
+
+const RuntimeBlockInfo *Pass::find(u32 pc)
+{
+	for (u32 i = 0; i < loop.blockCount; i++)
+		if (loop.blocks[i]->vaddr == pc)
+			return loop.blocks[i].get();
+	if (loop.blockCount == MAX_BLOCKS)
+		return nullptr;
+	RuntimeBlockInfoPtr found = bm_GetBlock(pc);
+	if (found == nullptr || found->vaddr != pc)
+		return nullptr;
+	loop.blocks[loop.blockCount++] = found;
+	return found.get();
 }
 
 bool Pass::step(const RuntimeBlockInfo& block)
@@ -286,16 +310,15 @@ bool Pass::run()
 		const RuntimeBlockInfo *block = nullptr;
 		for (u32 j = 0; j < loop.codeCount && block == nullptr; j++)
 			if (blocks[j]->vaddr == pc)
-				block = blocks[j].get();
+				block = blocks[j];
 		if (block == nullptr)
 		{
-			RuntimeBlockInfoPtr found = bm_GetBlock(pc);
-			if (found == nullptr || found->vaddr != pc || found->guest_cycles > SH4_TIMESLICE)
+			block = find(pc);
+			if (block == nullptr || block->guest_cycles > SH4_TIMESLICE)
 				return false;
-			if (!addCode(*found))
+			if (!addCode(*block))
 				return false;
-			blocks[loop.codeCount - 1] = found;
-			block = found.get();
+			blocks[loop.codeCount - 1] = block;
 		}
 		cycles += block->guest_cycles;
 		if (cycles > MAX_CYCLES || !step(*block))
@@ -386,9 +409,13 @@ static int skip(Sh4Context *ctx, const Loop& loop)
 		if (credit < PASS_COST)
 			return;
 		credit -= PASS_COST;
+		if (loop.pc != ctx->pc)
+			loop.forget();
 		loop.pc = ctx->pc;
 		if (!Pass(*ctx, loop).run())
 		{
+			// The blocks may be outdated
+			loop.forget();
 			loop.cycles = 0;
 			candidate.wait = candidate.backoff;
 			candidate.backoff = std::min(candidate.backoff * 2, MAX_WAIT);
@@ -427,6 +454,7 @@ void reset()
 	{
 		loop.pc = ~0u;
 		loop.cycles = 0;
+		loop.forget();
 	}
 	for (Candidate& candidate : candidates)
 		candidate.pc = ~0u;

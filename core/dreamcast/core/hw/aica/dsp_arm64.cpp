@@ -82,8 +82,17 @@ public:
 			Instruction op;
 			DecodeInst(mpro, &op);
 			const u32 COEF = step;
+			// The adder's output is only seen by the next step, and the first one starts with 0.
+			// Programs rarely use all the steps, and an empty step doesn't look at it.
+			bool accUsed = false;
+			if (step < 127)
+			{
+				Instruction next;
+				DecodeInst(mpro + 4, &next);
+				accUsed = usesShifter(next) || (!next.ZERO && next.BSEL);
+			}
 
-			if (op.XSEL || op.YRL || (op.ADRL && op.SHIFT != 3))
+			if ((op.XSEL && accUsed) || op.YRL || (op.ADRL && op.SHIFT != 3))
 			{
 				if (op.IRA <= 0x1f)
 					//INPUTS = DSP->MEMS[op.IRA];
@@ -115,7 +124,7 @@ public:
 
 			// Operand sel
 			// B
-			if (!op.ZERO)
+			if (accUsed && !op.ZERO)
 			{
 				if (op.BSEL)
 					//B = ACC;
@@ -137,7 +146,9 @@ public:
 
 			// X
 			const Register* X_alias = &X;
-			if (op.XSEL)
+			if (!accUsed)
+				;
+			else if (op.XSEL)
 				//X = INPUTS;
 				X_alias = &INPUTS;
 			else
@@ -157,7 +168,9 @@ public:
 			}
 
 			// Y
-			if (op.YSEL == 0)
+			if (!accUsed)
+				;
+			else if (op.YSEL == 0)
 			{
 				//Y = FRC_REG;
 				Mov(Y, FRC_REG);
@@ -179,33 +192,19 @@ public:
 				//Y_REG = INPUTS;
 				Mov(Y_REG, INPUTS);
 
-			if (op.TWT || op.FRCL || op.MWT || (op.ADRL && op.SHIFT == 3) || op.EWT)
+			if (usesShifter(op))
 			{
 				// Shifter
 				// There's a 1-step delay at the output of the X*Y + B adder. So we use the ACC value from the previous step.
 				if (op.SHIFT == 0)
 				{
-					// SHIFTED = clamp(ACC, -0x800000, 0x7FFFFF)
-					Mov(w0, 0x800000);
-					Neg(w1, w0);
-					Cmp(ACC, w1);
-					Csel(SHIFTED, w1, ACC, lt);
-					Sub(w0, w0, 1);
-					Cmp(SHIFTED, w0);
-					Csel(SHIFTED, w0, SHIFTED, gt);
+					Clamp24(SHIFTED, ACC);
 				}
 				else if (op.SHIFT == 1)
 				{
 					//SHIFTED = ACC << 1;	// x2 scale
 					Lsl(SHIFTED, ACC, 1);
-					// SHIFTED = clamp(SHIFTED, -0x800000, 0x7FFFFF)
-					Mov(w0, 0x800000);
-					Neg(w1, w0);
-					Cmp(SHIFTED, w1);
-					Csel(SHIFTED, w1, SHIFTED, lt);
-					Sub(w0, w0, 1);
-					Cmp(SHIFTED, w0);
-					Csel(SHIFTED, w0, SHIFTED, gt);
+					Clamp24(SHIFTED, SHIFTED);
 				}
 				else if (op.SHIFT == 2)
 				{
@@ -221,16 +220,15 @@ public:
 
 			// ACCUM
 			//ACC = (((s64)X * (s64)Y) >> 12) + B;
-			const Register& X64 = XRegister(X_alias->GetCode());
-			const Register& Y64 = XRegister(Y.GetCode());
-			Sxtw(X64, *X_alias);
-			Sxtw(Y64, Y);
-			Mul(x0, X64, Y64);
-			Asr(x0, x0, 12);
-			if (op.ZERO)
-				Mov(ACC, w0);
-			else
-				Add(ACC, w0, B);
+			if (accUsed)
+			{
+				Smull(x0, *X_alias, Y);
+				Asr(x0, x0, 12);
+				if (op.ZERO)
+					Mov(ACC, w0);
+				else
+					Add(ACC, w0, B);
+			}
 
 			if (op.TWT)
 			{
@@ -262,18 +260,14 @@ public:
 					CalculateADDR(ADDR, op, ADRS_REG, MDEC_CT);
 					Ldr(x1, GetAicaRam());
 					MemOperand aram_op(x1, XRegister(ADDR.GetCode()));
-					Ldrh(w0, aram_op);
-					GenCallRuntime(UNPACK);
-					Mov(w2, w0);
+					Ldrh(w2, aram_op);
+					Unpack(w2);
 					Str(w2, dsp_operand(DSP->MEMVAL, (step + 2) & 3));
 				}
 				if (op.MWT)
 				{
 					// *(u16 *)&aica_ram[ADDR & ARAM_MASK] = PACK(SHIFTED);
-					Mov(w0, SHIFTED);
-					GenCallRuntime(PACK);
-					Mov(w2, w0);
-
+					Pack(w2, SHIFTED);
 					CalculateADDR(ADDR, op, ADRS_REG, MDEC_CT);
 					Ldr(x1, GetAicaRam());
 					MemOperand aram_op(x1, XRegister(ADDR.GetCode()));
@@ -352,22 +346,50 @@ private:
 		return MemOperand(x27, x0);
 	}
 
-	template <typename R, typename... P>
-	void GenCallRuntime(R (*function)(P...))
+	static bool usesShifter(const Instruction& op) {
+		return op.TWT || op.FRCL || op.MWT || (op.ADRL && op.SHIFT == 3) || op.EWT;
+	}
+
+	// dst = clamp(src, -0x800000, 0x7FFFFF)
+	void Clamp24(const Register& dst, const Register& src)
 	{
-		ptrdiff_t offset = reinterpret_cast<uintptr_t>(function) - GetBuffer()->GetStartAddress<uintptr_t>() - rx_offset;
-		verify((offset & 3) == 0);
-		if (offset >= -128 * 1024 * 1024 && offset <= 128 * 1024 * 1024)
-		{
-			Label function_label;
-			BindToOffset(&function_label, offset);
-			Bl(&function_label);
-		}
-		else
-		{
-			Mov(x4, reinterpret_cast<uintptr_t>(function));
-			Blr(x4);
-		}
+		Sbfx(w0, src, 0, 24);
+		Asr(w1, src, 31);
+		Eor(w1, w1, 0x7FFFFF);
+		Cmp(w0, src);
+		Csel(dst, src, w1, eq);
+	}
+
+	// dst = PACK(src)
+	void Pack(const Register& dst, const Register& src)
+	{
+		// exponent: the bits equal to the sign after it, 12 at most
+		Eor(w1, src, Operand(src, LSL, 1));
+		Lsl(w1, w1, 8);
+		Orr(w1, w1, 1 << (31 - 12));
+		Clz(w1, w1);
+		Mov(w0, 11);
+		Cmp(w1, w0);
+		Csel(w0, w1, w0, lt);
+		Lsl(dst, src, w0);
+		Ubfx(dst, dst, 11, 11);
+		Bfi(dst, w1, 11, 4);
+		Ubfx(w1, src, 23, 1);
+		Bfi(dst, w1, 15, 1);
+	}
+
+	// val = UNPACK(val)
+	void Unpack(const Register& val)
+	{
+		Ubfx(w0, val, 11, 4);
+		Mov(w1, 11);
+		Subs(w0, w1, w0);
+		Csel(w0, w0, wzr, ge);		// 11 - exponent, 0 for denormals
+		Cset(w1, ge);
+		Sbfx(w3, val, 15, 1);
+		Eor(w1, w1, w3);			// bit 22 (reversed for normals) and the sign above it
+		Bfi(val, w1, 11, 21);
+		Lsl(val, val, w0);
 	}
 
 	void CalculateADDR(const Register& ADDR, const Instruction& op, const Register& ADRS_REG, const Register& MDEC_CT)

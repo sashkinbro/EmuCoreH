@@ -35,6 +35,8 @@ static bm_List del_blocks;
 
 static u32 pageCount;
 bool *unprotected_pages;
+// How often a page got its protection back since the last reset
+static u8 *page_renewals;
 static std::set<RuntimeBlockInfo*> *blocks_per_page;
 
 static bm_Map blkmap;
@@ -263,6 +265,53 @@ void bm_DiscardBlock(RuntimeBlockInfo* block)
 	block_ptr->Discard();
 }
 
+// The game has replaced the code of this block, usually because it loaded the next part of itself to
+// the same place. Drops the block and the others in its pages, and protects these again: a page
+// without protection has every block in it compare its code each time it runs. A page that keeps
+// changing stays as it is.
+void bm_DiscardModifiedCode(RuntimeBlockInfo* block)
+{
+	constexpr u8 MAX_RENEWALS = 4;
+	const auto isRenewable = [](u32 addr) {
+		return IsOnRam(addr) && (addr & 0x1FFF0000) != 0x0c000000;
+	};
+	std::vector<u32> pages;
+	if (isRenewable(block->addr))
+	{
+		for (u32 addr = block->addr & ~PAGE_MASK; addr < block->addr + block->sh4_code_size; addr += PAGE_SIZE)
+		{
+			const u32 page = (addr & RAM_MASK) / PAGE_SIZE;
+			if (unprotected_pages[page] && page_renewals[page] < MAX_RENEWALS)
+			{
+				page_renewals[page]++;
+				pages.push_back(page);
+			}
+		}
+	}
+
+	std::vector<RuntimeBlockInfo*> dropped { block };
+	if (!pages.empty())
+	{
+		for (const auto& [_, other] : blkmap)
+		{
+			if (other.get() == block || !isRenewable(other->addr))
+				continue;
+			const u32 first = (other->addr & RAM_MASK) / PAGE_SIZE;
+			const u32 last = ((other->addr & RAM_MASK) + std::max(other->sh4_code_size, 1u) - 1) / PAGE_SIZE;
+			for (u32 page : pages)
+				if (page >= first && page <= last)
+				{
+					dropped.push_back(other.get());
+					break;
+				}
+		}
+	}
+	for (RuntimeBlockInfo* other : dropped)
+		bm_DiscardBlock(other);
+	for (u32 page : pages)
+		unprotected_pages[page] = false;
+}
+
 void bm_Periodical_1s()
 {
 	bm_CleanupDeletedBlocks();
@@ -352,6 +401,7 @@ void bm_ResetCache()
 		blocks_per_page[i].clear();
 
 	memset(unprotected_pages, 0, pageCount);
+	memset(page_renewals, 0, pageCount);
 
 #ifdef DYNA_OPROF
 	if (oprofHandle)
@@ -385,6 +435,7 @@ void bm_Init()
 {
 	pageCount = RAM_SIZE_MAX / PAGE_SIZE;
 	unprotected_pages = new bool[pageCount];
+	page_renewals = new u8[pageCount]();
 	blocks_per_page = new std::set<RuntimeBlockInfo*>[pageCount];
 
 #ifdef DYNA_OPROF
@@ -405,6 +456,7 @@ void bm_Term()
 #endif
 	bm_Reset();
 	delete[] unprotected_pages;
+	delete[] page_renewals;
 	delete[] blocks_per_page;
 }
 

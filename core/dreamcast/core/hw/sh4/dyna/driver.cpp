@@ -18,8 +18,8 @@
 #if FEAT_SHREC != DYNAREC_NONE
 
 // Large enough for a whole session: when it is full, everything is dropped and translated again, a
-// stall of several frames. Sonic Adventure 2 filled 10 MB twice in its first 40 seconds. Only the
-// part in use takes memory.
+// stall of several frames, and code that the game replaces leaves its place unused until then. Only
+// the part in use takes memory.
 constexpr u32 CODE_SIZE = 32_MB;
 constexpr u32 TEMP_CODE_SIZE = 1_MB;
 constexpr u32 FULL_SIZE = CODE_SIZE + TEMP_CODE_SIZE;
@@ -253,7 +253,11 @@ DynarecCodeEntryPtr DYNACALL rdv_BlockCheckFail(u32 addr)
 	else
 	{
 		Sh4cntx.pc = addr;
-		Sh4Recompiler::Instance->ResetCache();
+		RuntimeBlockInfoPtr block = bm_GetBlock(addr);
+		if (block)
+			bm_DiscardModifiedCode(block.get());
+		else
+			Sh4Recompiler::Instance->ResetCache();
 	}
 	return (DynarecCodeEntryPtr)CC_RW2RX(compilePC(blockcheck_failures));
 }
