@@ -3,6 +3,7 @@ package com.sbro.emucoreh.core
 import java.io.BufferedInputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import androidx.annotation.VisibleForTesting
 
 /** Result of a native RetroAchievements HTTP request. */
 class AchievementsHttpResponse(
@@ -19,8 +20,14 @@ object AchievementsHttp {
     private const val CONNECT_TIMEOUT_MS = 15_000
     private const val READ_TIMEOUT_MS = 20_000
 
+    /** Answers instead of the server (URL and posted form), so that tests need no account and no network. */
+    @Volatile
+    @VisibleForTesting
+    internal var testServer: ((String, String?) -> AchievementsHttpResponse)? = null
+
     @JvmStatic
     fun request(url: String, postData: String?, contentType: String?): AchievementsHttpResponse {
+        testServer?.let { return it(url, postData) }
         var connection: HttpURLConnection? = null
         return try {
             connection = (URL(url).openConnection() as HttpURLConnection).apply {

@@ -73,6 +73,7 @@
 #include "oslib/oslib.h"
 #include "rend/CustomTexture.h"
 #include "oslib/i18n.h"
+#include "imgread/common.h"
 #include "input/dreampotato.h"
 #include "storage.h"
 
@@ -776,6 +777,85 @@ static void reportFatalError(const char *message)
 extern "C" RETRO_API const char *flycast_boot_error()
 {
 	return bootError.c_str();
+}
+
+// Disc access for the achievements of the host, in every format the core can open. The image is opened
+// a second time and read without Disc::ReadSectors, which writes the subchannel data of the running game.
+struct HostDiscTrack
+{
+	std::unique_ptr<Disc> disc;
+	Track *track = nullptr;
+};
+
+// The track is a number from 1, or one of the RC_HASH_CDTRACK_ values of rcheevos.
+extern "C" RETRO_API void *emucoreh_disc_track_open(const char *path, u32 number)
+{
+	try {
+		auto handle = std::make_unique<HostDiscTrack>();
+		handle->disc.reset(OpenDisc(path));
+		std::vector<Track>& tracks = handle->disc->tracks;
+		if (number == (u32)-1) {	// first data track
+			for (Track& track : tracks)
+				if (track.isDataTrack()) {
+					handle->track = &track;
+					break;
+				}
+		}
+		else if (number == (u32)-2) {	// last track
+			if (!tracks.empty())
+				handle->track = &tracks.back();
+		}
+		else if (number >= 1 && number <= tracks.size())
+			handle->track = &tracks[number - 1];
+		return handle->track != nullptr ? handle.release() : nullptr;
+	} catch (const std::exception& e) {
+		WARN_LOG(COMMON, "Disc for achievements: %s", e.what());
+		return nullptr;
+	}
+}
+
+// Logical block address of the first sector of the track
+extern "C" RETRO_API u32 emucoreh_disc_track_start(void *handle)
+{
+	return static_cast<HostDiscTrack *>(handle)->track->StartFAD - 150;
+}
+
+// Reads the user data of a sector, up to 2048 bytes. Returns 0 outside of the track.
+extern "C" RETRO_API size_t emucoreh_disc_track_read(void *handle, u32 sector, void *buffer, size_t size)
+{
+	u8 raw[2448] {};
+	u8 subcode[96];
+	SectorFormat format = SECFMT_2352;
+	SubcodeFormat subcodeFormat = SUBFMT_NONE;
+	try {
+		if (!static_cast<HostDiscTrack *>(handle)->track->Read(sector + 150, raw, &format, subcode, &subcodeFormat))
+			return 0;
+	} catch (const std::exception&) {
+		return 0;
+	}
+	size_t offset = 0;
+	switch (format)
+	{
+	case SECFMT_2352:
+		offset = raw[15] == 2 ? 24 : 16;	// mode 2 has a subheader
+		break;
+	case SECFMT_2448_MODE2:
+		offset = 24;
+		break;
+	case SECFMT_2336_MODE2:
+		offset = 8;
+		break;
+	default:
+		break;
+	}
+	size = std::min<size_t>(size, 2048);
+	memcpy(buffer, raw + offset, size);
+	return size;
+}
+
+extern "C" RETRO_API void emucoreh_disc_track_close(void *handle)
+{
+	delete static_cast<HostDiscTrack *>(handle);
 }
 
 // Called by the host while emulation is paused, because Android may end a background

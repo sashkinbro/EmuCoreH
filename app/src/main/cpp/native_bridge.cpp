@@ -1681,6 +1681,12 @@ JNIEXPORT void JNICALL JNI_OnUnload(JavaVM*, void*) {
     EmuCoreHAchievementsShutdown();
 }
 
+// A function of the Dreamcast core that is not part of the libretro interface.
+void* EmuCoreHFlycastSymbol(const char* name) {
+    void* handle = RetainCoreLibrary(0);
+    return handle != nullptr ? dlsym(handle, name) : nullptr;
+}
+
 void* EmuCoreHGetMemoryData(unsigned id) {
     return g_core.get_memory_data != nullptr ? g_core.get_memory_data(id) : nullptr;
 }

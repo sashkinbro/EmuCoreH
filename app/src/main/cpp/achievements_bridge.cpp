@@ -4,9 +4,9 @@
 // RetroAchievements bridge for the Android frontend.
 //
 // rcheevos' rc_client is driven from the emulation thread: one do_frame per
-// emulated frame, with HTTP requests executed on a worker thread and their
-// responses pumped back on the client thread. Kotlin polls the JSON state and
-// event queue and owns the account token persistence.
+// emulated frame. A worker thread executes the HTTP requests and handles their
+// responses, all calls into the client under one mutex. Kotlin polls the JSON
+// state and event queue and owns the account token persistence.
 
 #include <jni.h>
 #include "storage_vfs.h"
@@ -27,7 +27,7 @@
 
 extern "C" void* EmuCoreHGetMemoryData(unsigned id);
 extern "C" size_t EmuCoreHGetMemorySize(unsigned id);
-
+extern "C" void* EmuCoreHFlycastSymbol(const char* name);
 
 #include "rc_api_request.h"
 #include "rc_client.h"
@@ -63,10 +63,8 @@ struct PendingHttpRequest
   void* callback_data = nullptr;
 };
 
-struct CompletedHttpResponse
+struct HttpResponse
 {
-  rc_client_server_callback_t callback = nullptr;
-  void* callback_data = nullptr;
   std::string body;
   int status = RC_API_SERVER_RESPONSE_CLIENT_ERROR;
 };
@@ -85,16 +83,19 @@ struct AchievementsState
   bool unofficial = false;
   bool encore = false;
   std::string last_error;
-bool unsupported_image = false;
+  bool unsupported_image = false;
   std::deque<std::string> events;
   std::atomic<bool> has_game{false};
+  // From the start of a load until its result: there is nothing to evaluate yet,
+  // and the mutex may be held for long while the definitions are being parsed.
+  std::atomic<bool> loading{false};
+  uintptr_t load_generation = 0;
 
   // HTTP worker.
   std::thread http_thread;
   std::mutex http_mutex;
   std::condition_variable http_cv;
   std::deque<PendingHttpRequest> http_queue;
-  std::deque<CompletedHttpResponse> http_completed;
   bool http_stopping = false;
   bool http_started = false;
 };
@@ -169,7 +170,7 @@ void GetCoreMemoryInfo(uint32_t id, rc_libretro_core_memory_info_t* info)
 
 uint32_t ReadMemory(uint32_t address, uint8_t* buffer, uint32_t num_bytes, rc_client_t*)
 {
-  std::lock_guard<std::recursive_mutex> lock(g_state.mutex);
+  // Every call into rc_client is made with g_state.mutex held.
   if (!g_state.memory_initialized)
     return 0;
 
@@ -179,7 +180,7 @@ uint32_t ReadMemory(uint32_t address, uint8_t* buffer, uint32_t num_bytes, rc_cl
 // ---------------------------------------------------------------------------
 // HTTP worker
 // ---------------------------------------------------------------------------
-void PerformJavaRequest(JNIEnv* env, const PendingHttpRequest& request, CompletedHttpResponse* response)
+void PerformJavaRequest(JNIEnv* env, const PendingHttpRequest& request, HttpResponse* response)
 {
   if (env == nullptr || g_http_class == nullptr || g_http_response_class == nullptr ||
       g_http_request_method == nullptr)
@@ -243,15 +244,22 @@ void HttpWorkerMain()
       g_state.http_queue.pop_front();
     }
 
-    CompletedHttpResponse response;
-    response.callback = request.callback;
-    response.callback_data = request.callback_data;
+    HttpResponse response;
     PerformJavaRequest(env, request, &response);
 
+    // Answers are handled here and not in the frame of the game: parsing the
+    // definitions of a large set takes longer than a frame.
+    std::lock_guard<std::recursive_mutex> state_lock(g_state.mutex);
     {
       std::lock_guard<std::mutex> lock(g_state.http_mutex);
-      g_state.http_completed.push_back(std::move(response));
+      if (g_state.http_stopping)
+        break;
     }
+    rc_api_server_response_t server_response{};
+    server_response.body = response.body.c_str();
+    server_response.body_length = response.body.size();
+    server_response.http_status_code = response.status;
+    request.callback(&server_response, request.callback_data);
   }
 
   if (env != nullptr && g_vm != nullptr)
@@ -267,19 +275,25 @@ void StartHttpWorkerLocked()
   g_state.http_thread = std::thread(HttpWorkerMain);
 }
 
-void StopHttpWorkerLocked()
+// Without g_state.mutex: the worker may be waiting for it to handle an answer.
+void StopHttpWorker()
 {
-  if (!g_state.http_started)
-    return;
-
+  std::thread worker;
   {
+    std::lock_guard<std::recursive_mutex> state_lock(g_state.mutex);
+    if (!g_state.http_started)
+      return;
     std::lock_guard<std::mutex> lock(g_state.http_mutex);
     g_state.http_stopping = true;
     g_state.http_queue.clear();
+    worker = std::move(g_state.http_thread);
   }
   g_state.http_cv.notify_all();
-  if (g_state.http_thread.joinable())
-    g_state.http_thread.join();
+  if (worker.joinable())
+    worker.join();
+  std::lock_guard<std::recursive_mutex> state_lock(g_state.mutex);
+  std::lock_guard<std::mutex> lock(g_state.http_mutex);
+  g_state.http_queue.clear();
   g_state.http_started = false;
 }
 
@@ -304,26 +318,6 @@ void ServerCall(const rc_api_request_t* request, rc_client_server_callback_t cal
     g_state.http_queue.push_back(std::move(pending));
   }
   g_state.http_cv.notify_one();
-}
-
-void PumpHttpResponsesLocked()
-{
-  std::deque<CompletedHttpResponse> completed;
-  {
-    std::lock_guard<std::mutex> lock(g_state.http_mutex);
-    if (g_state.http_completed.empty())
-      return;
-    completed.swap(g_state.http_completed);
-  }
-
-  for (CompletedHttpResponse& response : completed)
-  {
-    rc_api_server_response_t server_response{};
-    server_response.body = response.body.c_str();
-    server_response.body_length = response.body.size();
-    server_response.http_status_code = response.status;
-    response.callback(&server_response, response.callback_data);
-  }
 }
 
 // ---------------------------------------------------------------------------
@@ -456,8 +450,12 @@ void LoginCallback(int result, const char* error_message, rc_client_t* client, v
   }
 }
 
-void LoadGameCallback(int result, const char* error_message, rc_client_t* client, void*)
+void LoadGameCallback(int result, const char* error_message, rc_client_t* client, void* generation)
 {
+  // The end of a load that another one has replaced says nothing about the new one.
+  if (reinterpret_cast<uintptr_t>(generation) != g_state.load_generation)
+    return;
+  g_state.loading.store(false, std::memory_order_relaxed);
   g_state.unsupported_image = result == RC_NO_GAME_LOADED;
   if (result == RC_OK)
   {
@@ -513,7 +511,21 @@ void EnsureHashSupportLocked()
   reader.close = [](void *file) { vfs.iface->close(static_cast<retro_vfs_file_handle *>(file)); };
   rc_hash_init_custom_filereader(&reader);
 
-
+  // rcheevos itself reads only CUE and GDI. The core opens every format it plays, CHD and CDI too.
+  rc_hash_cdreader disc{};
+  disc.open_track = reinterpret_cast<rc_hash_cdreader_open_track_handler>(
+    EmuCoreHFlycastSymbol("emucoreh_disc_track_open"));
+  disc.read_sector = reinterpret_cast<rc_hash_cdreader_read_sector_handler>(
+    EmuCoreHFlycastSymbol("emucoreh_disc_track_read"));
+  disc.close_track = reinterpret_cast<rc_hash_cdreader_close_track_handler>(
+    EmuCoreHFlycastSymbol("emucoreh_disc_track_close"));
+  disc.first_track_sector = reinterpret_cast<rc_hash_cdreader_first_track_sector_handler>(
+    EmuCoreHFlycastSymbol("emucoreh_disc_track_start"));
+  if (disc.open_track != nullptr && disc.read_sector != nullptr && disc.close_track != nullptr &&
+      disc.first_track_sector != nullptr)
+    rc_hash_init_custom_cdreader(&disc);
+  else
+    rc_hash_init_default_cdreader();
 }
 
 void EnsureClientLocked()
@@ -543,6 +555,18 @@ void ReleaseMemoryLocked()
     g_state.memory_initialized = false;
   }
   std::memset(&g_state.memory_regions, 0, sizeof(g_state.memory_regions));
+}
+
+void ForgetGameLocked()
+{
+  g_state.has_game.store(false, std::memory_order_relaxed);
+  g_state.loading.store(false, std::memory_order_relaxed);
+  ++g_state.load_generation; // a load that is still running reports to nobody
+  g_state.unsupported_image = false;
+  g_state.last_error.clear();
+  if (g_state.client != nullptr)
+    rc_client_unload_game(g_state.client);
+  ReleaseMemoryLocked();
 }
 
 }  // namespace
@@ -594,11 +618,10 @@ extern "C" void EmuCoreHAchievementsSetJavaVm(JavaVM* vm)
 
 extern "C" void EmuCoreHAchievementsOnFrame()
 {
-  if (!g_state.has_game.load(std::memory_order_relaxed))
+  if (!g_state.has_game.load(std::memory_order_relaxed) || g_state.loading.load(std::memory_order_relaxed))
     return;
 
   std::lock_guard<std::recursive_mutex> lock(g_state.mutex);
-  PumpHttpResponsesLocked();
   if (g_state.client == nullptr || !g_state.enabled || !g_state.has_game.load(std::memory_order_relaxed))
     return;
 
@@ -608,16 +631,12 @@ extern "C" void EmuCoreHAchievementsOnFrame()
 extern "C" void EmuCoreHAchievementsOnSessionEnd()
 {
   std::lock_guard<std::recursive_mutex> lock(g_state.mutex);
-  g_state.has_game.store(false, std::memory_order_relaxed);
-  g_state.unsupported_image = false;
-  g_state.last_error.clear();
-  if (g_state.client != nullptr)
-    rc_client_unload_game(g_state.client);
-  ReleaseMemoryLocked();
+  ForgetGameLocked();
 }
 
 extern "C" void EmuCoreHAchievementsShutdown()
 {
+  StopHttpWorker();
   std::lock_guard<std::recursive_mutex> lock(g_state.mutex);
   if (g_state.client != nullptr)
   {
@@ -625,8 +644,8 @@ extern "C" void EmuCoreHAchievementsShutdown()
     g_state.client = nullptr;
   }
   ReleaseMemoryLocked();
-  StopHttpWorkerLocked();
   g_state.has_game.store(false, std::memory_order_relaxed);
+  g_state.loading.store(false, std::memory_order_relaxed);
   g_state.unsupported_image = false;
   g_state.last_error.clear();
 }
@@ -704,7 +723,6 @@ jstring LoginWithCredentials(JNIEnv* env, jobject, jstring user, jstring secret,
   else
     rc_client_begin_login_with_password(g_state.client, user_value.c_str(), secret_value.c_str(), LoginCallback,
                                         nullptr);
-  PumpHttpResponsesLocked();
 
   const rc_client_user_t* info = rc_client_get_user_info(g_state.client);
   return info != nullptr ? env->NewStringUTF(info->token != nullptr ? info->token : "") : nullptr;
@@ -752,6 +770,8 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_achievementsLoadGame(JNIEnv* env, j
   EnsureClientLocked();
   if (g_state.client == nullptr)
     return;
+  g_state.loading.store(true, std::memory_order_relaxed);
+  ++g_state.load_generation;
 
   // The core has to be running for SYSTEM_RAM to be readable.
   ReleaseMemoryLocked();
@@ -761,32 +781,24 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_achievementsLoadGame(JNIEnv* env, j
   g_state.unsupported_image = false;
 
   StartHttpWorkerLocked();
-  // rcheevos hashes Dreamcast gdi/cue/chd/cdi (and m3u playlists) through the
-  // custom filereader installed above, which resolves SAF paths and their
-  // sibling track files via the frontend VFS.
+  // The disc is read by the core and playlists by the filereader installed above;
+  // both resolve SAF paths and their sibling files via the frontend VFS.
   rc_client_begin_identify_and_load_game(g_state.client, RC_CONSOLE_DREAMCAST, game_path.c_str(), nullptr, 0,
-                                       LoadGameCallback, nullptr);
+                                       LoadGameCallback, reinterpret_cast<void*>(g_state.load_generation));
   g_state.has_game.store(true, std::memory_order_relaxed);
-  PumpHttpResponsesLocked();
 }
 
 extern "C" JNIEXPORT void JNICALL
 Java_com_sbro_emucoreh_core_NativeCoreBridge_achievementsUnloadGame(JNIEnv*, jobject)
 {
   std::lock_guard<std::recursive_mutex> lock(g_state.mutex);
-  g_state.has_game.store(false, std::memory_order_relaxed);
-  g_state.unsupported_image = false;
-  g_state.last_error.clear();
-  if (g_state.client != nullptr)
-    rc_client_unload_game(g_state.client);
-  ReleaseMemoryLocked();
+  ForgetGameLocked();
 }
 
 extern "C" JNIEXPORT void JNICALL
 Java_com_sbro_emucoreh_core_NativeCoreBridge_achievementsPump(JNIEnv*, jobject)
 {
   std::lock_guard<std::recursive_mutex> lock(g_state.mutex);
-  PumpHttpResponsesLocked();
   if (g_state.client != nullptr && g_state.has_game.load(std::memory_order_relaxed) && g_state.enabled)
     rc_client_idle(g_state.client);
 }
@@ -795,8 +807,6 @@ extern "C" JNIEXPORT jstring JNICALL
 Java_com_sbro_emucoreh_core_NativeCoreBridge_achievementsStateJson(JNIEnv* env, jobject)
 {
   std::lock_guard<std::recursive_mutex> lock(g_state.mutex);
-  PumpHttpResponsesLocked();
-
   rc_client_t* client = g_state.client;
   const rc_client_user_t* user = client != nullptr ? rc_client_get_user_info(client) : nullptr;
   const rc_client_game_t* game = client != nullptr ? rc_client_get_game_info(client) : nullptr;
@@ -978,8 +988,6 @@ extern "C" JNIEXPORT jstring JNICALL
 Java_com_sbro_emucoreh_core_NativeCoreBridge_achievementsPollEventsJson(JNIEnv* env, jobject)
 {
   std::lock_guard<std::recursive_mutex> lock(g_state.mutex);
-  PumpHttpResponsesLocked();
-
   if (g_state.events.empty())
     return env->NewStringUTF("[]");
 

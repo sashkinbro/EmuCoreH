@@ -359,7 +359,7 @@ class RetroAchievementsRepository private constructor(context: Context) {
         cachedAchievements = emptyList()
     }
 
-    /** Handles the answers of the server that have arrived. */
+    /** Lets the client do its timed work (retries, pings) while no frame runs. */
     fun pump() {
         ensureInitialized()
         val _ = NativeApp.achievementsPump()
