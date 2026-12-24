@@ -23,8 +23,8 @@ import kotlin.math.abs
  * - Threads a core starts without a name (ECH-SS's VDP2 line renderer
  *   and CD reader) inherit the creator's name; the native bridge runs the core
  *   entry points that may start threads under [FRAME_HINT_CORE_THREAD_NAME].
- * - ECH-MD and ECH-M3 (MultiThreaded off) do their per-frame work on the
- *   frame thread itself.
+ * - ECH-M3 runs the sound board on "ECH-M3-sound" while the frame thread draws.
+ * - ECH-MD does its per-frame work on the frame thread itself.
  * Each completed frame reports its wall time (pacing wait included, as in X)
  * against the paced frame period, normalised to the session target.
  */
@@ -35,7 +35,11 @@ internal const val FRAME_HINT_CORE_THREAD_NAME = "EmuCoreH-Core"
 /** ECH-DC's lockstep emulation thread (core/dreamcast/core/emulator.cpp, Emulator::start). */
 internal const val ECH_DC_EMU_THREAD_NAME = "ECH-DC-emu"
 
-internal val FRAME_HINT_WORKER_THREAD_NAMES = setOf(ECH_DC_EMU_THREAD_NAME, FRAME_HINT_CORE_THREAD_NAME)
+/** ECH-M3's sound board thread (core/model3/Src/Model3/Model3.cpp, CModel3::RunFrame). */
+internal const val ECH_M3_SOUND_THREAD_NAME = "ECH-M3-sound"
+
+internal val FRAME_HINT_WORKER_THREAD_NAMES =
+    setOf(ECH_DC_EMU_THREAD_NAME, ECH_M3_SOUND_THREAD_NAME, FRAME_HINT_CORE_THREAD_NAME)
 
 /** One platform hint session. */
 internal interface FrameHintSink {

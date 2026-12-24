@@ -32,6 +32,7 @@
 #include "53C810.h"
 #include "93C46.h"
 #include "Crypto.h"
+#include "FrameWorker.h"
 #include "IEmulator.h"
 #include "JTAG.h"
 #include "MPC10x.h"
@@ -311,6 +312,7 @@ private:
   FrameTimings timings;
 
   bool m_drawFrames = true;
+  FrameWorker m_soundWorker;       // Runs the sound board while the frame is drawn
 
   // Other devices
   CIRQ        IRQ;            // Model 3 IRQ controller

@@ -2030,12 +2030,28 @@ void CModel3::RunFrame(void)
   }
   else
   {
-    // If not multi-threaded, then just process and render a single frame for PPC main board, sound board and drive board in turn in this thread
+    // The main board, then the picture and the sound of that frame at the same time: neither of the two
+    // looks at what the other one does, so the result is the same as in turn and nothing is delayed.
     RunMainBoardFrame();
-    SyncGPUs();
     if (m_drawFrames)
+    {
+      struct Finish
+      {
+        FrameWorker &worker;
+        bool done = false;
+        ~Finish() { if (!done) try { worker.Finish(); } catch (...) {} }
+      } sound{m_soundWorker};
+      m_soundWorker.Start("ECH-M3-sound", [this] { RunSoundBoardFrame(); });
+      SyncGPUs();
       RenderFrame();
-    RunSoundBoardFrame();
+      sound.done = true;
+      m_soundWorker.Finish();
+    }
+    else
+    {
+      SyncGPUs();
+      RunSoundBoardFrame();
+    }
     if (DriveBoard->IsAttached())
       RunDriveBoardFrame();
 #ifdef NET_BOARD
