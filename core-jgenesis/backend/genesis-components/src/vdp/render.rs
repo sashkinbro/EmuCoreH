@@ -670,11 +670,20 @@ impl Vdp {
 
                     if sprite_available != 0 {
                         let sprites = &sprite_pixels[pixel_start..pixel_start + sprite_available];
-                        for (((out, &scroll_a), &scroll_b), &sprite) in active_row[..sprite_available]
+                        let done = merge_blocks(
+                            &mut active_row[..sprite_available],
+                            &plane_a[..sprite_available],
+                            &plane_b[..sprite_available],
+                            Some(sprites),
+                            palette,
+                            bg_cram_idx,
+                        );
+                        for (((out, &scroll_a), &scroll_b), &sprite) in active_row
+                            [done..sprite_available]
                             .iter_mut()
-                            .zip(plane_a[..sprite_available].iter())
-                            .zip(plane_b[..sprite_available].iter())
-                            .zip(sprites.iter())
+                            .zip(plane_a[done..sprite_available].iter())
+                            .zip(plane_b[done..sprite_available].iter())
+                            .zip(sprites[done..].iter())
                         {
                             let cram_idx =
                                 select_cram_idx_3layer(sprite, scroll_a, scroll_b, bg_cram_idx);
@@ -686,8 +695,12 @@ impl Vdp {
                         let rest_row = &mut active_row[sprite_available..];
                         let rest_a = &plane_a[sprite_available..];
                         let rest_b = &plane_b[sprite_available..];
-                        for ((out, &scroll_a), &scroll_b) in
-                            rest_row.iter_mut().zip(rest_a.iter()).zip(rest_b.iter())
+                        let done =
+                            merge_blocks(rest_row, rest_a, rest_b, None, palette, bg_cram_idx);
+                        for ((out, &scroll_a), &scroll_b) in rest_row[done..]
+                            .iter_mut()
+                            .zip(rest_a[done..].iter())
+                            .zip(rest_b[done..].iter())
                         {
                             let cram_idx = select_cram_idx_2layer(scroll_a, scroll_b, bg_cram_idx);
                             *out = palette[(cram_idx & 63) as usize];
@@ -1072,6 +1085,47 @@ mod normal_palette_tests {
         }
     }
 
+    /// All combinations of opaque and priority bits in a random order, with and without sprites
+    #[test]
+    fn merged_blocks_match_the_single_pixels() {
+        let mut seed = 0x1234_5678_u32;
+        let mut random = move || {
+            seed ^= seed << 13;
+            seed ^= seed >> 17;
+            seed ^= seed << 5;
+            seed
+        };
+        let palette: [Color; 64] = array::from_fn(|i| Color::rgba(i as u8, 0x40 | i as u8, 0x80 | i as u8, 255));
+        for round in 0..2000 {
+            let len = 1 + (random() as usize) % 320;
+            let mut layer = || -> Vec<TilePixel> {
+                (0..len)
+                    .map(|_| {
+                        let r = random();
+                        TilePixel {
+                            color: if r & 0x30 == 0 { 0 } else { (r & 15) as u8 },
+                            palette: ((r >> 8) & 3) as u8,
+                            priority: (r >> 12) & 1 != 0,
+                        }
+                    })
+                    .collect()
+            };
+            let (a, b, s) = (layer(), layer(), layer());
+            let sprites = (round & 1 == 0).then_some(&s[..]);
+            let bg = (round % 64) as u8;
+            let mut out = vec![Color::TRANSPARENT; len];
+            let done = merge_blocks(&mut out, &a, &b, sprites, &palette, bg);
+            assert_eq!(done, if cfg!(target_arch = "aarch64") { len & !15 } else { 0 });
+            for i in 0..done {
+                let expected = match sprites {
+                    Some(s) => select_cram_idx_3layer(s[i], a[i], b[i], bg),
+                    None => select_cram_idx_2layer(a[i], b[i], bg),
+                };
+                assert_eq!(out[i], palette[expected as usize], "round {round} pixel {i}");
+            }
+        }
+    }
+
     #[test]
     fn layer_select_fast_helpers_match_table_exhaustively() {
         let bg_cram_idx = 0x3D;
@@ -1245,6 +1299,90 @@ pub fn read_pattern_generator_row(
             b3 & 0x0F,
         ]
     }
+}
+
+/// Merges as many whole blocks of 16 pixels as fit and returns how many pixels are done. Same result
+/// as `select_cram_idx_3layer` / `select_cram_idx_2layer` followed by the palette lookup.
+#[cfg(not(target_arch = "aarch64"))]
+fn merge_blocks(
+    _out: &mut [Color],
+    _scroll_a: &[TilePixel],
+    _scroll_b: &[TilePixel],
+    _sprites: Option<&[TilePixel]>,
+    _palette: &[Color; 64],
+    _bg_cram_idx: u8,
+) -> usize {
+    0
+}
+
+#[cfg(target_arch = "aarch64")]
+fn merge_blocks(
+    out: &mut [Color],
+    scroll_a: &[TilePixel],
+    scroll_b: &[TilePixel],
+    sprites: Option<&[TilePixel]>,
+    palette: &[Color; 64],
+    bg_cram_idx: u8,
+) -> usize {
+    use std::arch::aarch64::*;
+
+    const { assert!(size_of::<TilePixel>() == 3 && size_of::<Color>() == 4) };
+
+    let len = out.len() & !15;
+    assert!(scroll_a.len() >= len && scroll_b.len() >= len);
+    assert!(sprites.is_none_or(|sprites| sprites.len() >= len));
+
+    // SAFETY: NEON is part of the aarch64 baseline. Every access is inside the first `len` elements,
+    // which the assertions above guarantee. TilePixel is three initialized bytes (color, palette,
+    // priority as 0 or 1) and Color is four.
+    unsafe {
+        // The palette, one table for each byte of a color
+        let entries: [uint8x16x4_t; 4] =
+            array::from_fn(|i| vld4q_u8(palette.as_ptr().add(16 * i).cast()));
+        let table = [
+            uint8x16x4_t(entries[0].0, entries[1].0, entries[2].0, entries[3].0),
+            uint8x16x4_t(entries[0].1, entries[1].1, entries[2].1, entries[3].1),
+            uint8x16x4_t(entries[0].2, entries[1].2, entries[2].2, entries[3].2),
+            uint8x16x4_t(entries[0].3, entries[1].3, entries[2].3, entries[3].3),
+        ];
+        let backdrop = vdupq_n_u8(bg_cram_idx);
+        let one = vdupq_n_u8(1);
+        let index_mask = vdupq_n_u8(63);
+
+        for start in (0..len).step_by(16) {
+            let layer = |pixels: *const TilePixel| {
+                let pixels = vld3q_u8(pixels.add(start).cast());
+                let opaque = vtstq_u8(pixels.0, pixels.0);
+                let index = vsliq_n_u8::<4>(pixels.0, pixels.1);
+                (opaque, index, vaddq_u8(pixels.2, one))
+            };
+
+            let (opaque_b, index_b, rank_b) = layer(scroll_b.as_ptr());
+            let mut index = vbslq_u8(opaque_b, index_b, backdrop);
+            let mut rank = vandq_u8(opaque_b, rank_b);
+
+            let (opaque_a, index_a, rank_a) = layer(scroll_a.as_ptr());
+            let take_a = vandq_u8(opaque_a, vcgeq_u8(rank_a, rank));
+            index = vbslq_u8(take_a, index_a, index);
+
+            if let Some(sprites) = sprites {
+                rank = vbslq_u8(take_a, rank_a, rank);
+                let (opaque_s, index_s, rank_s) = layer(sprites.as_ptr());
+                let take_s = vandq_u8(opaque_s, vcgeq_u8(rank_s, rank));
+                index = vbslq_u8(take_s, index_s, index);
+            }
+
+            index = vandq_u8(index, index_mask);
+            let colors = uint8x16x4_t(
+                vqtbl4q_u8(table[0], index),
+                vqtbl4q_u8(table[1], index),
+                vqtbl4q_u8(table[2], index),
+                vqtbl4q_u8(table[3], index),
+            );
+            vst4q_u8(out.as_mut_ptr().add(start).cast(), colors);
+        }
+    }
+    len
 }
 
 #[inline(always)]

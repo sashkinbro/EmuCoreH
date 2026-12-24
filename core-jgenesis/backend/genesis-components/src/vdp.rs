@@ -412,6 +412,7 @@ impl SpriteData {
     }
 }
 
+#[repr(C)] // three bytes in this order, merge_blocks reads them as such
 #[derive(Debug, Clone, Copy, Default, Encode, Decode)]
 struct TilePixel {
     color: u8,
