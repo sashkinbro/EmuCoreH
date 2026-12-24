@@ -112,6 +112,8 @@ class CoreOracleInstrumentedTest {
                     bridge.nativeInit(system.absolutePath, save.absolutePath, assets.absolutePath)
                     options.forEach { (k, v) -> bridge.nativeSetOption(k, v) }
                     bridge.resetAudioQueue()
+                    // 1 = fast forward: the states must be the same as without it.
+                    bridge.setTimeControl(args.getString("oracleTimeControl")?.toIntOrNull() ?: 0)
                     val handle = bridge.createSession()
                     assertTrue(handle != 0L)
                     try {
@@ -188,6 +190,7 @@ class CoreOracleInstrumentedTest {
                             }
                         }
                     } finally {
+                        bridge.setTimeControl(0)
                         bridge.destroySession(handle)
                     }
                 }

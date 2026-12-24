@@ -2,6 +2,7 @@
 # Runs CoreOracleInstrumentedTest for one suite entry on one device and pulls the JSON.
 # Usage: tools/oracle/run_oracle.sh <serial> <out-dir> <suite-name> [label-suffix]
 # KEEP=1 pulls the checkpoint states, RELOAD=1 loads each checkpoint state right after saving it.
+# TIME_CONTROL=1 runs in fast forward.
 # SURFACE=rgbx: for devices that reject the RGBA picture ("producer output buffer format 0x2").
 # Suites are defined in tools/oracle/suites.sh. Content must be pushed to
 #   /sdcard/Android/data/com.sbro.emucoreh/files/oracle-content/
@@ -24,6 +25,7 @@ args=(-e class com.sbro.emucoreh.core.CoreOracleInstrumentedTest
 [ -n "$options" ] && args+=(-e oracleOptions "$options")
 [ -n "$input" ] && args+=(-e oracleInput "$input")
 [ "${KEEP:-0}" = 1 ] && args+=(-e oracleKeepStates true)
+[ -n "${TIME_CONTROL:-}" ] && args+=(-e oracleTimeControl "$TIME_CONTROL")
 [ -n "${SURFACE:-}" ] && args+=(-e oracleSurface "$SURFACE")
 [ "${RELOAD:-0}" = 1 ] && args+=(-e oracleReloadStates true)
 [ -n "$sysfiles" ] && args+=(-e oracleSystemFiles "${sysfiles//@C@/$C}")

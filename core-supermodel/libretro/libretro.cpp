@@ -98,6 +98,7 @@ struct Host {
   size_t state_size=0;
   std::string state_layout;
   unsigned cleared_width=0,cleared_height=0;
+  bool skipped_frame=false;
   int gear=1;
   bool gl_ready=false;
   Resolution resolution;
@@ -427,6 +428,11 @@ RETRO_API void retro_run(){
       return;
     }
 #endif
+    // Fast forward shows more frames than the screen can: every other one is not drawn. Never two in
+    // a row, because the cached models and the lens flares are kept up to date by drawing.
+    bool fast=false;host->skipped_frame=environment(RETRO_ENVIRONMENT_GET_FASTFORWARDING,&fast)&&fast&&!host->skipped_frame;
+    host->model->SetDrawFrames(!host->skipped_frame);
+    if(host->skipped_frame){poll_inputs();host->model->RunFrame();if(video)video(nullptr,geometry.base_width,geometry.base_height,0);return;}
     poll_inputs();glBindFramebuffer(GL_FRAMEBUFFER,SupermodelFrontendFramebuffer());glViewport(0,0,geometry.base_width,geometry.base_height);
     // The framebuffer is made for the highest resolution (4x): clear only the part in use, and
     // everything once after a change, because scaling reads the texels next to the picture.

@@ -2032,7 +2032,8 @@ void CModel3::RunFrame(void)
     // If not multi-threaded, then just process and render a single frame for PPC main board, sound board and drive board in turn in this thread
     RunMainBoardFrame();
     SyncGPUs();
-    RenderFrame();
+    if (m_drawFrames)
+      RenderFrame();
     RunSoundBoardFrame();
     if (DriveBoard->IsAttached())
       RunDriveBoardFrame();

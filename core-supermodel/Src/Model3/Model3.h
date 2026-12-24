@@ -90,6 +90,8 @@ public:
   void ClearNVRAM(void);
   void RunFrame(void);
   void RenderFrame(void);
+  // The next frames run without drawing, for example while the game is fast-forwarded.
+  void SetDrawFrames(bool draw) { m_drawFrames = draw; }
   void Reset(void);
   const Game &GetGame(void) const;
   void AttachRenderers(CRender2D *Render2DPtr, IRender3D *Render3DPtr);
@@ -307,6 +309,8 @@ private:
 
   // Frame timings
   FrameTimings timings;
+
+  bool m_drawFrames = true;
 
   // Other devices
   CIRQ        IRQ;            // Model 3 IRQ controller
