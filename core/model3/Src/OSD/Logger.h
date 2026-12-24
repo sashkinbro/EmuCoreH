@@ -305,5 +305,10 @@ extern void ResetFatalLog();
 #define InfoLog(...) ((void)0)
 #define ErrorLog(...) (true)
 #endif
+// A game can make a hundred thousand of these in one frame while it loads, so a debug build with them on
+// stutters where the player's build does not. Define MODEL3_DEBUG_LOGS to get them.
+#if !defined(MODEL3_RELEASE_SILENT_LOGS) && !defined(MODEL3_DEBUG_LOGS) && !defined(MODEL3_LOGGER_IMPLEMENTATION)
+#define DebugLog(...) ((void)0)
+#endif
 
 #endif	// INCLUDED_LOGGER_H
