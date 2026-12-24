@@ -75,12 +75,11 @@ static INLINE int32 CMD_Line_Polyline_num_lines_4(const uint16* cmd_data)
  //
  bool SPD_Opaque = true;	// Abusing the SPD bit passed to the line draw function to denote non-transparency when == 1, transparent when == 0.
 
- LineSetup.tex_base = 0;
  LineSetup.color = cmd_data[0x3];
  LineSetup.PCD = mode & 0x800;
 
  if(((mode >> 3) & 0x7) < 0x6)
-  SPD_Opaque = (int32)(TexFetchTab[(mode >> 3) & 0x1F](0xFFFFFFFF)) >= 0;
+  SPD_Opaque = UntexturedOpaque(mode);
  //
  //
  //
@@ -118,12 +117,11 @@ static INLINE int32 CMD_Line_Polyline_num_lines_1(const uint16* cmd_data)
  //
  bool SPD_Opaque = true;	// Abusing the SPD bit passed to the line draw function to denote non-transparency when == 1, transparent when == 0.
 
- LineSetup.tex_base = 0;
  LineSetup.color = cmd_data[0x3];
  LineSetup.PCD = mode & 0x800;
 
  if(((mode >> 3) & 0x7) < 0x6)
-  SPD_Opaque = (int32)(TexFetchTab[(mode >> 3) & 0x1F](0xFFFFFFFF)) >= 0;
+  SPD_Opaque = UntexturedOpaque(mode);
  //
  //
  //

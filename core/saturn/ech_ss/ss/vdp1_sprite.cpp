@@ -215,8 +215,6 @@ static INLINE int32 SpriteBase(const uint16* cmd_data)
  VileTex big_t;
  int32 tex_base;
 
- LineSetup.tffn = TexFetchTab[(mode >> 3) & 0x1F];
-
  {
   const bool h_inv = dir & 1;
 
@@ -243,6 +241,8 @@ static INLINE int32 SpriteBase(const uint16* cmd_data)
   case 6: break;
   case 7: break;
  }
+
+ LineSetup.tf.Setup(cm, LineSetup.cb_or);
  //
  //
  //
@@ -272,7 +272,7 @@ static INLINE int32 SpriteBase(const uint16* cmd_data)
   e[0].GetVertex(&LineSetup.p[0]);
   e[1].GetVertex(&LineSetup.p[1]);
 
-  LineSetup.tex_base = tex_base + big_t.PreStep();
+  LineSetup.tf.base = tex_base + big_t.PreStep();
   ret += fnptr();
   e[0].Step();
   e[1].Step();

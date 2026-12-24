@@ -230,130 +230,25 @@ int32 CMD_SetLocalCoord(const uint16* cmd_data)
  return 0;
 }
 
-template<unsigned ECDSPDMode>
-static uint32 ECH_FASTCALL TexFetch(uint32 x)
+// What lines and polygons, which have no texture, get for a texel.
+bool UntexturedOpaque(const uint16 mode)
 {
- const uint32 base = LineSetup.tex_base;
- const bool ECD = ECDSPDMode & 0x10;
- const bool SPD = ECDSPDMode & 0x08;
- const unsigned ColorMode = ECDSPDMode & 0x07;
+ texel_format tf;
+ int32 ec_count = 2;
+ uint32 texel;
 
- uint32 rtd;
- uint32 ret_or = 0;
+ tf.Setup((mode >> 3) & 0x7, 0);
 
- switch(ColorMode)
+ switch((mode >> 6) & 0x3)
  {
-  case 0:	// 16 colors, color bank
-	rtd = (VRAM[(base + (x >> 2)) & 0x3FFFF] >> (((x & 0x3) ^ 0x3) << 2)) & 0xF;
-
-	if(!ECD && rtd == 0xF)
-	{
-	 LineSetup.ec_count--;	
-	 return -1;
-	}
-	ret_or = LineSetup.cb_or;
-	
-	if(!SPD) ret_or |= (int32)(rtd - 1) >> 31;
-
-	return rtd | ret_or;
-
-  case 1:	// 16 colors, LUT
-	rtd = (VRAM[(base + (x >> 2)) & 0x3FFFF] >> (((x & 0x3) ^ 0x3) << 2)) & 0xF;
-
-	if(!ECD && rtd == 0xF)
-	{
-	 LineSetup.ec_count--;
-	 return -1;
-	}
-
-	if(!SPD) ret_or |= (int32)(rtd - 1) >> 31;
-
-	return LineSetup.CLUT[rtd] | ret_or;
-
-  case 2:	// 64 colors, color bank
-	rtd = (VRAM[(base + (x >> 1)) & 0x3FFFF] >> (((x & 0x1) ^ 0x1) << 3)) & 0xFF;
-
-	if(!ECD && rtd == 0xFF)
-	{
-	 LineSetup.ec_count--;
-	 return -1;
-	}
-
-	ret_or = LineSetup.cb_or;
-
-	if(!SPD) ret_or |= (int32)(rtd - 1) >> 31;
-
-	return (rtd & 0x3F) | ret_or;
-
-  case 3:	// 128 colors, color bank
-	rtd = (VRAM[(base + (x >> 1)) & 0x3FFFF] >> (((x & 0x1) ^ 0x1) << 3)) & 0xFF;
-
-	if(!ECD && rtd == 0xFF)
-	{
-	 LineSetup.ec_count--;
-	 return -1;
-	}
-
-	ret_or = LineSetup.cb_or;
-
-	if(!SPD) ret_or |= (int32)(rtd - 1) >> 31;
-
-	return (rtd & 0x7F) | ret_or;
-
-  case 4:	// 256 colors, color bank
-	rtd = (VRAM[(base + (x >> 1)) & 0x3FFFF] >> (((x & 0x1) ^ 0x1) << 3)) & 0xFF;
-
-	if(!ECD && rtd == 0xFF)
-	{
-	 LineSetup.ec_count--;
-	 return -1;
-	}
-
-	ret_or = LineSetup.cb_or;
-
-	if(!SPD) ret_or |= (int32)(rtd - 1) >> 31;
-
-	return rtd | ret_or;
-
-  case 5:	// 32K colors, RGB
-  case 6:
-  case 7:
-	if(ColorMode >= 6)
-	 rtd = VRAM[0];
-	else
-	 rtd = VRAM[(base + x) & 0x3FFFF];
-
-	if(!ECD && (rtd & 0xC000) == 0x4000)
-	{
-	 LineSetup.ec_count--;
-	 return -1;
-	}
-
-	if(!SPD) ret_or |= (int32)(rtd - 0x4000) >> 31;
-
-	return rtd | ret_or;
+  default: texel = tf.Fetch<false, false>(LineSetup.CLUT, 0xFFFFFFFF, &ec_count); break;
+  case 1:  texel = tf.Fetch<false,  true>(LineSetup.CLUT, 0xFFFFFFFF, &ec_count); break;
+  case 2:  texel = tf.Fetch< true, false>(LineSetup.CLUT, 0xFFFFFFFF, &ec_count); break;
+  case 3:  texel = tf.Fetch< true,  true>(LineSetup.CLUT, 0xFFFFFFFF, &ec_count); break;
  }
+
+ return (int32)texel >= 0;
 }
-
-
-extern uint32 (ECH_FASTCALL *const TexFetchTab[0x20])(uint32 x) =
-{
- #define TF(a) (TexFetch<a>)
-
- TF(0x00), TF(0x01), TF(0x02), TF(0x03),
- TF(0x04), TF(0x05), TF(0x06), TF(0x07),
-
- TF(0x08), TF(0x09), TF(0x0A), TF(0x0B),
- TF(0x0C), TF(0x0D), TF(0x0E), TF(0x0F),
-
- TF(0x10), TF(0x11), TF(0x12), TF(0x13),
- TF(0x14), TF(0x15), TF(0x16), TF(0x17),
-
- TF(0x18), TF(0x19), TF(0x1A), TF(0x1B),
- TF(0x1C), TF(0x1D), TF(0x1E), TF(0x1F),
-
- #undef TF
-};
 
 
 

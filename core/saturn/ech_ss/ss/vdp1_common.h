@@ -43,7 +43,7 @@ extern int32 SysClipX, SysClipY;
 extern int32 UserClipX0, UserClipY0, UserClipX1, UserClipY1;
 extern int32 LocalX, LocalY;
 
-extern uint32 (ECH_FASTCALL *const TexFetchTab[0x20])(uint32 x);
+bool UntexturedOpaque(uint16 mode);
 
 enum { TVMR_8BPP   = 0x1 };
 enum { TVMR_ROTATE = 0x2 };
@@ -327,17 +327,71 @@ struct line_vertex
  int32 t;
 };
 
+//
+// How to read a texel, worked out once for a sprite: the texels of a line are then read in place,
+// without a call for each of them.
+//
+struct texel_format
+{
+ uint32 base;		// Address of the row, in 16-bit words.
+ uint32 addr_mask;
+ uint32 sub_mask;	// Texels in a word, less one.
+ uint8 word_shift;
+ uint8 sub_shift;
+ bool lut;
+ uint32 mask;
+ uint32 end_mask, end_code;
+ uint32 min_visible;	// A smaller value is transparent.
+ uint32 color_mask, color_or;
+
+ INLINE void Setup(const unsigned color_mode, const uint32 cb_or)
+ {
+  const unsigned bits = (color_mode < 2) ? 4 : (color_mode < 5) ? 8 : 16;
+
+  base = 0;
+  addr_mask = (color_mode < 6) ? 0x3FFFF : 0;
+  sub_mask = (16 / bits) - 1;
+  word_shift = (bits == 4) ? 2 : (bits == 8) ? 1 : 0;
+  sub_shift = (bits == 4) ? 2 : 3;
+  lut = (color_mode == 1);
+  mask = (1U << bits) - 1;
+  end_mask = (bits == 16) ? 0xC000 : mask;
+  end_code = (bits == 16) ? 0x4000 : mask;
+  min_visible = (bits == 16) ? 0x4000 : 1;
+  color_mask = (color_mode == 2) ? 0x3F : (color_mode == 3) ? 0x7F : mask;
+  color_or = (bits == 16) ? 0 : cb_or;
+ }
+
+ // Bit 31 of the result: transparent.
+ template<bool ECD, bool SPD>
+ INLINE uint32 Fetch(const uint16* const clut, const uint32 x, int32* const ec_count) const
+ {
+  const uint32 rtd = (VRAM[(base + (x >> word_shift)) & addr_mask] >> ((~x & sub_mask) << sub_shift)) & mask;
+  uint32 ret;
+
+  if(!ECD && (rtd & end_mask) == end_code)
+  {
+   (*ec_count)--;
+   return -1;
+  }
+
+  ret = lut ? clut[rtd] : ((rtd & color_mask) | color_or);
+
+  if(!SPD) ret |= (int32)(rtd - min_visible) >> 31;
+
+  return ret;
+ }
+};
+
 struct line_data
 {
  line_vertex p[2];
  bool PCD;
  bool HSS;
  uint16 color;
- int32 ec_count;
- uint32 (ECH_FASTCALL *tffn)(uint32);
+ texel_format tf;
  uint16 CLUT[0x10];
  uint32 cb_or;
- uint32 tex_base;
 };
 
 extern line_data LineSetup;
@@ -416,6 +470,8 @@ static int32 DrawLine(void)
  int32 y = p0.y;
  bool drawn_ac = true;	// Drawn all-clipped
  uint32 texel;
+ int32 ec_count = 2;
+ const texel_format tf = LineSetup.tf;
  GourauderTheTerrible g;
  VileTex t;
 
@@ -424,17 +480,15 @@ static int32 DrawLine(void)
 
  if(Textured)
  {
-  LineSetup.ec_count = 2;	// Call before tffn()
-
   if(ECH_UNLIKELY(max_adx_ady < abs(p1.t - p0.t) && LineSetup.HSS))
   {
-   LineSetup.ec_count = 0x7FFFFFFF;
+   ec_count = 0x7FFFFFFF;
    t.Setup(max_adx_ady + 1, p0.t >> 1, p1.t >> 1, 2, (bool)(FBCR & FBCR_EOS));
   }
   else
    t.Setup(max_adx_ady + 1, p0.t, p1.t);
 
-  texel = LineSetup.tffn(t.Current());
+  texel = tf.Fetch<ECD, SPD>(LineSetup.CLUT, t.Current(), &ec_count);
  }
 
  #define PSTART							\
@@ -444,16 +498,27 @@ static int32 DrawLine(void)
 	if(Textured)						\
 	{							\
 	 /*ret++;*/							\
-	 while(t.IncPending())					\
+	 if(t.IncPending())					\
 	 {							\
-	  int32 tx = t.DoPendingInc();				\
+	  int32 tx;						\
 								\
-	  /*ret += (bool)t.IncPending();*/				\
+	  do							\
+	  {							\
+	   tx = t.DoPendingInc();				\
 								\
-	  texel = LineSetup.tffn(tx);				\
+	   /*ret += (bool)t.IncPending();*/			\
 								\
-	  if(!ECD && ECH_UNLIKELY(LineSetup.ec_count <= 0))	\
-	   return ret;						\
+	   if(!ECD) /* Skipped texels matter for end codes only. */ \
+	   {							\
+	    texel = tf.Fetch<ECD, SPD>(LineSetup.CLUT, tx, &ec_count); \
+								\
+	    if(ECH_UNLIKELY(ec_count <= 0))			\
+	     return ret;					\
+	   }							\
+	  } while(t.IncPending());				\
+								\
+	  if(ECD)						\
+	   texel = tf.Fetch<ECD, SPD>(LineSetup.CLUT, tx, &ec_count); \
 	 }							\
 	 t.AddError();						\
 								\
