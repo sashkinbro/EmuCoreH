@@ -460,6 +460,7 @@ internal object CoreRuntime {
                 // staying below the audio thread, so mixing never waits on us.
                 android.os.Process.setThreadPriority(
                     android.os.Process.THREAD_PRIORITY_URGENT_DISPLAY)
+                FrameThreadPlacement.applyToCurrentThread(bridge)
                 runLoop(output)
             }
             if (com.sbro.emucoreh.BuildConfig.DEBUG) Log.i(TAG, String.format(Locale.US, "Startup setup %.1f ms",

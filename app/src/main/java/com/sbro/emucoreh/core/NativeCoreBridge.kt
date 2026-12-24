@@ -67,6 +67,8 @@ class NativeCoreBridge {
 
     /** Runs one guest frame; audio is pulled by the output stream callback. */
     external fun runFrame(handle: Long)
+    /** Lets the calling thread run only on the CPUs whose bit is set in [mask]. */
+    external fun setCurrentThreadCores(mask: Long): Boolean
     /** 0 normal, 1 fast forward. */
     external fun setTimeControl(mode: Int)
     /**

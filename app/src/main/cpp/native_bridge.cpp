@@ -31,6 +31,7 @@
 #include <EGL/eglext.h>
 #include <fcntl.h>
 #include <GLES3/gl3.h>
+#include <sched.h>
 #include <unistd.h>
 
 #ifndef GL_BGRA_EXT
@@ -40,6 +41,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cctype>
+#include <cerrno>
 #include <chrono>
 #include <cmath>
 #include <cstdarg>
@@ -2714,6 +2716,17 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_setAudioPlaybackRate(JNIEnv*, jobje
 JNIEXPORT void JNICALL
 Java_com_sbro_emucoreh_core_NativeCoreBridge_resetAudioQueue(JNIEnv*, jobject) {
     g_frontend.audio_ring.Discard();
+}
+
+JNIEXPORT jboolean JNICALL
+Java_com_sbro_emucoreh_core_NativeCoreBridge_setCurrentThreadCores(JNIEnv*, jobject, jlong mask) {
+    cpu_set_t cores;
+    CPU_ZERO(&cores);
+    for (int cpu = 0; cpu < 64; ++cpu)
+        if ((static_cast<uint64_t>(mask) >> cpu) & 1u) CPU_SET(cpu, &cores);
+    if (sched_setaffinity(0, sizeof(cores), &cores) == 0) return JNI_TRUE;
+    EMUCOREH_LOG_WARN("EmuCoreH", "Frame thread stays on every CPU: %s", std::strerror(errno));
+    return JNI_FALSE;
 }
 
 JNIEXPORT jlong JNICALL
