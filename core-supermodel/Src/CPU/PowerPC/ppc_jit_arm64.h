@@ -348,6 +348,7 @@ public:
 
 private:
 	enum StubKind { STUB_SLOW, STUB_EXIT, STUB_INDIRECT, STUB_WATCH };
+	enum ColdKind { COLD_NONE, COLD_ROM, COLD_NAN, COLD_COMPARE, COLD_ROUND };
 
 	struct Stub
 	{
@@ -357,6 +358,11 @@ private:
 		CacheState			pre, post;
 		u32					op, pc, target;
 		u32					left;		// instructions of the block not done yet when the stub starts, this one included
+		ColdKind			cold;		// what is tried before the handler
+		int					what;		// its details: LoadKind, FPKind
+		bool				single;
+		int					d, base;	// host registers of the result and of the updated address, -1 = none
+		int					n[3];		// host registers of the operands, -1 = none
 	};
 
 	CacheState			st;
@@ -514,7 +520,7 @@ private:
 
 	Stub &BeginSlow()
 	{
-		stubs.push_back(Stub{ STUB_SLOW, {}, nullptr, st, st, op, pc, 0, count - index });
+		stubs.push_back(Stub{ STUB_SLOW, {}, nullptr, st, st, op, pc, 0, count - index, COLD_NONE, 0, false, -1, -1, { -1, -1, -1 } });
 		flagsCR = -1;										// the checks use the host flags
 		return stubs.back();
 	}
@@ -670,6 +676,11 @@ private:
 		if (update)
 			base = AllocG(ra, false);
 		Stub &s = BeginSlow();
+		if (ppc.rom[0] && ppc.rom[1])
+			s.cold = COLD_ROM;
+		s.what = kind;
+		s.d = d;
+		s.base = update ? base : -1;
 		switch (kind)
 		{
 		case LBZ:
@@ -696,6 +707,7 @@ private:
 			RR(0x1E22C000, d, 0);							// fcvt d,s0
 			break;
 		case LFD:
+			s.cold = COLD_NONE;
 			CheckRange(s, 8);
 			RRR(0xF8604800, 1, 20, 0);						// ldr x1
 			I(0x93C08000 | 1 << 16 | 1 << 5 | 1);			// ror x1,x1,#32
@@ -710,6 +722,37 @@ private:
 			Mov(base, 0);
 		}
 		EndSlow();
+	}
+
+	void ColdROM(const Stub &s, std::vector<u32 *> &slow)	// FF000000: the selected bank, FF800000: fixed
+	{
+		const int bytes = s.what == LBZ ? 1 : s.what == LHZ || s.what == LHA || s.what == LHBR ? 2 : 4;
+		Ubfx(1, 0, 23, 9);
+		I(0x51000000 | 0x1FE << 10 | 1 << 5 | 1);			// sub w1,w1,#0x1FE
+		CmpImm(1, 1, 3);
+		slow.push_back(Bcond(HI));
+		if (bytes > 1)
+		{
+			TstImm(0, bytes - 1, 3);
+			slow.push_back(Bcond(NE));
+		}
+		I(0x8B204C00 | 1 << 16 | 19 << 5 | 1);				// add x1,x19,w1,uxtw #3
+		LdrX(1, 1, PPC_OFS(rom));
+		Ubfx(2, 0, 0, 23);
+		if (bytes < 4)
+			EorImm(2, 2, 4 - bytes, 3);
+		switch (s.what)
+		{
+		case LBZ:	RRR(0x38604800, s.d, 1, 2); break;
+		case LHZ:	RRR(0x78604800, s.d, 1, 2); break;
+		case LHA:	RRR(0x78E04800, s.d, 1, 2); break;
+		case LHBR:	RRR(0x78604800, s.d, 1, 2); Rev16(s.d, s.d); break;
+		case LWZ:	RRR(0xB8604800, s.d, 1, 2); break;
+		case LWBR:	RRR(0xB8604800, s.d, 1, 2); Rev(s.d, s.d); break;
+		case LFS:	RRR(0xBC604800, 0, 1, 2); RR(0x1E22C000, s.d, 0); break;
+		}
+		if (s.base >= 0)
+			Mov(s.base, 0);
 	}
 
 	void Store(StoreKind kind, bool indexed, bool update)
@@ -800,11 +843,11 @@ private:
 		if (kind == FMUL || (kind >= FMADD && kind <= FNMSUB))	c = FR(RC);
 		const int d = AllocF(t, false);
 		Stub &s = BeginSlow();
-		switch (kind)
+		switch (kind)										// of two NaNs the first operand wins: the order is the handlers'
 		{
-		case FADD:		RRR(0x1E602800, 0, a, b); break;
+		case FADD:		RRR(0x1E602800, 0, b, a); break;
 		case FSUB:		RRR(0x1E603800, 0, a, b); break;
-		case FMUL:		RRR(0x1E600800, 0, a, c); break;
+		case FMUL:		RRR(0x1E600800, 0, c, a); break;
 		case FDIV:		RRR(0x1E601800, 0, a, b); break;
 		case FMADD: case FNMADD:	I(0x1F400000 | c << 16 | b << 10 | a << 5); break;	// fmadd d0,a,c,b
 		case FMSUB: case FNMSUB:	I(0x1F608000 | c << 16 | b << 10 | a << 5); break;	// fnmsub: a * c - b
@@ -813,9 +856,26 @@ private:
 		case FRSQRTE:	RR(0x1E61C000, 0, b); I(0x1E6E1001); RRR(0x1E601800, 0, 1, 0); break;
 		case FSQRT:		RR(0x1E61C000, 0, b); break;
 		}
-		if (kind == FNMADD || kind == FNMSUB)
+		if (!RCBIT)
+		{
+			s.cold = COLD_NAN;
+			s.what = kind;
+			s.single = single;
+			s.d = d;
+			if (kind <= FNMSUB)										s.n[0] = a;
+			if (kind != FMUL)										s.n[1] = b;
+			if (kind == FMUL || (kind >= FMADD && kind <= FNMSUB))	s.n[2] = c;
+		}
+		if ((kind == FNMADD || kind == FNMSUB) && single)	// negated after rounding, a zero too
+		{
+			I(0x1E602000);									// fcmp d0,d0
+			s.from.push_back(Bcond(VS));
+			RR(0x1E614000, 0, 0);							// fneg d0,d0
+		}
+		else if (kind == FNMADD || kind == FNMSUB)
 		{
 			// The sign of a zero depends on how the compiler fuses the handler's expression: leave it to the handler
+			s.cold = COLD_NONE;
 			I(0x1E602008);									// fcmp d0,#0
 			s.from.push_back(Bcond(EQ));
 			s.from.push_back(Bcond(VS));
@@ -837,6 +897,58 @@ private:
 		if (RCBIT)
 			RecordFP();
 		EndSlow();
+	}
+
+	void CheckSignalling(const Stub &s, std::vector<u32 *> &slow)	// uses x1, x2
+	{
+		for (int f : s.n)
+			if (f >= 0)
+			{
+				RR(0x9E660000, 1, f);						// fmov x1,f
+				I(0xD373F822);								// ubfx x2,x1,#51,#12
+				CmpImm(2, 0xFFE, 3);						// all ones and not quiet: infinity or signalling
+				u32 *other = Bcond(NE);
+				I(0xD373C821);								// lsl x1,x1,#13
+				slow.push_back(p);
+				I(0xB5000001);								// cbnz x1
+				Patch(other, p);
+			}
+	}
+
+	void ColdNaN(const Stub &s, std::vector<u32 *> &slow)	// d0 is a NaN; FPSCR changes only for a signalling operand
+	{
+		CheckSignalling(s, slow);
+		if (s.what == FNMADD || s.what == FNMSUB)
+			RR(0x1E614000, 0, 0);
+		if (s.single)
+		{
+			RR(0x1E624000, 0, 0);
+			RR(0x1E22C000, 0, 0);
+		}
+		RR(0x1E604000, s.d, 0);
+	}
+
+	void ColdCompare(const Stub &s, std::vector<u32 *> &slow)
+	{
+		CheckSignalling(s, slow);
+		I(0x52800021);										// mov w1,#1
+		StoreCompare(s.d);
+	}
+
+	void ColdRound(const Stub &s, std::vector<u32 *> &slow)	// fctiw, not to nearest
+	{
+		const int b = s.n[0];
+		I(0x1E602000 | b << 16 | b << 5);					// fcmp b,b
+		slow.push_back(Bcond(VS));
+		Ldr(1, 19, PPC_OFS(fpscr));
+		AndImm(1, 1, 3, 3);
+		RR(0x1E780000, 0, b);								// fcvtzs w0,b
+		RR(0x1E680000, 2, b);								// fcvtps w2,b
+		RR(0x1E700000, 3, b);								// fcvtms w3,b
+		I(0x71000000 | 2 << 10 | 1 << 5 | WZR);				// cmp w1,#2
+		Csel(0, 2, 0, EQ);
+		Csel(0, 3, 0, HI);
+		RR(0x9E670000, s.d, 0);
 	}
 
 	void FloatMove(int kind)								// 0 fmr, 1 fneg, 2 fabs, 3 fnabs
@@ -882,21 +994,89 @@ private:
 		EndSlow();
 	}
 
+	void FloatToIntRounded()								// fctiw by FPSCR[RN], inline to nearest: halves away from zero
+	{
+		const int t = RT;
+		const int b = FR(RB);
+		KeepFPRF(t);
+		const int d = AllocF(t, false);
+		Stub &s = BeginSlow();
+		s.cold = COLD_ROUND;
+		s.d = d;
+		s.n[0] = b;
+		Ldr(1, 19, PPC_OFS(fpscr));
+		TstImm(1, 3, 3);
+		s.from.push_back(Bcond(NE));
+		I(0x1E602008 | b << 5);								// fcmp b,#0
+		s.from.push_back(Bcond(VS));
+		I(0x1E6C1001);										// fmov d1,#0.5
+		I(0x1E7C1000);										// fmov d0,#-0.5
+		I(0x1E600C00 | 0 << 16 | GE << 12 | 1 << 5 | 1);	// fcsel d1,d1,d0,ge
+		RRR(0x1E602800, 1, b, 1);							// fadd d1,b,d1
+		RR(0x1E780000, 0, 1);								// fcvtzs w0,d1
+		RR(0x9E670000, d, 0);								// fmov d,x0
+		FW(t);
+		EndSlow();
+	}
+
+	bool MoveFromFPSCR()									// mcrfs
+	{
+		static const u32 clears[] = { 0x90000000, 0x0F000000, 0x00F00000, 0, 0, 0x00000700, 0, 0 };
+		const int from = CRFA, field = CRFD;
+		if (from == 3 || from == 4)							// FPRF may still be pending
+			return false;
+		const int cr = W(G_CR + field);
+		Ldr(1, 19, PPC_OFS(fpscr));
+		Ubfx(cr, 1, (7 - from) * 4, 4);
+		if (clears[from])
+		{
+			AndImm(1, 1, ~clears[from], 3);
+			Str(1, 19, PPC_OFS(fpscr));
+		}
+		if (flagsCR == field)
+			flagsCR = -1;
+		return true;
+	}
+
+	void Trap()												// twi
+	{
+		const int to = RT, x = R(RA);
+		if (!to)
+			return;
+		Stub &s = BeginSlow();
+		CmpImm(x, (u32) SIMM16, 3);
+		if (to & 0x10)	s.from.push_back(Bcond(LT));
+		if (to & 0x08)	s.from.push_back(Bcond(GT));
+		if (to & 0x04)	s.from.push_back(Bcond(EQ));
+		if (to & 0x02)	s.from.push_back(Bcond(CC));
+		if (to & 0x01)	s.from.push_back(Bcond(HI));
+		EndSlow();
+	}
+
+	void StoreCompare(int cr)								// w1 = the CR value
+	{
+		Mov(cr, 1);
+		Ldr(2, 19, PPC_OFS(fpscr));
+		Bfi(2, 1, 12, 5);
+		Str(2, 19, PPC_OFS(fpscr));
+		Str(WZR, 19, PPC_OFS(jit_fprf_pending));
+	}
+
 	void FloatCompare()
 	{
 		const int field = CRFD;
 		const int a = FR(RA), b = FR(RB);
 		const int cr = AllocG(G_CR + field, false);
 		Stub &s = BeginSlow();
+		s.cold = COLD_COMPARE;
+		s.d = cr;
+		s.n[0] = a;
+		s.n[1] = b;
 		I(0x1E602000 | b << 16 | a << 5);					// fcmp a,b
 		s.from.push_back(Bcond(VS));
 		CRValue(MI, GT);
-		Mov(cr, 1);
+		StoreCompare(cr);
 		W(G_CR + field);
-		Ldr(2, 19, PPC_OFS(fpscr));
-		Bfi(2, 1, 12, 5);
-		Str(2, 19, PPC_OFS(fpscr));
-		Str(WZR, 19, PPC_OFS(jit_fprf_pending));
 		st.fprf = -1;
 		EndSlow();
 	}
@@ -1306,7 +1486,9 @@ bool Compiler::Float()
 	case 0:		FloatCompare(); return true;
 	case 32:	FloatCompare(); return true;
 	case 12:	FloatOp(FRSP, true); return true;
+	case 14:	if (RCBIT) return false; FloatToIntRounded(); return true;
 	case 15:	FloatToInt(); return true;
+	case 64:	return MoveFromFPSCR();
 	case 26:	FloatOp(FRSQRTE, false); return true;
 	case 72:	FloatMove(0); return true;
 	case 40:	FloatMove(1); return true;
@@ -1340,6 +1522,7 @@ void Compiler::Instruction()
 	const int t = RT, a = RA;
 	switch (op >> 26)
 	{
+	case 3:		Trap(); return;
 	case 7:		{ const int x = R(a); MovImm(1, (u32) SIMM16); RRR(0x1B007C00, W(t), x, 1); return; }
 	case 8:													// subfic
 	{
@@ -1516,6 +1699,20 @@ void Compiler::EmitStubs()
 	{
 		for (u32 *from : s.from)
 			Patch(from, p);
+		if (s.cold != COLD_NONE)
+		{
+			std::vector<u32 *> slow;
+			switch (s.cold)
+			{
+			case COLD_ROM:		ColdROM(s, slow); break;
+			case COLD_NAN:		ColdNaN(s, slow); break;
+			case COLD_COMPARE:	ColdCompare(s, slow); break;
+			default:			ColdRound(s, slow); break;
+			}
+			B(s.back);
+			for (u32 *from : slow)
+				Patch(from, p);
+		}
 		WriteBack(s.pre);
 		switch (s.kind)
 		{

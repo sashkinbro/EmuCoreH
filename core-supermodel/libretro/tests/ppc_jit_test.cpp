@@ -32,11 +32,15 @@ struct Random
 	bool chance(UINT32 percent)	{ return below(100) < percent; }
 };
 
-std::vector<UINT32> ramWords(RAM / 4), romWords(ROM_WORDS);
+std::vector<UINT32> ramWords(RAM / 4), romWords(ROM_WORDS), bankWords(ROM_WORDS);
 UINT8 *const ram = (UINT8 *) ramWords.data();
 IBus *dma;
 
 UINT32 Mix(UINT32 h)	{ h ^= h >> 16; h *= 0x7FEB352D; h ^= h >> 15; h *= 0x846CA68B; return h ^ (h >> 16); }
+
+// The two ROM windows at the top of the address space
+bool InROM(UINT32 a)		{ return a >= 0xFF000000; }
+UINT8 *AtROM(UINT32 a)		{ return (UINT8 *) (a < ROM ? bankWords : romWords).data() + (a & 0x7FFFFF); }
 
 class Machine : public IBus
 {
@@ -53,6 +57,7 @@ public:
 	UINT8 Read8(UINT32 a) override
 	{
 		if (a < RAM) return ram[a ^ 3];
+		if (InROM(a)) return *AtROM(a ^ 3);
 		Note(a, 0, 0);
 		return (UINT8) Mix(a);
 	}
@@ -60,6 +65,7 @@ public:
 	{
 		if (a & 1) { const UINT16 hi = Read8(a); return hi << 8 | Read8(a + 1); }
 		if (a < RAM) return *(UINT16 *) &ram[a ^ 2];
+		if (InROM(a)) return *(UINT16 *) AtROM(a ^ 2);
 		Note(a, 0, 1);
 		return (UINT16) Mix(a);
 	}
@@ -67,6 +73,7 @@ public:
 	{
 		if (a & 3) { const UINT32 hi = Read16(a); return hi << 16 | Read16(a + 2); }
 		if (a < RAM) return *(UINT32 *) &ram[a];
+		if (InROM(a)) return *(UINT32 *) AtROM(a);
 		Note(a, 0, 2);
 		if ((a >> 24) == 0xF0 && (a & 0xFC) == 0x10)
 			ppc_set_irq_line(0);
@@ -122,8 +129,9 @@ UINT32 Instruction(Random &rnd, UINT32 at, UINT32 words)
 	const UINT32 pick = rnd.below(1000);
 
 	if (pick < 200)			// immediate arithmetic and logic
-		switch (rnd.below(14))
+		switch (rnd.below(15))
 		{
+		case 14:	return 3u << 26 | (rnd.chance(80) ? 1u << rnd.below(5) : rnd.below(32)) << 21 | a | (rnd.chance(50) ? rnd.below(8) : imm);	// twi
 		case 0: case 1:	return 14u << 26 | d | a | imm;
 		case 2:		return 15u << 26 | d | a | imm;
 		case 3:		return 7u << 26 | d | a | imm;
@@ -275,7 +283,7 @@ std::vector<UINT32> Program(Random &rnd, UINT32 origin)
 			Set(v, 1, DATA + 4 * rnd.below(0x4000));
 			Set(v, 2, rnd.chance(90) ? DATA + 4 * rnd.below(0x4000) : RAM - 8 - 4 * rnd.below(64));
 			Set(v, 3, CODE + 4 * rnd.below(CODE_WORDS));
-			Set(v, 4, DEVICE);
+			Set(v, 4, rnd.chance(40) ? DEVICE : rnd.chance(10) ? ROM - 64 : (rnd.chance(50) ? 0xFF000000 : ROM) + 4 * rnd.below(ROM_WORDS - 64));
 			v.push_back(14u << 26 | (6 + rnd.below(3)) << 21 | (rnd() & 0x7C));
 		}
 		else if (kind < 10)	// call or jump through CTR
@@ -407,7 +415,12 @@ void Start(UINT64 seed)
 	ppc.lr = origin + 4 * rnd.below(CODE_WORDS);
 	ppc.ctr = rnd.below(50);
 	ppc.fpscr = 0;
-	ppc.hid0 = 0;
+	ppc.hid0 = ppc.hid1 = ppc.hid2 = ppc.sdr1 = 0;		// code from the ROM may write any of these
+	ppc.dsisr = ppc.dar = ppc.ear = ppc.dmiss = ppc.dcmp = ppc.hash1 = ppc.hash2 = ppc.imiss = ppc.icmp = ppc.rpa = 0;
+	memset(ppc.ibat, 0, sizeof(ppc.ibat));
+	memset(ppc.dbat, 0, sizeof(ppc.dbat));
+	memset(ppc.sr, 0, sizeof(ppc.sr));
+	ppc.iabr = 0;
 	ppc.pc = ppc.npc = origin;
 	ppc.msr = 0xA000;
 	ppc.dec = rnd.below(2000);
@@ -576,6 +589,13 @@ int main(int argc, char **argv)
 	ppc_attach_bus(&machine);
 	dma = ppc_watched_bus(&machine);
 	ppc_set_fast_ram(ram);
+	for (UINT32 i = 0; i < ROM_WORDS; i++)
+	{
+		bankWords[i] = Mix(i + 0x1000000);
+		romWords[i] = Mix(i + 0x2000000);
+	}
+	std::fill(romWords.end() - 1024, romWords.end(), 0);	// no instructions: execution must not run off the end
+	ppc_set_rom((UINT8 *) bankWords.data(), (UINT8 *) romWords.data());
 	ppc_set_fetch(regions);
 	ppc.fatalError = false;
 

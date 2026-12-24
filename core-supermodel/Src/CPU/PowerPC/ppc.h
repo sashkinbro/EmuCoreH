@@ -364,6 +364,7 @@ extern void ppc_set_timer_ratio(int ratio);
 extern void ppc_attach_bus(class IBus *BusPtr);		// must be called first!
 extern void ppc_set_idle_skip(UINT32 ramSize);		// skip idle loops polling RAM below ramSize (0 = off)
 extern void ppc_set_fast_ram(UINT8 *ramPtr);
+extern void ppc_set_rom(UINT8 *banked, UINT8 *fixed);	// 8 MB each at FF000000 and FF800000; after ppc_init() and for each bank change
 
 // Optional recompiler (ARM64 only) with the same results as the interpreter. Enable it after the bus, the fetch
 // regions and the fast RAM are set; attaching a bus turns it off. Returns whether it is in use.

@@ -863,6 +863,7 @@ void CModel3::SetCROMBank(unsigned idx)
   cromBankReg = idx;
   idx = (~idx) & 0xF;
   cromBank = &crom[0x800000 + (idx*0x800000)];
+  ppc_set_rom(cromBank, crom);
   DebugLog("CROM bank setting: %d (%02X), PC=%08X, LR=%08X\n", idx, cromBankReg, ppc_get_pc(), ppc_get_lr());
 }
 
@@ -2997,6 +2998,7 @@ bool CModel3::LoadGame(const Game &game, const ROMSet &rom_set)
   ppc_attach_bus(this);
   ppc_set_idle_skip(m_config["IdleSkip"].ValueAsDefault<bool>(true) ? 0x800000 : 0);  // main RAM: nothing else writes it while the PowerPC runs
   ppc_set_fast_ram(ram);
+  ppc_set_rom(cromBank, crom);
   PPCFetchRegions[0].start = 0;
   PPCFetchRegions[0].end = 0x007FFFFF;
   PPCFetchRegions[0].ptr = (UINT32 *) ram;

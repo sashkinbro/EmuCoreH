@@ -274,6 +274,7 @@ typedef struct {
 	int jit_guard;			// icount at which translated code has to stop, for the next event
 	UINT32 jit_fprf_pending;	// FPSCR[FPRF] still has to be set from the class of jit_fprf
 	FPR jit_fprf;
+	UINT8 *rom[2];			// what the CPU sees at FF000000 (banked) and FF800000, 8 MB each
 	UINT32 idle_loop_pc;	// address of the backward branch being watched, see WatchBackwardBranch()
 } PPC_REGS;
 
@@ -986,6 +987,12 @@ void ppc_set_fast_ram(UINT8 *ramPtr)
 {
 	ppc_saved_fast_ram = ramPtr;
 	ppc_fast_ram = ramPtr;
+}
+
+void ppc_set_rom(UINT8 *banked, UINT8 *fixed)
+{
+	ppc.rom[0] = banked;
+	ppc.rom[1] = fixed;
 }
 
 void ppc_save_state(CBlockFile *SaveState)
