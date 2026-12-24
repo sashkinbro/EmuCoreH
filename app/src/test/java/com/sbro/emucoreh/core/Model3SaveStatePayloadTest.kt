@@ -67,7 +67,7 @@ class Model3SaveStatePayloadTest {
         assertNull(CoreSaveState.unwrap(CoreSaveState.wrap(byteArrayOf(1, 2), 2), 2))
     }
 
-    /** The checksums come from `state_checksum` of core-supermodel/libretro/adapter_helpers.h. */
+    /** The checksums come from `state_checksum` of core/model3/libretro/adapter_helpers.h. */
     @Test fun acceptsStatesOfTheCurrentCore() {
         val content = ByteArray(200_003) { (it * 37 + (it shr 8) * 11 + 5).toByte() }
         for ((extra, checksum) in listOf(null to 0x0dadd520.toInt(), content to 0xf61e29b6.toInt())) {

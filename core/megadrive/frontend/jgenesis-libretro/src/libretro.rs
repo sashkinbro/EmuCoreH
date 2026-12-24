@@ -1,6 +1,6 @@
 // Minimal libretro ABI definitions shared with the EmuCoreH frontend.
 //
-// The signatures and constants mirror core/core/deps/libretro-common/include/libretro.h
+// The signatures and constants mirror core/dreamcast/core/deps/libretro-common/include/libretro.h
 // from the vendored Flycast tree. Only the subset used by this core is declared.
 
 #![allow(non_camel_case_types)]

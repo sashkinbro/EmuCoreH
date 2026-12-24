@@ -32,7 +32,7 @@ import kotlin.math.abs
 /** Name the native bridge gives core-created worker threads; keep in sync with native_bridge.cpp. */
 internal const val FRAME_HINT_CORE_THREAD_NAME = "EmuCoreH-Core"
 
-/** Flycast's lockstep emulation thread (core/core/emulator.cpp, Emulator::start). */
+/** Flycast's lockstep emulation thread (core/dreamcast/core/emulator.cpp, Emulator::start). */
 internal const val FLYCAST_EMU_THREAD_NAME = "Flycast-emu"
 
 internal val FRAME_HINT_WORKER_THREAD_NAMES = setOf(FLYCAST_EMU_THREAD_NAME, FRAME_HINT_CORE_THREAD_NAME)

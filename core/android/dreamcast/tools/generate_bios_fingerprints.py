@@ -3,8 +3,8 @@
 from pathlib import Path
 import re
 
-ROOT = Path(__file__).resolve().parents[2]
-source = (ROOT / "core/core/hw/naomi/naomi_roms.cpp").read_text()
+ROOT = Path(__file__).resolve().parents[4]
+source = (ROOT / "core/dreamcast/core/hw/naomi/naomi_roms.cpp").read_text()
 source = source[source.index("const BIOS_t BIOS[]"):source.index("const Game Games[]")]
 source = re.sub(r"/\*.*?\*/", "", source, flags=re.S)
 source = re.sub(r"//[^\n]*", "", source)
@@ -32,8 +32,8 @@ for crc in (0x719b2b0b, 0xd3e80a9f, 0x82a105f0):
     rows.append(("awbios", "bios0.ic23", 131072, crc))
 text = """package com.sbro.emucoreh.core
 
-/** Generated from core/core/hw/naomi/naomi_roms.cpp BIOS metadata; no firmware bytes.
- * Regenerate: python core-android/tools/generate_bios_fingerprints.py
+/** Generated from core/dreamcast/core/hw/naomi/naomi_roms.cpp BIOS metadata; no firmware bytes.
+ * Regenerate: python core/android/dreamcast/tools/generate_bios_fingerprints.py
  * Archive aliases follow BIOS_t.filename, exactly as the core loader does.
  */
 internal object ArcadeBiosFingerprints {

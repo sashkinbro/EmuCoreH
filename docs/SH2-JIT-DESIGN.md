@@ -1,7 +1,7 @@
 # SH-2 block JIT for the 32X: design
 
-Status: phase (a) implemented (`core-jgenesis/cpu/sh2-emu/src/predecode.rs`); JIT front half
-implemented (`core-jgenesis/cpu/sh2-emu/src/jit/`: block discovery with static cycle sums, block cache
+Status: phase (a) implemented (`core/megadrive/cpu/sh2-emu/src/predecode.rs`); JIT front half
+implemented (`core/megadrive/cpu/sh2-emu/src/jit/`: block discovery with static cycle sums, block cache
 with code-line invalidation and chaining, threaded micro-op backend, lockstep differential verifier on
 real ROMs, AArch64 encoder and first translator), see sections 11-15; ARM64 code generation (phase b) next.
 Goal: a block-compiling execution backend that is **bit-exact** with the interpreter in

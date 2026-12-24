@@ -8,7 +8,7 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
-XML = ROOT / "core-supermodel/Config/Games.xml"
+XML = ROOT / "core/model3/Config/Games.xml"
 OUTPUT = ROOT / "app/src/main/java/com/sbro/emucoreh/core/Model3ProgramCrcs.kt"
 
 

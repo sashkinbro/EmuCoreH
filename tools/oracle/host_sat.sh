@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Host (Windows + MSYS2 ucrt64) oracle for the Beetle Saturn core.
-# Builds core-saturn plus tools/oracle/host_sat/host_sat.cpp natively, replays the
+# Builds core/saturn plus tools/oracle/host_sat/host_sat.cpp natively, replays the
 # sat suites from suites.sh and compares state/frame/audio hashes and ms/frame.
 #
-#   tools/oracle/host_sat.sh build <build-dir> [core-saturn-dir]
+#   tools/oracle/host_sat.sh build <build-dir> [core/saturn-dir]
 #   tools/oracle/host_sat.sh run <exe> <suite> [profile-out]
 #   tools/oracle/host_sat.sh compare <baseline-git-ref> [suite ...]   (default: $SAT_ALL)
 #   tools/oracle/host_sat.sh profile <suite> [top-n]                   (candidate tree)
@@ -35,7 +35,7 @@ system_dir() {
 }
 
 build() {
-  local out="$1" src="${2:-$repo/core-saturn}"
+  local out="$1" src="${2:-$repo/core/saturn}"
   cmake -S "$here/host_sat" -B "$out" -G Ninja -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
     -DCMAKE_BUILD_TYPE=Release -DSATURN_DIR="$src" >/dev/null
   ninja -C "$out" >/dev/null
@@ -66,16 +66,16 @@ compare() {
   local ref="$1"; shift
   local suites=("$@"); [ ${#suites[@]} -eq 0 ] && read -r -a suites <<< "$SAT_ALL"
   local base_src="$WORK/base-src" tree
-  tree="$(git -C "$repo" rev-parse "$ref:core-saturn")"
-  # Re-export (and fully rebuild) the baseline only when its core-saturn tree changed.
+  tree="$(git -C "$repo" rev-parse "$ref:core/saturn")"
+  # Re-export (and fully rebuild) the baseline only when its core/saturn tree changed.
   if [ "$(cat "$WORK/build-base/.tree" 2>/dev/null)" != "$tree" ]; then
     rm -rf "$base_src" "$WORK/build-base"; mkdir -p "$base_src"
-    git -C "$repo" archive "$ref" core-saturn | tar -x -C "$base_src"
+    git -C "$repo" archive "$ref" core/saturn | tar -x -C "$base_src"
   fi
   # The baseline is always built with the candidate's harness so only the core differs.
-  build "$WORK/build-base" "$base_src/core-saturn"
+  build "$WORK/build-base" "$base_src/core/saturn"
   echo "$tree" > "$WORK/build-base/.tree"
-  build "$WORK/build-cand" "$repo/core-saturn"
+  build "$WORK/build-cand" "$repo/core/saturn"
   local fail=0
   for s in "${suites[@]}"; do
     local hb hc bt=() ct=()
@@ -99,7 +99,7 @@ compare() {
 
 profile() {
   local suite="$1" top="${2:-40}"
-  build "$WORK/build-cand" "$repo/core-saturn"
+  build "$WORK/build-cand" "$repo/core/saturn"
   local exe="$WORK/build-cand/host_sat.exe" raw="$WORK/profile-$suite.txt"
   run "$exe" "$suite" "$raw" | grep TIME
   # Symbolize: image base relative RVAs -> function (+ line for the hottest addresses).

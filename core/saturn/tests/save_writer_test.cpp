@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Runs on any host. An in-memory file system replaces libretro-common's file streams:
-//   clang++ -std=c++11 -Wall -Wextra -I core-saturn -I core-saturn/libretro-common/include \
-//     core-saturn/tests/save_writer_test.cpp -o save_writer_test && ./save_writer_test
+//   clang++ -std=c++11 -Wall -Wextra -I core/saturn -I core/saturn/libretro-common/include \
+//     core/saturn/tests/save_writer_test.cpp -o save_writer_test && ./save_writer_test
 #include "save_writer.h"
 
 #include <atomic>

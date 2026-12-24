@@ -13,8 +13,7 @@ local.properties
 build/
 app/release/
 app/.cxx/
-core-android/.cxx/
-core/build/
+core/*/build/
 .kotlin/
 
 # Local-only tooling and private data (IGDB credentials, catalog builds, scripts)

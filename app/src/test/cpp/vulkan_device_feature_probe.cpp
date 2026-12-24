@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // On-device probe for the Android "lying driver" workaround in
-// core/core/rend/vulkan/vk_context_lr.cpp. It replicates the libretro core's
+// core/dreamcast/core/rend/vulkan/vk_context_lr.cpp. It replicates the libretro core's
 // device creation step by step:
 //
 //   1. creates a 1.1 instance (like the frontend),

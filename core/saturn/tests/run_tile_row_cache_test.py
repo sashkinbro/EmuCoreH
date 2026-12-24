@@ -10,8 +10,8 @@ parser.add_argument('--ndk', required=True, help='Android NDK root')
 parser.add_argument('--adb', required=True, help='Path to adb')
 parser.add_argument('--serial', required=True, help='Authorized arm64 Android device')
 args = parser.parse_args()
-root = pathlib.Path(__file__).resolve().parents[2]
-source = (root / 'core-saturn/mednafen/ss/vdp2_render.cpp').read_text(encoding='utf-8')
+root = pathlib.Path(__file__).resolve().parents[3]
+source = (root / 'core/saturn/mednafen/ss/vdp2_render.cpp').read_text(encoding='utf-8')
 start = source.index('template<bool IsRot>\nstruct TileFetcher')
 end = source.index('\nstruct RotVars', start)
 output = root / 'build/saturn-tile-cache-test'
@@ -22,8 +22,8 @@ compiler_name = 'aarch64-linux-android26-clang++' + ('.cmd' if platform.system()
 compiler = pathlib.Path(args.ndk) / 'toolchains/llvm/prebuilt' / host / 'bin' / compiler_name
 binary = output / 'tile_row_cache_test'
 subprocess.run([str(compiler), '-std=c++11', '-O2', '-fno-strict-aliasing', '-static-libstdc++',
-    '-I', str(output), '-I', str(root / 'core-saturn/mednafen/ss'),
-    str(root / 'core-saturn/tests/tile_row_cache_test.cpp'), '-o', str(binary)], check=True)
+    '-I', str(output), '-I', str(root / 'core/saturn/mednafen/ss'),
+    str(root / 'core/saturn/tests/tile_row_cache_test.cpp'), '-o', str(binary)], check=True)
 remote = '/data/local/tmp/emucoreh-vdp2-test-' + uuid.uuid4().hex
 try:
     subprocess.run([args.adb, '-s', args.serial, 'push', str(binary), remote], check=True)

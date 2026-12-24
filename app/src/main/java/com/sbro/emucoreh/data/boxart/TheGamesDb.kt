@@ -28,7 +28,7 @@ import com.sbro.emucoreh.data.igdb.SaturnTitleIdentity
 
 /**
  * Kotlin port of Flycast's TheGamesDb box art scraper
- * (core/core/ui/boxart/gamesdb.cpp). Games are matched by product code first
+ * (core/dreamcast/core/ui/boxart/gamesdb.cpp). Games are matched by product code first
  * and by name second, and the artwork is downloaded from TheGamesDB CDN using
  * the same public API key as the official emulator.
  */

@@ -4,7 +4,7 @@ if(NOT ANDROID OR NOT ANDROID_ABI STREQUAL "arm64-v8a")
   message(FATAL_ERROR "Beetle Saturn currently supports Android arm64-v8a only")
 endif()
 # One CHD library, with zstd, for this core and Flycast.
-set(SATURN_CHDR ${CMAKE_CURRENT_SOURCE_DIR}/../core/core/deps/libchdr)
+set(SATURN_CHDR ${CMAKE_CURRENT_SOURCE_DIR}/../dreamcast/core/deps/libchdr)
 include(sources.cmake)
 add_library(saturn_libretro SHARED ${BEETLE_SATURN_SOURCES})
 set_target_properties(saturn_libretro PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED YES
@@ -43,5 +43,5 @@ target_link_options(saturn_libretro PRIVATE -flto=thin -Wl,--icf=safe
   "-Wl,-z,max-page-size=16384" "-Wl,-z,common-page-size=16384"
   "-Wl,--no-undefined" "-Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/link.T")
 target_link_libraries(saturn_libretro PRIVATE log android m)
-include(${CMAKE_CURRENT_SOURCE_DIR}/../native-pgo/EmuCorePgo.cmake)
-emucore_enable_pgo(saturn_libretro saturn "${CMAKE_CURRENT_SOURCE_DIR}/../core-saturn-android/pgo/saturn.profdata")
+include(${CMAKE_CURRENT_SOURCE_DIR}/../pgo/EmuCorePgo.cmake)
+emucore_enable_pgo(saturn_libretro saturn "${CMAKE_CURRENT_SOURCE_DIR}/../android/saturn/pgo/saturn.profdata")

@@ -61,7 +61,7 @@ build_tree() {
   local src="$1" bld="$2"; shift 2
   gles_headers "$bld/gles" || return 1
   cmake -S "$(win "$src/tools/m3-host-oracle")" -B "$(win "$bld")" -G Ninja -DCMAKE_BUILD_TYPE=Release \
-    -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DM3_CORE_DIR="$(win "$src/core-supermodel")" \
+    -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DM3_CORE_DIR="$(win "$src/core/model3")" \
     -DM3_GLES_INCLUDE="$(win "$bld/gles")" "$@" >&2 && ninja -C "$(win "$bld")" >&2
 }
 
@@ -72,7 +72,7 @@ run_suite() {
   if [ -z "$game" ]; then echo "$suite - 0 0 FAIL" > "$out/$suite.summary"; return; fi
   digests=(); ms=()
   for ((k = 0; k < RUNS; k++)); do
-    "$BIN" --rom "$CONTENT/$game" --games-xml "$(win "$root/core-supermodel/Config/Games.xml")" --frames "$frames" \
+    "$BIN" --rom "$CONTENT/$game" --games-xml "$(win "$root/core/model3/Config/Games.xml")" --frames "$frames" \
       --every "$EVERY" --input "$input" --label "$suite" --json "$out/$suite.r$k.json" \
       ${DUMP:+--dump-state "$out/$suite.r$k.state"} > "$out/$suite.r$k.log" 2>&1
     local line
@@ -96,7 +96,7 @@ run_suite() {
 time_once() {
   local bin="$1" suite="$2" game frames input line
   eval "game=\${SUITE_${suite}_GAME} frames=\${SUITE_${suite}_FRAMES:-1800} input=\${SUITE_${suite}_INPUT:-}"
-  line="$("$bin" --rom "$CONTENT/$game" --games-xml "$(win "$root/core-supermodel/Config/Games.xml")" \
+  line="$("$bin" --rom "$CONTENT/$game" --games-xml "$(win "$root/core/model3/Config/Games.xml")" \
     --frames "${FRAMES:-$frames}" --every "$EVERY" --input "$input" --label "$suite" | grep '^ORACLE_SUMMARY')"
   echo "$(sed -E 's/.* digest=([0-9a-f]+).*/\1/' <<<"$line") $(sed -E 's/.* ms_per_frame=([0-9.]+).*/\1/' <<<"$line")"
 }
@@ -107,7 +107,7 @@ case "$cmd" in
   baseline)
     ref="${1:?git ref}"; dir="${2:?dir}"
     mkdir -p "$dir/src"
-    git -C "$(win "$root")" archive "$ref" core-supermodel tools/m3-host-oracle | tar -x -C "$dir/src" || exit 1
+    git -C "$(win "$root")" archive "$ref" core/model3 tools/m3-host-oracle | tar -x -C "$dir/src" || exit 1
     # Older refs predate the oracle: use this checkout's harness against the ref's core.
     [ -f "$dir/src/tools/m3-host-oracle/CMakeLists.txt" ] || { mkdir -p "$dir/src/tools"; cp -r "$root/tools/m3-host-oracle" "$dir/src/tools/"; rm -rf "$dir/src/tools/m3-host-oracle/build"; }
     build_tree "$dir/src" "$dir/build"
@@ -172,7 +172,7 @@ case "$cmd" in
     exe="$(win "$pbuild/m3-host-oracle.exe")"
     mkdir -p "$out"; out="$(win "$out")"
     eval "game=\${SUITE_${suite}_GAME} frames=\${SUITE_${suite}_FRAMES:-1800} input=\${SUITE_${suite}_INPUT:-}"
-    "$exe" --rom "$CONTENT/$game" --games-xml "$(win "$root/core-supermodel/Config/Games.xml")" --frames "${FRAMES:-$frames}" \
+    "$exe" --rom "$CONTENT/$game" --games-xml "$(win "$root/core/model3/Config/Games.xml")" --frames "${FRAMES:-$frames}" \
       --input "$input" --label "$suite" --no-scene-hash --profile "$out/$suite.samples" | grep ORACLE_SUMMARY >&2
     base=$(objdump -p "$exe" | awk '/^ImageBase/ {print $2}')
     awk -v b="$base" 'BEGIN { hb = strtonum("0x" b) } { printf "0x%x %d\n", hb + strtonum("0x" $1), $2 }' \

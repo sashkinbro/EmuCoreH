@@ -109,7 +109,7 @@ androidComponents.onVariants { variant ->
         description = "Build the optimized $variantName jgenesis core for arm64 Android"
         // -Pjgenesis.diagnostics=false measures release codegen from a debug (instrumented) APK.
         enableDiagnostics.set(providers.gradleProperty("jgenesis.diagnostics").map { it.toBoolean() }.orElse(variant.buildType == "debug"))
-        sourceDirectory.set(layout.projectDirectory.dir("../core-jgenesis"))
+        sourceDirectory.set(layout.projectDirectory.dir("../../megadrive"))
         rustSources.from(fileTree(sourceDirectory) { exclude("target/**", ".git/**"); include("**/*.rs", "**/*.toml", "Cargo.lock", "**/*.bin", "LICENSE", "UPSTREAM.txt", "README-ANDROID.md") })
         ndkDirectory.set(androidComponents.sdkComponents.ndkDirectory)
         ndkVersion.set(ndkRevision)

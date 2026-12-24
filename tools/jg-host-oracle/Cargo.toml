@@ -9,10 +9,10 @@ description = "Host-side deterministic regression oracle / benchmark for the jge
 [workspace]
 
 [dependencies]
-jgenesis-libretro = { path = "../../core-jgenesis/frontend/jgenesis-libretro" }
+jgenesis-libretro = { path = "../../core/megadrive/frontend/jgenesis-libretro" }
 sha2 = "0.10"
 
-# Mirror the Android shipping profile of core-jgenesis (fat LTO, one CGU, no debug assertions).
+# Mirror the Android shipping profile of core/megadrive (fat LTO, one CGU, no debug assertions).
 [profile.release]
 opt-level = 3
 incremental = false

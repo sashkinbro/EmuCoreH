@@ -7,7 +7,7 @@ import org.junit.Test
 class BundledCoreMetadataTest {
     private val root by lazy {
         listOf(File("."), File("..")).first {
-            File(it, "core-jgenesis/frontend/jgenesis-libretro/src/lib.rs").isFile
+            File(it, "core/megadrive/frontend/jgenesis-libretro/src/lib.rs").isFile
         }
     }
 
@@ -15,13 +15,13 @@ class BundledCoreMetadataTest {
         val flycast = File(root, "core/shell/libretro/libretro.cpp").readText()
         val flycastName = Regex("info->library_name\\s*=\\s*\"([^\"]+)\"")
             .find(flycast)?.groupValues?.get(1) ?: error("Missing Flycast library name")
-        val jgenesis = File(root, "core-jgenesis/frontend/jgenesis-libretro/src/lib.rs").readText()
+        val jgenesis = File(root, "core/megadrive/frontend/jgenesis-libretro/src/lib.rs").readText()
         val jgenesisName = Regex("LIBRARY_NAME:.*?b\"([^\"\\\\]+)")
             .find(jgenesis)?.groupValues?.get(1) ?: error("Missing jgenesis library name")
-        val supermodel = File(root, "core-supermodel/libretro/libretro.cpp").readText()
+        val supermodel = File(root, "core/model3/libretro/libretro.cpp").readText()
         val supermodelName = Regex("\\*info=\\{\"([^\"]+)\",\"[^\"]+\"")
             .find(supermodel)?.groupValues?.get(1) ?: error("Missing Supermodel library name")
-        val saturn = File(root, "core-saturn/libretro.cpp").readText()
+        val saturn = File(root, "core/saturn/libretro.cpp").readText()
         val saturnName = Regex("#define MEDNAFEN_CORE_NAME\\s+\"([^\"]+)\"")
             .find(saturn)?.groupValues?.get(1) ?: error("Missing Saturn library name")
         assertEquals(listOf(flycastName, jgenesisName, supermodelName, saturnName).joinToString("/"),

@@ -65,7 +65,7 @@ class Model3SetContentsTest {
     }
 
     @Test fun bundledDefinitionsCoverEverySet() = inDirectory { dir ->
-        val file = listOf(File("../core-supermodel/Config/Games.xml"), File("core-supermodel/Config/Games.xml")).first(File::isFile)
+        val file = listOf(File("../core/model3/Config/Games.xml"), File("core/model3/Config/Games.xml")).first(File::isFile)
         val bundled = Model3SetContents(file::inputStream)
         val empty = zip(File(dir, "x"), 1)
         Model3Romsets.games.forEach { assertFalse(it.name, bundled.isComplete(empty, it.name)) }
@@ -73,7 +73,7 @@ class Model3SetContentsTest {
 
     /** The core skips a patch only when it finds that region, so a wrong name would apply the patch always. */
     @Test fun aPatchForAMissingBoardNamesAnOptionalRegionOfTheGameOrItsParent() {
-        val file = listOf(File("../core-supermodel/Config/Games.xml"), File("core-supermodel/Config/Games.xml")).first(File::isFile)
+        val file = listOf(File("../core/model3/Config/Games.xml"), File("core/model3/Config/Games.xml")).first(File::isFile)
         val nodes = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file).getElementsByTagName("game")
         val games = (0 until nodes.length).map { nodes.item(it) as Element }.associateBy { it.getAttribute("name") }
         fun Element.all(tag: String) = getElementsByTagName(tag).let { list -> (0 until list.length).map { list.item(it) as Element } }

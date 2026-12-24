@@ -20,8 +20,8 @@ require Visual Studio `link.exe`:
 ```powershell
 rustup toolchain install 1.98.1-x86_64-pc-windows-gnu --profile minimal --target aarch64-linux-android
 $env:PATH = "C:\msys64\ucrt64\bin;" + $env:PATH
-cargo +1.98.1-x86_64-pc-windows-gnu test --locked --manifest-path core-jgenesis/Cargo.toml -p jgenesis-libretro
-.\gradlew.bat :core-jgenesis-android:assembleDebug
+cargo +1.98.1-x86_64-pc-windows-gnu test --locked --manifest-path core/megadrive/Cargo.toml -p jgenesis-libretro
+.\gradlew.bat :core/android/megadrive:assembleDebug
 ```
 
 On Linux/macOS install `1.98.1` with the Android target. The Gradle module chooses

@@ -32,7 +32,7 @@ The project is under active development. Use your own legally obtained games. Dr
 
 ## What This Repository Contains
 
-This repository contains the Android application, Kotlin UI, C++ JNI frontend, vendored Flycast, jgenesis, Supermodel / Super3, and pinned Beetle Saturn sources, and their Android build modules. Games, user save data, account credentials, and BIOS dumps are not included. 32X startup firmware is not distributed; see the [jgenesis integration notes](core-jgenesis/README-ANDROID.md). Saturn requires an imported user-owned BIOS; source provenance, build instructions, and the local save-state dialect are documented in the [Saturn integration notes](core-saturn/README-ANDROID.md).
+This repository contains the Android application, Kotlin UI, C++ JNI frontend, vendored Flycast, jgenesis, Supermodel / Super3, and pinned Beetle Saturn sources, and their Android build modules. Games, user save data, account credentials, and BIOS dumps are not included. 32X startup firmware is not distributed; see the [jgenesis integration notes](core/megadrive/README-ANDROID.md). Saturn requires an imported user-owned BIOS; source provenance, build instructions, and the local save-state dialect are documented in the [Saturn integration notes](core/saturn/README-ANDROID.md).
 
 ## Tech Stack
 
@@ -101,13 +101,13 @@ Discord support is built when a compatible Discord Social SDK directory is suppl
 - `app/src/main/cpp` Native bridge and core integration
 - `app/src/main/res` Android resources and translations
 - `core/` Vendored Flycast sources
-- `core-android/` Gradle module that builds Flycast for Android
-- `core-jgenesis/` Vendored jgenesis sources and the libretro wrapper
-- `core-jgenesis-android/` Gradle module that builds and packages jgenesis
-- `core-supermodel/` Vendored Supermodel / Super3 sources and the Android libretro adapter
-- `core-supermodel-android/` Gradle module that builds and packages Model 3 support
-- `core-saturn/` Pinned Beetle Saturn (Mednafen) libretro source, software renderer, and source notices
-- `core-saturn-android/` Gradle module that builds and packages Saturn support
+- `core/android/dreamcast/` Gradle module that builds Flycast for Android
+- `core/megadrive/` Vendored jgenesis sources and the libretro wrapper
+- `core/android/megadrive/` Gradle module that builds and packages jgenesis
+- `core/model3/` Vendored Supermodel / Super3 sources and the Android libretro adapter
+- `core/android/model3/` Gradle module that builds and packages Model 3 support
+- `core/saturn/` Pinned Beetle Saturn (Mednafen) libretro source, software renderer, and source notices
+- `core/android/saturn/` Gradle module that builds and packages Saturn support
 - `app/src/main/assets/catalog/` Bundled platform-aware game catalog and cover indexes
 - `tools/` Local release, catalog, and cover tooling (not part of the app build)
 
@@ -171,11 +171,11 @@ Saturn uses A/B/C, X/Y/Z, L/R and Start with its own touch/gamepad profile, firm
 
 ## Credits and license
 
-The root [LICENSE](LICENSE) contains Flycast's upstream GPL-2.0 text. Flycast and its dependencies retain their notices in `core/`. jgenesis is separately licensed under [GPL-3.0](core-jgenesis/LICENSE); its pinned revision, local changes, build instructions, and distribution notes are recorded in [UPSTREAM.txt](core-jgenesis/UPSTREAM.txt) and [README-ANDROID.md](core-jgenesis/README-ANDROID.md). The Android package includes the jgenesis license and source notices.
+The root [LICENSE](LICENSE) contains Flycast's upstream GPL-2.0 text. Flycast and its dependencies retain their notices in `core/`. jgenesis is separately licensed under [GPL-3.0](core/megadrive/LICENSE); its pinned revision, local changes, build instructions, and distribution notes are recorded in [UPSTREAM.txt](core/megadrive/UPSTREAM.txt) and [README-ANDROID.md](core/megadrive/README-ANDROID.md). The Android package includes the jgenesis license and source notices.
 
-Supermodel / Super3 is separately licensed under [GPL-3.0](core-supermodel/LICENSE). The Android port is pinned to [Super3 commit c410f82](https://github.com/izzy2lost/Super3/tree/c410f82f771b33094b8c1cdbf96ef7c74ec9cff1); source provenance and local changes are recorded in [UPSTREAM.txt](core-supermodel/UPSTREAM.txt), with integration details in [README-ANDROID.md](core-supermodel/README-ANDROID.md). Its [third-party notices](core-supermodel/THIRD-PARTY-NOTICES.txt), component licenses, and source notices are preserved, and the Android package includes the license and provenance files. No game or BIOS rights are granted by the emulator license.
+Supermodel / Super3 is separately licensed under [GPL-3.0](core/model3/LICENSE). The Android port is pinned to [Super3 commit c410f82](https://github.com/izzy2lost/Super3/tree/c410f82f771b33094b8c1cdbf96ef7c74ec9cff1); source provenance and local changes are recorded in [UPSTREAM.txt](core/model3/UPSTREAM.txt), with integration details in [README-ANDROID.md](core/model3/README-ANDROID.md). Its [third-party notices](core/model3/THIRD-PARTY-NOTICES.txt), component licenses, and source notices are preserved, and the Android package includes the license and provenance files. No game or BIOS rights are granted by the emulator license.
 
-Saturn uses the GPL-2.0-or-later Beetle Saturn (Mednafen) libretro source at revision `dd18f9c477106263b3b7b050f4970d331ff7b23a`. The local module is built under GPL-3.0; its [source provenance](core-saturn/UPSTREAM.txt), [third-party notices](core-saturn/THIRD-PARTY-NOTICES.txt) and [Android notes](core-saturn/README-ANDROID.md) accompany the vendored source. Commercial redistribution requires satisfying the applicable license and corresponding-source obligations.
+Saturn uses the GPL-2.0-or-later Beetle Saturn (Mednafen) libretro source at revision `dd18f9c477106263b3b7b050f4970d331ff7b23a`. The local module is built under GPL-3.0; its [source provenance](core/saturn/UPSTREAM.txt), [third-party notices](core/saturn/THIRD-PARTY-NOTICES.txt) and [Android notes](core/saturn/README-ANDROID.md) accompany the vendored source. Commercial redistribution requires satisfying the applicable license and corresponding-source obligations.
 
 Thanks to the Flycast, jgenesis, Supermodel, Super3, and Beetle Saturn/Mednafen contributors, the RetroAchievements team for rcheevos, and IGDB for game metadata.
 

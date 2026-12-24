@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Host build of the Model 3 core for tools/oracle/host_m3.sh. Mirrors core-supermodel/CMakeLists.txt
+# Host build of the Model 3 core for tools/oracle/host_m3.sh. Mirrors core/model3/CMakeLists.txt
 # (same source list and defines, __ANDROID__ code paths) minus GLES/Vulkan presentation.
 # M3_CORE_DIR selects the core tree (default: this checkout), so a baseline can be built from
 # a `git archive` copy. M3_GLES_INCLUDE must contain GLES2/, GLES3/ and KHR/ headers (NDK sysroot).
@@ -7,7 +7,7 @@ cmake_minimum_required(VERSION 3.22)
 project(m3_host_oracle LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(M3_CORE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../core-supermodel" CACHE PATH "core-supermodel tree")
+set(M3_CORE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../core/model3" CACHE PATH "core/model3 tree")
 set(M3_GLES_INCLUDE "" CACHE PATH "directory with GLES2/GLES3/KHR headers")
 option(M3_LTO "Thin LTO like the Android build" ON)
 option(M3_PROFILE_SYMBOLS "Keep debug line info for the sampling profiler" OFF)

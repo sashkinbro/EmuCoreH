@@ -3,7 +3,7 @@
 //
 // EmuCoreH libretro frontend for the vendored Flycast core.
 //
-// The core (libemucore_dreamcast.so, built by the :core-android module
+// The core (libemucore_dreamcast.so, built by the :core/android/dreamcast module
 // from /core) is loaded with dlopen and driven through the libretro C API.
 // This file owns:
 //   * environment negotiation (directories, options, logging, AV info),

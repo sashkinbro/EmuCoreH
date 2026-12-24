@@ -15,5 +15,5 @@ This is the Flycast fork vendored by EmuCoreH, which is Android-only. The upstre
 desktop Linux frontends, their packaging and their desktop-only dependencies (Spout, Syphon, discord-rpc, LuaBridge)
 have been removed. For desktop builds use [**upstream Flycast**](https://github.com/flyinghead/flycast).
 
-- The Android app builds the libretro target (`-DLIBRETRO=ON`) through the `core-android` Gradle module.
+- The Android app builds the libretro target (`-DLIBRETRO=ON`) through the `core/android/dreamcast` Gradle module.
 - `-DENABLE_CTEST=ON` still builds the unit tests in `tests/` on a desktop host.

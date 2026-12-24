@@ -3,10 +3,10 @@
 # SATURN_DIR selects the core tree, so a baseline export can be built side by side.
 cmake_minimum_required(VERSION 3.22)
 project(host_sat LANGUAGES C CXX)
-set(SATURN_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../../core-saturn" CACHE PATH "core-saturn tree")
+set(SATURN_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../../core/saturn" CACHE PATH "core/saturn tree")
 set(HOST_SAT_LTO ON CACHE BOOL "ThinLTO like the Android build")
 # The CHD library is shared with Flycast; a baseline from before that has its own in deps/.
-get_filename_component(SATURN_CHDR "${CMAKE_CURRENT_SOURCE_DIR}/../../../core/core/deps/libchdr" ABSOLUTE)
+get_filename_component(SATURN_CHDR "${CMAKE_CURRENT_SOURCE_DIR}/../../../core/dreamcast/core/deps/libchdr" ABSOLUTE)
 include(${SATURN_DIR}/sources.cmake)
 list(TRANSFORM BEETLE_SATURN_SOURCES PREPEND "${SATURN_DIR}/" REGEX "^[a-z_-]+[./]")
 if(EXISTS ${SATURN_DIR}/deps)
@@ -20,7 +20,7 @@ set_target_properties(host_sat PROPERTIES C_STANDARD 11 CXX_STANDARD 17)
 target_include_directories(host_sat PRIVATE ${SATURN_DIR} ${SATURN_DIR}/mednafen ${SATURN_DIR}/mednafen/include
   ${SATURN_DIR}/mednafen/hw_cpu ${SATURN_DIR}/mednafen/ss ${SATURN_DIR}/mednafen/cdrom
   ${SATURN_DIR}/libretro-common/include ${CHD_INCLUDES})
-# Same definitions as core-saturn/CMakeLists.txt (Android).
+# Same definitions as core/saturn/CMakeLists.txt (Android).
 target_compile_definitions(host_sat PRIVATE NDEBUG __LIBRETRO__ _LOW_ACCURACY_ INLINE=inline WANT_SATURN_EMU
   PSS_STYLE=1 NEED_CD=1 NEED_BPP=32 WANT_32BPP NEED_DEINTERLACER WANT_THREADING HAVE_THREADS NEED_TREMOR
   FRONTEND_SUPPORTS_RGB565 HAVE_CHD _7ZIP_ST Z7_ST SIZEOF_DOUBLE=8 SIZEOF_VOID_P=8 PACKAGE="mednafen" STDC_HEADERS

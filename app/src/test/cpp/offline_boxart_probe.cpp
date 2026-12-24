@@ -7,7 +7,7 @@
 // root in PowerShell without installing the app or changing its data:
 // $sdk = "$env:LOCALAPPDATA/Android/Sdk"
 // $nativeLibs = 'app/build/intermediates/stripped_native_libs/debug/stripDebugDebugSymbols/out/lib/arm64-v8a'
-// & "$sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/windows-x86_64/bin/aarch64-linux-android26-clang++.cmd" -std=c++17 -Wall -Wextra -I app/src/main/cpp -I core/core/deps/libretro-common/include -I core/core/deps/stb app/src/test/cpp/offline_boxart_probe.cpp app/src/main/cpp/storage_vfs.cpp -ldl -o "$env:TEMP/offline_boxart_probe"
+// & "$sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/windows-x86_64/bin/aarch64-linux-android26-clang++.cmd" -std=c++17 -Wall -Wextra -I app/src/main/cpp -I core/dreamcast/core/deps/libretro-common/include -I core/dreamcast/core/deps/stb app/src/test/cpp/offline_boxart_probe.cpp app/src/main/cpp/storage_vfs.cpp -ldl -o "$env:TEMP/offline_boxart_probe"
 // $adb = "$sdk/platform-tools/adb.exe"
 // & $adb devices -l
 // $transport = 4 # Choose a currently connected arm64 device's transport_id.

@@ -33,7 +33,7 @@ import java.util.Locale
  * texture stored on Dreamcast GD-ROMs and converts it to a bitmap. The ISO9660
  * primary volume descriptor is located through the data track referenced by
  * the GDI/CUE descriptor (or read straight from an ISO image), exactly like
- * core/core/ui/boxart/scraper.cpp does through Flycast's Disc and IsoFs.
+ * core/dreamcast/core/ui/boxart/scraper.cpp does through Flycast's Disc and IsoFs.
  */
 object DiscGdtexExtractor {
 

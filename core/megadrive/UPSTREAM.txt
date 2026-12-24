@@ -4,7 +4,7 @@ Tag: v0.14.1
 Commit: cbe7f129e3f5c805a2a2e4318981834192116e90
 License: GNU General Public License version 3 (see LICENSE).
 
-Local additions: frontend/jgenesis-libretro, core-jgenesis-android Gradle wrapper.
+Local additions: frontend/jgenesis-libretro, core/android/megadrive Gradle wrapper.
 Local backend patches: expose Genesis battery-save flush and add SMS/GG shutdown
 save flush. All modifications remain in the source tree under the upstream GPLv3.
 Local speed work, checked against upstream by comparing states, frames and sound

@@ -1,4 +1,4 @@
-// Android wrapper around the vendored Flycast core in ../core.
+// Android wrapper around the vendored Flycast core in core/dreamcast.
 //
 // This module does not contain any Java/Kotlin code or Flycast's own
 // frontend: it only compiles the upstream CMake project with LIBRETRO=ON,
@@ -41,7 +41,7 @@ android {
 
     externalNativeBuild {
         cmake {
-            path = file("../core/CMakeLists.txt")
+            path = file("../../dreamcast/CMakeLists.txt")
             version = "3.30.5"
         }
     }

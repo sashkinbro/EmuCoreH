@@ -31,7 +31,7 @@ android {
     }
     externalNativeBuild {
         cmake {
-            path = file("../core-supermodel/CMakeLists.txt")
+            path = file("../../model3/CMakeLists.txt")
             version = "3.30.5"
         }
     }
@@ -39,8 +39,8 @@ android {
 
 val prepareSupermodelAssets = tasks.register<Sync>("prepareSupermodelAssets") {
     description = "Package pinned Model 3 ROM definitions and emulator source notices"
-    from("../core-supermodel/Config/Games.xml") { into("supermodel") }
-    from("../core-supermodel") {
+    from("../../model3/Config/Games.xml") { into("supermodel") }
+    from("../../model3") {
         include("LICENSE", "THIRD-PARTY-NOTICES.txt", "UPSTREAM.txt", "README-ANDROID.md", "licenses/**")
         into("licenses/supermodel")
     }

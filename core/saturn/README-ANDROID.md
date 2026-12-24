@@ -1,7 +1,7 @@
 # Saturn native core
 
 Pinned Beetle Saturn (Mednafen) libretro core, Android ARM64.
-The Gradle module `core-saturn-android` builds `libsaturn_libretro.so` using
+The Gradle module `core/android/saturn` builds `libsaturn_libretro.so` using
 NDK 29.0.14206865 and CMake 3.30.5. All sources are local and pinned; consult
 UPSTREAM.txt and THIRD-PARTY-NOTICES.txt before updating them.
 

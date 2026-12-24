@@ -21,10 +21,10 @@ android {
             }
         }
     }
-    externalNativeBuild { cmake { path = file("../core-saturn/CMakeLists.txt"); version = "3.30.5" } }
+    externalNativeBuild { cmake { path = file("../../saturn/CMakeLists.txt"); version = "3.30.5" } }
 }
 val prepareSaturnAssets = tasks.register<Sync>("prepareSaturnAssets") {
-    from("../core-saturn") { include("LICENSE", "THIRD-PARTY-NOTICES.txt", "UPSTREAM.txt", "licenses/**"); into("licenses/saturn") }
+    from("../../saturn") { include("LICENSE", "THIRD-PARTY-NOTICES.txt", "UPSTREAM.txt", "licenses/**"); into("licenses/saturn") }
     into(layout.buildDirectory.dir("generated/saturnAssets"))
 }
 tasks.named("preBuild") { dependsOn(prepareSaturnAssets) }

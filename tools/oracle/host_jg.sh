@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Host-side jgenesis regression oracle: runs the device $JG_ALL suites (tools/oracle/suites.sh)
-# through tools/jg-host-oracle (links core-jgenesis/frontend/jgenesis-libretro directly).
+# through tools/jg-host-oracle (links core/megadrive/frontend/jgenesis-libretro directly).
 #
 # Usage:
 #   tools/oracle/host_jg.sh build                       # cargo build --release of the host oracle

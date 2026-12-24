@@ -24,8 +24,8 @@ dependencyResolutionManagement {
 
 rootProject.name = "EmuCoreH"
 include(":app")
-include(":core-android")
-include(":core-jgenesis-android")
-include(":core-supermodel-android")
-include(":core-saturn-android")
+include(":core:android:dreamcast")
+include(":core:android:megadrive")
+include(":core:android:model3")
+include(":core:android:saturn")
 include(":native-ui:android")

@@ -1,5 +1,5 @@
 {
- "source": "core/core/hw/naomi/naomi_roms.cpp",
+ "source": "core/dreamcast/core/hw/naomi/naomi_roms.cpp",
  "games": {
   "18wheelr": {
    "title": "18 Wheeler (deluxe, Rev A)",

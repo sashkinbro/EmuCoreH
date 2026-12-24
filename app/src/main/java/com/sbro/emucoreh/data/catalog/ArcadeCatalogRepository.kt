@@ -8,7 +8,7 @@ import java.util.Locale
 
 /**
  * Frontend mirror of the vendored Flycast core's arcade game table (`Games[]`
- * in `core/core/hw/naomi/naomi_roms.cpp`).
+ * in `core/dreamcast/core/hw/naomi/naomi_roms.cpp`).
  *
  * Flycast's standalone scanner only lists a `.zip`/`.7z` when its base name is
  * a known Naomi, Naomi 2, Atomiswave or System SP romset, and it hides raw

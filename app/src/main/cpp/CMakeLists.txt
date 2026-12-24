@@ -11,11 +11,11 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# The emulator core (Flycast, vendored in /core) is built by the :core-android
+# The emulator core (Flycast, in /core/dreamcast) is built by the :core:android:dreamcast
 # Gradle module and shipped as libemucore_dreamcast.so. This target is the
 # EmuCoreH frontend bridge; it loads the core at runtime through dlopen and
 # drives it via the libretro API.
-set(CORE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../../../core")
+set(CORE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../../../core/dreamcast")
 set(RCHEEVOS_DIR "${CORE_DIR}/ext/rcheevos")
 set(LIBRETRO_COMMON_DIR "${CORE_DIR}/core/deps/libretro-common/include")
 

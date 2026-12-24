@@ -1,7 +1,7 @@
 package com.sbro.emucoreh.core
 
-/** Generated from core/core/hw/naomi/naomi_roms.cpp BIOS metadata; no firmware bytes.
- * Regenerate: python core-android/tools/generate_bios_fingerprints.py
+/** Generated from core/dreamcast/core/hw/naomi/naomi_roms.cpp BIOS metadata; no firmware bytes.
+ * Regenerate: python core/android/dreamcast/tools/generate_bios_fingerprints.py
  * Archive aliases follow BIOS_t.filename, exactly as the core loader does.
  */
 internal object ArcadeBiosFingerprints {

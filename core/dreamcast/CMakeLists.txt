@@ -176,8 +176,8 @@ elseif(LIBRETRO)
 			set_property(TARGET ${PROJECT_NAME} APPEND PROPERTY LINK_DEPENDS "${EMUCORE_EXPORTS}")
 			# Profile-guided optimisation from the oracle workloads (tools/oracle):
 			# Elan T&L, TA/renderer, AICA and memory handlers are C++ hot paths.
-			include(${CMAKE_CURRENT_SOURCE_DIR}/../native-pgo/EmuCorePgo.cmake)
-			emucore_enable_pgo(${PROJECT_NAME} flycast "${CMAKE_CURRENT_SOURCE_DIR}/../core-android/pgo/flycast.profdata")
+			include(${CMAKE_CURRENT_SOURCE_DIR}/../pgo/EmuCorePgo.cmake)
+			emucore_enable_pgo(${PROJECT_NAME} flycast "${CMAKE_CURRENT_SOURCE_DIR}/../android/dreamcast/pgo/flycast.profdata")
 		endif()
 	elseif(USE_GLES2)
 		target_compile_definitions(${PROJECT_NAME} PRIVATE GLES GLES2 HAVE_OPENGLES HAVE_OPENGLES2)
