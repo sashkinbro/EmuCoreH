@@ -59,23 +59,20 @@ inline bool valid_blocks(const unsigned char* data,size_t size) {
     offset+=block;
   }return offset==size;
 }
-inline bool same_block_layout(const unsigned char* a,size_t a_size,const unsigned char* b,size_t b_size) {
-  if(a_size!=b_size||!valid_blocks(a,a_size)||!valid_blocks(b,b_size))return false;
-  size_t offset=0;
-  while(offset<a_size) {
-    const auto length=read32(a+offset);
-    if(length!=read32(b+offset))return false;
-    const size_t header=12u+read32(a+offset+4)+read32(a+offset+8);
-    if(std::memcmp(a+offset,b+offset,header))return false;
-    offset+=length;
-  }
-  return true;
-}
-// The length and header of every block: what same_block_layout compares, without the 28 MB of data.
+// The name of every block and the size of its data, without the 28 MB of data. The comment is left out: it holds the
+// path of the source file, so a state would stop loading after an update that moved the sources.
 inline std::string block_layout(const unsigned char* data,size_t size) {
   std::string layout;if(!valid_blocks(data,size))return layout;
   for(size_t offset=0;offset<size;offset+=read32(data+offset))
-    layout.append(reinterpret_cast<const char*>(data+offset),12u+read32(data+offset+4)+read32(data+offset+8));
+  {
+    const auto name=read32(data+offset+4);unsigned char size_bytes[4];
+    write32(size_bytes,read32(data+offset)-12u-name-read32(data+offset+8));
+    layout.append(reinterpret_cast<const char*>(size_bytes),4).append(reinterpret_cast<const char*>(data+offset+12),name);
+  }
   return layout;
+}
+inline bool same_block_layout(const unsigned char* a,size_t a_size,const unsigned char* b,size_t b_size) {
+  const auto layout=block_layout(a,a_size);
+  return !layout.empty()&&layout==block_layout(b,b_size);
 }
 }

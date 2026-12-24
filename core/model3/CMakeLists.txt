@@ -25,6 +25,8 @@ target_compile_definitions(ech_m3_libretro PRIVATE ANDROID __ANDROID__ EMUCOREH_
 # Release contains only terminal adapter error reporting, not guest diagnostics.
 target_compile_definitions(ech_m3_libretro PRIVATE
   "$<$<NOT:$<CONFIG:Debug>>:MODEL3_RELEASE_SILENT_LOGS=1>")
+# Save states hold __FILE__: without the folder of the computer they were built on.
+target_compile_options(ech_m3_libretro PRIVATE "-fmacro-prefix-map=${CMAKE_CURRENT_SOURCE_DIR}/=")
 target_compile_options(ech_m3_libretro PRIVATE -fvisibility=hidden -fvisibility-inlines-hidden -O3 -flto=thin)
 target_link_options(ech_m3_libretro PRIVATE -flto=thin "-Wl,--icf=safe" "-Wl,-z,max-page-size=16384" "-Wl,-z,common-page-size=16384" "-Wl,--no-undefined" "-Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/libretro/$<IF:$<CONFIG:Debug>,exports.map,exports-release.map>")
 target_link_libraries(ech_m3_libretro PRIVATE log android z EGL GLESv3)
