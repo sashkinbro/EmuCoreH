@@ -9,6 +9,7 @@
 #include "hw/sh4/modules/mmu.h"
 
 #include "blockmanager.h"
+#include "compile_arena.h"
 #include "ngen.h"
 #include "decoder.h"
 #include "oslib/virtmem.h"
@@ -16,7 +17,10 @@
 
 #if FEAT_SHREC != DYNAREC_NONE
 
-constexpr u32 CODE_SIZE = 10_MB;
+// Large enough for a whole session: when it is full, everything is dropped and translated again, a
+// stall of several frames. Sonic Adventure 2 filled 10 MB twice in its first 40 seconds. Only the
+// part in use takes memory.
+constexpr u32 CODE_SIZE = 32_MB;
 constexpr u32 TEMP_CODE_SIZE = 1_MB;
 constexpr u32 FULL_SIZE = CODE_SIZE + TEMP_CODE_SIZE;
 DECLARE_CODE_CACHE(SH4_TCB, FULL_SIZE)
@@ -165,9 +169,14 @@ static DynarecCodeEntryPtr compilePC(u32 blockcheck_failures)
 		Sh4Recompiler::Instance->ResetCache();
 
 	RuntimeBlockInfo* rbi = sh4Dynarec->allocateBlock();
+	CompileArena::reset();
+	// The operations of every block grow in the same memory; a block keeps a copy of the right size.
+	static std::vector<shil_opcode> operations;
+	rbi->oplist.swap(operations);
 
 	if (!rbi->Setup(pc, Sh4cntx.fpscr))
 	{
+		rbi->oplist.swap(operations);
 		delete rbi;
 		return nullptr;
 	}
@@ -185,6 +194,11 @@ static DynarecCodeEntryPtr compilePC(u32 blockcheck_failures)
 	bool block_check = !rbi->read_only;
 	sh4Dynarec->compile(rbi, block_check, do_opts);
 	verify(rbi->code != nullptr);
+	{
+		std::vector<shil_opcode> kept(rbi->oplist.begin(), rbi->oplist.end());
+		rbi->oplist.swap(operations);
+		rbi->oplist.swap(kept);
+	}
 
 	bm_AddBlock(rbi);
 

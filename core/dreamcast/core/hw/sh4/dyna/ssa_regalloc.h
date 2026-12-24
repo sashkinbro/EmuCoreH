@@ -654,10 +654,10 @@ private:
 #endif
 
 	RuntimeBlockInfo* block = NULL;
-	std::deque<nreg_t> host_gregs;
-	std::deque<nregf_t> host_fregs;
-	std::vector<Sh4RegType> pending_flushes;
-	std::map<Sh4RegType, reg_alloc> reg_alloced;
+	std::deque<nreg_t, CompileAllocator<nreg_t>> host_gregs;
+	std::deque<nregf_t, CompileAllocator<nregf_t>> host_fregs;
+	std::vector<Sh4RegType, CompileAllocator<Sh4RegType>> pending_flushes;
+	std::map<Sh4RegType, reg_alloc, std::less<Sh4RegType>, CompileAllocator<std::pair<const Sh4RegType, reg_alloc>>> reg_alloced;
 	int opnum = 0;
 
 	bool final_opend = false;

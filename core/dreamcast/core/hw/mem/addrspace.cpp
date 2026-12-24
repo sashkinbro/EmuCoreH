@@ -380,10 +380,14 @@ bool bm_lockedWrite(u8* address)
 
 	if (ptrint >= start && ptrint < end)
 	{
-		// Alloc the page then and initialize it to default values
-		void *aligned_addr = (void*)(ptrint & (~PAGE_MASK));
-		virtmem::ondemand_page(aligned_addr, PAGE_SIZE);
-		bm_vmem_pagefill((void**)aligned_addr, PAGE_SIZE);
+		// Alloc the pages around it and initialize them to default values. A page covers only 1 KB
+		// of SH4 code where pages are 4 KB, and code comes in larger pieces, so a single page at a
+		// time means a fault for every few blocks. Always whole chunks: none is ever half in use.
+		constexpr uintptr_t CHUNK_SIZE = 64 * 1024;
+		static_assert(CHUNK_SIZE % MAX_PAGE_SIZE == 0 && sizeof(p_sh4rcb->fpcb) % CHUNK_SIZE == 0);
+		void *chunk = (void *)(start + ((ptrint - start) & ~(CHUNK_SIZE - 1)));
+		virtmem::ondemand_page(chunk, CHUNK_SIZE);
+		bm_vmem_pagefill((void**)chunk, CHUNK_SIZE);
 		return true;
 	}
 	return false;

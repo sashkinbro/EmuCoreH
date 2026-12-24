@@ -25,6 +25,7 @@
 #include "types.h"
 #include "shil.h"
 #include "blockmanager.h"
+#include "compile_arena.h"
 
 class SSAOptimizer
 {
@@ -160,7 +161,7 @@ private:
 	}
 
 	RuntimeBlockInfo* block;
-	std::set<RegValue> writeback_values;
+	std::set<RegValue, std::less<RegValue>, CompileAllocator<RegValue>> writeback_values;
 
 	struct {
 		u32 prop_constants = 0;
@@ -176,6 +177,6 @@ private:
 	// add version pass
 	u32 reg_versions[sh4_reg_count];
 	// const prop pass
-	std::map<RegValue, u32> constprop_values;	// (reg num, version) -> value
+	std::map<RegValue, u32, std::less<RegValue>, CompileAllocator<std::pair<const RegValue, u32>>> constprop_values;	// (reg num, version) -> value
 	int opnum = 0;
 };

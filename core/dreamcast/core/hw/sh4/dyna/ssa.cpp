@@ -587,7 +587,7 @@ void SSAOptimizer::ConstPropPass()
 void SSAOptimizer::DeadCodeRemovalPass()
 {
 	u32 last_versions[sh4_reg_count];
-	std::set<RegValue> uses;
+	std::set<RegValue, std::less<RegValue>, CompileAllocator<RegValue>> uses;
 
 	memset(last_versions, -1, sizeof(last_versions));
 	for (int opnum = (int)block->oplist.size() - 1; opnum >= 0; opnum--)
@@ -793,7 +793,7 @@ void SSAOptimizer::SimplifyExpressionPass()
 
 void SSAOptimizer::DeadRegisterPass()
 {
-	std::map<RegValue, RegValue> aliases;		// (dest reg, version) -> (source reg, version)
+	std::map<RegValue, RegValue, std::less<RegValue>, CompileAllocator<std::pair<const RegValue, RegValue>>> aliases;		// (dest reg, version) -> (source reg, version)
 
 	// Find aliases
 	for (shil_opcode& op : block->oplist)
