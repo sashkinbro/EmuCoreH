@@ -583,12 +583,12 @@ void SS_SetPhysMemMap(uint32 Astart, uint32 Aend, uint16* ptr, uint32 length, bo
   SetFastMemMap(Astart + Abase, Aend + Abase, ptr, length, is_writeable);
 }
 
+static sscpu_timestamp_t next_event_ts;
 #include "ech_ss/ss/sh7095.inc"
 
 static bool Running;
 event_list_entry events[SS_EVENT__COUNT];
 
-static sscpu_timestamp_t next_event_ts;
 
 template<unsigned c>
 static sscpu_timestamp_t SH_DMA_EventHandler(sscpu_timestamp_t et)
@@ -774,7 +774,7 @@ static int32 NO_INLINE RunLoop(EmulateSpecStruct* espec)
   do
   {
 
-   CPU[0].Step<0, EmulateICache, DebugMode>();
+   CPU[0].Step<0, EmulateICache, DebugMode>();	// Without instruction cache emulation: as many instructions as StepNext() allows.
    CPU[0].DMA_BusTimingKludge();
 
    // Slave idle-loop virtualization (see SH7095::IdleHit()); not used with instruction cache emulation.

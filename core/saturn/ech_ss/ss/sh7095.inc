@@ -2659,6 +2659,43 @@ uint32 NO_INLINE SH7095::Exception(const unsigned exnum, const unsigned vecnum)
 
 */
 
+//
+// The work of RunLoop() between two instructions when nothing special happened. True: Step() goes
+// on with the next instruction of the same processor at once. False: RunLoop() does the rest; every
+// check here may be repeated there without any effect.
+//
+template<unsigned which>
+INLINE bool SH7095::StepNext(const sscpu_timestamp_t ts)
+{
+ if(which)
+  return CPU[0].timestamp > ts && !((PC == IdlePC) | IdleRecording);
+
+ if(ECH_UNLIKELY(DMA_PenaltyKludgeAccum))
+  return false;
+
+ if(CPU[1].IdleVirtual)
+ {
+  if(ECH_UNLIKELY(ts > CPU[1].IdleLimit))
+   return false;
+
+  CPU[1].IdleSyncTS = ts;
+ }
+ else if(ts > CPU[1].timestamp)
+  return false;
+
+ const sscpu_timestamp_t eff_ts = std::max<sscpu_timestamp_t>(ts, SH7095_mem_timestamp);
+
+ if(ECH_UNLIKELY(eff_ts >= next_event_ts))
+  return false;
+
+ SH7095_mem_timestamp = eff_ts;
+
+ if(!CPU[1].IdleVirtual)
+  CPU[1].IdleTick();
+
+ return true;
+}
+
 // Each processor advances one instruction at a time in the scheduler loop.
 template<unsigned which, bool EmulateICache, bool DebugMode>
 __attribute__((always_inline)) inline void SH7095::Step(void)
@@ -2669,13 +2706,24 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
  // (such as disabling all the SS_DBG stuff at compile-time) because it thinks it's an important loop
  // or something?(even with all our branch hinting!)
  //
+ // From one instruction to the next, the time and PC go through these two in registers: a wait for
+ // the value just stored in memory would be the longest part of a short instruction. Storing them
+ // again before the switch is what tells the compiler that they are equal.
+ sscpu_timestamp_t cur_ts = timestamp;
+ uint32 cur_pc = PC;
+
  SPEPRecover:;
 
- if(ECH_UNLIKELY(timestamp >= FRT_WDT_NextTS))
+ if(ECH_UNLIKELY(cur_ts >= FRT_WDT_NextTS))
  {
   FRT_WDT_Update();
   FRT_WDT_Recalc_NET();
+  cur_ts = timestamp;
+  cur_pc = PC;
  }
+
+ timestamp = cur_ts;
+ PC = cur_pc;
 
  const uint32 instr = (uint16)Pipe_ID;
  const unsigned instr_nyb1 = (instr >> 4) & 0xF;
@@ -2694,7 +2742,8 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
  // Use with BEGIN_OP_DLYIDIF()
  #define PART_OP_INTDIS DoIDIF<which, EmulateICache, DebugMode, false, true, false>();
 
- #define END_OP } break;
+ // The number keeps the compiler from merging the copies of StepNext(), one for each instruction.
+ #define END_OP if(!EmulateICache && !DebugMode) { PC += 2; cur_ts = timestamp; cur_pc = PC; sscpu_timestamp_t ts = cur_ts; asm("" : "+r"(ts) : "i"(__COUNTER__)); if(ECH_LIKELY(StepNext<which>(ts))) goto SPEPRecover; return; } } break;
 
  #define WB_EX_CHECK(r) { }
  #define WB_WRITE(r, v) { R[(r)] = (v); }
@@ -4628,6 +4677,8 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 
 	  Pipe_ID = (uint16)Pipe_ID;
 	  Pipe_ID |= InstrDecodeTab[Pipe_ID] << 24;
+	  cur_ts = timestamp;
+	  cur_pc = PC;
 	  goto SPEPRecover;
 	 }
 	}

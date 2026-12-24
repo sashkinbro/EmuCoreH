@@ -512,6 +512,9 @@ class SH7095 final
   }
  }
 
+ template<unsigned which>
+ INLINE bool StepNext(sscpu_timestamp_t ts);
+
  INLINE void IdleVirtualSync(sscpu_timestamp_t until)
  {
   IdleSyncTS = until;
