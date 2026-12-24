@@ -4,7 +4,12 @@
 [![Support EmuCoreH on Patreon](https://img.shields.io/badge/Patreon-Support%20EmuCoreH-ff424d?logo=patreon&logoColor=white)](https://www.patreon.com/c/emucore/membership)
 [![Join the EmuCoreH Discord](https://img.shields.io/badge/Discord-Join%20the%20server-5865F2?logo=discord&logoColor=white)](https://discord.com/invite/c5EBeNRpz2)
 
-EmuCoreH is a Sega game library, launcher, and emulator frontend for Android. Its Compose interface includes [Flycast](https://github.com/flyinghead/flycast) for Dreamcast and arcade systems, [jgenesis](https://github.com/jsgroth/jgenesis) for Mega Drive / Genesis, Sega CD, Sega 32X, Master System, Game Gear, and SG-1000, [Supermodel](https://github.com/trzy/Supermodel) through the [Super3 Android port](https://github.com/izzy2lost/Super3) for Sega Model 3, and the pinned [Beetle Saturn libretro core](https://github.com/libretro-mirrors/beetle-saturn-libretro) for Saturn. All four cores are built with the app; no separate core download is required.
+EmuCoreH is a Sega game library, launcher, and emulator for Android. Four ECH cores are built with the app, so no separate core download is required:
+
+- **ECH-DC** for Dreamcast, Naomi, Naomi 2, Atomiswave and System SP
+- **ECH-MD** for Mega Drive / Genesis, Sega CD, Sega 32X, Master System, Game Gear and SG-1000
+- **ECH-M3** for Sega Model 3
+- **ECH-SS** for Saturn
 
 Website: [emucoreh.web.app](https://emucoreh.web.app/)
 
@@ -17,7 +22,7 @@ The project is under active development. Use your own legally obtained games. Dr
 ## Highlights
 
 - Four bundled emulation cores for ARM64 Android devices
-- Flycast Vulkan, OpenGL ES, and software rendering; jgenesis software video presented through OpenGL ES; Model 3 OpenGL ES 3 and Saturn software video presented through OpenGL ES
+- Dreamcast and arcade rendering through Vulkan, OpenGL ES, or software; Mega Drive family video presented through OpenGL ES; Model 3 OpenGL ES 3 and Saturn software video presented through OpenGL ES
 - Platform-aware game library, catalog, cover art, search, filters, and per-game settings
 - Home hub with shelves, recently played titles, and quick resume
 - In-game overlay with rendering, speed, and save state controls, opened with the Back gesture
@@ -25,21 +30,21 @@ The project is under active development. Use your own legally obtained games. Dr
 - Shared touch layout editor with platform-specific buttons, independent system layouts, and per-game overrides
 - Save states with core/platform validation, Sega battery saves, Saturn backup RAM, Model 3 NVRAM, and Dreamcast VMU management
 - Local and optional Drive backups, including Sega battery saves, Saturn backup RAM, and Model 3 NVRAM
-- Flycast cheats, texture replacements, and RetroAchievements for compatible games
+- Dreamcast cheats, texture replacements, and RetroAchievements for compatible games
 - Sega Game Genie / Action Replay cheats with platform- and revision-specific catalog packs
 - Unsupported options are hidden for Sega games; optional Discord integration
 - Localized interface in 18 languages for phones, tablets, and Android TV
 
 ## What This Repository Contains
 
-This repository contains the Android application, Kotlin UI, C++ JNI frontend, vendored Flycast, jgenesis, Supermodel / Super3, and pinned Beetle Saturn sources, and their Android build modules. Games, user save data, account credentials, and BIOS dumps are not included. 32X startup firmware is not distributed; see the [jgenesis integration notes](core/megadrive/README-ANDROID.md). Saturn requires an imported user-owned BIOS; source provenance, build instructions, and the local save-state dialect are documented in the [Saturn integration notes](core/saturn/README-ANDROID.md).
+This repository contains the Android application, Kotlin UI, C++ JNI frontend, the sources of the four ECH cores in `core/`, and their Android build modules. Games, user save data, account credentials, and BIOS dumps are not included. 32X startup firmware is not distributed; see the [ECH-MD notes](core/megadrive/README-ANDROID.md). Saturn requires an imported user-owned BIOS; source provenance, build instructions, and the local save-state dialect are documented in the [ECH-SS notes](core/saturn/README-ANDROID.md).
 
 ## Tech Stack
 
 - Kotlin + Jetpack Compose
 - Android DataStore and Room
 - JNI bridge to native C++ built with CMake and the Android NDK
-- Independently loaded Flycast, Rust jgenesis, Supermodel, and Beetle Saturn libretro libraries, driven by the app's frontend
+- Four independently loaded ECH libraries (C++ and Rust) with ARM64 recompilers, driven by the app's frontend
 - Vulkan and OpenGL ES rendering paths with a shader chain runtime
 - RetroAchievements integration through rcheevos
 - Optional Discord Social SDK integration
@@ -51,7 +56,7 @@ EmuCoreH is available on [Google Play](https://play.google.com/store/apps/detail
 - `minSdk 26` (Android 8.0)
 - `targetSdk 37`
 - package id `com.sbro.emucoreh`
-- source version `0.1.1` (version code `31`)
+- source version `0.1.9` (version code `48`)
 - ARM64 devices only
 
 ## Building Locally
@@ -75,7 +80,7 @@ rustup toolchain install 1.98.1-x86_64-pc-windows-gnu
 rustup target add aarch64-linux-android --toolchain 1.98.1-x86_64-pc-windows-gnu
 ```
 
-On Linux or macOS, install toolchain `1.98.1` and add `aarch64-linux-android` to it. Gradle builds the Rust core automatically. Override `jgenesis.hostToolsDir` or `jgenesis.rustToolchain` as Gradle properties when your toolchain is installed elsewhere.
+On Linux or macOS, install toolchain `1.98.1` and add `aarch64-linux-android` to it. Gradle builds the Rust core automatically. Override `ech.hostToolsDir` or `ech.rustToolchain` as Gradle properties when your toolchain is installed elsewhere.
 
 ### Debug Build
 
@@ -100,14 +105,13 @@ Discord support is built when a compatible Discord Social SDK directory is suppl
 - `app/` Android application, Kotlin UI, and JNI frontend sources
 - `app/src/main/cpp` Native bridge and core integration
 - `app/src/main/res` Android resources and translations
-- `core/` Vendored Flycast sources
-- `core/android/dreamcast/` Gradle module that builds Flycast for Android
-- `core/megadrive/` Vendored jgenesis sources and the libretro wrapper
-- `core/android/megadrive/` Gradle module that builds and packages jgenesis
-- `core/model3/` Vendored Supermodel / Super3 sources and the Android libretro adapter
-- `core/android/model3/` Gradle module that builds and packages Model 3 support
-- `core/saturn/` Pinned Beetle Saturn (Mednafen) libretro source, software renderer, and source notices
-- `core/android/saturn/` Gradle module that builds and packages Saturn support
+- `core/` All emulation cores
+  - `core/dreamcast/` ECH-DC
+  - `core/megadrive/` ECH-MD
+  - `core/model3/` ECH-M3
+  - `core/saturn/` ECH-SS
+  - `core/android/` One Gradle module per core that builds and packages it
+  - `core/pgo/` Shared profile-guided optimization support
 - `app/src/main/assets/catalog/` Bundled platform-aware game catalog and cover indexes
 - `tools/` Local release, catalog, and cover tooling (not part of the app build)
 
@@ -115,18 +119,18 @@ Discord support is built when a compatible Discord Social SDK directory is suppl
 
 | System | Core | Content |
 |---|---|---|
-| Dreamcast | Flycast | GDI, CHD, CDI, CUE/BIN, ISO, M3U |
-| Naomi, Naomi 2, Atomiswave, System SP | Flycast | Compatible ROM sets: ZIP, 7Z, DAT, LST, supported raw dumps |
-| Sega Model 3 | Supermodel / Super3 | Recognized ZIP ROM sets matching the bundled Games.xml definitions; required parent ZIPs for clone sets |
-| Sega Saturn | Beetle Saturn | CHD, CUE with referenced tracks, CCD, ISO, recognized BIN discs, TOC, M3U playlists |
-| Mega Drive / Genesis | jgenesis | MD, GEN, SMD, recognized BIN cartridges, single-ROM ZIP |
-| Sega 32X | jgenesis | 32X, recognized BIN cartridges, single-ROM ZIP |
-| Sega CD | jgenesis | CHD, CUE with every referenced track; M3U playlists |
-| Master System | jgenesis | SMS, recognized BIN cartridges, single-ROM ZIP |
-| Game Gear | jgenesis | GG, recognized BIN cartridges, single-ROM ZIP |
-| SG-1000 | jgenesis | SG, single-ROM ZIP |
+| Dreamcast | ECH-DC | GDI, CHD, CDI, CUE/BIN, ISO, M3U |
+| Naomi, Naomi 2, Atomiswave, System SP | ECH-DC | Compatible ROM sets: ZIP, 7Z, DAT, LST, supported raw dumps |
+| Sega Model 3 | ECH-M3 | Recognized ZIP ROM sets matching the bundled Games.xml definitions; required parent ZIPs for clone sets |
+| Sega Saturn | ECH-SS | CHD, CUE with referenced tracks, CCD, ISO, recognized BIN discs, TOC, M3U playlists |
+| Mega Drive / Genesis | ECH-MD | MD, GEN, SMD, recognized BIN cartridges, single-ROM ZIP |
+| Sega 32X | ECH-MD | 32X, recognized BIN cartridges, single-ROM ZIP |
+| Sega CD | ECH-MD | CHD, CUE with every referenced track; M3U playlists |
+| Master System | ECH-MD | SMS, recognized BIN cartridges, single-ROM ZIP |
+| Game Gear | ECH-MD | GG, recognized BIN cartridges, single-ROM ZIP |
+| SG-1000 | ECH-MD | SG, single-ROM ZIP |
 
-Unknown disc/archive formats retain the existing Flycast route. GDI/CUE track files are grouped with their disc instead of appearing as separate games, and folder-per-game dumps take their title from the folder (for example `King of Fighters XI/disc.gdi`). Disc images kept in an `atomiswave`, `naomi`, `naomi2` or `systemsp` folder are grouped under that arcade platform; archives still use the bundled romset catalog. Sega CD 32X combined hardware is not advertised as a separate supported system.
+Unknown disc/archive formats are opened by the Dreamcast core. GDI/CUE track files are grouped with their disc instead of appearing as separate games, and folder-per-game dumps take their title from the folder (for example `King of Fighters XI/disc.gdi`). Disc images kept in an `atomiswave`, `naomi`, `naomi2` or `systemsp` folder are grouped under that arcade platform; archives still use the bundled romset catalog. Sega CD 32X combined hardware is not advertised as a separate supported system.
 
 ### Sega Model 3
 
@@ -160,7 +164,7 @@ Mega Drive / Genesis, Sega CD, and 32X use A/B/C, X/Y/Z, Start, and Mode. Master
 
 Model 3 uses Select/Coin, Start, L3/Service, R3/Test, and game-specific action buttons. Driving games use left-stick X or the D-pad to steer, R2 to accelerate, L2 to brake, and R1/L1 to shift up/down. Gun games have a left-stick aiming and action-button trigger/reload fallback; twin-stick games use both sticks. Controls can be remapped for the selected game.
 
-Each Sega system has independent default touch and gamepad profiles. The shared controls editor supports the selected platform's buttons and saves global system layouts separately from per-game overrides. Global system options, per-game settings, and the in-game menu expose the options supported by the selected system. Sega saves and core settings are isolated from Flycast data. Game Gear defaults to its original screen proportions in Auto aspect mode.
+Each Sega system has independent default touch and gamepad profiles. The shared controls editor supports the selected platform's buttons and saves global system layouts separately from per-game overrides. Global system options, per-game settings, and the in-game menu expose the options supported by the selected system. Sega saves and core settings are kept apart from Dreamcast data. Game Gear defaults to its original screen proportions in Auto aspect mode.
 
 Saturn uses A/B/C, X/Y/Z, L/R and Start with its own touch/gamepad profile, firmware directory and save-state namespace. The core renders software frames that the app presents through its OpenGL ES surface. Internal backup RAM, RTC data and cartridge NV are included in local and Drive backups. Firmware and retail game compatibility require verification with user-supplied content; a successful build alone does not establish full-speed compatibility.
 
@@ -169,18 +173,6 @@ Saturn uses A/B/C, X/Y/Z, L/R and Start with its own touch/gamepad profile, firm
 - Game images, user save data, account credentials, and user-supplied Dreamcast, Sega CD, and 32X BIOS dumps are not distributed with this project.
 - Compatibility, performance, and graphics behavior vary by game, device, renderer, and driver stack.
 
-## Credits and license
-
-The root [LICENSE](LICENSE) contains Flycast's upstream GPL-2.0 text. Flycast and its dependencies retain their notices in `core/`. jgenesis is separately licensed under [GPL-3.0](core/megadrive/LICENSE); its pinned revision, local changes, build instructions, and distribution notes are recorded in [UPSTREAM.txt](core/megadrive/UPSTREAM.txt) and [README-ANDROID.md](core/megadrive/README-ANDROID.md). The Android package includes the jgenesis license and source notices.
-
-Supermodel / Super3 is separately licensed under [GPL-3.0](core/model3/LICENSE). The Android port is pinned to [Super3 commit c410f82](https://github.com/izzy2lost/Super3/tree/c410f82f771b33094b8c1cdbf96ef7c74ec9cff1); source provenance and local changes are recorded in [UPSTREAM.txt](core/model3/UPSTREAM.txt), with integration details in [README-ANDROID.md](core/model3/README-ANDROID.md). Its [third-party notices](core/model3/THIRD-PARTY-NOTICES.txt), component licenses, and source notices are preserved, and the Android package includes the license and provenance files. No game or BIOS rights are granted by the emulator license.
-
-Saturn uses the GPL-2.0-or-later Beetle Saturn (Mednafen) libretro source at revision `dd18f9c477106263b3b7b050f4970d331ff7b23a`. The local module is built under GPL-3.0; its [source provenance](core/saturn/UPSTREAM.txt), [third-party notices](core/saturn/THIRD-PARTY-NOTICES.txt) and [Android notes](core/saturn/README-ANDROID.md) accompany the vendored source. Commercial redistribution requires satisfying the applicable license and corresponding-source obligations.
-
-Thanks to the Flycast, jgenesis, Supermodel, Super3, and Beetle Saturn/Mednafen contributors, the RetroAchievements team for rcheevos, and IGDB for game metadata.
-
-EmuCoreH is independent of Sega, Flycast, jgenesis, Supermodel, Super3, IGDB, Discord, and RetroAchievements. System names and game artwork belong to their respective owners.
-
 ## Support
 
 If you want to support ongoing development:
@@ -188,3 +180,20 @@ If you want to support ongoing development:
 - Patreon: [https://www.patreon.com/c/emucore/membership](https://www.patreon.com/c/emucore/membership)
 - Discord: [https://discord.com/invite/c5EBeNRpz2](https://discord.com/invite/c5EBeNRpz2)
 - More apps by the author: [Google Play developer page](https://play.google.com/store/apps/dev?id=7136622298887775989)
+
+## What we started from
+
+The ECH cores are not written from scratch. Each one started from an open source emulator, and everything after that is our own work: processor recompilers for the 32X and Model 3, speed, Android rendering, saves, discs, controls and fixes. The authors keep the credit for their code; every file keeps its original notices.
+
+| Our core | Started from | License |
+|---|---|---|
+| ECH-DC | [Flycast](https://github.com/flyinghead/flycast), derived from [reicast](https://github.com/skmp/reicast-emulator) ([details](core/dreamcast/UPSTREAM.txt)) | [GPL-2.0](core/dreamcast/LICENSE) |
+| ECH-MD | [jgenesis](https://github.com/jsgroth/jgenesis) v0.14.1 ([details](core/megadrive/UPSTREAM.txt)) | [GPL-3.0](core/megadrive/LICENSE) |
+| ECH-M3 | [Supermodel](https://github.com/trzy/Supermodel) through the [Super3](https://github.com/izzy2lost/Super3/tree/c410f82f771b33094b8c1cdbf96ef7c74ec9cff1) Android port, commit c410f82 ([details](core/model3/UPSTREAM.txt), [notices](core/model3/THIRD-PARTY-NOTICES.txt)) | [GPL-3.0](core/model3/LICENSE) |
+| ECH-SS | [Beetle Saturn](https://github.com/libretro-mirrors/beetle-saturn-libretro) (Mednafen), commit dd18f9c ([details](core/saturn/UPSTREAM.txt), [notices](core/saturn/THIRD-PARTY-NOTICES.txt)) | [GPL-2.0-or-later](core/saturn/COPYING), our changes GPL-3.0 |
+
+The root [LICENSE](LICENSE) contains the GPL-2.0 text. The Android package includes the licenses and source notices of the cores.
+
+Thanks to all contributors of these projects, the RetroAchievements team for rcheevos, and IGDB for game metadata.
+
+EmuCoreH is independent of Sega, the projects above, IGDB, Discord, and RetroAchievements. System names and game artwork belong to their respective owners. No game or BIOS rights are granted by the emulator licenses.

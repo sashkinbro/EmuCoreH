@@ -8,7 +8,7 @@ import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Up to 0.1.1 the folders, settings and option keys of the cores carried other names. An update keeps the
+ * Up to 0.1.9 the folders, settings and option keys of the cores carried other names. An update keeps the
  * saves, firmware and settings of the player: folders are renamed in place, stored option keys are rewritten.
  *
  * Every step looks at what is on the disk, so an interrupted run, a restored Android backup or a data folder
@@ -43,6 +43,8 @@ internal object FormerCoreNames {
         folders.forEach { (old, new) -> rename(File(context.filesDir, old), File(context.filesDir, new)) }
         rename(File(context.filesDir, "ech_dc/save/reicast"), File(context.filesDir, "ech_dc/save/ech_dc"))
         rename(File(context.filesDir, "ech_m3/system/supermodel"), File(context.filesDir, "ech_m3/system/ech_m3"))
+        migrateCovers(File(context.filesDir, "game-covers"))
+        context.getExternalFilesDir(null)?.let(::migrateDataRoot)
         rename(File(context.cacheDir, "jgenesis-content"), File(context.cacheDir, "ech-md-content"))
         migratePreferences(context, "flycast_core_options", "ech_dc_core_options")
         migratePreferences(context, "jgenesis_core_options", "ech_md_core_options")

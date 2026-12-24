@@ -1,0 +1,15 @@
+Names in this tree were changed to the ones of EmuCoreH (ECH-DC, ech_dc); "flycast" and "reicast" in the
+licence headers are the projects the code comes from.
+
+Flycast
+Source: https://github.com/flyinghead/flycast
+Base commit: f03faffd (2026-10-12), with later fixes ported from upstream
+Derived from: reicast, https://github.com/skmp/reicast-emulator
+License: GNU General Public License version 2 (see LICENSE); files keep their own notices.
+Bundled dependencies are in core/deps and ext, each with its own licence.
+
+The history of the imported revisions and of every local change is in the Git log of this repository.
+
+Local modifications in short: Android-only (the desktop, UWP, macOS, iOS frontends, their packaging, translations
+service files and desktop-only dependencies were removed), libretro entry points of the app (save states, input
+modes, cabinet buttons, start-up errors), Vulkan and OpenGL ES fixes, recompiler and sound work for ARM64.
