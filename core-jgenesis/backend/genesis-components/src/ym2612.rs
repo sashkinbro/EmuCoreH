@@ -58,6 +58,9 @@ struct FmOperator {
     am_sensitivity: u8,
 }
 
+// Envelope attenuation (4.6 fixed point) from which attenuation_to_amplitude() is always 0
+const SILENT_ATTENUATION: u16 = 13 << 6;
+
 impl FmOperator {
     fn update_frequency(&mut self, f_number: u16, block: u8) {
         self.phase.f_number = f_number;
@@ -82,6 +85,14 @@ impl FmOperator {
     }
 
     fn sample_clock(&mut self, modulation_input: i16) -> i16 {
+        // Above this attenuation the amplitude shifts down to 0 whatever the phase is, and tremolo
+        // only adds to it. Most operators are in this state most of the time.
+        if self.envelope.current_attenuation() >= SILENT_ATTENUATION {
+            self.last_output = self.current_output;
+            self.current_output = 0;
+            return 0;
+        }
+
         let phase = self.phase.current_phase().wrapping_add_signed(modulation_input);
 
         // Phase is a 10-bit value that represents a number in the range 0 to 2*PI.
@@ -1067,6 +1078,18 @@ mod tests {
         // Status value should have decayed to 0 by now
         check_4001_4003(&mut ym2612, 0);
         assert_eq!(ym2612.read_register(0x4000) & 0x80, 0);
+    }
+
+    #[test]
+    fn silent_attenuation_is_the_first_that_is_always_silent() {
+        let amplitude =
+            |envelope: u16, phase| attenuation_to_amplitude(phase_to_attenuation(phase) + (envelope << 2));
+        for envelope in SILENT_ATTENUATION..=envelope::MAX_ATTENUATION {
+            for phase in 0..1024 {
+                assert_eq!(amplitude(envelope, phase), 0);
+            }
+        }
+        assert!((0..1024).any(|phase| amplitude(SILENT_ATTENUATION - 1, phase) != 0));
     }
 
     #[test]

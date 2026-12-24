@@ -109,6 +109,13 @@ impl EnvelopeGenerator {
         self.cycle_count += 1;
         self.cycle_count = (self.cycle_count & 0xFFF) + (self.cycle_count >> 12);
 
+        // A finished note stays silent until the next key on
+        if self.attenuation == MAX_ATTENUATION
+            && matches!(self.phase, EnvelopePhase::Sustain | EnvelopePhase::Release)
+        {
+            return;
+        }
+
         // Sustain level applies in increments of 32, with max level special cased to be
         // the max multiple of 32
         let sustain_level = match self.sustain_level {
