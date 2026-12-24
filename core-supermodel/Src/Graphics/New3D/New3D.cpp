@@ -103,14 +103,13 @@ bool CNew3D::Init(unsigned xOffset, unsigned yOffset, unsigned xRes, unsigned yR
 	if (m_sceneConsumer) return OKAY;
 
 	m_r3dShader.LoadShader();
+	if (!m_r3dScrollFog)
+		m_r3dScrollFog = std::make_unique<R3DScrollFog>(m_config);
 	if (m_new3dAccurate) {
 		if (!m_r3dFrameBuffers)
 			m_r3dFrameBuffers = std::make_unique<R3DFrameBuffers>();
-		if (!m_r3dScrollFog)
-			m_r3dScrollFog = std::make_unique<R3DScrollFog>(m_config);
 		if (!m_r3dFrameBuffers->CreateFBO((int)totalXResParam, (int)totalYResParam)) {
 			m_r3dFrameBuffers.reset();
-			m_r3dScrollFog.reset();
 			m_new3dAccurate = false;
 		}
 	}
@@ -149,9 +148,6 @@ void CNew3D::UploadTextures(unsigned level, unsigned x, unsigned y, unsigned wid
 
 void CNew3D::DrawScrollFog()
 {
-	if (!m_new3dAccurate) {
-		return;
-	}
 	// this is my best guess at the logic based upon what games are doing
 	//
 	// ocean hunter		- every viewport has scroll fog values set. Must start with lowest priority layers as the higher ones sometimes are garbage
@@ -465,6 +461,7 @@ void CNew3D::RenderFrame(void)
 	m_nodeAttribs.Reset();
 
 	RenderViewport(0x800000);
+	DrawScrollFog();		// over the bottom 2D layer, behind everything in 3D
 
 	m_vbo.Bind(true);
 	const bool clampRamVerts = m_config["AndroidClampRamVerts"].ValueAsDefault<bool>(true);
@@ -1962,7 +1959,7 @@ bool CNew3D::ProcessLos(int priority)
 				int losX, losY;
 				TranslateLosPosition(n.viewport.losPosX, n.viewport.losPosY, losX, losY);
 
-				float depth;
+				float depth = 1.0f;		// stays "nothing drawn" where GLES refuses to read depth
 				glReadPixels(losX, losY, 1, 1, GL_DEPTH_COMPONENT, GL_FLOAT, &depth);
 
 				if (depth < 0.99f || depth == 1.0f) {		// kinda guess work but when depth = 1, haven't drawn anything, when 0.99~ drawing sky somewhere far

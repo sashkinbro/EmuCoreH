@@ -175,6 +175,8 @@ void R3DScrollFog::DrawScrollFog(float rgba[4], float attenuation, float ambient
 	Mat4 mvp;
 	//=======
 
+	if (!m_shaderProgram) return;			// the driver refused the shader
+
 	// yeah this would have been much easier with immediate mode and fixed function ..  >_<
 
 	// some ogl states
