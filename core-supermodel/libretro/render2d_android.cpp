@@ -6,6 +6,9 @@
 
 #include <algorithm>
 #include <cstring>
+#if defined(__aarch64__)
+#include <arm_neon.h>
+#endif
 
 #include "OSD/Logger.h"
 #include "Util/NewConfig.h"
@@ -27,6 +30,25 @@ static inline uint32_t ARGB(uint8_t a, uint8_t r, uint8_t g, uint8_t b)
 }
 
 static CRender2D::AndroidTileBlitFn g_tileBlit = nullptr;
+
+// Four pixels of a tile; a layer above another one leaves what is behind its transparent pixels
+template <bool alphaTest>
+static inline void PutPixels(uint32_t *dst, uint32_t a, uint32_t b, uint32_t c, uint32_t d)
+{
+#if defined(__aarch64__)
+  static const uint8_t swapRB[16] = { 2, 1, 0, 3, 6, 5, 4, 7, 10, 9, 8, 11, 14, 13, 12, 15 };
+  const uint32_t src[4] = { a, b, c, d };
+  uint32x4_t v = vreinterpretq_u32_u8(vqtbl1q_u8(vreinterpretq_u8_u32(vld1q_u32(src)), vld1q_u8(swapRB)));
+  if (alphaTest)
+    v = vbslq_u32(vtstq_u32(v, vdupq_n_u32(0xFF000000u)), v, vld1q_u32(dst));
+  vst1q_u32(dst, v);
+#else
+  const uint32_t src[4] = { a, b, c, d };
+  for (int i = 0; i < 4; i++)
+    if (!alphaTest || (src[i] >> 24) != 0)
+      dst[i] = ABGRToARGB(src[i]);
+#endif
+}
 
 template <int bits, bool alphaTest, bool clip>
 static inline void DrawTileLine(uint32_t *line,
@@ -60,6 +82,11 @@ static inline void DrawTileLine(uint32_t *line,
 
   const uint32_t *pal = palette + colorHi;
 
+  // Most tiles of the upper layers are empty
+  if (alphaTest && (pal[0] >> 24) == 0 &&
+      (bits == 4 ? vram[patternOffset + patternLine] : vram[patternOffset + patternLine] | vram[patternOffset + patternLine + 1]) == 0)
+    return;
+
   if (!clip && (pixelOffset & 31) <= 24)
   {
     const uint16_t maskTest = 1 << (15 - (pixelOffset >> 5));
@@ -78,26 +105,15 @@ static inline void DrawTileLine(uint32_t *line,
     if (bits == 4)
     {
       uint32_t pattern = vram[patternOffset + patternLine];
-      for (int p = 7; p >= 0; p--)
-      {
-        uint32_t pixel = ABGRToARGB(pal[(pattern >> (p * 4)) & 0xF]);
-        if (!alphaTest || (pixel >> 24) != 0)
-          *dst = pixel;
-        ++dst;
-      }
+      PutPixels<alphaTest>(dst, pal[pattern >> 28], pal[(pattern >> 24) & 0xF], pal[(pattern >> 20) & 0xF], pal[(pattern >> 16) & 0xF]);
+      PutPixels<alphaTest>(dst + 4, pal[(pattern >> 12) & 0xF], pal[(pattern >> 8) & 0xF], pal[(pattern >> 4) & 0xF], pal[pattern & 0xF]);
     }
     else
     {
       for (int i = 0; i < 2; i++)
       {
         uint32_t pattern = vram[patternOffset + patternLine + i];
-        for (int p = 3; p >= 0; p--)
-        {
-          uint32_t pixel = ABGRToARGB(pal[(pattern >> (p * 8)) & 0xFF]);
-          if (!alphaTest || (pixel >> 24) != 0)
-            *dst = pixel;
-          ++dst;
-        }
+        PutPixels<alphaTest>(dst + i * 4, pal[pattern >> 24], pal[(pattern >> 16) & 0xFF], pal[(pattern >> 8) & 0xFF], pal[pattern & 0xFF]);
       }
     }
     return;
