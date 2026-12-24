@@ -4,7 +4,7 @@ namespace New3D {
 
 TextureSheet::TextureSheet()
 {
-	m_temp.resize(1024 * 1024);	// temporary buffer for textures
+	m_temp.resize(1536 * 1024);	// a texture with all its levels
 }
 
 int TextureSheet::ToIndex(int x, int y)

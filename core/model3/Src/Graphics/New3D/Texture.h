@@ -26,7 +26,6 @@ public:
 private:
 
 	void CreateTextureObject(int format, int x, int y, int width, int height);
-	void UploadTextureMip(int level, const UINT16* src, UINT32* scratch, int format, int x, int y, int width, int height);
 	void Reset();
 
 	int m_x;

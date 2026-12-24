@@ -51,17 +51,20 @@ void Texture::GetCoordinates(int width, int height, UINT16 uIn, UINT16 vIn, floa
 	vOut = (vIn*uvScale) / height;
 }
 
-void Texture::UploadTextureMip(int level, const UINT16* src, UINT32* scratch, int format, int x, int y, int width, int height)
+// Decodes a level to its place in the picture of the texture, which is as wide as the first two levels together
+static void DecodeLevel(const UINT16* src, UINT32* out, int stride, int format, int x, int y, int width, int height)
 {
-	// part of the mip inside the 2048x2048 sheet
+	// part of the level inside the 2048x2048 sheet
 	const int subWidth	= std::min(width, 2048 - x);
 	const int subHeight	= std::min(height, 2048 - y);
 
-	for (int yi = 0; yi < subHeight; yi++) {
-		DecodeTexels(src + (y + yi) * 2048 + x, subWidth, format, scratch + yi * subWidth);
+	for (int yi = 0; yi < height; yi++) {
+		const int count = yi < subHeight ? subWidth : 0;
+		if (count > 0) {
+			DecodeTexels(src + (y + yi) * 2048 + x, count, format, out + yi * stride);
+		}
+		std::fill(out + yi * stride + std::max(count, 0), out + yi * stride + width, 0u);
 	}
-
-	glTexSubImage2D(GL_TEXTURE_2D, level, 0, 0, subWidth, subHeight, GL_RGBA, GL_UNSIGNED_BYTE, scratch);
 }
 
 UINT32 Texture::UploadTexture(const UINT16* src, UINT32* scratch, int format, int x, int y, int width, int height)
@@ -77,6 +80,11 @@ UINT32 Texture::UploadTexture(const UINT16* src, UINT32* scratch, int format, in
 	DeleteTexture();	// free any existing texture
 	CreateTextureObject(format, x, y, width, height);
 
+	// Handing over a picture costs the driver nearly the same whatever its size is, and a texture has up to eleven levels.
+	// A new scene brings a hundred textures in one frame, so all levels go in one picture and the shader finds its way.
+	const int stride = width + width / 2;
+	const int rows = height;
+
 	int page = y / 1024;
 
 	y -= (page * 1024);	// remove page from tex y
@@ -86,11 +94,15 @@ UINT32 Texture::UploadTexture(const UINT16* src, UINT32* scratch, int format, in
 		int xPos = mipXBase[i] + (x / mipDivisor[i]);
 		int yPos = mipYBase[i] + (y / mipDivisor[i]);
 
-		UploadTextureMip(i, src, scratch, format, xPos, yPos + (page * 1024), width, height);
+		const int column = i ? stride - stride / 3 : 0;
+		const int row = i ? rows - height * 2 : 0;
+		DecodeLevel(src, scratch + row * stride + column, stride, format, xPos, yPos + (page * 1024), width, height);
 
 		width /= 2;
 		height /= 2;
 	}
+
+	glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, stride, rows, GL_RGBA, GL_UNSIGNED_BYTE, scratch);
 
 	return m_textureID;
 }
@@ -136,19 +148,9 @@ void Texture::CreateTextureObject(int format, int x, int y, int width, int heigh
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST_MIPMAP_NEAREST);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
 
-	int minD = std::min(width, height);
-	int count = 0;
-
-	while (minD > 1) {
-		minD /= 2;
-		count++;
-	}
-
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_BASE_LEVEL, 0);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, count);
-	glTexStorage2D(GL_TEXTURE_2D, count + 1, GL_RGBA8, width, height);
+	glTexStorage2D(GL_TEXTURE_2D, 1, GL_RGBA8, width + width / 2, height);
 
 	m_x = x;
 	m_y = y;

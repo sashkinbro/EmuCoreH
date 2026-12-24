@@ -232,16 +232,28 @@ float LinearTexLocations(int wrapMode, float size, float u, out float u0, out fl
   }
 }
 
+// All levels of a texture are in one picture (see Texture.cpp): the first one, and right of it the others from
+// top to bottom. texSize is that of the level.
+ivec2 LevelOrigin(int level, ivec2 texSize)
+{
+  return level == 0 ? ivec2(0) : ivec2(texSize.x << level, (texSize.y << level) - (texSize.y << 1));
+}
+
 vec4 texBiLinear(sampler2D texSampler, float level, ivec2 wrapMode, vec2 texSize, vec2 texCoord)
 {
   float tx[2], ty[2];
   float a = LinearTexLocations(wrapMode.s, texSize.x, texCoord.x, tx[0], tx[1]);
   float b = LinearTexLocations(wrapMode.t, texSize.y, texCoord.y, ty[0], ty[1]);
 
-  vec4 p0q0 = textureLod(texSampler, vec2(tx[0], ty[0]), level);
-  vec4 p1q0 = textureLod(texSampler, vec2(tx[1], ty[0]), level);
-  vec4 p0q1 = textureLod(texSampler, vec2(tx[0], ty[1]), level);
-  vec4 p1q1 = textureLod(texSampler, vec2(tx[1], ty[1]), level);
+  ivec2 size = ivec2(texSize);
+  ivec2 origin = LevelOrigin(int(level), size);
+  ivec2 p0 = origin + (ivec2(vec2(tx[0], ty[0]) * texSize) & (size - 1));
+  ivec2 p1 = origin + (ivec2(vec2(tx[1], ty[1]) * texSize) & (size - 1));
+
+  vec4 p0q0 = texelFetch(texSampler, p0, 0);
+  vec4 p1q0 = texelFetch(texSampler, ivec2(p1.x, p0.y), 0);
+  vec4 p0q1 = texelFetch(texSampler, ivec2(p0.x, p1.y), 0);
+  vec4 p1q1 = texelFetch(texSampler, p1, 0);
 
   if (alphaTest != 0) {
     if (p0q0.a > p1q0.a) { p1q0.rgb = p0q0.rgb; }
