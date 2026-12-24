@@ -153,8 +153,8 @@ struct MIEImpl : public MIE
 	bool hotd2p = false;
 	bool derby = false;
 
-	u8 jvs_repeat_request[32][256];
-	u8 jvs_receive_buffer[32][258];
+	u8 jvs_repeat_request[32][256] = {};
+	u8 jvs_receive_buffer[32][258] = {};
 	u32 jvs_receive_length[32] = { 0 };
 	u8 eeprom[128];
 

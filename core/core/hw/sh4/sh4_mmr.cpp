@@ -684,7 +684,11 @@ void serialize(Serializer& ser)
 
 	interrupts_serialize(ser);
 
-	ser << (*p_sh4rcb).cntx;
+	Sh4Context context = p_sh4rcb->cntx;
+	if (!ser.rollback())
+		// An address of this process. It is set again after loading
+		context.doSqWrite = nullptr;
+	ser << context;
 
 	sh4_sched_serialize(ser);
 }

@@ -8,6 +8,7 @@
 #include <map>
 #include "blockmanager.h"
 #include "ngen.h"
+#include "idle_skip.h"
 
 #include "hw/sh4/sh4_core.h"
 #include "hw/sh4/sh4_interrupts.h"
@@ -328,6 +329,7 @@ void bm_ResetCache()
 {
 	sh4Dynarec->reset();
 	addrspace::bm_reset();
+	idleskip::reset();
 
 	for (const auto& it : blkmap)
 	{

@@ -12,6 +12,7 @@
 #include "ngen.h"
 #include "decoder.h"
 #include "oslib/virtmem.h"
+#include <xxhash.h>
 
 #if FEAT_SHREC != DYNAREC_NONE
 
@@ -146,6 +147,8 @@ bool RuntimeBlockInfo::Setup(u32 rpc,fpscr_t rfpu_cfg)
 		Do_Exception(rpc, ex.expEvn);
 		return false;
 	}
+	const u8 *code_ptr = GetMemPtr(addr, sh4_code_size);
+	code_hash = code_ptr == nullptr ? 0 : XXH32(code_ptr, sh4_code_size, 7);
 	SetProtectedFlags();
 
 	AnalyseBlock(this);

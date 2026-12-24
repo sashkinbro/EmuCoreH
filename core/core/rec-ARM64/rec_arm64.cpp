@@ -38,6 +38,7 @@ using namespace vixl::aarch64;
 #include "arm64_unwind.h"
 #include "hw/sh4/sh4_core.h"
 #include "hw/sh4/dyna/ngen.h"
+#include "hw/sh4/dyna/idle_skip.h"
 #include "hw/sh4/sh4_mem.h"
 #include "hw/sh4/sh4_rom.h"
 #include "arm64_regalloc.h"
@@ -78,6 +79,16 @@ static DynaCode *writeStoreQueue64;
 static void jitWriteProtect(Sh4CodeBuffer &codeBuffer, bool enable)
 {
     JITWriteProtect(enable);
+}
+
+// Ends a time slice. Returns 1 if the program must continue elsewhere
+static int updateSystem(Sh4Context *ctx)
+{
+	if (UpdateSystem_INTC())
+		return 1;
+	if (ctx->CpuRunning && !mmu_enabled())
+		idleskip::run(ctx);
+	return 0;
 }
 
 static void interpreter_fallback(Sh4Context *ctx, u16 op, OpCallFP *oph, u32 pc)
@@ -259,12 +270,9 @@ public:
 
 		// scheduler
 		Ldr(w1, sh4_context_mem_operand(&sh4ctx.cycle_counter));
-		Cmp(w1, 0);
+		Label end_of_slice;
 		Label cycles_remaining;
-		B(&cycles_remaining, pl);
-		Mov(w0, block->vaddr);
-		GenCall(arm64_intc_sched);
-		Mov(w1, w0);
+		Tbnz(w1, 31, &end_of_slice);
 		Bind(&cycles_remaining);
 
 		Sub(w1, w1, block->guest_cycles);
@@ -596,10 +604,10 @@ public:
 					Label positive_shift, negative_shift, end;
 					const Register rs2 = regalloc.MapRegister(op.rs2);
 					Tbz(rs2, 31, &positive_shift);
-					Cmn(rs2, 32);
+					Tst(rs2, 0x1f);
 					B(&negative_shift, ne);
 					const Register rd = regalloc.MapRegister(op.rd);
-					// rs2 == -32 => rd = 0 (logical) or 0/-1 (arith)
+					// rs2 & 0x1f == 0 => rd = 0 (logical) or 0/-1 (arith)
 					if (op.op == shop_shld)
 						// Logical shift
 						//Lsr(rd, reg1, 31);
@@ -902,38 +910,123 @@ public:
 				}
 				break;
 
-			/* fall back to the canonical implementations for better precision
+			// The products are added in double precision, in the same order as innerProduct() does
 			case shop_fipr:
-				Add(x9, x28, op.rs1.reg_offset());
-				Ld1(v0.V4S(), MemOperand(x9));
+				Ldr(q0, MemOperand(x28, op.rs1.reg_offset()));
+				Fcvtl(v2.V2D(), v0.V2S());
+				Fcvtl2(v3.V2D(), v0.V4S());
 				if (op.rs1._reg != op.rs2._reg)
 				{
-					Add(x9, x28, op.rs2.reg_offset());
-					Ld1(v1.V4S(), MemOperand(x9));
-					Fmul(v0.V4S(), v0.V4S(), v1.V4S());
+					Ldr(q1, MemOperand(x28, op.rs2.reg_offset()));
+					Fcvtl(v4.V2D(), v1.V2S());
+					Fcvtl2(v5.V2D(), v1.V4S());
+					Fmul(v2.V2D(), v2.V2D(), v4.V2D());
+					Fmul(v3.V2D(), v3.V2D(), v5.V2D());
 				}
 				else
-					Fmul(v0.V4S(), v0.V4S(), v0.V4S());
-				Faddp(v1.V4S(), v0.V4S(), v0.V4S());
-				Faddp(regalloc.MapVRegister(op.rd), v1.V2S());
+				{
+					Fmul(v2.V2D(), v2.V2D(), v2.V2D());
+					Fmul(v3.V2D(), v3.V2D(), v3.V2D());
+				}
+				Faddp(d2, v2.V2D());
+				Fadd(d2, d2, d3);
+				Mov(d3, v3.V2D(), 1);
+				Fadd(d2, d2, d3);
+				Fcvt(s0, d2);
+				host_reg_to_shil_param(op.rd, s0);
 				break;
 
 			case shop_ftrv:
-				Add(x9, x28, op.rs1.reg_offset());
-				Ld1(v0.V4S(), MemOperand(x9));
+				Ldr(q0, MemOperand(x28, op.rs1.reg_offset()));
 				Add(x9, x28, op.rs2.reg_offset());
-				Ld1(v1.V4S(), MemOperand(x9, 16, PostIndex));
-				Ld1(v2.V4S(), MemOperand(x9, 16, PostIndex));
-				Ld1(v3.V4S(), MemOperand(x9, 16, PostIndex));
-				Ld1(v4.V4S(), MemOperand(x9, 16, PostIndex));
-				Fmul(v5.V4S(), v1.V4S(), s0, 0);
-				Fmla(v5.V4S(), v2.V4S(), s0, 1);
-				Fmla(v5.V4S(), v3.V4S(), s0, 2);
-				Fmla(v5.V4S(), v4.V4S(), s0, 3);
-				Add(x9, x28, op.rd.reg_offset());
-				St1(v5.V4S(), MemOperand(x9));
+				Ldp(q1, q2, MemOperand(x9));
+				Ldp(q3, q4, MemOperand(x9, 32));
+				Fcvtl(v5.V2D(), v0.V2S());
+				Fcvtl2(v0.V2D(), v0.V4S());
+				Fcvtl(v6.V2D(), v1.V2S());
+				Fcvtl2(v7.V2D(), v1.V4S());
+				Fmul(v6.V2D(), v6.V2D(), v5.D(), 0);
+				Fmul(v7.V2D(), v7.V2D(), v5.D(), 0);
+				Fcvtl(v16.V2D(), v2.V2S());
+				Fcvtl2(v17.V2D(), v2.V4S());
+				Fmla(v6.V2D(), v16.V2D(), v5.D(), 1);
+				Fmla(v7.V2D(), v17.V2D(), v5.D(), 1);
+				Fcvtl(v16.V2D(), v3.V2S());
+				Fcvtl2(v17.V2D(), v3.V4S());
+				Fmla(v6.V2D(), v16.V2D(), v0.D(), 0);
+				Fmla(v7.V2D(), v17.V2D(), v0.D(), 0);
+				Fcvtl(v16.V2D(), v4.V2S());
+				Fcvtl2(v17.V2D(), v4.V4S());
+				Fmla(v6.V2D(), v16.V2D(), v0.D(), 1);
+				Fmla(v7.V2D(), v17.V2D(), v0.D(), 1);
+				Fcvtn(v6.V2S(), v6.V2D());
+				Fcvtn2(v6.V4S(), v7.V2D());
+				Str(q6, MemOperand(x28, op.rd.reg_offset()));
 				break;
-			*/
+
+			case shop_div32u:
+				{
+					const Register divisor = sourceRegister(op.rs2, w1);
+					if (op.rs3.is_imm() && op.rs3._imm == 0)
+					{
+						const Register dividend = sourceRegister(op.rs1, w0);
+						Udiv(w2, dividend, divisor);	// 0 if the divisor is 0
+						Msub(w3, w2, divisor, dividend);
+					}
+					else
+					{
+						shil_param_to_host_reg(op.rs1, w0);
+						Orr(x0, x0, Operand(sourceRegister(op.rs3, w2).X(), LSL, 32));
+						Mov(w1, divisor);
+						Udiv(x2, x0, x1);
+						Msub(x3, x2, x1, x0);
+					}
+					host_reg_to_shil_param(op.rd, w2);
+					host_reg_to_shil_param(op.rd2, w3);
+				}
+				break;
+
+			case shop_div32s:
+				// See the canonical implementation
+				shil_param_to_host_reg(op.rs1, w0);
+				shil_param_to_host_reg(op.rs2, w1);
+				shil_param_to_host_reg(op.rs3, w4);
+				Orr(x0, x0, Operand(x4, LSL, 32));
+				Add(x0, x0, Operand(x0, LSR, 63));
+				Sxtw(x5, w1);
+				Sdiv(x2, x0, x5);						// 0 if the divisor is 0
+				Msub(w3, w2, w1, w0);
+				Eor(w1, w1, w4);
+				Lsr(w1, w1, 31);						// 1 if the quotient is negative
+				Sub(w2, w2, w1);
+				Lsr(w4, w4, 31);
+				Bic(w1, w4, w1);						// 1 if only the dividend is negative
+				Sub(w3, w3, w1);
+				host_reg_to_shil_param(op.rd, w2);
+				host_reg_to_shil_param(op.rd2, w3);
+				break;
+
+			case shop_div32p2:
+				{
+					const Register a = sourceRegister(op.rs1, w0);
+					const Register b = sourceRegister(op.rs2, w1);
+					const Register t = sourceRegister(op.rs3, w2);
+					Label negative, done;
+					Tst(t, 1);
+					Tbnz(t, 31, &negative);
+					Sub(w3, a, b);
+					Csel(w3, w3, a, eq);
+					B(&done);
+					Bind(&negative);
+					Csel(w4, b, wzr, ne);
+					Add(w4, w4, a);
+					Cmp(b, 0);
+					Cset(w3, gt);
+					Sub(w3, w4, w3);
+					Bind(&done);
+					host_reg_to_shil_param(op.rd, w3);
+				}
+				break;
 
 			case shop_frswap:
 				Add(x9, x28, op.rs1.reg_offset());
@@ -976,6 +1069,13 @@ public:
 		block->relink_data = 0;
 
 		RelinkBlock(block);
+
+		// Out of the way since it only happens every 448 cycles
+		Bind(&end_of_slice);
+		Mov(w0, block->vaddr);
+		GenCall(arm64_intc_sched);
+		Mov(w1, w0);
+		B(&cycles_remaining);
 
 		Finalize();
 		jitWriteProtect(codeBuffer, true);
@@ -1512,7 +1612,8 @@ public:
 		Ldr(w0, sh4_context_mem_operand(&sh4ctx.CpuRunning));
 		Cbz(w0, &end_mainloop);
 		Mov(x29, lr);				// Save link register in case we return
-		GenCallRuntime(UpdateSystem_INTC);
+		Mov(x0, x28);
+		GenCallRuntime(updateSystem);
 		Cbnz(w0, &do_interrupts);
 		Mov(lr, x29);
 		Ldr(w0, sh4_context_mem_operand(&sh4ctx.cycle_counter));
@@ -2135,6 +2236,15 @@ private:
 			Mov(w0, block->vaddr);
 			GenCall(checkBlockFpu);
 		}
+	}
+
+	// The register of an integer parameter, or tmp with its value if it doesn't have one
+	Register sourceRegister(const shil_param& param, const Register& tmp)
+	{
+		if (param.is_reg() && regalloc.IsAllocg(param))
+			return regalloc.MapRegister(param);
+		shil_param_to_host_reg(param, tmp);
+		return tmp;
 	}
 
 	void shil_param_to_host_reg(const shil_param& param, const Register& reg)

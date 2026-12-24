@@ -29,6 +29,7 @@ struct RuntimeBlockInfo
 	bool has_fpu_op;
 	bool temp_block;
 	u32 blockcheck_failures;
+	u32 code_hash;		//of the sh4 code
 
 	u32 BranchBlock; //if not 0xFFFFFFFF then jump target
 	u32 NextBlock;   //if not 0xFFFFFFFF then next block (by position)
