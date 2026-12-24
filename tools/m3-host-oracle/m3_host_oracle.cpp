@@ -321,7 +321,7 @@ bool model3_audio(unsigned n, INT16* lf, INT16* rf, INT16* lr, INT16* rr, bool f
 unsigned EchM3FrontendFramebuffer() { return 0; }
 
 int main(int argc, char** argv) {
-  std::string rom, xml, label = "m3", json, input, dump, profile;
+  std::string rom, xml, label = "m3", json, input, dump, profile, ppc_mhz, load, save;
   int frames = 600, every = 300;
   int slowest = 0;
   int reload_at = 0;
@@ -339,12 +339,15 @@ int main(int argc, char** argv) {
     else if (a == "--label") label = next();
     else if (a == "--reload-at") reload_at = std::stoi(next());  // save and load a state after this frame
     else if (a == "--reload-from") reload_file = next() == "file";  // memory (default) or file
+    else if (a == "--load-state") load = next();  // after the frame of --reload-at, from a file of --save-state
+    else if (a == "--save-state") save = next();  // the state after the last frame, as it is
     else if (a == "--json") json = next();
     else if (a == "--slowest") slowest = std::stoi(next());  // list this many of the longest frames
     else if (a == "--dump-state") dump = next();
     else if (a == "--profile") profile = next();
     else if (a == "--no-scene-hash") scene_hash = false;
     else if (a == "--no-idle-skip") idle_skip = false;
+    else if (a == "--ppc-mhz") ppc_mhz = next();  // the app runs at the clock of the board: 66, 100 or 166
     else { std::fprintf(stderr, "unknown argument %s\n", a.c_str()); return 64; }
   }
   if (rom.empty() || xml.empty()) { std::fprintf(stderr, "usage: %s --rom zip --games-xml Games.xml [--frames N] ...\n", argv[0]); return 64; }
@@ -368,6 +371,7 @@ int main(int argc, char** argv) {
   g_model3FixedRtc = true;
   Util::Config::Node config{"Global"};
   configure(config);
+  if (!ppc_mhz.empty()) config.Set("PowerPCFrequency", ppc_mhz);
   CInputs inputs{nullptr};
   NullOutputs outputs;
   CRender2D render2d{config};
@@ -428,14 +432,15 @@ int main(int argc, char** argv) {
     }
     if (frame == reload_at) {
       std::vector<uint8_t> state;
-      {
+      if (!load.empty()) state = read_all(load);
+      else {
         CBlockFile out;
         if (reload_file) { if (out.Create(temp.string(), "Supermodel Save State", "reload") != OKAY) return 3; }
         else out.CreateInMemory(&state, "Supermodel Save State", "reload");
         model->SaveState(&out);
       }
       CBlockFile in;
-      if (reload_file) { if (in.Load(temp.string()) != OKAY) return 3; }
+      if (reload_file && load.empty()) { if (in.Load(temp.string()) != OKAY) return 3; }
       else in.LoadFromMemory(state.data(), state.size());
       if (in.FindBlock("Model 3") != OKAY) return 3;
       model->LoadState(&in);
@@ -445,6 +450,7 @@ int main(int argc, char** argv) {
       if (file.Create(temp.string(), "Supermodel Save State", "Model3 host oracle") != OKAY) { std::fprintf(stderr, "cannot create %s\n", temp.string().c_str()); return 3; }
       model->SaveState(&file);
       file.Close();
+      if (!save.empty() && frame == frames) fs::copy_file(temp, save, fs::copy_options::overwrite_existing);
       last_state = normalize_state(read_all(temp), frame == frames);
       const uint64_t state = bulk_hash(last_state.data(), last_state.size());
       const int seg_frames = frame % every == 0 ? every : frame % every;

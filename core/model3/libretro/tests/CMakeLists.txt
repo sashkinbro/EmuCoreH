@@ -4,6 +4,8 @@ project(model3_adapter_host_tests LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 enable_testing()
+# The tests check with assert, also in a release build
+add_compile_options(-UNDEBUG)
 add_executable(scene_snapshot_test scene_snapshot_test.cpp ../../Src/Graphics/New3D/Mat4.cpp)
 target_include_directories(scene_snapshot_test PRIVATE .. ../../Src)
 add_test(NAME scene_snapshot COMMAND scene_snapshot_test)
