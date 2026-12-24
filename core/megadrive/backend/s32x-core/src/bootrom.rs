@@ -1,5 +1,5 @@
 use bincode::{Decode, Encode};
-use jgenesis_proc_macros::{FakeDecode, FakeEncode};
+use ech_md_proc_macros::{FakeDecode, FakeEncode};
 use std::ops::{Deref, DerefMut};
 use std::path::Path;
 
@@ -122,7 +122,7 @@ mod tests {
 
     fn temp_directory(name: &str) -> std::path::PathBuf {
         let directory = std::env::temp_dir()
-            .join(format!("jgenesis-32x-bootrom-{name}-{}", std::process::id()));
+            .join(format!("ech-md-32x-bootrom-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&directory);
         std::fs::create_dir_all(&directory).unwrap();
         directory

@@ -16,9 +16,9 @@
 
 use crate::debug::CacheDebugState;
 use bincode::{Decode, Encode};
-use jgenesis_common::debug::{DebugMemoryView, DebugWordsView, Endian};
-use jgenesis_common::hostcache::HostCache;
-use jgenesis_common::num::{GetBit, U16Ext};
+use ech_md_common::debug::{DebugMemoryView, DebugWordsView, Endian};
+use ech_md_common::hostcache::HostCache;
+use ech_md_common::num::{GetBit, U16Ext};
 use std::array;
 
 const CACHE_RAM_LEN_WORDS: usize = 4 * 1024 / 2;

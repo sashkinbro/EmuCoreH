@@ -71,7 +71,7 @@ struct retro_core_option_v2_category option_cats_us[] = {
 
 struct retro_core_option_v2_definition option_defs_us[] = {
    {
-      "beetle_saturn_horizontal_overscan",
+      "ech_ss_horizontal_overscan",
       "Horizontal Overscan Mask",
       NULL,
       "Self-explanatory.",
@@ -114,7 +114,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
       "0"
    },
    {
-      "beetle_saturn_initial_scanline",
+      "ech_ss_initial_scanline",
       "Initial scanline",
       NULL,
       "Adjust the first displayed scanline in NTSC mode.",
@@ -167,7 +167,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
       "0"
    },
    {
-      "beetle_saturn_last_scanline",
+      "ech_ss_last_scanline",
       "Last scanline",
       NULL,
       "Adjust the last displayed scanline in NTSC mode.",
@@ -209,7 +209,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
       "239"
    },
    {
-      "beetle_saturn_initial_scanline_pal",
+      "ech_ss_initial_scanline_pal",
       "Initial scanline (PAL)",
       NULL,
       "Adjust the first displayed scanline in PAL mode.",
@@ -282,7 +282,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
       "0"
    },
    {
-      "beetle_saturn_last_scanline_pal",
+      "ech_ss_last_scanline_pal",
       "Last scanline (PAL)",
       NULL,
       "Adjust the last displayed scanline in PAL mode.",
@@ -352,7 +352,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
       "271"
    },
    {
-      "beetle_saturn_horizontal_blend",
+      "ech_ss_horizontal_blend",
       "Enable Horizontal Blend(blur)",
       NULL,
       "Enable horizontal blend(blur) filter. Has a more noticeable effect with the Saturn's higher horizontal resolution modes(640/704).",
@@ -366,7 +366,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
       "disabled"
    },
    {
-      "beetle_saturn_multitap_port1",
+      "ech_ss_multitap_port1",
       "6Player Adaptor on Port 1",
       NULL,
       "Enable multitap on Saturn port 1.",
@@ -380,7 +380,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
       "disabled"
    },
    {
-      "beetle_saturn_multitap_port2",
+      "ech_ss_multitap_port2",
       "6Player Adaptor on Port 2",
       NULL,
       "Enable multitap on Saturn port 2.",
@@ -394,7 +394,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
       "disabled"
    },
    {
-      "beetle_saturn_opposite_directions",
+      "ech_ss_opposite_directions",
       "Allow Up+Down and Left+Right",
       NULL,
       "Enabling this will allow pressing up and down or left and right directions at the same time. This may cause glitches.",
@@ -408,7 +408,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
       "disabled"
    },
    {
-      "beetle_saturn_analog_stick_deadzone",
+      "ech_ss_analog_stick_deadzone",
       "Analog Stick Deadzone",
       NULL,
       "Configure the '3D Control Pad' Device Type's analog deadzone.",
@@ -427,7 +427,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
       "15%"
    },
    {
-      "beetle_saturn_trigger_deadzone",
+      "ech_ss_trigger_deadzone",
       "Trigger Deadzone",
       NULL,
       "Configure the '3D Control Pad' Device Type's trigger deadzone.",
@@ -446,7 +446,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
       "15%"
    },
    {
-      "beetle_saturn_mouse_sensitivity",
+      "ech_ss_mouse_sensitivity",
       "Mouse Sensitivity",
       NULL,
       "Configure the 'Mouse' device type's sensitivity.",
@@ -498,7 +498,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
       "100%"
    },
    {
-      "beetle_saturn_virtuagun_crosshair",
+      "ech_ss_virtuagun_crosshair",
       "Gun Crosshair",
       NULL,
       "Choose the crosshair for the 'Stunner' and 'Virtua Gun' device types. Setting it to Off disables the crosshair.",
@@ -513,7 +513,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
       "Cross"
    },
    {
-      "beetle_saturn_virtuagun_input",
+      "ech_ss_virtuagun_input",
       "Gun Input Mode",
       NULL,
       "",
@@ -527,7 +527,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
       "Lightgun"
    },
    {
-      "beetle_saturn_cart",
+      "ech_ss_cart",
       "Cartridge",
       NULL,
       "Certain games require an external cartridge to run (ROM Cart, 1M RAM Cart, 4M RAM Cart).",
@@ -546,7 +546,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
       "Auto Detect"
    },
    {
-      "beetle_saturn_shared_int",
+      "ech_ss_shared_int",
       "Shared Internal Memory (Restart)",
       NULL,
       "Enables shared internal memory.",
@@ -560,7 +560,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
       "disabled"
    },
    {
-      "beetle_saturn_shared_ext",
+      "ech_ss_shared_ext",
       "Shared Backup Memory (Restart)",
       NULL,
       "Enables shared backup memory.",
@@ -574,7 +574,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
       "disabled"
    },
    {
-      "beetle_saturn_region",
+      "ech_ss_region",
       "System Region",
       NULL,
       "Choose which region the system is from.",
@@ -595,7 +595,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
       "Auto Detect"
    },
    {
-      "beetle_saturn_autortc_lang",
+      "ech_ss_autortc_lang",
       "BIOS language",
       NULL,
       "Also affects language used in some games (e.g. the European release of 'Panzer Dragoon').",
@@ -613,7 +613,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
       "english"
    },
    {
-      "beetle_saturn_cdimagecache",
+      "ech_ss_cdimagecache",
       "CD Image Cache (Restart)",
       NULL,
       "Loads the complete image in memory at startup. Can potentially decrease loading times at the cost of increased startup time. Requires a restart in order for a change to take effect.",
@@ -629,7 +629,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
    
    
    {
-      "beetle_saturn_midsync",
+      "ech_ss_midsync",
       "Mid-frame Input Synchronization",
       NULL,
       "Mid-frame synchronization can reduce input latency, but it will increase CPU requirements.",
@@ -643,7 +643,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
       "disabled"
    },
    {
-      "beetle_saturn_autortc",
+      "ech_ss_autortc",
       "Automatically set RTC on game load",
       NULL,
       "Automatically set the SMPC's emulated Real-Time Clock to the host system's current time and date upon game load.",

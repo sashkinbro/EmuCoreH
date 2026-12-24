@@ -67,7 +67,7 @@ class ArcadeInputPolicyTest {
         assertTrue(ArcadeInputPolicy.isLightGun(0, 2, EmulationPlatform.DREAMCAST))
     }
 
-    @Test fun reusedFlycastGunRequestSelectsJoypadForModel3Session() {
+    @Test fun reusedEchDcGunRequestSelectsJoypadForModel3Session() {
         val persistedGunRequest = 2
         assertEquals(4, ArcadeInputPolicy.controllerDevice(persistedGunRequest, 2, EmulationPlatform.DREAMCAST))
         for (platform in EmulationPlatform.entries.filter { it.coreId != 0 }) {

@@ -64,5 +64,5 @@ private:
 	std::vector<GameBoxart> toFetch;
 	std::future<void> fetching;
 
-	static constexpr char const *DB_NAME = "flycast-gamedb.json";
+	static constexpr char const *DB_NAME = "ech-dc-gamedb.json";
 };

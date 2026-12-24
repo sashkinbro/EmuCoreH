@@ -67,9 +67,9 @@ class HubUiStateTest {
     fun ownProductAndDreamcastFiltersMatchTheirIds() {
         val own = item(id = "own", products = listOf("emucoreh"))
         val sibling = item(id = "sibling", products = listOf("emucorea"))
-        val flycast = item(id = "flycast", products = listOf("flycast"))
+        val ech_dc = item(id = "flycast", products = listOf("flycast"))
         val ps1 = item(id = "ps1", products = listOf("ps1", "duckstation"))
-        val all = listOf(own, sibling, flycast, ps1)
+        val all = listOf(own, sibling, ech_dc, ps1)
 
         assertEquals(listOf("own"), HubUiState(items = all, productFilter = HubProductFilter.EMUCOREH).visibleItems.map(HubItem::id))
         assertEquals(listOf("flycast"), HubUiState(items = all, productFilter = HubProductFilter.DREAMCAST).visibleItems.map(HubItem::id))

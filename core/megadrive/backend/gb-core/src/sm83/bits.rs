@@ -1,6 +1,6 @@
 use crate::sm83::bus::BusInterface;
 use crate::sm83::{Flags, Sm83};
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 
 macro_rules! impl_rla_op {
     ($name:ident, thru_carry: $thru_carry:expr) => {

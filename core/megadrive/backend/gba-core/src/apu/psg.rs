@@ -9,7 +9,7 @@ use bincode::{Decode, Encode};
 use gb_core::apu::StereoControl;
 use gb_core::apu::noise::NoiseChannel;
 use gb_core::apu::pulse::PulseChannel;
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 use std::array;
 
 // Number of 1 MHz cycles for a tick rate of 512 Hz

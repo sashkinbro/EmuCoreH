@@ -14,7 +14,7 @@ class CheatCatalogPlatformTest {
     @Test fun segaMatchesOnlyTheSamePlatformAndCompleteRevision() {
         val us = pack("us", "Test Game (USA)", "GENESIS")
         val eu = pack("eu", "Test Game (Europe)", "GENESIS")
-        val dc = pack("dc", "Test Game (USA)", "FLYCAST")
+        val dc = pack("dc", "Test Game (USA)", "ECH_DC")
         val result = selectRemoteCheatPacks(indexRemoteCheatCatalog(listOf(us, eu, dc)),
             serial = "JG-GENESIS-1234", crc = null, gameTitle = "Test Game (USA)", platform = "GENESIS")
         assertEquals(listOf(us), result.matchingPacks)

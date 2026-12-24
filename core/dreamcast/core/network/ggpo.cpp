@@ -235,7 +235,7 @@ static bool on_event(GGPOEvent *info)
 		break;
 	case GGPO_EVENTCODE_DISCONNECTED_FROM_PEER:
 		INFO_LOG(NETWORK, "Disconnected from peer %d", info->u.disconnected.player);
-		throw FlycastException(Ts("Disconnected from peer"));
+		throw EchDcException(Ts("Disconnected from peer"));
 		break;
 	case GGPO_EVENTCODE_TIMESYNC:
 		INFO_LOG(NETWORK, "Timesync: %d frames ahead", info->u.timesync.frames_ahead);
@@ -495,7 +495,7 @@ void startSession(int localPort, int localPlayerNum)
 	{
 		WARN_LOG(NETWORK, "GGPO start sync session failed: %d", result);
 		ggpoSession = nullptr;
-		throw FlycastException("GGPO start sync session failed");
+		throw EchDcException("GGPO start sync session failed");
 	}
 	ggpo_idle(ggpoSession, 0);
 	ggpo::localPlayerNum = localPlayerNum;
@@ -558,7 +558,7 @@ void startSession(int localPort, int localPlayerNum)
 	{
 		WARN_LOG(NETWORK, "GGPO start session failed: %d", result);
 		ggpoSession = nullptr;
-		throw FlycastException("GGPO network initialization failed");
+		throw EchDcException("GGPO network initialization failed");
 	}
 
 	// automatically disconnect clients after 3000 ms and start our count-down timer
@@ -574,7 +574,7 @@ void startSession(int localPort, int localPlayerNum)
 	{
 		WARN_LOG(NETWORK, "GGPO cannot add local player: %d", result);
 		stopSession();
-		throw FlycastException("GGPO cannot add local player");
+		throw EchDcException("GGPO cannot add local player");
 	}
 	ggpo_set_frame_delay(ggpoSession, localPlayer, config::GGPODelay.get());
 
@@ -603,7 +603,7 @@ void startSession(int localPort, int localPlayerNum)
 	{
 		WARN_LOG(NETWORK, "GGPO cannot add remote player: %d", result);
 		stopSession();
-		throw FlycastException("GGPO cannot add remote player");
+		throw EchDcException("GGPO cannot add remote player");
 	}
 	DEBUG_LOG(NETWORK, "GGPO session started");
 #endif
@@ -639,7 +639,7 @@ void getInput(MapleInputState inputState[4])
 	if (error != GGPO_OK)
 	{
 		stopSession();
-		throw FlycastException("GGPO error");
+		throw EchDcException("GGPO error");
 	}
 
 	for (int player = 0; player < MAX_PLAYERS; player++)
@@ -705,9 +705,9 @@ bool nextFrame()
 	{
 		stopSession();
 		if (error == GGPO_ERRORCODE_INPUT_SIZE_DIFF)
-			throw FlycastException("GGPO analog settings are different from peer");
+			throw EchDcException("GGPO analog settings are different from peer");
 		else
-			throw FlycastException("GGPO error");
+			throw EchDcException("GGPO error");
 	}
 
 	// may call save_game_state
@@ -760,7 +760,7 @@ bool nextFrame()
 		{
 			WARN_LOG(NETWORK, "ggpo_add_local_input failed %d", error);
 			stopSession();
-			throw FlycastException("GGPO error");
+			throw EchDcException("GGPO error");
 		}
 		DEBUG_LOG(NETWORK, "ggpo_add_local_input prediction barrier reached");
 		std::this_thread::sleep_for(std::chrono::milliseconds(5));
@@ -768,7 +768,7 @@ bool nextFrame()
 		if (error != GGPO_OK)
 		{
 			stopSession();
-			throw FlycastException("GGPO error");
+			throw EchDcException("GGPO error");
 		}
 	} while (active());
 #ifdef SYNC_TEST
@@ -825,11 +825,11 @@ std::future<bool> startNetwork()
 					break;
 				GGPOErrorCode result = ggpo_idle(ggpoSession, 0);
 				if (result == GGPO_ERRORCODE_VERIFICATION_ERROR)
-					throw FlycastException("Peer verification failed");
+					throw EchDcException("Peer verification failed");
 				else if (result != GGPO_OK)
 				{
 					WARN_LOG(NETWORK, "ggpo_idle failed %d", result);
-					throw FlycastException("GGPO error");
+					throw EchDcException("GGPO error");
 				}
 			}
 			std::this_thread::sleep_for(std::chrono::milliseconds(20));

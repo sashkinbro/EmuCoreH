@@ -4,7 +4,7 @@
 //! <https://problemkaputt.github.io/fullsnes.htm#snescartspc7110decompressionalgorithm>
 
 use bincode::{Decode, Encode};
-use jgenesis_common::num::{GetBit, U16Ext, U24Ext};
+use ech_md_common::num::{GetBit, U16Ext, U24Ext};
 use std::{array, mem};
 
 #[rustfmt::skip]

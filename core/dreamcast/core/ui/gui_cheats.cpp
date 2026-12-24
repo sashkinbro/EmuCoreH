@@ -58,7 +58,7 @@ static void addCheat()
 					ImGui::CloseCurrentPopup();
 					cheatName[0] = 0;
 					cheatCode[0] = 0;
-				} catch (const FlycastException& e) {
+				} catch (const EchDcException& e) {
 					gui_error(e.what());
 				}
 			}

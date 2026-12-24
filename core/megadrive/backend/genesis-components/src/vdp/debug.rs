@@ -7,9 +7,9 @@ use crate::vdp::{
     CachedSpriteData, ColorModifier, ControlWriteFlag, Cram, DataPortLocation, DataPortMode,
     SpriteData, Vdp, Vram, Vsram, colors, render, sprites,
 };
-use jgenesis_common::debug::{DebugBytesView, DebugMemoryView, DebugWordsView, Endian};
-use jgenesis_common::frontend::Color;
-use jgenesis_common::num::U16Ext;
+use ech_md_common::debug::{DebugBytesView, DebugMemoryView, DebugWordsView, Endian};
+use ech_md_common::frontend::Color;
+use ech_md_common::num::U16Ext;
 use std::ops::Range;
 
 // Internal state that is mostly not directly readable by software, but can be useful for debugging

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Host (Windows/MSYS2) regression and speed harness for the Beetle Saturn core.
+// Host (Windows/MSYS2) regression and speed harness for the ECH-SS core.
 // Links the core statically, boots one disc with the owner BIOS, replays an
 // app-style pad script and prints, every N frames, a hash of retro_serialize()
 // plus a running hash of every presented frame and of the audio stream. The

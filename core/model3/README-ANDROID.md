@@ -1,14 +1,15 @@
-# Supermodel / Super3 libretro for Android ARM64
+# ECH-M3, the Model 3 core for Android ARM64
 
+ECH-M3 started from Supermodel and its Super3 Android port.
 Pinned source and license provenance are in UPSTREAM.txt and
 THIRD-PARTY-NOTICES.txt. GPL v3 applies to this emulator library. No game
 content or prebuilt core binary is supplied.
 
 The frontend owns EGL, input polling, frame pacing, audio output, storage and
 Android lifecycle. This library exports standard libretro API v1 and the
-optional `const char* supermodel_boot_error()` diagnostic. It supports full
+optional `const char* ech_m3_boot_error()` diagnostic. It supports full
 path ZIP sets (need_fullpath=true, block_extract=true). System metadata must
-be installed at `<system_directory>/supermodel/Games.xml`. Parent/clone ZIPs
+be installed at `<system_directory>/ech_m3/Games.xml`. Parent/clone ZIPs
 should remain together for upstream ROM lookup. Supported set definitions
 are from the pinned XML and are not a full compatibility guarantee.
 
@@ -21,7 +22,7 @@ with no separate sound/device thread. Native resolution and the simpler
 Android New3D shader path are selected; CPU-intensive games may run slowly.
 Fatal graphics initialization failures and frame exceptions latch a runtime
 failure and send RETRO_ENVIRONMENT_SHUTDOWN with the diagnostic retained in
-supermodel_boot_error(). Frames remain stopped until a new game load. A
+ech_m3_boot_error(). Frames remain stopped until a new game load. A
 missing/destroyed context waits normally; load rejection and NVRAM write
 diagnostics do not request runtime shutdown.
 
@@ -38,7 +39,7 @@ Model 3 receives 0..255 hardware L2/R2 pressure through ANALOG_BUTTON inputs;
 digital touch/key pedals retain full-pressure fallback. Analog pedal releases
 are immediate and do not use the frontend's digital tap-hold queue.
 
-NVRAM is atomically persisted at `<save>/supermodel/<set>/nvram.bin`.
+NVRAM is atomically persisted at `<save>/ech_m3/<set>/nvram.bin`.
 Libretro serialization wraps upstream CBlockFile bytes in an 80-byte
 versioned header (magic M3RETRO1, uint32 LE version=1, payload length,
 FNV1a checksum, zero-terminated ROM-set name at offset20). Payload begins

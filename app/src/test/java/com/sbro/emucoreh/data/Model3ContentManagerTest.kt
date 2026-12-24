@@ -16,7 +16,7 @@ class Model3ContentManagerTest {
         assertTrue(game("lostwsga.zip").usesModel3Core())
     }
 
-    @Test fun flycastAndJgenesisKeepTheirExistingManagerCapabilities() {
+    @Test fun echDcAndEchMdKeepTheirExistingManagerCapabilities() {
         assertFalse(game("ikaruga.zip", "NAOMI").usesModel3Core())
         assertFalse(game("game.md", "GENESIS").usesModel3Core())
         assertFalse(game("srally2.chd", "DREAMCAST").usesModel3Core())

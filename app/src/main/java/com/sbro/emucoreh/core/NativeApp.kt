@@ -138,7 +138,7 @@ object NativeApp {
 
     /**
      * Scrapes a disc image through the core's own disc drivers (including CHD),
-     * like Flycast's offline scraper. Returns `searchName\nuniqueId\ncoverWritten`
+     * like ECH-DC's offline scraper. Returns `searchName\nuniqueId\ncoverWritten`
      * or null when the image cannot be opened.
      */
     @JvmStatic fun scrapeDisc(path: String, pngPath: String?): String? = runCatching {

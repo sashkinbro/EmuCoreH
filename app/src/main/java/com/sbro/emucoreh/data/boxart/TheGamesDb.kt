@@ -27,7 +27,7 @@ import java.net.URLEncoder
 import com.sbro.emucoreh.data.igdb.SaturnTitleIdentity
 
 /**
- * Kotlin port of Flycast's TheGamesDb box art scraper
+ * Kotlin port of ECH-DC's TheGamesDb box art scraper
  * (core/dreamcast/core/ui/boxart/gamesdb.cpp). Games are matched by product code first
  * and by name second, and the artwork is downloaded from TheGamesDB CDN using
  * the same public API key as the official emulator.
@@ -71,7 +71,7 @@ internal class TheGamesDbClient(private val baseUrl: String = "https://api.thega
         if (ids.isEmpty()) return emptyMap()
         val platform = fetchPlatforms() ?: return emptyMap()
         val results = LinkedHashMap<String, GameInfo?>()
-        // Flycast processes ten discs per online scrape. Keep that bound and
+        // ECH-DC processes ten discs per online scrape. Keep that bound and
         // match each response by its UID, never by the result ordering.
         for (batch in ids.chunked(10)) {
             val url = makeUrl("Games/ByGameUniqueID") +

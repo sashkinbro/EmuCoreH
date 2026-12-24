@@ -169,7 +169,7 @@ void Sh4Interpreter::ExecuteDelayslot_RTE()
 		// And execute
 		ExecuteOpcode(op);
 	} catch (const SH4ThrownException&) {
-		throw FlycastException("Fatal: SH4 exception in RTE delay slot");
+		throw EchDcException("Fatal: SH4 exception in RTE delay slot");
 	} catch (const debugger::Stop& e) {
 		ctx->pc -= 2;	// break on previous instruction
 		throw e;

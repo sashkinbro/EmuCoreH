@@ -8,7 +8,7 @@
 
 use crate::apu::units::{Envelope, LengthCounter, LengthCounterChannel, PhaseTimer};
 use bincode::{Decode, Encode};
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 
 type PulsePhaseTimer = PhaseTimer<8, 2, 11, true>;
 

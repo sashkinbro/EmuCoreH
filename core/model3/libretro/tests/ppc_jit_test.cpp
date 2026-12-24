@@ -10,7 +10,7 @@
 #include <vector>
 #include "CPU/PowerPC/ppc.cpp"
 
-// What the CPU core needs from the rest of Supermodel
+// What the CPU core needs from the rest of ECH-M3
 void DebugLog(const char *, ...) {}
 void InfoLog(const char *, ...) {}
 bool ErrorLog(const char *, ...) { return FAIL; }

@@ -1,5 +1,5 @@
 use bincode::{Decode, Encode};
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 use regex::Regex;
 use std::fmt::{Display, Formatter};
 use std::sync::LazyLock;

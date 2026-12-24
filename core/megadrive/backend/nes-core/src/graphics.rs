@@ -4,7 +4,7 @@ pub use debug::{PatternTable, copy_nametables, copy_oam, copy_palette_ram};
 
 use crate::ppu;
 use crate::ppu::{ColorEmphasis, FrameBuffer};
-use jgenesis_common::frontend::{Color, TimingMode};
+use ech_md_common::frontend::{Color, TimingMode};
 use nes_config::{NesPalette, Overscan};
 
 pub trait TimingModeGraphicsExt {

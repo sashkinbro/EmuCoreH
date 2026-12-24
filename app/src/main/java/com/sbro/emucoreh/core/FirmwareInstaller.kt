@@ -13,13 +13,13 @@ import java.util.zip.ZipOutputStream
 internal object FirmwareInstaller {
     data class Installed(val family: FirmwareContent.Family, val file: File)
 
-    fun install(context: Context, uri: Uri, flycastSystem: String, segaSystem: File,
+    fun install(context: Context, uri: Uri, echDcSystem: String, segaSystem: File,
                 families: Set<FirmwareContent.Family> = FirmwareContent.Family.entries.toSet()): List<Installed> = runCatching {
         val detected = context.contentResolver.openInputStream(uri)?.use(FirmwareContent::readSelection)
             .orEmpty().filter { it.family in families }
         val installed = mutableListOf<Installed>()
         for ((archive, roms) in detected.filter { it.family == FirmwareContent.Family.ARCADE }.groupBy { requireNotNull(it.archive) }) {
-            val target = File(DreamcastBios.directory(flycastSystem), "$archive.zip")
+            val target = File(DreamcastBios.directory(echDcSystem), "$archive.zip")
             val previous = if (target.isFile) runCatching {
                 target.inputStream().use(FirmwareContent::readSelection).filter { it.archive == archive }
             }.getOrDefault(emptyList()) else emptyList()
@@ -43,7 +43,7 @@ internal object FirmwareInstaller {
                 MessageDigest.getInstance("MD5").digest(candidate.bytes).joinToString("") { "%02x".format(it) }
             }
             val directory = when (rom.family) {
-                FirmwareContent.Family.DREAMCAST -> DreamcastBios.directory(flycastSystem)
+                FirmwareContent.Family.DREAMCAST -> DreamcastBios.directory(echDcSystem)
                 FirmwareContent.Family.SEGA_CD, FirmwareContent.Family.SEGA_32X -> segaSystem
                 FirmwareContent.Family.SATURN -> SaturnBios.directory(context)
                 else -> error("Unexpected archive firmware")

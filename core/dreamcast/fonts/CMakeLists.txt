@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.10)
 
-project(FlycastFonts)
+project(EchDcFonts)
 add_executable(biosfont biosfont.cpp fontutil.cpp)
 add_executable(printerfont printerfont.cpp fontutil.cpp)
 

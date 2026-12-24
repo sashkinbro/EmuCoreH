@@ -2,9 +2,9 @@
 
 use crate::api::{GbaEmulatorConfig, GbaLoadError};
 use bincode::{Decode, Encode};
-use jgenesis_common::boxedarray::BoxedByteArray;
-use jgenesis_common::debug::{DebugBytesView, DebugMemoryView};
-use jgenesis_common::num::GetBit;
+use ech_md_common::boxedarray::BoxedByteArray;
+use ech_md_common::debug::{DebugBytesView, DebugMemoryView};
+use ech_md_common::num::GetBit;
 use std::array;
 
 const BIOS_ROM_LEN: usize = 16 * 1024;

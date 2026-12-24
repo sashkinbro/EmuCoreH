@@ -1,5 +1,5 @@
 use crate::traits::{BusInterface, InterruptLine};
-use jgenesis_common::num::{GetBit, U16Ext};
+use ech_md_common::num::{GetBit, U16Ext};
 use std::cmp;
 
 mod instructions;

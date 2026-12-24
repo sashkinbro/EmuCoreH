@@ -35,7 +35,7 @@
 
 #include "68K.h"
 
-#include "Supermodel.h"
+#include "EchM3.h"
 #include "Musashi/m68k.h"	// Musashi 68K core
 
 /******************************************************************************

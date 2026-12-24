@@ -8,8 +8,8 @@ use crate::common;
 use crate::common::{Rom, impl_take_set_rom};
 use crate::sdd1::decompressor::Sdd1Decompressor;
 use bincode::{Decode, Encode};
-use jgenesis_common::num::GetBit;
-use jgenesis_proc_macros::PartialClone;
+use ech_md_common::num::GetBit;
+use ech_md_proc_macros::PartialClone;
 use std::array;
 
 #[derive(Debug, Clone, Encode, Decode)]

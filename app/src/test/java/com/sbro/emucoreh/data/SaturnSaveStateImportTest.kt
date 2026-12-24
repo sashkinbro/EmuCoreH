@@ -17,7 +17,7 @@ class SaturnSaveStateImportTest {
         return bytes
     }
 
-    @Test fun importsBeetleSaturnEnvelopeUnderItsOwnNamespaceAndRejectsOtherCores() {
+    @Test fun importsSaturnEnvelopeUnderItsOwnNamespaceAndRejectsOtherCores() {
         val bytes = CoreSaveState.wrap(payload(), 3)
         val header = readSaveStateImportHeader(bytes.inputStream())!!
         val name = "SS-ABCD123456789012.01.rstate"

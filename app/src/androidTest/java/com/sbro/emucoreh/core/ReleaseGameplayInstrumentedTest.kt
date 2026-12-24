@@ -75,11 +75,11 @@ class ReleaseGameplayInstrumentedTest {
             requireNotNull(biosPath) { "Select the owner BIOS folder in the app first" }
             val imported = BiosImport.installSelection(context, Uri.parse(biosPath))
             assertTrue("Owner firmware folder contains valid BIOS", imported.installed)
-            CoreRuntime.setCoreOption("reicast_per_content_vmus", "All VMUs")
-            CoreRuntime.setCoreOption("reicast_linked_vmu_storage", "disabled")
-            CoreRuntime.setCoreOption(FlycastCoreOptions.HLE_BIOS_KEY, "enabled")
+            CoreRuntime.setCoreOption("ech_dc_per_content_vmus", "All VMUs")
+            CoreRuntime.setCoreOption("ech_dc_linked_vmu_storage", "disabled")
+            CoreRuntime.setCoreOption(EchDcCoreOptions.HLE_BIOS_KEY, "enabled")
             assertEquals("Legacy preferences cannot enable HLE", "disabled",
-                CoreRuntime.coreOptionValue(FlycastCoreOptions.HLE_BIOS_KEY))
+                CoreRuntime.coreOptionValue(EchDcCoreOptions.HLE_BIOS_KEY))
             CoreRuntime.updateSetting("EmuCoreH", "UpscaleMultiplier", "1.0")
             CoreRuntime.updateSetting("EmuCoreH", "Renderer", RendererDefaults.OPENGL.toString())
             reader.setOnImageAvailableListener({ source ->

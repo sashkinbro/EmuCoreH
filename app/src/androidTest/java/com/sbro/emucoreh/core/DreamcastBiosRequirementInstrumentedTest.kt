@@ -21,8 +21,8 @@ class DreamcastBiosRequirementInstrumentedTest {
         try {
             CoreRuntime.shutdown()
             CoreRuntime.initialize(context)
-            CoreRuntime.launchCoreOptions = mapOf(FlycastCoreOptions.HLE_BIOS_KEY to "enabled")
-            val system = EmulatorStorage.flycastSystemDir(context)
+            CoreRuntime.launchCoreOptions = mapOf(EchDcCoreOptions.HLE_BIOS_KEY to "enabled")
+            val system = EmulatorStorage.echDcSystemDir(context)
             val dc = DreamcastBios.directory(system.path).apply { mkdirs() }
             fun rejected() {
                 assertFalse("BIOS menu needs a real boot ROM", CoreRuntime.start("", true))

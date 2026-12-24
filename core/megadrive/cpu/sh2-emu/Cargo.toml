@@ -4,17 +4,17 @@ version = { workspace = true }
 edition = "2024"
 
 [features]
-jit-runtime = ["native-arm64", "jgenesis-common/jit-runtime"]
-jit-preview = ["jit-runtime", "jgenesis-common/jit-preview"]
+jit-runtime = ["native-arm64", "ech-md-common/jit-runtime"]
+jit-preview = ["jit-runtime", "ech-md-common/jit-preview"]
 # Experimental, explicitly selected with Sh2::execute_with_native. Never default.
-native-arm64 = ["jgenesis-common/native-code", "dep:rustc-hash"]
+native-arm64 = ["ech-md-common/native-code", "dep:rustc-hash"]
 # Host differential testing of the block engine (recording/replaying buses, lockstep checks)
 jit-verify = []
-# AArch64 block compiler; the libretro build turns it on and selects it with jgenesis_sh2_jit
+# AArch64 block compiler; the libretro build turns it on and selects it with ech_md_sh2_jit
 jit-arm64 = []
 
 [dependencies]
-jgenesis-common = { workspace = true }
+ech-md-common = { workspace = true }
 
 bincode = { workspace = true, features = ["derive"] }
 log = { workspace = true }

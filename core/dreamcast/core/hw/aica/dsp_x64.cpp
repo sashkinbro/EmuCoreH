@@ -409,7 +409,7 @@ void recompile()
 	} catch (const Xbyak::Error& e) {
 		virtmem::jit_set_exec(pCodeBuffer, CodeBufferSize, true);
 		ERROR_LOG(AICA_ARM, "Xbyak error: %s", e.what());
-		throw FlycastException(strprintf("DSP recompilation error: %s", e.what()));
+		throw EchDcException(strprintf("DSP recompilation error: %s", e.what()));
 	}
 	virtmem::jit_set_exec(pCodeBuffer, CodeBufferSize, true);
 }

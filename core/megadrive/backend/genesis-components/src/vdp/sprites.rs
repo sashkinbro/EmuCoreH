@@ -2,7 +2,7 @@ use crate::vdp::registers::{HorizontalDisplaySize, InterlacingMode};
 use crate::vdp::render::{PatternGeneratorRowArgs, RasterLine, read_pattern_generator_row};
 use crate::vdp::{CachedSpriteData, SpriteData, TilePixel, Vdp};
 use bincode::{Decode, Encode};
-use jgenesis_common::hostcache::HostCache;
+use ech_md_common::hostcache::HostCache;
 
 // Sprites with X = $080 display at the left edge of the screen
 pub const SPRITE_H_DISPLAY_START: u16 = 0x080;

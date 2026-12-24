@@ -3,7 +3,7 @@ package com.sbro.emucoreh.ui.common.helppreview
 import android.graphics.Canvas
 import android.graphics.Paint
 import com.sbro.emucoreh.R
-import com.sbro.emucoreh.core.FlycastCoreOptions
+import com.sbro.emucoreh.core.EchDcCoreOptions
 import com.sbro.emucoreh.ui.common.helppreview.EmuKit.AMBER
 import com.sbro.emucoreh.ui.common.helppreview.EmuKit.BLUE
 import com.sbro.emucoreh.ui.common.helppreview.EmuKit.CORAL
@@ -28,7 +28,7 @@ import kotlin.math.sin
 
 /*
  * Previews for the Sega-only options: the Sega console cores (region, video timing, sprite limit, audio, border),
- * Saturn and Dreamcast (Flycast) core options, with the choices named by the option's own labels. Options that
+ * Saturn and Dreamcast (ECH-DC) core options, with the choices named by the option's own labels. Options that
  * match a shared effect (texture filtering, frame skip, deadzones...) reuse the shared drawers.
  */
 
@@ -36,9 +36,9 @@ private val OFF_ON = R.string.help_preview_off to R.string.help_preview_on
 private val LESS_MORE = R.string.help_preview_less to R.string.help_preview_more
 private val PLAIN = SceneOptions()
 
-/** The localized labels of two choices of a Flycast core option, by their stored values. */
-internal fun flycastChoices(key: String, before: String, after: String) = PreviewLabelText { context ->
-    val option = FlycastCoreOptions.option(key)
+/** The localized labels of two choices of an ECH-DC core option, by their stored values. */
+internal fun echDcChoices(key: String, before: String, after: String) = PreviewLabelText { context ->
+    val option = EchDcCoreOptions.option(key)
     fun label(value: String) = option?.choices?.firstOrNull { it.value == value }?.let { context.getString(it.labelRes) } ?: value
     label(before) to label(after)
 }
@@ -546,10 +546,10 @@ internal val sgVibrationDrawer = PreviewDrawer { c, w, h, t, on, _, d ->
 
 internal val segaPreviews: List<Pair<Int, CustomPreview>> by lazy {
     val side = PreviewLayout.SideBySide
-    val fc = FlycastCoreOptions
+    val fc = EchDcCoreOptions
     listOf(
         // Sega console cores (Genesis family, Master System, Game Gear).
-        R.string.sega_region_help to diagram(sgRegionDrawer, R.string.flycast_opt_region_choice_japan to R.string.flycast_opt_region_choice_europe),
+        R.string.sega_region_help to diagram(sgRegionDrawer, R.string.ech_dc_opt_region_choice_japan to R.string.ech_dc_opt_region_choice_europe),
         R.string.sega_timing_help to scene(sgTimingDrawer, R.string.sega_ntsc to R.string.sega_pal),
         R.string.sega_sprite_limit_help to scene(sgSpriteLimitDrawer),
         R.string.sega_low_pass_help to diagram(sgLowPassDrawer),
@@ -560,49 +560,49 @@ internal val segaPreviews: List<Pair<Int, CustomPreview>> by lazy {
         R.string.saturn_cart_help to diagram(sgSaturnCartDrawer, R.string.touch_control_creator_none to R.string.saturn_cart_4m),
         R.string.saturn_cd_image_cache_desc to diagram(sgCdCacheDrawer),
         R.string.saturn_midsync_desc to diagram(sgMidSyncDrawer),
-        // Dreamcast (Flycast): video.
-        R.string.flycast_opt_region_info to diagram(sgRegionDrawer, text = flycastChoices("reicast_region", "Japan", "Europe")),
-        R.string.flycast_opt_cable_type_info to scene(fcCableDrawer, text = flycastChoices("reicast_cable_type", "VGA", "TV (Composite)")),
-        R.string.flycast_opt_broadcast_info to scene(sgTimingDrawer, text = flycastChoices("reicast_broadcast", "NTSC", "PAL")),
-        R.string.flycast_opt_screen_rotation_info to scene(fcRotationDrawer, text = flycastChoices("reicast_screen_rotation", "horizontal", "vertical")),
-        R.string.flycast_opt_alpha_sorting_info to scene(
-            gfxRov, text = flycastChoices("reicast_alpha_sorting", "per-strip (fast, least accurate)", "per-pixel (accurate)")
+        // Dreamcast (ECH-DC): video.
+        R.string.ech_dc_opt_region_info to diagram(sgRegionDrawer, text = echDcChoices("ech_dc_region", "Japan", "Europe")),
+        R.string.ech_dc_opt_cable_type_info to scene(fcCableDrawer, text = echDcChoices("ech_dc_cable_type", "VGA", "TV (Composite)")),
+        R.string.ech_dc_opt_broadcast_info to scene(sgTimingDrawer, text = echDcChoices("ech_dc_broadcast", "NTSC", "PAL")),
+        R.string.ech_dc_opt_screen_rotation_info to scene(fcRotationDrawer, text = echDcChoices("ech_dc_screen_rotation", "horizontal", "vertical")),
+        R.string.ech_dc_opt_alpha_sorting_info to scene(
+            gfxRov, text = echDcChoices("ech_dc_alpha_sorting", "per-strip (fast, least accurate)", "per-pixel (accurate)")
         ),
-        R.string.flycast_opt_mipmapping_info to scene(gfxMipmapping),
-        R.string.flycast_opt_fog_info to scene(fcFogDrawer),
-        R.string.flycast_opt_volume_modifier_enable_info to scene(fcShadowDrawer),
-        R.string.flycast_opt_auto_skip_frame_info to scene(sharedAutoFrameskipDrawer, text = flycastChoices("reicast_auto_skip_frame", "disabled", "more")),
-        R.string.flycast_opt_detect_vsync_swap_interval_info to scene(sharedDetectSwapDrawer),
-        R.string.flycast_opt_texupscale_info to CustomPreview(
-            sharedTextureScaleLevelDrawer, layout = side, labelText = flycastChoices("reicast_texupscale", "1", "4")
+        R.string.ech_dc_opt_mipmapping_info to scene(gfxMipmapping),
+        R.string.ech_dc_opt_fog_info to scene(fcFogDrawer),
+        R.string.ech_dc_opt_volume_modifier_enable_info to scene(fcShadowDrawer),
+        R.string.ech_dc_opt_auto_skip_frame_info to scene(sharedAutoFrameskipDrawer, text = echDcChoices("ech_dc_auto_skip_frame", "disabled", "more")),
+        R.string.ech_dc_opt_detect_vsync_swap_interval_info to scene(sharedDetectSwapDrawer),
+        R.string.ech_dc_opt_texupscale_info to CustomPreview(
+            sharedTextureScaleLevelDrawer, layout = side, labelText = echDcChoices("ech_dc_texupscale", "1", "4")
         ),
-        R.string.flycast_opt_custom_textures_info to CustomPreview(sharedTextureReplacementDrawer, layout = side, labels = OFF_ON),
-        R.string.flycast_opt_preload_custom_textures_info to scene(gfxTexturePreloading),
-        R.string.flycast_opt_gdrom_fast_loading_info to fastCdvd(centered = true).labeled(labels = OFF_ON),
-        R.string.flycast_opt_dc_32mb_mod_info to diagram(fcRamModDrawer),
+        R.string.ech_dc_opt_custom_textures_info to CustomPreview(sharedTextureReplacementDrawer, layout = side, labels = OFF_ON),
+        R.string.ech_dc_opt_preload_custom_textures_info to scene(gfxTexturePreloading),
+        R.string.ech_dc_opt_gdrom_fast_loading_info to fastCdvd(centered = true).labeled(labels = OFF_ON),
+        R.string.ech_dc_opt_dc_32mb_mod_info to diagram(fcRamModDrawer),
         // Dreamcast: input and expansions.
-        R.string.flycast_opt_analog_stick_deadzone_info to CustomPreview(
+        R.string.ech_dc_opt_analog_stick_deadzone_info to CustomPreview(
             DeadzoneDrawer(physical = true, dzBefore = 0f, dzAfter = 0.25f, tagBefore = "0%", tagAfter = "25%"),
             layout = side, labels = LESS_MORE
         ),
-        R.string.flycast_opt_trigger_deadzone_info to CustomPreview(triggerDeadzoneDrawer, layout = side, labels = LESS_MORE),
-        R.string.flycast_opt_digital_triggers_info to CustomPreview(digitalTriggerDrawer, layout = side, labels = OFF_ON),
-        R.string.flycast_opt_lightgun_crosshair_size_scaling_info to scene(fcCrosshairDrawer, LESS_MORE),
-        R.string.flycast_opt_lightgun1_crosshair_info to scene(fcCrosshairDrawer, text = flycastChoices("reicast_lightgun1_crosshair", "White", "Red")),
-        R.string.flycast_opt_lightgun2_crosshair_info to scene(fcCrosshairDrawer, text = flycastChoices("reicast_lightgun2_crosshair", "White", "Red")),
-        R.string.flycast_opt_lightgun4_crosshair_info to scene(fcCrosshairDrawer, text = flycastChoices("reicast_lightgun4_crosshair", "White", "Red")),
-        R.string.flycast_opt_emulate_bba_info to diagram(fcNetworkDrawer),
-        R.string.flycast_opt_dcnet_info to diagram(fcNetworkDrawer),
-        R.string.flycast_opt_upnp_info to diagram(fcNetworkDrawer),
-        R.string.flycast_opt_network_output_info to diagram(fcNetworkDrawer),
-        R.string.flycast_opt_device_port1_slot1_info to diagram(fcExpansionDrawer, text = flycastChoices("reicast_device_port1_slot1", "VMU", "Purupuru")),
-        R.string.flycast_opt_device_port1_slot2_info to diagram(fcExpansionDrawer, text = flycastChoices("reicast_device_port1_slot2", "VMU", "Purupuru")),
-        R.string.flycast_opt_device_port2_slot1_info to diagram(fcExpansionDrawer, text = flycastChoices("reicast_device_port2_slot1", "VMU", "Purupuru")),
-        R.string.flycast_opt_device_port2_slot2_info to diagram(fcExpansionDrawer, text = flycastChoices("reicast_device_port2_slot2", "VMU", "Purupuru")),
-        R.string.flycast_opt_device_port3_slot1_info to diagram(fcExpansionDrawer, text = flycastChoices("reicast_device_port3_slot1", "VMU", "Purupuru")),
-        R.string.flycast_opt_device_port3_slot2_info to diagram(fcExpansionDrawer, text = flycastChoices("reicast_device_port3_slot2", "VMU", "Purupuru")),
-        R.string.flycast_opt_device_port4_slot1_info to diagram(fcExpansionDrawer, text = flycastChoices("reicast_device_port4_slot1", "VMU", "Purupuru")),
-        R.string.flycast_opt_device_port4_slot2_info to diagram(fcExpansionDrawer, text = flycastChoices("reicast_device_port4_slot2", "VMU", "Purupuru")),
+        R.string.ech_dc_opt_trigger_deadzone_info to CustomPreview(triggerDeadzoneDrawer, layout = side, labels = LESS_MORE),
+        R.string.ech_dc_opt_digital_triggers_info to CustomPreview(digitalTriggerDrawer, layout = side, labels = OFF_ON),
+        R.string.ech_dc_opt_lightgun_crosshair_size_scaling_info to scene(fcCrosshairDrawer, LESS_MORE),
+        R.string.ech_dc_opt_lightgun1_crosshair_info to scene(fcCrosshairDrawer, text = echDcChoices("ech_dc_lightgun1_crosshair", "White", "Red")),
+        R.string.ech_dc_opt_lightgun2_crosshair_info to scene(fcCrosshairDrawer, text = echDcChoices("ech_dc_lightgun2_crosshair", "White", "Red")),
+        R.string.ech_dc_opt_lightgun4_crosshair_info to scene(fcCrosshairDrawer, text = echDcChoices("ech_dc_lightgun4_crosshair", "White", "Red")),
+        R.string.ech_dc_opt_emulate_bba_info to diagram(fcNetworkDrawer),
+        R.string.ech_dc_opt_dcnet_info to diagram(fcNetworkDrawer),
+        R.string.ech_dc_opt_upnp_info to diagram(fcNetworkDrawer),
+        R.string.ech_dc_opt_network_output_info to diagram(fcNetworkDrawer),
+        R.string.ech_dc_opt_device_port1_slot1_info to diagram(fcExpansionDrawer, text = echDcChoices("ech_dc_device_port1_slot1", "VMU", "Purupuru")),
+        R.string.ech_dc_opt_device_port1_slot2_info to diagram(fcExpansionDrawer, text = echDcChoices("ech_dc_device_port1_slot2", "VMU", "Purupuru")),
+        R.string.ech_dc_opt_device_port2_slot1_info to diagram(fcExpansionDrawer, text = echDcChoices("ech_dc_device_port2_slot1", "VMU", "Purupuru")),
+        R.string.ech_dc_opt_device_port2_slot2_info to diagram(fcExpansionDrawer, text = echDcChoices("ech_dc_device_port2_slot2", "VMU", "Purupuru")),
+        R.string.ech_dc_opt_device_port3_slot1_info to diagram(fcExpansionDrawer, text = echDcChoices("ech_dc_device_port3_slot1", "VMU", "Purupuru")),
+        R.string.ech_dc_opt_device_port3_slot2_info to diagram(fcExpansionDrawer, text = echDcChoices("ech_dc_device_port3_slot2", "VMU", "Purupuru")),
+        R.string.ech_dc_opt_device_port4_slot1_info to diagram(fcExpansionDrawer, text = echDcChoices("ech_dc_device_port4_slot1", "VMU", "Purupuru")),
+        R.string.ech_dc_opt_device_port4_slot2_info to diagram(fcExpansionDrawer, text = echDcChoices("ech_dc_device_port4_slot2", "VMU", "Purupuru")),
         // App settings shared by the Sega systems.
         R.string.settings_help_pad_vibration to diagram(sgVibrationDrawer),
         R.string.settings_help_pad_vibration_fallback to diagram(sgVibrationDrawer),
@@ -616,45 +616,45 @@ internal val segaPreviews: List<Pair<Int, CustomPreview>> by lazy {
         R.string.settings_help_gyro_invert_x to CustomPreview(GyroInvertDrawer(vertical = false), layout = side, labels = OFF_ON),
         R.string.settings_help_gyro_invert_y to CustomPreview(GyroInvertDrawer(vertical = true), layout = side, labels = OFF_ON),
         R.string.settings_display_crop_desc to scene(gfxDisplayCrop),
-        R.string.flycast_opt_vmu1_screen_display_info to scene(vmuDrawer(0)),
-        R.string.flycast_opt_vmu1_screen_position_info to scene(vmuDrawer(1),
-            text = flycastChoices("reicast_vmu1_screen_position", "Upper Left", "Lower Right")),
-        R.string.flycast_opt_vmu1_screen_size_mult_info to scene(vmuDrawer(2),
-            text = flycastChoices("reicast_vmu1_screen_size_mult", "1x", "4x")),
-        R.string.flycast_opt_vmu1_screen_opacity_info to scene(vmuDrawer(3), LESS_MORE),
-        R.string.flycast_opt_vmu1_pixel_on_color_info to scene(fcVmuColorDrawer,
-            text = flycastChoices("reicast_vmu1_pixel_on_color", "DEFAULT_ON 00", "LIGHT_BLUE 04")),
-        R.string.flycast_opt_vmu1_pixel_off_color_info to scene(fcVmuColorDrawer,
-            text = flycastChoices("reicast_vmu1_pixel_off_color", "DEFAULT_OFF 01", "BLUE 03")),
-        R.string.flycast_opt_vmu2_screen_display_info to scene(vmuDrawer(0)),
-        R.string.flycast_opt_vmu2_screen_position_info to scene(vmuDrawer(1),
-            text = flycastChoices("reicast_vmu2_screen_position", "Upper Left", "Lower Right")),
-        R.string.flycast_opt_vmu2_screen_size_mult_info to scene(vmuDrawer(2),
-            text = flycastChoices("reicast_vmu2_screen_size_mult", "1x", "4x")),
-        R.string.flycast_opt_vmu2_screen_opacity_info to scene(vmuDrawer(3), LESS_MORE),
-        R.string.flycast_opt_vmu2_pixel_on_color_info to scene(fcVmuColorDrawer,
-            text = flycastChoices("reicast_vmu2_pixel_on_color", "DEFAULT_ON 00", "LIGHT_BLUE 04")),
-        R.string.flycast_opt_vmu2_pixel_off_color_info to scene(fcVmuColorDrawer,
-            text = flycastChoices("reicast_vmu2_pixel_off_color", "DEFAULT_OFF 01", "BLUE 03")),
-        R.string.flycast_opt_vmu3_screen_display_info to scene(vmuDrawer(0)),
-        R.string.flycast_opt_vmu3_screen_position_info to scene(vmuDrawer(1),
-            text = flycastChoices("reicast_vmu3_screen_position", "Upper Left", "Lower Right")),
-        R.string.flycast_opt_vmu3_screen_size_mult_info to scene(vmuDrawer(2),
-            text = flycastChoices("reicast_vmu3_screen_size_mult", "1x", "4x")),
-        R.string.flycast_opt_vmu3_screen_opacity_info to scene(vmuDrawer(3), LESS_MORE),
-        R.string.flycast_opt_vmu3_pixel_on_color_info to scene(fcVmuColorDrawer,
-            text = flycastChoices("reicast_vmu3_pixel_on_color", "DEFAULT_ON 00", "LIGHT_BLUE 04")),
-        R.string.flycast_opt_vmu3_pixel_off_color_info to scene(fcVmuColorDrawer,
-            text = flycastChoices("reicast_vmu3_pixel_off_color", "DEFAULT_OFF 01", "BLUE 03")),
-        R.string.flycast_opt_vmu4_screen_display_info to scene(vmuDrawer(0)),
-        R.string.flycast_opt_vmu4_screen_position_info to scene(vmuDrawer(1),
-            text = flycastChoices("reicast_vmu4_screen_position", "Upper Left", "Lower Right")),
-        R.string.flycast_opt_vmu4_screen_size_mult_info to scene(vmuDrawer(2),
-            text = flycastChoices("reicast_vmu4_screen_size_mult", "1x", "4x")),
-        R.string.flycast_opt_vmu4_screen_opacity_info to scene(vmuDrawer(3), LESS_MORE),
-        R.string.flycast_opt_vmu4_pixel_on_color_info to scene(fcVmuColorDrawer,
-            text = flycastChoices("reicast_vmu4_pixel_on_color", "DEFAULT_ON 00", "LIGHT_BLUE 04")),
-        R.string.flycast_opt_vmu4_pixel_off_color_info to scene(fcVmuColorDrawer,
-            text = flycastChoices("reicast_vmu4_pixel_off_color", "DEFAULT_OFF 01", "BLUE 03"))
+        R.string.ech_dc_opt_vmu1_screen_display_info to scene(vmuDrawer(0)),
+        R.string.ech_dc_opt_vmu1_screen_position_info to scene(vmuDrawer(1),
+            text = echDcChoices("ech_dc_vmu1_screen_position", "Upper Left", "Lower Right")),
+        R.string.ech_dc_opt_vmu1_screen_size_mult_info to scene(vmuDrawer(2),
+            text = echDcChoices("ech_dc_vmu1_screen_size_mult", "1x", "4x")),
+        R.string.ech_dc_opt_vmu1_screen_opacity_info to scene(vmuDrawer(3), LESS_MORE),
+        R.string.ech_dc_opt_vmu1_pixel_on_color_info to scene(fcVmuColorDrawer,
+            text = echDcChoices("ech_dc_vmu1_pixel_on_color", "DEFAULT_ON 00", "LIGHT_BLUE 04")),
+        R.string.ech_dc_opt_vmu1_pixel_off_color_info to scene(fcVmuColorDrawer,
+            text = echDcChoices("ech_dc_vmu1_pixel_off_color", "DEFAULT_OFF 01", "BLUE 03")),
+        R.string.ech_dc_opt_vmu2_screen_display_info to scene(vmuDrawer(0)),
+        R.string.ech_dc_opt_vmu2_screen_position_info to scene(vmuDrawer(1),
+            text = echDcChoices("ech_dc_vmu2_screen_position", "Upper Left", "Lower Right")),
+        R.string.ech_dc_opt_vmu2_screen_size_mult_info to scene(vmuDrawer(2),
+            text = echDcChoices("ech_dc_vmu2_screen_size_mult", "1x", "4x")),
+        R.string.ech_dc_opt_vmu2_screen_opacity_info to scene(vmuDrawer(3), LESS_MORE),
+        R.string.ech_dc_opt_vmu2_pixel_on_color_info to scene(fcVmuColorDrawer,
+            text = echDcChoices("ech_dc_vmu2_pixel_on_color", "DEFAULT_ON 00", "LIGHT_BLUE 04")),
+        R.string.ech_dc_opt_vmu2_pixel_off_color_info to scene(fcVmuColorDrawer,
+            text = echDcChoices("ech_dc_vmu2_pixel_off_color", "DEFAULT_OFF 01", "BLUE 03")),
+        R.string.ech_dc_opt_vmu3_screen_display_info to scene(vmuDrawer(0)),
+        R.string.ech_dc_opt_vmu3_screen_position_info to scene(vmuDrawer(1),
+            text = echDcChoices("ech_dc_vmu3_screen_position", "Upper Left", "Lower Right")),
+        R.string.ech_dc_opt_vmu3_screen_size_mult_info to scene(vmuDrawer(2),
+            text = echDcChoices("ech_dc_vmu3_screen_size_mult", "1x", "4x")),
+        R.string.ech_dc_opt_vmu3_screen_opacity_info to scene(vmuDrawer(3), LESS_MORE),
+        R.string.ech_dc_opt_vmu3_pixel_on_color_info to scene(fcVmuColorDrawer,
+            text = echDcChoices("ech_dc_vmu3_pixel_on_color", "DEFAULT_ON 00", "LIGHT_BLUE 04")),
+        R.string.ech_dc_opt_vmu3_pixel_off_color_info to scene(fcVmuColorDrawer,
+            text = echDcChoices("ech_dc_vmu3_pixel_off_color", "DEFAULT_OFF 01", "BLUE 03")),
+        R.string.ech_dc_opt_vmu4_screen_display_info to scene(vmuDrawer(0)),
+        R.string.ech_dc_opt_vmu4_screen_position_info to scene(vmuDrawer(1),
+            text = echDcChoices("ech_dc_vmu4_screen_position", "Upper Left", "Lower Right")),
+        R.string.ech_dc_opt_vmu4_screen_size_mult_info to scene(vmuDrawer(2),
+            text = echDcChoices("ech_dc_vmu4_screen_size_mult", "1x", "4x")),
+        R.string.ech_dc_opt_vmu4_screen_opacity_info to scene(vmuDrawer(3), LESS_MORE),
+        R.string.ech_dc_opt_vmu4_pixel_on_color_info to scene(fcVmuColorDrawer,
+            text = echDcChoices("ech_dc_vmu4_pixel_on_color", "DEFAULT_ON 00", "LIGHT_BLUE 04")),
+        R.string.ech_dc_opt_vmu4_pixel_off_color_info to scene(fcVmuColorDrawer,
+            text = echDcChoices("ech_dc_vmu4_pixel_off_color", "DEFAULT_OFF 01", "BLUE 03"))
     )
 }

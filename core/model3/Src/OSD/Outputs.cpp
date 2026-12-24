@@ -25,7 +25,7 @@
 
 #include "Outputs.h"
 
-#include "Supermodel.h"
+#include "EchM3.h"
 
 const char *COutputs::s_outputNames[] =
 	{ 

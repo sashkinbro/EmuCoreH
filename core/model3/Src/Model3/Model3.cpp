@@ -217,7 +217,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include "Supermodel.h"
+#include "EchM3.h"
 #include "DriveBoard/BillBoard.h"
 #include "DriveBoard/JoystickBoard.h"
 #include "DriveBoard/SkiBoard.h"

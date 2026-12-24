@@ -14,8 +14,8 @@ use crate::sa1::mmc::Sa1Mmc;
 use crate::sa1::registers::{DmaState, Sa1Registers};
 use crate::sa1::timer::Sa1Timer;
 use bincode::{Decode, Encode};
-use jgenesis_common::frontend::TimingMode;
-use jgenesis_proc_macros::PartialClone;
+use ech_md_common::frontend::TimingMode;
+use ech_md_proc_macros::PartialClone;
 use std::cmp;
 use wdc65816_emu::core::Wdc65816;
 

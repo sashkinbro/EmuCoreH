@@ -72,7 +72,7 @@ class GameRepository {
 
     companion object {
         private const val TAG = "GameRepository"
-        // Keep the library honest with what the bundled Flycast core mounts.
+        // Keep the library honest with what the bundled ECH-DC core mounts.
         private val COVER_EXTENSIONS = setOf("jpg", "jpeg", "png", "webp")
         private val COVER_DIRECTORY_NAMES = setOf("covers", "cover", "art", "artwork", "boxart", "box art")
         private const val MAX_DOCUMENT_SCAN_DEPTH = 32
@@ -125,7 +125,7 @@ class GameRepository {
         }
 
         /**
-         * Disc images remain on the Flycast core, but the library can still
+         * Disc images remain on the ECH-DC core, but the library can still
          * group Naomi/Atomiswave ports by the folder the user keeps them in.
          * Archives are deliberately excluded: their platform comes from the
          * bundled romset catalog, not from a directory name.
@@ -304,7 +304,7 @@ class GameRepository {
         mode: CoverFetchMode = CoverFetchMode.FULL
     ): String? {
         CustomGameCoverRepository(context).findCustomCoverPath(game.path)?.let { return it }
-        // Prefer our cover catalog without opening an image; retain Flycast's
+        // Prefer our cover catalog without opening an image; retain ECH-DC's
         // disc artwork and external sources as fallbacks.
         covers.downloadCover(game, mode)?.let { return it }
         covers.findCachedCoverPath(game.serial, title = game.title, platform = game.platform)?.let { return it }
@@ -951,7 +951,7 @@ class GameRepository {
     }
 
     /**
-     * Mirrors Flycast's content scanner: `.zip`/`.7z` archives are only listed
+     * Mirrors ECH-DC's content scanner: `.zip`/`.7z` archives are only listed
      * when their base name is a known Naomi/Naomi 2/Atomiswave romset, and raw
      * arcade GD-ROM images are hidden because the core boots them through the
      * romset archive. Legacy `.dat`/`.lst` sets and disc formats stay visible;
@@ -966,7 +966,7 @@ class GameRepository {
                 val known = arcadeCatalog.isKnownRomset(name)
                 if (!known) {
                     // Diagnostic for arcade reports: logcat shows which
-                    // archives the Flycast game table does not recognise.
+                    // archives the ECH-DC game table does not recognise.
                     if (com.sbro.emucoreh.BuildConfig.DEBUG) Log.d(TAG, "Skipping unrecognised archive: $name")
                 }
                 known

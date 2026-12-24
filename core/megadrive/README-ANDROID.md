@@ -1,15 +1,13 @@
 # EmuCoreH Android / libretro integration
 
-Vendored jgenesis v0.14.1, upstream commit
-`cbe7f129e3f5c805a2a2e4318981834192116e90` from
+ECH-MD is the Mega Drive family core of EmuCoreH. It started from jgenesis v0.14.1, commit
+`cbe7f129e3f5c805a2a2e4318981834192116e90` of
 <https://github.com/jsgroth/jgenesis>. See `LICENSE` (GPLv3) and `UPSTREAM.txt`.
-The original nested Git metadata is preserved locally at
-`../build/jgenesis-upstream-git-20261023`, outside the vendored source directory.
 
-`frontend/jgenesis-libretro` adds a separate libretro cdylib. Backend patches
+`frontend/ech-md-libretro` adds a separate libretro cdylib. Backend patches
 expose Genesis pending battery-save persistence, add the equivalent SMS/GG
 shutdown flush, and remove embedded 32X firmware in favor of explicit
-user-supplied boot ROMs. Existing Flycast sources and build are independent.
+user-supplied boot ROMs. The other cores and their builds are independent.
 
 ## Build
 
@@ -20,16 +18,16 @@ require Visual Studio `link.exe`:
 ```powershell
 rustup toolchain install 1.98.1-x86_64-pc-windows-gnu --profile minimal --target aarch64-linux-android
 $env:PATH = "C:\msys64\ucrt64\bin;" + $env:PATH
-cargo +1.98.1-x86_64-pc-windows-gnu test --locked --manifest-path core/megadrive/Cargo.toml -p jgenesis-libretro
-.\gradlew.bat :core/android/megadrive:assembleDebug
+cargo +1.98.1-x86_64-pc-windows-gnu test --locked --manifest-path core/megadrive/Cargo.toml -p ech-md-libretro
+.\gradlew.bat :core:android:megadrive:assembleDebug
 ```
 
 On Linux/macOS install `1.98.1` with the Android target. The Gradle module chooses
 the NDK host tools, builds with `--locked --release`, requests 16 KiB ELF page
-alignment, and packages `lib/arm64-v8a/libjgenesis_libretro.so`. The core's
-license and source metadata are included under `assets/jgenesis/`. Compiler
-override: `-Pjgenesis.rustToolchain=...`; Windows GNU host-tools override:
-`-Pjgenesis.hostToolsDir=...`. Cargo target files stay under the module's build
+alignment, and packages `lib/arm64-v8a/libemucore_sega.so`. The core's
+license and source metadata are included under `assets/ech_md/`. Compiler
+override: `-Pech.rustToolchain=...`; Windows GNU host-tools override:
+`-Pech.hostToolsDir=...`. Cargo target files stay under the module's build
 directory; no generated binary is checked into source control.
 
 ## Content and firmware
@@ -97,7 +95,7 @@ Save states have shim/version/platform identification followed by upstream
 fixed-integer little-endian bincode data. Frontend state containers additionally
 need core and game identity. Battery saves use the frontend save directory and
 are synced to a temporary file before atomic replacement; session shutdown
-flushes pending RAM. Hidden `GET_VARIABLE` key `jgenesis_save_id` allows the
+flushes pending RAM. Hidden `GET_VARIABLE` key `ech_md_save_id` allows the
 frontend to supply a stable ASCII letters/digits/underscore/hyphen identity
 (1..128 bytes) when SAF content is materialized under a different file name.
 
@@ -107,10 +105,10 @@ slots support append, replace, remove, select while ejected, and close tray;
 image paths/labels let frontends reuse existing slots. Failed replacement allows
 rollback to the previous image and removal of the appended slot. Save identity
 remains unchanged during a swap. The frontend owns playlist UI.
-`jgenesis_probe_disc(path)` is read only: returns 1 for a decoded Sega CD boot
+`ech_md_probe_disc(path)` is read only: returns 1 for a decoded Sega CD boot
 signature, 2 for CD 32X, or 0 for unrecognized/unreadable content. Extensionless
 CHD paths, including `/proc/self/fd/N`, are recognized from `MComprHD` magic.
-`jgenesis_boot_error()` and `jgenesis_game_title()` expose borrowed C strings
+`ech_md_boot_error()` and `ech_md_game_title()` expose borrowed C strings
 valid until the next corresponding lifecycle/error update.
 
 Genesis RetroPad mapping: Y→A, B→B, A→C, L→X, X→Y, R→Z,
@@ -122,13 +120,13 @@ Options (`SET_VARIABLES`, command 16):
 
 | Key | Values / default |
 | --- | --- |
-| `jgenesis_region` | `auto`, `americas`, `europe`, `japan` (restart) |
-| `jgenesis_timing` | `auto`, `ntsc`, `pal` (restart) |
-| `jgenesis_remove_sprite_limit` | `disabled`, `enabled` |
-| `jgenesis_genesis_lpf` | `enabled`, `disabled` |
-| `jgenesis_sms_fm` | `enabled`, `disabled` |
-| `jgenesis_sms_crop_vertical_border` | `enabled`, `disabled` |
-| `jgenesis_gg_sms_resolution` | `disabled`, `enabled` |
+| `ech_md_region` | `auto`, `americas`, `europe`, `japan` (restart) |
+| `ech_md_timing` | `auto`, `ntsc`, `pal` (restart) |
+| `ech_md_remove_sprite_limit` | `disabled`, `enabled` |
+| `ech_md_genesis_lpf` | `enabled`, `disabled` |
+| `ech_md_sms_fm` | `enabled`, `disabled` |
+| `ech_md_sms_crop_vertical_border` | `enabled`, `disabled` |
+| `ech_md_gg_sms_resolution` | `disabled`, `enabled` |
 
 The first value is the default. Non-restart options reload on a frontend
 variable-update notification. Region/timing select hardware at game creation.
@@ -143,5 +141,5 @@ flush. Retail Sega CD / 32X boot, CDDA/PCM/PWM correctness, disc changes during
 gameplay, regional games and Android performance still require device/content
 validation. No copyrighted retail game or Sega CD BIOS is needed by the suite.
 The 32X boot test also covers the actionable missing-firmware path; when
-`JGENESIS_TEST_32X_BIOS_DIR` (or the local `build/qa-32x-bios` QA directory) is
+`ECH_MD_TEST_32X_BIOS_DIR` (or the local `build/qa-32x-bios` QA directory) is
 present, it additionally boots 32X with user-supplied firmware.

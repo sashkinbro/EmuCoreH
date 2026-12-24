@@ -130,7 +130,7 @@ pub struct NativeExecutor {
         target_endian = "little",
         any(target_os = "android", target_os = "linux")
     ))]
-    blocks: rustc_hash::FxHashMap<u32, jgenesis_common::native_code::PublishedCode>,
+    blocks: rustc_hash::FxHashMap<u32, ech_md_common::native_code::PublishedCode>,
     #[cfg(all(
         target_arch = "aarch64",
         target_endian = "little",
@@ -258,12 +258,12 @@ impl NativeExecutor {
         let refs = [code.as_slice(), fast_words.as_deref().unwrap_or(&[])];
         let count = if fast_words.is_some() { 2 } else { 1 };
         let Some(mut published) =
-            jgenesis_common::native_code::PublishedCode::publish_batch(&refs[..count])
+            ech_md_common::native_code::PublishedCode::publish_batch(&refs[..count])
         else {
             self.disabled = true;
             self.remove_block(entry);
             #[cfg(feature = "jit-preview")]
-            jgenesis_common::jit::record_cache_event(jgenesis_common::jit::CacheEvent::Failure);
+            ech_md_common::jit::record_cache_event(ech_md_common::jit::CacheEvent::Failure);
             return;
         };
         #[cfg(test)]
@@ -272,7 +272,7 @@ impl NativeExecutor {
         }
         let body = published.remove(0);
         #[cfg(feature = "jit-preview")]
-        jgenesis_common::jit::record_cache_event(jgenesis_common::jit::CacheEvent::Compile);
+        ech_md_common::jit::record_cache_event(ech_md_common::jit::CacheEvent::Compile);
         let mapped_bytes = body.mapping_len();
         self.remove_block(entry);
         if mapped_bytes > 32 * 1024 * 1024 {
@@ -293,7 +293,7 @@ impl NativeExecutor {
             self.block_metadata.remove(&victim);
             self.block_bytes -= bytes;
             #[cfg(feature = "jit-preview")]
-            jgenesis_common::jit::record_cache_event(jgenesis_common::jit::CacheEvent::Evict);
+            ech_md_common::jit::record_cache_event(ech_md_common::jit::CacheEvent::Evict);
         }
         let opcodes = self.trace.iter().map(|&(_, op)| op).collect();
         self.block_metadata.insert(entry, (self.cache_clock, opcodes, mapped_bytes));
@@ -377,15 +377,15 @@ impl NativeExecutor {
                 let Some(bank) = code_bank(opcode) else {
                     self.disabled = true;
                     #[cfg(feature = "jit-preview")]
-                    jgenesis_common::jit::record_cache_event(
-                        jgenesis_common::jit::CacheEvent::Failure,
+                    ech_md_common::jit::record_cache_event(
+                        ech_md_common::jit::CacheEvent::Failure,
                     );
                     return false;
                 };
                 self.banks[high] = Some(bank);
             } else {
                 #[cfg(feature = "jit-preview")]
-                jgenesis_common::jit::record_cache_event(jgenesis_common::jit::CacheEvent::Hit);
+                ech_md_common::jit::record_cache_event(ech_md_common::jit::CacheEvent::Hit);
             }
             let Some(body) =
                 self.banks[high].as_ref().unwrap().entries[usize::from(opcode as u8)].as_ref()
@@ -407,7 +407,7 @@ impl NativeExecutor {
                 self.native_instructions += 1;
             }
             #[cfg(feature = "jit-preview")]
-            jgenesis_common::jit::record_dispatch(jgenesis_common::jit::DispatchKind::Leaf, 1);
+            ech_md_common::jit::record_dispatch(ech_md_common::jit::DispatchKind::Leaf, 1);
             true
         }
         #[cfg(not(all(
@@ -749,7 +749,7 @@ mod fast;
     any(target_os = "android", target_os = "linux")
 ))]
 struct CodeBank {
-    entries: Box<[Option<jgenesis_common::native_code::PublishedCode>; 256]>,
+    entries: Box<[Option<ech_md_common::native_code::PublishedCode>; 256]>,
 }
 #[cfg(all(
     target_arch = "aarch64",
@@ -766,7 +766,7 @@ fn code_bank(opcode: u16) -> Option<std::rc::Rc<CodeBank>> {
         let high = usize::from(opcode >> 8);
         if let Some(bank) = &banks.borrow()[high] {
             #[cfg(feature = "jit-preview")]
-            jgenesis_common::jit::record_cache_event(jgenesis_common::jit::CacheEvent::Hit);
+            ech_md_common::jit::record_cache_event(ech_md_common::jit::CacheEvent::Hit);
             return Some(bank.clone());
         }
         let mut bodies = Vec::new();
@@ -778,12 +778,12 @@ fn code_bank(opcode: u16) -> Option<std::rc::Rc<CodeBank>> {
             }
         }
         let refs: Vec<_> = bodies.iter().map(Vec::as_slice).collect();
-        let published = jgenesis_common::native_code::PublishedCode::publish_batch(&refs)?;
+        let published = ech_md_common::native_code::PublishedCode::publish_batch(&refs)?;
         let mut entries = Box::new(std::array::from_fn(|_| None));
         for (index, body) in indices.into_iter().zip(published) {
             entries[index] = Some(body);
             #[cfg(feature = "jit-preview")]
-            jgenesis_common::jit::record_cache_event(jgenesis_common::jit::CacheEvent::Compile);
+            ech_md_common::jit::record_cache_event(ech_md_common::jit::CacheEvent::Compile);
         }
         let bank = std::rc::Rc::new(CodeBank { entries });
         banks.borrow_mut()[high] = Some(bank.clone());

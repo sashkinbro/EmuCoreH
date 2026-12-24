@@ -14,7 +14,7 @@ static void check(bool ok,const char* message){if(!ok){std::fprintf(stderr,"FAIL
 bool ErrorLog(const char*,...){return true;}
 void InfoLog(const char*,...){}
 void DebugLog(const char*,...){}
-GLuint SupermodelFrontendFramebuffer(){return 0;}
+GLuint EchM3FrontendFramebuffer(){return 0;}
 class Consumer final:public New3D::SceneConsumer {
 public:
   unsigned calls=0,invalidations=0;

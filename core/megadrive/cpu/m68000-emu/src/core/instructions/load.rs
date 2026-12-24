@@ -5,7 +5,7 @@ use crate::core::{
 };
 use crate::debug::BusDebugExt;
 use crate::traits::BusInterface;
-use jgenesis_common::num::{GetBit, SignBit};
+use ech_md_common::num::{GetBit, SignBit};
 
 macro_rules! impl_move {
     ($name:ident, $read_method:ident, $write_method:ident, $size:expr) => {

@@ -28,7 +28,7 @@
 
 #include "Input.h"
 
-#include "Supermodel.h"
+#include "EchM3.h"
 #include "InputSystem.h"
 
 CInput::CInput(const char *inputId, const char *inputLabel, unsigned inputFlags, unsigned inputGameFlags, const char *defaultMapping, UINT16 initValue) : 

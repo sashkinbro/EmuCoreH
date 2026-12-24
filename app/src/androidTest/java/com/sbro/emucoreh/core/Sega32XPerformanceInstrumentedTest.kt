@@ -32,14 +32,14 @@ class Sega32XPerformanceInstrumentedTest {
             assertTrue("Import ${part.fileName} before benchmarking", Sega32XBios.isInstalled(context, part))
         }
         val root = File(context.cacheDir, "sega-32x-performance-qa").apply { mkdirs() }
-        val system = File(context.filesDir, "jgenesis/system")
+        val system = File(context.filesDir, "ech_md/system")
         val save = File(root, "save").apply { mkdirs() }
         CoreRuntime.shutdown()
         val bridge = CoreRuntime.bridge
         assertTrue(bridge.nativeSelectCore(1))
         bridge.nativeInit(system.absolutePath, save.absolutePath, root.absolutePath)
-        bridge.nativeSetOption("jgenesis_region", "auto")
-        bridge.nativeSetOption("jgenesis_timing", "ntsc")
+        bridge.nativeSetOption("ech_md_region", "auto")
+        bridge.nativeSetOption("ech_md_timing", "ntsc")
         bridge.resetAudioQueue()
         val handle = bridge.createSession()
         assertTrue(handle != 0L)

@@ -7,14 +7,14 @@ use crate::memory::Memory;
 use crate::vdp::{Vdp, VdpBuffer, VdpTickEffect, ViewportSize};
 use crate::{VdpVersion, vdp};
 use bincode::{Decode, Encode};
-use jgenesis_common::boxedarray::BoxedColorArray;
-use jgenesis_common::cheats::ByteCheatCodeU16Address;
-use jgenesis_common::frontend::{
+use ech_md_common::boxedarray::BoxedColorArray;
+use ech_md_common::cheats::ByteCheatCodeU16Address;
+use ech_md_common::frontend::{
     AudioOutput, Color, CompositeParams, EmulatorConfigTrait, EmulatorTrait, FrameSize,
     InputPoller, PartialClone, RenderFrameOptions, Renderer, SamplesPerColorCycle, SaveWriter,
     TickEffect, TimingMode,
 };
-use jgenesis_proc_macros::ConfigDisplay;
+use ech_md_proc_macros::ConfigDisplay;
 use smsgg_config::{
     GgAspectRatio, SmsAspectRatio, SmsGgButton, SmsGgInputs, SmsGgRegion, SmsModel,
 };

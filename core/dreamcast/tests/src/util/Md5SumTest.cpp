@@ -5,7 +5,7 @@
 #include <cstdio>
 #include <vector>
 
-#define TRACK_FILE FLYCAST_TEST_FILES "/test_cues/d/cs (0,1).bin"
+#define TRACK_FILE ECH_DC_TEST_FILES "/test_cues/d/cs (0,1).bin"
 // md5 of the content of TRACK_FILE, the only non-empty track of test_cues/d/cs.cue
 static const std::vector<u8> TRACK_MD5 {
 	0xd7, 0x8c, 0x60, 0x0a, 0x1b, 0x41, 0xa0, 0x2d, 0x26, 0xfa, 0x78, 0x07, 0x37, 0x3f, 0xba, 0xa1
@@ -43,7 +43,7 @@ TEST_F(Md5SumTest, HostfsFileMatchesStdFile)
 TEST_F(Md5SumTest, CueDiscDigest)
 {
 	std::vector<u8> digest;
-	Disc *disc = OpenDisc(FLYCAST_TEST_FILES "/test_cues/d/cs.cue", &digest);
+	Disc *disc = OpenDisc(ECH_DC_TEST_FILES "/test_cues/d/cs.cue", &digest);
 	ASSERT_NE(nullptr, disc);
 	delete disc;
 	ASSERT_EQ(TRACK_MD5, digest);

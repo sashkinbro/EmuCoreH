@@ -14,8 +14,8 @@ use crate::audio::{GB_APU_FREQUENCY, GameBoyResampler};
 use crate::cgb::CpuSpeed;
 use crate::timer::GbTimer;
 use bincode::{Decode, Encode};
-use jgenesis_common::frontend::AudioOutput;
-use jgenesis_common::num::GetBit;
+use ech_md_common::frontend::AudioOutput;
+use ech_md_common::num::GetBit;
 use std::array;
 
 #[derive(Debug, Clone, Copy, Encode, Decode)]

@@ -12,7 +12,7 @@ use crate::bus::cartridge::mappers::{BankSizeKb, NametableMirroring};
 use crate::bus::cartridge::{INesHeader, MapperImpl};
 use bincode::{Decode, Encode};
 use crc::Crc;
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 
 const CRC: Crc<u32> = Crc::<u32>::new(&crc::CRC_32_ISO_HDLC);
 const BLACK_BOX_CHALLENGE_CHECKSUM: u32 = 0xBFB003C9;

@@ -1347,7 +1347,7 @@ public:
 			::mainloop();
 		} catch (const SH4ThrownException& ex) {
 			ERROR_LOG(DYNAREC, "SH4ThrownException in mainloop code %x", ex.expEvn);
-			throw FlycastException("Fatal: Unhandled SH4 exception");
+			throw EchDcException("Fatal: Unhandled SH4 exception");
 		}
 	}
 

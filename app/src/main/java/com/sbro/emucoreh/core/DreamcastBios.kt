@@ -7,9 +7,9 @@ import java.util.zip.CRC32
 import java.util.Locale
 
 /**
- * Dreamcast and arcade BIOS files. Flycast reads them from `<system>/dc/`:
+ * Dreamcast and arcade BIOS files. ECH-DC reads them from `<system>/dc/`:
  * `dc_boot.bin` (2 MiB) or `dc_bios.bin`, plus the 128 KiB flash ROM, which the
- * core names `dc_nvmem.bin` (`dc_flash.bin` is the standalone Flycast name and
+ * core names `dc_nvmem.bin` (`dc_flash.bin` is the standalone ECH-DC name and
  * stays accepted on import). Arcade titles load their BIOS from the MAME sets
  * (`naomi.zip`, `naomi2.zip`, `awbios.zip` and the game-specific sets).
  * Dreamcast requires an imported console boot ROM before a session can start.
@@ -131,7 +131,7 @@ object DreamcastBios {
     fun hasUsableBootRom(systemDir: String): Boolean =
         findBootRom(systemDir) != null
 
-    /** Flycast also handles arcade archives, which use their own firmware sets. */
+    /** ECH-DC also handles arcade archives, which use their own firmware sets. */
     fun requiresConsoleBios(biosOnly: Boolean, contentName: String): Boolean =
         biosOnly || contentName.substringAfterLast('.', "").lowercase(Locale.ROOT) !in
             (GameFormats.romExtensions + "bin")

@@ -94,7 +94,7 @@ internal fun selectRemoteCheatPacks(
     serial: String?,
     crc: String?,
     gameTitle: String?,
-    platform: String = "FLYCAST"
+    platform: String = "ECH_DC"
 ): RemoteCheatSelection {
     val normalizedSerial = serial?.trim()?.uppercase(Locale.US)?.takeIf(String::isNotBlank)
     val normalizedCrc = crc?.trim()?.uppercase(Locale.US)?.takeIf(String::isNotBlank)
@@ -112,7 +112,7 @@ internal fun selectRemoteCheatPacks(
     }
     if (titleKey.isNotBlank()) {
         matching += index.byTitle[titleKey].orEmpty().filter {
-            it.serials.isEmpty() && (platform == "FLYCAST" ||
+            it.serials.isEmpty() && (platform == "ECH_DC" ||
                 it.title.segaCheatRevisionKey() == gameTitle.orEmpty().segaCheatRevisionKey())
         }
     }
@@ -203,7 +203,7 @@ internal fun CheatOnlineCatalogSection(
     }
     val cheatPlatform = com.sbro.emucoreh.core.EmulationPlatform.fromName(selectedGame?.platform)
         ?: selectedGame?.let { com.sbro.emucoreh.core.SegaPlatformDetector.detectName(it.fileName) }
-    val catalogPlatform = cheatPlatform?.takeIf { it.isSega }?.name ?: "FLYCAST"
+    val catalogPlatform = cheatPlatform?.takeIf { it.isSega }?.name ?: "ECH_DC"
     val selection = remember(catalogIndex, serial, crc, selectedGame?.title, catalogPlatform) {
         val index = catalogIndex
         if (index == null) {
@@ -213,7 +213,7 @@ internal fun CheatOnlineCatalogSection(
                 index = index,
                 serial = serial,
                 crc = crc,
-                gameTitle = if (catalogPlatform == "FLYCAST") selectedGame?.title
+                gameTitle = if (catalogPlatform == "ECH_DC") selectedGame?.title
                     else selectedGame?.fileName?.substringBeforeLast('.'),
                 platform = catalogPlatform
             )

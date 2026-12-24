@@ -3,7 +3,7 @@
 use crate::Sh2;
 use crate::bus::BusInterface;
 use crate::instructions::{rm, rn};
-use jgenesis_common::num::SignBit;
+use ech_md_common::num::SignBit;
 
 macro_rules! impl_compare {
     ($name:ident, |$rn:ident| $compare:expr) => {

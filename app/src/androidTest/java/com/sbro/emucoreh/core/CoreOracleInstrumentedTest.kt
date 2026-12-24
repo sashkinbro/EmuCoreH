@@ -21,7 +21,7 @@ import java.util.Locale
 /**
  * Opt-in deterministic regression oracle and throughput benchmark for every core.
  *
- * Boots [oracleGame] on core [oracleCore] (0 Flycast, 1 jgenesis, 2 Supermodel, 3 Saturn)
+ * Boots [oracleGame] on core [oracleCore] (0 ECH-DC, 1 ECH-MD, 2 ECH-M3, 3 Saturn)
  * against an offscreen surface, runs [oracleFrames] unpaced frames with an optional scripted
  * pad input and records, every [oracleEvery] frames, the SHA-256 of a full save state (and of
  * the software frame where the frontend keeps one) plus wall/CPU ms per frame. The run is
@@ -59,7 +59,7 @@ class CoreOracleInstrumentedTest {
         assertTrue("Game must be readable: $gamePath", game.canRead())
 
         val context = instrumentation.targetContext
-        val coreRoot = File(context.filesDir, when (coreId) { 1 -> "jgenesis"; 2 -> "supermodel"; 3 -> "saturn"; else -> "flycast" })
+        val coreRoot = File(context.filesDir, when (coreId) { 1 -> "ech_md"; 2 -> "ech_m3"; 3 -> "saturn"; else -> "ech_dc" })
         val work = File(context.cacheDir, "core-oracle").apply { deleteRecursively(); mkdirs() }
         // Isolated copy of the installed firmware: the oracle never touches owner data.
         val system = File(work, "system").apply { mkdirs() }
@@ -70,8 +70,8 @@ class CoreOracleInstrumentedTest {
             File(source).copyTo(File(system, destination).apply { parentFile!!.mkdirs() }, overwrite = true)
         }
         if (coreId == 2) {
-            val xml = File(system, "supermodel/Games.xml").apply { parentFile!!.mkdirs() }
-            context.assets.open("supermodel/Games.xml").use { s -> xml.outputStream().use { s.copyTo(it) } }
+            val xml = File(system, "ech_m3/Games.xml").apply { parentFile!!.mkdirs() }
+            context.assets.open("ech_m3/Games.xml").use { s -> xml.outputStream().use { s.copyTo(it) } }
         }
         val outDir = File(context.getExternalFilesDir(null), "oracle").apply { mkdirs() }
 

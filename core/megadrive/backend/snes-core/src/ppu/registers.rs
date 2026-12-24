@@ -1,7 +1,7 @@
 use crate::ppu;
 use crate::ppu::Vram;
 use bincode::{Decode, Encode};
-use jgenesis_common::num::{GetBit, U16Ext, U24Ext};
+use ech_md_common::num::{GetBit, U16Ext, U24Ext};
 use std::cmp;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Encode, Decode)]

@@ -4,7 +4,7 @@
 //! <https://github.com/andete/ym2413>
 
 use bincode::{Decode, Encode};
-use jgenesis_common::num::{GetBit, U16Ext};
+use ech_md_common::num::{GetBit, U16Ext};
 use std::sync::LazyLock;
 use std::{array, cmp};
 

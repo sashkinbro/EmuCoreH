@@ -18,12 +18,12 @@ import kotlin.math.abs
  *
  * Session threads: the frame thread that calls runFrame plus the cores' own
  * worker threads, found by name under /proc/self/task:
- * - Flycast runs the SH4/AICA side on its lockstep "Flycast-emu" thread while
+ * - ECH-DC runs the SH4/AICA side on its lockstep "ECH-DC-emu" thread while
  *   the frame thread renders and presents.
- * - Threads a core starts without a name (Beetle Saturn's VDP2 line renderer
+ * - Threads a core starts without a name (ECH-SS's VDP2 line renderer
  *   and CD reader) inherit the creator's name; the native bridge runs the core
  *   entry points that may start threads under [FRAME_HINT_CORE_THREAD_NAME].
- * - jgenesis and Supermodel (MultiThreaded off) do their per-frame work on the
+ * - ECH-MD and ECH-M3 (MultiThreaded off) do their per-frame work on the
  *   frame thread itself.
  * Each completed frame reports its wall time (pacing wait included, as in X)
  * against the paced frame period, normalised to the session target.
@@ -32,10 +32,10 @@ import kotlin.math.abs
 /** Name the native bridge gives core-created worker threads; keep in sync with native_bridge.cpp. */
 internal const val FRAME_HINT_CORE_THREAD_NAME = "EmuCoreH-Core"
 
-/** Flycast's lockstep emulation thread (core/dreamcast/core/emulator.cpp, Emulator::start). */
-internal const val FLYCAST_EMU_THREAD_NAME = "Flycast-emu"
+/** ECH-DC's lockstep emulation thread (core/dreamcast/core/emulator.cpp, Emulator::start). */
+internal const val ECH_DC_EMU_THREAD_NAME = "ECH-DC-emu"
 
-internal val FRAME_HINT_WORKER_THREAD_NAMES = setOf(FLYCAST_EMU_THREAD_NAME, FRAME_HINT_CORE_THREAD_NAME)
+internal val FRAME_HINT_WORKER_THREAD_NAMES = setOf(ECH_DC_EMU_THREAD_NAME, FRAME_HINT_CORE_THREAD_NAME)
 
 /** One platform hint session. */
 internal interface FrameHintSink {

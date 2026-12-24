@@ -1,5 +1,5 @@
 use crate::instructions::Condition;
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 
 struct DecodeTableEntry {
     mask: u32,

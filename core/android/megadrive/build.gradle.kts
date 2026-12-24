@@ -9,7 +9,7 @@ import java.io.File
 
 plugins { alias(libs.plugins.android.library) }
 
-abstract class BuildJGenesis @Inject constructor(
+abstract class BuildEchMd @Inject constructor(
     private val processes: ExecOperations,
     private val files: FileSystemOperations,
 ) : DefaultTask() {
@@ -44,7 +44,7 @@ abstract class BuildJGenesis @Inject constructor(
             // profile (if present) optimizes the interpreters. A stale profile only costs speed.
             val profile = pgoProfile.files.firstOrNull { it.isFile }
             val pgoFlags = when {
-                pgoMode.get() == "generate" -> " -C profile-generate=/data/user/0/com.sbro.emucoreh/cache/jgenesis-pgo"
+                pgoMode.get() == "generate" -> " -C profile-generate=/data/user/0/com.sbro.emucoreh/cache/ech-md-pgo"
                 pgoMode.get() != "off" && profile != null ->
                     " -C profile-use=${profile.absolutePath.replace('\\', '/')} -C llvm-args=-no-pgo-warn-mismatch"
                 else -> ""
@@ -52,7 +52,7 @@ abstract class BuildJGenesis @Inject constructor(
             val featureList = listOfNotNull(cargoFeatures.get().takeIf { it.isNotBlank() },
                 "pgo-generate".takeIf { pgoMode.get() == "generate" })
             val features = featureList.takeIf { it.isNotEmpty() }?.let { listOf("--features", it.joinToString(",")) } ?: emptyList()
-            commandLine(listOf("cargo", "+${rustToolchain.get()}", "build", "--locked", "--release", "--no-default-features", "--target", "aarch64-linux-android", "-p", "jgenesis-libretro") + features)
+            commandLine(listOf("cargo", "+${rustToolchain.get()}", "build", "--locked", "--release", "--no-default-features", "--target", "aarch64-linux-android", "-p", "ech-md-libretro") + features)
             environment("PATH", path)
             environment("CARGO_TARGET_DIR", cargoTargetDirectory.get().asFile.absolutePath)
             environment("CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER", compiler.absolutePath)
@@ -67,18 +67,18 @@ abstract class BuildJGenesis @Inject constructor(
             environment("RUSTFLAGS", "-C debug-assertions=$debugAssertions -C target-cpu=generic -C link-arg=-Wl,-z,max-page-size=16384 -C link-arg=-Wl,-z,common-page-size=16384 -C link-arg=-Wl,-soname,libemucore_sega.so$pgoFlags")
         }
         files.copy {
-            from(cargoTargetDirectory.file("aarch64-linux-android/release/libjgenesis_libretro.so"))
+            from(cargoTargetDirectory.file("aarch64-linux-android/release/libech_md_libretro.so"))
             into(jniDirectory.dir("arm64-v8a"))
             // Ship under the EmuCore core name; the app loads it by this name.
-            rename("libjgenesis_libretro.so", "libemucore_sega.so")
+            rename("libech_md_libretro.so", "libemucore_sega.so")
         }
         // Drop outputs of earlier builds that used the upstream name so the
         // generated jniLibs directory only ever holds the shipped library.
-        val staleLibrary = jniDirectory.get().asFile.resolve("arm64-v8a/libjgenesis_libretro.so")
+        val staleLibrary = jniDirectory.get().asFile.resolve("arm64-v8a/libech_md_libretro.so")
         if (staleLibrary.isFile) staleLibrary.delete()
         files.copy {
             from(sourceDirectory.file("LICENSE"), sourceDirectory.file("UPSTREAM.txt"), sourceDirectory.file("README-ANDROID.md"))
-            into(assetsDirectory.dir("jgenesis"))
+            into(assetsDirectory.dir("ech_md"))
         }
     }
 }
@@ -88,7 +88,7 @@ val windowsHost = System.getProperty("os.name").startsWith("Windows")
 val hostTagValue = if (windowsHost) "windows-x86_64" else if (System.getProperty("os.name").startsWith("Mac")) "darwin-x86_64" else "linux-x86_64"
 
 android {
-    namespace = "com.sbro.emucoreh.core.jgenesis"
+    namespace = "com.sbro.emucoreh.core.ech_md"
     compileSdk { version = release(37) }
     ndkVersion = ndkRevision
     defaultConfig { minSdk = 26; ndk { abiFilters += "arm64-v8a" } }
@@ -98,33 +98,33 @@ android {
 // own task, never on the other variant's diagnostics or cached native outputs.
 val buildRust = tasks.register("buildRust") {
     group = "build"
-    description = "Build isolated optimized Jgenesis cores for each Android variant"
+    description = "Build isolated optimized ECH-MD cores for each Android variant"
 }
 
 androidComponents.onVariants { variant ->
     val variantName = variant.name
     val capitalizedName = variantName.replaceFirstChar { it.uppercaseChar() }
-    val buildVariantRust = tasks.register<BuildJGenesis>("build${capitalizedName}Rust") {
+    val buildVariantRust = tasks.register<BuildEchMd>("build${capitalizedName}Rust") {
         group = "build"
-        description = "Build the optimized $variantName jgenesis core for arm64 Android"
-        // -Pjgenesis.diagnostics=false measures release codegen from a debug (instrumented) APK.
-        enableDiagnostics.set(providers.gradleProperty("jgenesis.diagnostics").map { it.toBoolean() }.orElse(variant.buildType == "debug"))
+        description = "Build the optimized $variantName ech_md core for arm64 Android"
+        // -Pech.diagnostics=false measures release codegen from a debug (instrumented) APK.
+        enableDiagnostics.set(providers.gradleProperty("ech.diagnostics").map { it.toBoolean() }.orElse(variant.buildType == "debug"))
         sourceDirectory.set(layout.projectDirectory.dir("../../megadrive"))
         rustSources.from(fileTree(sourceDirectory) { exclude("target/**", ".git/**"); include("**/*.rs", "**/*.toml", "Cargo.lock", "**/*.bin", "LICENSE", "UPSTREAM.txt", "README-ANDROID.md") })
         ndkDirectory.set(androidComponents.sdkComponents.ndkDirectory)
         ndkVersion.set(ndkRevision)
         hostTag.set(hostTagValue)
-        // Ship the AArch64 SH-2 JIT backend by default; override via -Pjgenesis.features=...
-        cargoFeatures.set(providers.gradleProperty("jgenesis.features").orElse("sh2-jit-arm64"))
-        pgoMode.set(providers.gradleProperty("jgenesis.pgo").orElse("use"))
-        pgoProfile.from(layout.projectDirectory.file("pgo/jgenesis.profdata"))
-        rustToolchain.set(providers.gradleProperty("jgenesis.rustToolchain").orElse(if (windowsHost) "1.98.1-x86_64-pc-windows-gnu" else "1.98.1"))
-        hostToolsDirectory.set(providers.gradleProperty("jgenesis.hostToolsDir").orElse(if (windowsHost) "C:/msys64/ucrt64/bin" else ""))
+        // Ship the AArch64 SH-2 JIT backend by default; override via -Pech.features=...
+        cargoFeatures.set(providers.gradleProperty("ech.features").orElse("sh2-jit-arm64"))
+        pgoMode.set(providers.gradleProperty("ech.pgo").orElse("use"))
+        pgoProfile.from(layout.projectDirectory.file("pgo/ech_md.profdata"))
+        rustToolchain.set(providers.gradleProperty("ech.rustToolchain").orElse(if (windowsHost) "1.98.1-x86_64-pc-windows-gnu" else "1.98.1"))
+        hostToolsDirectory.set(providers.gradleProperty("ech.hostToolsDir").orElse(if (windowsHost) "C:/msys64/ucrt64/bin" else ""))
         cargoTargetDirectory.set(layout.buildDirectory.dir("rust/$variantName"))
         jniDirectory.set(layout.buildDirectory.dir("generated/jniLibs/$variantName"))
         assetsDirectory.set(layout.buildDirectory.dir("generated/assets/$variantName"))
     }
     buildRust.configure { dependsOn(buildVariantRust) }
-    variant.sources.jniLibs?.addGeneratedSourceDirectory(buildVariantRust, BuildJGenesis::jniDirectory)
-    variant.sources.assets?.addGeneratedSourceDirectory(buildVariantRust, BuildJGenesis::assetsDirectory)
+    variant.sources.jniLibs?.addGeneratedSourceDirectory(buildVariantRust, BuildEchMd::jniDirectory)
+    variant.sources.assets?.addGeneratedSourceDirectory(buildVariantRust, BuildEchMd::assetsDirectory)
 }

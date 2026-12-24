@@ -53,7 +53,7 @@ class SegaSaveRepositoryWorkflowInstrumentedTest {
             bios.parentFile!!.mkdirs()
             bios.writeBytes(genesisRom().copyOf(SegaCdBios.SIZE))
             val firmwareSources = listOf(
-                File(app.filesDir, "jgenesis/system"),
+                File(app.filesDir, "ech_md/system"),
                 File(app.filesDir, "qa-32x-bios")
             )
             Sega32XBios.Part.entries.forEach { part ->
@@ -136,7 +136,7 @@ class SegaSaveRepositoryWorkflowInstrumentedTest {
 
     private fun runGame(context: Context, game: GameItem, handler: Handler, block: () -> Unit) {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
-        val prepared = JGenesisContentPreparer.prepare(context, game.path)
+        val prepared = EchMdContentPreparer.prepare(context, game.path)
         NativeApp.setSaveStateIdentityPath(game.path)
         val frames = AtomicInteger()
         ImageReader.newInstance(320, 240, PixelFormat.RGBA_8888, 3).use { reader ->

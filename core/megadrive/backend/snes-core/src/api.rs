@@ -11,11 +11,11 @@ use crate::{bus, ppu};
 use bincode::error::EncodeError;
 use bincode::{Decode, Encode};
 use crc::Crc;
-use jgenesis_common::frontend::{
+use ech_md_common::frontend::{
     AudioOutput, Color, EmulatorConfigTrait, EmulatorTrait, InputPoller, NtscPerFrameParams,
     PartialClone, RenderFrameOptions, Renderer, SaveWriter, TickEffect, TimingMode,
 };
-use jgenesis_proc_macros::{ConfigDisplay, FakeDecode, FakeEncode};
+use ech_md_proc_macros::{ConfigDisplay, FakeDecode, FakeEncode};
 use snes_config::{AudioInterpolationMode, SnesAspectRatio, SnesButton};
 use snes_coprocessors::st018::St018LoadError;
 use std::fmt::{Debug, Display};

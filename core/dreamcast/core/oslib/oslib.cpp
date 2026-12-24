@@ -91,7 +91,7 @@ std::string getVmuPath(const std::string& port, bool save)
 			return rpath;
 	}
 	
-	// VMU saves used to be stored in .reicast, not in .reicast/data
+	// VMU saves used to be stored in .ech_dc, not in .ech_dc/data
 	rpath = get_readonly_config_path(vmuName);
 	if (file_exists(rpath))
 		return rpath;
@@ -365,11 +365,11 @@ void saveScreenshot(const std::string& name, const std::vector<u8>& data)
 	path += "/" + name;
 	FILE *f = nowide::fopen(path.c_str(), "wb");
 	if (f == nullptr)
-		throw FlycastException(path);
+		throw EchDcException(path);
 	if (std::fwrite(&data[0], data.size(), 1, f) != 1) {
 		std::fclose(f);
 		nowide::remove(path.c_str());
-		throw FlycastException(path);
+		throw EchDcException(path);
 	}
 	std::fclose(f);
 }
@@ -438,13 +438,13 @@ void os_UpdateInputState()
 #include "log/InMemoryListener.h"
 #include "wsi/context.h"
 
-#define FLYCAST_CRASH_LIST "flycast-crashes.txt"
+#define ECH_DC_CRASH_LIST "ech-dc-crashes.txt"
 
 void registerCrash(const char *directory, const char *path)
 {
 	char list[256];
 	// Register .dmp in crash list
-	snprintf(list, sizeof(list), "%s/%s", directory, FLYCAST_CRASH_LIST);
+	snprintf(list, sizeof(list), "%s/%s", directory, ECH_DC_CRASH_LIST);
 	FILE *f = nowide::fopen(list, "at");
 	if (f != nullptr)
 	{
@@ -481,7 +481,7 @@ void registerCrash(const char *directory, const char *path)
 
 void uploadCrashes(const std::string& directory)
 {
-	FILE *f = nowide::fopen((directory + "/" FLYCAST_CRASH_LIST).c_str(), "rt");
+	FILE *f = nowide::fopen((directory + "/" ECH_DC_CRASH_LIST).c_str(), "rt");
 	if (f == nullptr)
 		return;
 	http::init();
@@ -519,7 +519,7 @@ void uploadCrashes(const std::string& directory)
 				fields.emplace_back("upload_file_minidump", dmpfile, "application/octet-stream");
 				fields.emplace_back("sentry[release]", version);
 				if (file_exists(logfile))
-					fields.emplace_back("flycast_log", logfile, "text/plain");
+					fields.emplace_back("ech_dc_log", logfile, "text/plain");
 				// TODO config, gpu/driver, ...
 				int rc = http::post(SENTRY_UPLOAD, fields);
 				if (rc >= 200 && rc < 300) {
@@ -543,7 +543,7 @@ void uploadCrashes(const std::string& directory)
 	http::term();
 	fclose(f);
 	if (!uploadFailure)
-		nowide::remove((directory + "/" FLYCAST_CRASH_LIST).c_str());
+		nowide::remove((directory + "/" ECH_DC_CRASH_LIST).c_str());
 }
 
 #else

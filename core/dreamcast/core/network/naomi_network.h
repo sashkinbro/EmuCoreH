@@ -32,10 +32,10 @@
 class NaomiNetwork
 {
 public:
-	class Exception : public FlycastException
+	class Exception : public EchDcException
 	{
 	public:
-		Exception(const std::string& reason) : FlycastException(reason) {}
+		Exception(const std::string& reason) : EchDcException(reason) {}
 	};
 
 	~NaomiNetwork() { shutdown(); }

@@ -5,7 +5,7 @@ use dsp::design::FilterType;
 use dsp::iir::FirstOrderIirFilter;
 use dsp::sinc::QualitySincResampler;
 use genesis_config::{GenesisEmulatorConfig, LowPassSettings, S32XPwmResampling};
-use jgenesis_common::audio::CubicResampler;
+use ech_md_common::audio::CubicResampler;
 use std::collections::VecDeque;
 
 #[derive(Debug, Clone, Encode, Decode)]

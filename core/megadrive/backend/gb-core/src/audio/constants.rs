@@ -1,6 +1,6 @@
 #![allow(clippy::excessive_precision)]
 
-use jgenesis_common::audio::fir_resampler::LpfCoefficients;
+use ech_md_common::audio::fir_resampler::LpfCoefficients;
 
 pub const LPF_TAPS: usize = 299;
 

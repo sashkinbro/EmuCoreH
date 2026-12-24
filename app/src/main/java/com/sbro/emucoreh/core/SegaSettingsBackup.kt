@@ -6,9 +6,9 @@ import org.json.JSONObject
 /** Optional nested settings preserve compatibility with existing backup formats. */
 object SegaSettingsBackup {
     fun export(context: Context): JSONObject = JSONObject().apply {
-        // Button remapping (per console and per game) and the global Flycast core options.
+        // Button remapping (per console and per game) and the global ECH-DC core options.
         put("inputRemap", com.sbro.emucoreh.data.InputRemapRepository(context).exportJson())
-        put("flycastCoreOptions", CoreOptionStore.exportJson(context))
+        put("echDcCoreOptions", CoreOptionStore.exportJson(context))
         put("coreOptions", JSONObject().apply {
             EmulationPlatform.entries.filter { it.coreId != 0 }.forEach { platform ->
                 put(platform.name, JSONObject(ConsoleCoreOptions.persistedEntries(context, platform)))
@@ -36,12 +36,12 @@ object SegaSettingsBackup {
         if (json == null) return
         // Backups made before these existed have no such key and leave the local data unchanged.
         json.optJSONObject("inputRemap")?.let { com.sbro.emucoreh.data.InputRemapRepository(context).importJson(it) }
-        json.optJSONObject("flycastCoreOptions")?.let { CoreOptionStore.importJson(context, it) }
+        (json.optJSONObject("echDcCoreOptions") ?: json.optJSONObject("flycastCoreOptions"))?.let { CoreOptionStore.importJson(context, it) }
         com.sbro.emucoreh.data.SegaTouchLayoutPreferences(context).restoreJson(json.optJSONObject("touchLayouts"))
         json.optJSONObject("coreOptions")?.let { options ->
             EmulationPlatform.entries.filter { it.coreId != 0 }.forEach { platform ->
                 options.optJSONObject(platform.name)?.let { values ->
-                    values.keys().forEach { key -> ConsoleCoreOptions.set(context, key, values.optString(key), platform) }
+                    values.keys().forEach { key -> ConsoleCoreOptions.set(context, FormerCoreNames.optionKey(key), values.optString(key), platform) }
                 }
             }
         }

@@ -180,27 +180,27 @@ TEST_F(CheatManagerTest, TestGameShark)
 TEST_F(CheatManagerTest, TestGameSharkError)
 {
 	CheatManager mgr;
-	EXPECT_THROW(mgr.addGameSharkCheat("error", "00"), FlycastException);
-	EXPECT_THROW(mgr.addGameSharkCheat("error", "001234560000000"), FlycastException);
-	EXPECT_THROW(mgr.addGameSharkCheat("error", "00 123456 00000000"), FlycastException);
+	EXPECT_THROW(mgr.addGameSharkCheat("error", "00"), EchDcException);
+	EXPECT_THROW(mgr.addGameSharkCheat("error", "001234560000000"), EchDcException);
+	EXPECT_THROW(mgr.addGameSharkCheat("error", "00 123456 00000000"), EchDcException);
 
-	EXPECT_THROW(mgr.addGameSharkCheat("error", "00123456 "), FlycastException);
-	EXPECT_THROW(mgr.addGameSharkCheat("error", " 01123456 "), FlycastException);
-	EXPECT_THROW(mgr.addGameSharkCheat("error", " 02123456 "), FlycastException);
-	EXPECT_THROW(mgr.addGameSharkCheat("error", " 03000002 00123456 00000001"), FlycastException);
+	EXPECT_THROW(mgr.addGameSharkCheat("error", "00123456 "), EchDcException);
+	EXPECT_THROW(mgr.addGameSharkCheat("error", " 01123456 "), EchDcException);
+	EXPECT_THROW(mgr.addGameSharkCheat("error", " 02123456 "), EchDcException);
+	EXPECT_THROW(mgr.addGameSharkCheat("error", " 03000002 00123456 00000001"), EchDcException);
 
-	EXPECT_THROW(mgr.addGameSharkCheat("error", " 03013456"), FlycastException);
-	EXPECT_THROW(mgr.addGameSharkCheat("error", " 03023456"), FlycastException);
-	EXPECT_THROW(mgr.addGameSharkCheat("error", " 03033456"), FlycastException);
-	EXPECT_THROW(mgr.addGameSharkCheat("error", " 03043456"), FlycastException);
-	EXPECT_THROW(mgr.addGameSharkCheat("error", " 03050000 8c123456"), FlycastException);
-	EXPECT_THROW(mgr.addGameSharkCheat("error", " 03060000 8c123456"), FlycastException);
+	EXPECT_THROW(mgr.addGameSharkCheat("error", " 03013456"), EchDcException);
+	EXPECT_THROW(mgr.addGameSharkCheat("error", " 03023456"), EchDcException);
+	EXPECT_THROW(mgr.addGameSharkCheat("error", " 03033456"), EchDcException);
+	EXPECT_THROW(mgr.addGameSharkCheat("error", " 03043456"), EchDcException);
+	EXPECT_THROW(mgr.addGameSharkCheat("error", " 03050000 8c123456"), EchDcException);
+	EXPECT_THROW(mgr.addGameSharkCheat("error", " 03060000 8c123456"), EchDcException);
 
-	EXPECT_THROW(mgr.addGameSharkCheat("error", " 04654321 00030004"), FlycastException);
-	EXPECT_THROW(mgr.addGameSharkCheat("error", " 05654321 8c111111"), FlycastException);
+	EXPECT_THROW(mgr.addGameSharkCheat("error", " 04654321 00030004"), EchDcException);
+	EXPECT_THROW(mgr.addGameSharkCheat("error", " 05654321 8c111111"), EchDcException);
 
-	EXPECT_THROW(mgr.addGameSharkCheat("error", " 0d0FFFFF"), FlycastException);
-	EXPECT_THROW(mgr.addGameSharkCheat("error", " 0e0FFFFF"), FlycastException);
+	EXPECT_THROW(mgr.addGameSharkCheat("error", " 0d0FFFFF"), EchDcException);
+	EXPECT_THROW(mgr.addGameSharkCheat("error", " 0e0FFFFF"), EchDcException);
 }
 
 TEST_F(CheatManagerTest, TestSave)

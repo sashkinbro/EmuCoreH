@@ -77,7 +77,7 @@ std::string get_readonly_data_path(const std::string& filename);
 bool file_exists(const std::string& filename);
 bool make_directory(const std::string& path);
 
-// returns a prefix for a game save file, for example: ~/.local/share/flycast/mvsc2.zip
+// returns a prefix for a game save file, for example: ~/.local/share/ech_dc/mvsc2.zip
 std::string get_game_save_prefix();
 // returns the position of the last path separator, or string::npos if none
 size_t get_last_slash_pos(const std::string& path);

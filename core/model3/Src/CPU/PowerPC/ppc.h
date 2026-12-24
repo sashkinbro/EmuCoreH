@@ -360,7 +360,7 @@ extern int ppc_get_bus_freq_multipler(void);
 extern int ppc_get_timer_ratio(void);
 extern void ppc_set_timer_ratio(int ratio);
 
-// These have been added to support the new Supermodel
+// These have been added to support the new ECH-M3
 extern void ppc_attach_bus(class IBus *BusPtr);		// must be called first!
 extern void ppc_set_idle_skip(UINT32 ramSize);		// skip idle loops polling RAM below ramSize (0 = off)
 extern void ppc_set_fast_ram(UINT8 *ramPtr);

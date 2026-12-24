@@ -90,7 +90,7 @@ class SaturnProductionRuntimeInstrumentedTest {
             val state = File(root, "$name.rstate")
             assertTrue("Save on the production GL worker", CoreRuntime.saveState(state.path))
             val pausedState = state.readBytes()
-            val payload = requireNotNull(CoreSaveState.unwrap(pausedState, 3)) { "Beetle Saturn envelope" }
+            val payload = requireNotNull(CoreSaveState.unwrap(pausedState, 3)) { "ECH-SS envelope" }
             assertEquals("MDFNSVST", String(payload, 0, 8, Charsets.US_ASCII))
             val check = File(root, "$name-check.rstate")
             SystemClock.sleep(150)
@@ -100,11 +100,11 @@ class SaturnProductionRuntimeInstrumentedTest {
             SystemClock.sleep(150)
             assertTrue(CoreRuntime.saveState(check.path))
             assertArrayEquals("Paused restore does not advance guest state", pausedState, check.readBytes())
-            // A state from another Beetle Saturn core version must be rejected before
+            // A state from another ECH-SS core version must be rejected before
             // any guest state is replaced.
             val unsupported = pausedState.copyOf()
             val words = ByteBuffer.wrap(unsupported).order(ByteOrder.LITTLE_ENDIAN)
-            val stateOffset = 12 // App core envelope, then the Mednafen header.
+            val stateOffset = 12 // App core envelope, then the ECH-SS header.
             assertEquals("MDFNSVST", String(unsupported, stateOffset, 8, Charsets.US_ASCII))
             words.putInt(stateOffset + 16, SaturnSaveFiles.STATE_VERSION xor 1)
             val unsupportedFile = File(root, "$name-unsupported.rstate").apply { writeBytes(unsupported) }
@@ -124,9 +124,9 @@ class SaturnProductionRuntimeInstrumentedTest {
             assertTrue("Validated user BIOS import", SaturnBios.installDetected(context, Uri.fromFile(bios), bios.length()))
             assertTrue(SaturnBios.isInstalled(context))
 
-            SaturnCoreOptions.set(context, "beetle_saturn_midsync", "enabled")
-            CoreRuntime.launchCoreOptions = mapOf("beetle_saturn_midsync" to "disabled")
-            assertEquals("enabled", CoreRuntime.coreOptionValue("beetle_saturn_midsync"))
+            SaturnCoreOptions.set(context, "ech_ss_midsync", "enabled")
+            CoreRuntime.launchCoreOptions = mapOf("ech_ss_midsync" to "disabled")
+            assertEquals("enabled", CoreRuntime.coreOptionValue("ech_ss_midsync"))
             var target = reader()
             CoreRuntime.attachSurface(target.surface, 640, 480)
             var first = presented.get()
@@ -134,8 +134,8 @@ class SaturnProductionRuntimeInstrumentedTest {
             assertEquals(EmulationPlatform.SATURN, CoreRuntime.platform)
             awaitFrames(first)
             assertEquals(game.absolutePath, CoreRuntime.launchIdentityPath)
-            assertEquals("enabled", SaturnCoreOptions.value(context, "beetle_saturn_midsync"))
-            assertEquals("disabled", CoreRuntime.launchCoreOptions["beetle_saturn_midsync"])
+            assertEquals("enabled", SaturnCoreOptions.value(context, "ech_ss_midsync"))
+            assertEquals("disabled", CoreRuntime.launchCoreOptions["ech_ss_midsync"])
             pauseAndRoundTrip("local")
 
             CoreRuntime.detachSurface()
@@ -162,17 +162,17 @@ class SaturnProductionRuntimeInstrumentedTest {
             first = presented.get()
             assertTrue(CoreRuntime.start(game.path, biosOnly = false))
             awaitFrames(first)
-            assertEquals("enabled", CoreRuntime.coreOptionValue("beetle_saturn_midsync"))
+            assertEquals("enabled", CoreRuntime.coreOptionValue("ech_ss_midsync"))
             CoreRuntime.shutdown()
 
             assumeTrue("Space for one temporary SAF image", shared.usableSpace > game.length() + 64L * 1024 * 1024)
             val sharedGame = File(shared, game.name)
             game.copyTo(sharedGame)
             val uri = FileProvider.getUriForFile(base, "${base.packageName}.fileprovider", sharedGame)
-            val prepared = File(JGenesisContentPreparer.prepare(context, uri.toString()))
+            val prepared = File(EchMdContentPreparer.prepare(context, uri.toString()))
             assertTrue("SAF media remains in isolated cache", prepared.canonicalPath.startsWith(context.cacheDir.canonicalPath + File.separator))
             assertEquals(game.length(), prepared.length())
-            CoreRuntime.launchCoreOptions = mapOf("beetle_saturn_midsync" to "disabled")
+            CoreRuntime.launchCoreOptions = mapOf("ech_ss_midsync" to "disabled")
             first = presented.get()
             assertTrue("Production SAF launch: ${CoreRuntime.failure.value}", CoreRuntime.start(uri.toString(), biosOnly = false))
             assertEquals(EmulationPlatform.SATURN, CoreRuntime.platform)
@@ -184,7 +184,7 @@ class SaturnProductionRuntimeInstrumentedTest {
 
             SaturnCoreOptions.resetAll(context)
             CoreRuntime.launchCoreOptions = emptyMap()
-            assertEquals("disabled", CoreRuntime.coreOptionValue("beetle_saturn_midsync"))
+            assertEquals("disabled", CoreRuntime.coreOptionValue("ech_ss_midsync"))
         } finally {
             CoreRuntime.shutdown()
             CoreRuntime.detachSurface()

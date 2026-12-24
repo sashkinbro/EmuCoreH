@@ -2,7 +2,7 @@ package com.sbro.emucoreh.core
 
 import java.util.Locale
 
-/** Runtime routing only: Flycast retains responsibility for Dreamcast and arcade content. */
+/** Runtime routing only: ECH-DC retains responsibility for Dreamcast and arcade content. */
 enum class EmulationPlatform(val coreId: Int, val supportsDisc: Boolean = false) {
     DREAMCAST(0, true),
     GENESIS(1),

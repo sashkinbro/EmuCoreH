@@ -9,8 +9,8 @@ use crate::input::mouse::MegaMouseState;
 use crate::input::xe1ap::Xe1apState;
 use bincode::{Decode, Encode};
 use genesis_config::{GenesisController, GenesisEmulatorConfig, GenesisInputs};
-use jgenesis_common::hostcache::HostCache;
-use jgenesis_common::num::GetBit;
+use ech_md_common::hostcache::HostCache;
+use ech_md_common::num::GetBit;
 
 #[derive(Debug, Clone, Copy, Encode, Decode)]
 struct Pins {

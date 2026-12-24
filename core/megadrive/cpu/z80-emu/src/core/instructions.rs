@@ -10,7 +10,7 @@ use crate::Z80;
 use crate::core::{IndexRegister, InterruptMode, Register8, Register16};
 use crate::debug::BusDebugExt;
 use crate::traits::{BusInterface, InterruptLine};
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BlockMode {

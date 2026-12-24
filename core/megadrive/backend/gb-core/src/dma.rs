@@ -3,7 +3,7 @@ use crate::cartridge::Cartridge;
 use crate::memory::Memory;
 use crate::ppu::{Ppu, PpuMode};
 use bincode::{Decode, Encode};
-use jgenesis_common::num::{GetBit, U16Ext};
+use ech_md_common::num::{GetBit, U16Ext};
 
 const OAM_DMA_M_CYCLES: u8 = 160;
 

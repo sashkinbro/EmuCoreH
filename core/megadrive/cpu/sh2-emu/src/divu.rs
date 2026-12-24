@@ -3,7 +3,7 @@
 //! Supports signed 64-bit ÷ 32-bit division with a 32-bit quotient and a 32-bit remainder
 
 use bincode::{Decode, Encode};
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 
 #[derive(Debug, Clone, Encode, Decode)]
 pub struct DivisionUnit {

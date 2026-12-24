@@ -31,7 +31,7 @@ typedef unsigned short mode_t;
 #include <unistd.h>
 #endif
 
-namespace flycast {
+namespace ech_dc {
 #if !defined(NOWIDE_WINDOWS)
     using ::opendir;
     using ::readdir;

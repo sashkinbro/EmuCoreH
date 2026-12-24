@@ -6,8 +6,8 @@ use crate::api;
 use crate::api::PceEmulatorConfig;
 use crate::psg::resampler::PsgResampler;
 use bincode::{Decode, Encode};
-use jgenesis_common::frontend::AudioOutput;
-use jgenesis_common::num::{GetBit, U16Ext};
+use ech_md_common::frontend::AudioOutput;
+use ech_md_common::num::{GetBit, U16Ext};
 use std::sync::LazyLock;
 use std::{array, mem};
 

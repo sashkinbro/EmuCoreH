@@ -1,8 +1,8 @@
 use bincode::{Decode, Encode};
-use jgenesis_common::define_controller_inputs;
-use jgenesis_common::frontend::{FiniteF64, MappableInputs, Modal};
-use jgenesis_common::input::Player;
-use jgenesis_proc_macros::{EnumAll, EnumDisplay, EnumFromStr};
+use ech_md_common::define_controller_inputs;
+use ech_md_common::frontend::{FiniteF64, MappableInputs, Modal};
+use ech_md_common::input::Player;
+use ech_md_proc_macros::{EnumAll, EnumDisplay, EnumFromStr};
 
 define_controller_inputs! {
     buttons: GbaButton {
@@ -124,7 +124,7 @@ impl MappableInputs<GbaButton> for GbaInputs {
     Debug, Clone, Copy, PartialEq, Eq, Default, Encode, Decode, EnumAll, EnumFromStr, EnumDisplay,
 )]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[cfg_attr(feature = "clap", derive(jgenesis_proc_macros::CustomValueEnum))]
+#[cfg_attr(feature = "clap", derive(ech_md_proc_macros::CustomValueEnum))]
 pub enum GbaAspectRatio {
     #[default]
     SquarePixels,
@@ -145,7 +145,7 @@ impl GbaAspectRatio {
     Debug, Clone, Copy, PartialEq, Eq, Default, Encode, Decode, EnumAll, EnumFromStr, EnumDisplay,
 )]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[cfg_attr(feature = "clap", derive(jgenesis_proc_macros::CustomValueEnum))]
+#[cfg_attr(feature = "clap", derive(ech_md_proc_macros::CustomValueEnum))]
 pub enum GbaColorCorrection {
     None,
     #[default]
@@ -154,7 +154,7 @@ pub enum GbaColorCorrection {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Encode, Decode, EnumAll, EnumFromStr, EnumDisplay)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[cfg_attr(feature = "clap", derive(jgenesis_proc_macros::CustomValueEnum))]
+#[cfg_attr(feature = "clap", derive(ech_md_proc_macros::CustomValueEnum))]
 pub enum GbaSaveMemory {
     Sram,
     EepromUnknownSize,
@@ -184,7 +184,7 @@ impl GbaSaveMemory {
     Debug, Clone, Copy, PartialEq, Eq, Default, Encode, Decode, EnumAll, EnumFromStr, EnumDisplay,
 )]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[cfg_attr(feature = "clap", derive(jgenesis_proc_macros::CustomValueEnum))]
+#[cfg_attr(feature = "clap", derive(ech_md_proc_macros::CustomValueEnum))]
 pub enum GbaAudioInterpolation {
     #[default]
     NearestNeighbor,

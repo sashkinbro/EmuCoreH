@@ -83,7 +83,7 @@ public:
 		if (future.valid())
 			try {
 				future.get();
-			} catch (const FlycastException&) {
+			} catch (const EchDcException&) {
 			}
 		emu.unloadGame();
 		gui_setState(GuiState::Main);

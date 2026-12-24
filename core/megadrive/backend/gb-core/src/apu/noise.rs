@@ -1,6 +1,6 @@
 use crate::apu::components::{Envelope, StandardLengthCounter};
 use bincode::{Decode, Encode};
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Encode, Decode)]
 enum LfsrWidthBits {

@@ -1,7 +1,7 @@
 use crate::vdp::{VRAM_LEN, Vdp, convert_gg_color, convert_sms_color, get_color_id};
 
 use crate::SmsGgHardware;
-use jgenesis_common::frontend::Color;
+use ech_md_common::frontend::Color;
 
 impl Vdp {
     pub fn copy_cram(&self, out: &mut [Color]) {

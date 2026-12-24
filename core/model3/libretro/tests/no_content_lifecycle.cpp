@@ -23,20 +23,20 @@ int main(int argc,char** argv){
   auto state_size=symbol<size_t(*)()>(lib,"retro_serialize_size");
   auto serialize=symbol<bool(*)(void*,size_t)>(lib,"retro_serialize");
   auto unserialize=symbol<bool(*)(const void*,size_t)>(lib,"retro_unserialize");
-  auto error=symbol<const char*(*)()>(lib,"supermodel_boot_error");
+  auto error=symbol<const char*(*)()>(lib,"ech_m3_boot_error");
   symbol<void(*)(retro_environment_t)>(lib,"retro_set_environment")(environment);
   check(symbol<unsigned(*)()>(lib,"retro_api_version")()==1,"ABI version");
   for(int iteration=0;iteration<3;iteration++){
     init();retro_system_info info{};symbol<void(*)(retro_system_info*)>(lib,"retro_get_system_info")(&info);
-    check(!std::strcmp(info.library_name,"Super3")&&
+    check(!std::strcmp(info.library_name,"ECH-M3")&&
           !std::strcmp(info.library_version,"0.3a"),"public core name/version without revision metadata");
     check(info.need_fullpath&&info.block_extract&&!std::strcmp(info.valid_extensions,"zip"),"ZIP contract");
     retro_system_av_info av{};symbol<void(*)(retro_system_av_info*)>(lib,"retro_get_system_av_info")(&av);
     check(av.geometry.base_width==496&&av.geometry.base_height==384&&av.timing.sample_rate==44100,"AV contract");
     check(!load(nullptr),"must reject null content");check(std::strlen(error())>0,"missing content diagnostic");
     retro_game_info missing{};missing.path="/this-file-cannot-exist/model3.zip";check(!load(&missing),"must reject missing ROM");
-    std::filesystem::create_directories(std::filesystem::path(directory)/"supermodel");
-    std::ofstream(std::filesystem::path(directory)/"supermodel"/"Games.xml")<<"<games/>";
+    std::filesystem::create_directories(std::filesystem::path(directory)/"ech_m3");
+    std::ofstream(std::filesystem::path(directory)/"ech_m3"/"Games.xml")<<"<games/>";
     auto invalid=(std::filesystem::path(directory)/"invalid.zip").string();std::ofstream(invalid)<<"This is not a ROM set";
     retro_game_info bad{};bad.path=invalid.c_str();check(!load(&bad),"must reject invalid ZIP");
     run();reset();symbol<void(*)()>(lib,"emucoreh_flush_saves")();check(state_size()==0,"no unloaded state allocation");

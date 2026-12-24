@@ -27,7 +27,7 @@
 
 #include "MultiInputSource.h"
 
-#include "Supermodel.h"
+#include "EchM3.h"
 #include "Input.h"
 
 #include <vector>

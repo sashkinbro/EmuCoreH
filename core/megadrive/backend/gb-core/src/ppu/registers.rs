@@ -1,7 +1,7 @@
 use crate::cgb::CpuSpeed;
 use crate::ppu::{PpuMode, State};
 use bincode::{Decode, Encode};
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 use std::fmt::{Display, Formatter};
 use std::ops::Index;
 use std::{array, iter};

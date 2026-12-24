@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 SBRO
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Compile with core/dreamcast/core/deps/Vulkan-Headers/include; no GPU or Vulkan loader.
-#include "../../../../core/core/rend/vulkan/descriptor_pool_chunk.h"
-#include "../../../../core/core/rend/vulkan/oit/oit_descriptor_layout.h"
+#include "../../../../core/dreamcast/core/rend/vulkan/descriptor_pool_chunk.h"
+#include "../../../../core/dreamcast/core/rend/vulkan/oit/oit_descriptor_layout.h"
 
 #include <array>
 #include <cassert>

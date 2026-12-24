@@ -407,7 +407,7 @@ void retro_init()
 		ERROR_LOG(VMEM, "Cannot reserve memory space");
 
 #if defined(__linux__) || defined(__FreeBSD__)
-	// SDL evdev keyboard driver installs a SIGSEGV signal handler by default, which replaces flycast's one.
+	// SDL evdev keyboard driver installs a SIGSEGV signal handler by default, which replaces ech_dc's one.
 	// Make sure to avoid this if SDL is initialized after the core (which happens).
 	setenv("SDL_NO_SIGNAL_HANDLERS", "1", 1);
 #endif
@@ -749,18 +749,18 @@ std::atomic<bool> emucoreh_lightgun_cursor_visible{true};
 static std::array<std::atomic<unsigned>, 4> frontend_cabinet_buttons{};
 static unsigned previous_cabinet_buttons[4]{};
 
-extern "C" RETRO_API void flycast_set_cabinet_buttons(unsigned port, unsigned buttons)
+extern "C" RETRO_API void ech_dc_set_cabinet_buttons(unsigned port, unsigned buttons)
 {
 	if (port < 4)
 		frontend_cabinet_buttons[port].store(buttons & 3);
 }
 
-extern "C" RETRO_API int flycast_get_input_mode()
+extern "C" RETRO_API int ech_dc_get_input_mode()
 {
 	return frontend_input_mode.load();
 }
 
-extern "C" RETRO_API void flycast_set_lightgun_cursor_visible(bool visible)
+extern "C" RETRO_API void ech_dc_set_lightgun_cursor_visible(bool visible)
 {
 	emucoreh_lightgun_cursor_visible.store(visible);
 }
@@ -774,7 +774,7 @@ static void reportFatalError(const char *message)
 	os_notify(message, 5000);
 }
 
-extern "C" RETRO_API const char *flycast_boot_error()
+extern "C" RETRO_API const char *ech_dc_boot_error()
 {
 	return bootError.c_str();
 }
@@ -868,7 +868,7 @@ extern "C" RETRO_API void emucoreh_flush_saves()
 #endif
 }
 
-extern "C" RETRO_API double flycast_get_refresh_rate()
+extern "C" RETRO_API double ech_dc_get_refresh_rate()
 {
 	double fps = fps_spg.load();
 	return fps > 0.0 ? fps : 59.945300;
@@ -877,7 +877,7 @@ extern "C" RETRO_API double flycast_get_refresh_rate()
 bool setAVInfo(retro_system_av_info& avinfo)
 {
 	double sample_rate = 44100.0;
-	double fps = flycast_get_refresh_rate();
+	double fps = ech_dc_get_refresh_rate();
 
 	setGameGeometry(avinfo.geometry);
 	avinfo.timing.sample_rate = sample_rate;
@@ -1365,7 +1365,7 @@ static void update_variables(bool first_startup)
 				emu.stop();
 				config::ThreadedRendering = !wasThreadedRendering;
 				emu.start();
-			} catch (const FlycastException& e) {
+			} catch (const EchDcException& e) {
 				ERROR_LOG(COMMON, "%s", e.what());
 			}
 		}
@@ -1536,7 +1536,7 @@ static bool loadGame()
 {
 	try {
 		emu.loadGame(game_data.c_str());
-	} catch (const FlycastException& e) {
+	} catch (const EchDcException& e) {
 		ERROR_LOG(BOOT, "%s", e.what());
 		reportFatalError(e.what());
         retro_unload_game();
@@ -2582,7 +2582,7 @@ bool retro_load_game(const struct retro_game_info *game)
 				&& strcmp(dir, g_roms_dir) != 0)
 		{
 			static char save_dir[PATH_MAX];
-			snprintf(save_dir, sizeof(save_dir), "%s%creicast%c", dir, slash, slash);
+			snprintf(save_dir, sizeof(save_dir), "%s%cech_dc%c", dir, slash, slash);
 
 			struct stat buf;
 			if (stat(save_dir, &buf) < 0)
@@ -2639,7 +2639,7 @@ void retro_unload_game()
 	emucore_pgo_flush();
 #endif
 	frontend_input_mode = -1;
-	INFO_LOG(COMMON, "Flycast unloading game");
+	INFO_LOG(COMMON, "ECH-DC unloading game");
 	emu.unloadGame();
 	dreampotato::term();
 	game_data.clear();
@@ -2672,7 +2672,7 @@ size_t retro_serialize_size()
 	if (!first_run)
 		try {
 			emu.stop();
-		} catch (const FlycastException& e) {
+		} catch (const EchDcException& e) {
 			ERROR_LOG(COMMON, "%s", e.what());
 			return 0;
 		}
@@ -2693,7 +2693,7 @@ bool retro_serialize(void *data, size_t size)
 	if (!first_run)
 		try {
 			emu.stop();
-		} catch (const FlycastException& e) {
+		} catch (const EchDcException& e) {
 			ERROR_LOG(COMMON, "%s", e.what());
 			return false;
 		}
@@ -2714,14 +2714,14 @@ bool retro_serialize(void *data, size_t size)
 
 // retro_serialize_size and retro_serialize in one stop of the emulation: each stop ends its thread and
 // starts a new one. The host gives the memory for the state, or null to give up.
-extern "C" RETRO_API bool flycast_save_state(void *(*allocate)(void *context, size_t size), void *context)
+extern "C" RETRO_API bool ech_dc_save_state(void *(*allocate)(void *context, size_t size), void *context)
 {
 	std::lock_guard<std::mutex> lock(mtx_serialization);
 
 	if (!first_run)
 		try {
 			emu.stop();
-		} catch (const FlycastException& e) {
+		} catch (const EchDcException& e) {
 			ERROR_LOG(COMMON, "%s", e.what());
 			return false;
 		}
@@ -2753,7 +2753,7 @@ bool retro_unserialize(const void * data, size_t size)
 	if (!first_run)
 		try {
 			emu.stop();
-		} catch (const FlycastException& e) {
+		} catch (const EchDcException& e) {
 			ERROR_LOG(COMMON, "%s", e.what());
 			return false;
 		}
@@ -2774,7 +2774,7 @@ bool retro_unserialize(const void * data, size_t size)
 
 // Cheats
 // Cheats added through the libretro API, keyed by the index the frontend used.
-// Each entry remembers the range of parsed Flycast cheats it created so the
+// Each entry remembers the range of parsed ECH-DC cheats it created so the
 // frontend can toggle or drop them later, plus the original code string so
 // the set can be registered again after the game finishes loading.
 static std::map<unsigned, std::pair<size_t, size_t>> libretro_cheat_ranges;
@@ -2842,7 +2842,7 @@ const char* retro_get_system_directory()
 
 void retro_get_system_info(struct retro_system_info *info)
 {
-   info->library_name = "Flycast";
+   info->library_name = "ECH-DC";
 #ifndef GIT_VERSION
 #define GIT_VERSION "undefined"
 #endif
@@ -3564,7 +3564,7 @@ static void UpdateInputState(u32 port)
 
 				// The Saturn Twin-Stick identifies as a regular Saturn controller internally but with its controls
 				// wired to the two sticks without much rhyme or reason. The mapping below untangles that layout
-				// into DC compatible inputs, without requiring a change for the Reicast and Beetle Saturn cores.
+				// into DC compatible inputs, without requiring a change for the Dreamcast and Saturn cores.
 
 				// Hope that makes sense!!
 
@@ -4009,7 +4009,7 @@ static bool retro_set_eject_state(bool ejected)
 		try {
 			emu.insertGdrom(disk_paths[disk_index]);
 			return true;
-		} catch (const FlycastException& e) {
+		} catch (const EchDcException& e) {
 			ERROR_LOG(GDROM, "%s", e.what());
 			return false;
 		}
@@ -4042,7 +4042,7 @@ static bool retro_set_image_index(unsigned index)
 
 		emu.insertGdrom(disk_paths[index]);
 		return true;
-	} catch (const FlycastException& e) {
+	} catch (const EchDcException& e) {
 		ERROR_LOG(GDROM, "%s", e.what());
 		return false;
 	}

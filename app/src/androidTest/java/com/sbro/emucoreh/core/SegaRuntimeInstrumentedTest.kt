@@ -13,7 +13,7 @@ import java.util.concurrent.atomic.AtomicInteger
 
 /** Self-authored ROM fixtures; no games or firmware are required. */
 class SegaRuntimeInstrumentedTest {
-    @Test fun presentsSegaFramesRestoresStatesAndSwitchesBackToFlycast() {
+    @Test fun presentsSegaFramesRestoresStatesAndSwitchesBackToEchDc() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
         val directory = File(context.cacheDir, "sega-runtime-qa").apply { mkdirs() }
@@ -47,7 +47,7 @@ class SegaRuntimeInstrumentedTest {
                         CoreRuntime.setDisplayAspectRatio(if (extension == "md") 3 else 1)
                         assertTrue("boot $extension", CoreRuntime.start(rom.absolutePath, false))
                         assertEquals(platform, CoreRuntime.platform)
-                        assertTrue(CoreRuntime.bridge.getSystemInfo().contains("jgenesis", true))
+                        assertTrue(CoreRuntime.bridge.getSystemInfo().contains("ECH-MD", true))
                         assertFalse("cannot switch a live core", CoreRuntime.bridge.nativeSelectCore(0))
                         assertFalse("cartridge cannot change discs", CoreRuntime.hasDiscMedia())
                         val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(15)
@@ -72,7 +72,7 @@ class SegaRuntimeInstrumentedTest {
             }
             assertTrue(CoreRuntime.bridge.nativeSelectCore(0))
             assertEquals(1, CoreRuntime.bridge.apiVersion())
-            assertTrue(CoreRuntime.bridge.getSystemInfo().contains("Flycast", true))
+            assertTrue(CoreRuntime.bridge.getSystemInfo().contains("ECH-DC", true))
         } finally {
             CoreRuntime.shutdown()
             CoreRuntime.setDataRootOverride(null)
@@ -101,7 +101,7 @@ class SegaRuntimeInstrumentedTest {
         val bridge = CoreRuntime.bridge
         assertTrue(bridge.nativeSelectCore(1))
         bridge.nativeInit(system.absolutePath, save.absolutePath, root.absolutePath)
-        bridge.nativeSetOption("jgenesis_region", "auto")
+        bridge.nativeSetOption("ech_md_region", "auto")
         bridge.resetAudioQueue()
         val handle = bridge.createSession()
         assertTrue(handle != 0L)
@@ -128,7 +128,7 @@ class SegaRuntimeInstrumentedTest {
     @Test fun missing32xBiosFailsWithActionableNativeError() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val root = File(context.cacheDir, "sega-32x-missing-qa").apply { mkdirs() }
-        val system = File(context.filesDir, "jgenesis/system").apply { mkdirs() }
+        val system = File(context.filesDir, "ech_md/system").apply { mkdirs() }
         val save = File(root, "save").apply { mkdirs() }
         val backups = Sega32XBios.Part.entries.associateWith { part ->
             File(system, part.fileName).takeIf { it.isFile }?.readBytes()

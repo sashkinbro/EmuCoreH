@@ -32,7 +32,7 @@
 
 #include "JTAG.h"
 
-#include "Supermodel.h"
+#include "EchM3.h"
 #include "Real3D.h"
 
 #include <iostream>

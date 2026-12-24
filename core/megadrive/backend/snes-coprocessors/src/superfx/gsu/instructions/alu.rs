@@ -2,7 +2,7 @@ use crate::superfx::gsu::instructions::{
     MemoryType, clear_prefix_flags, read_register, write_register,
 };
 use crate::superfx::gsu::{GraphicsSupportUnit, MultiplierSpeed};
-use jgenesis_common::num::{GetBit, SignBit};
+use ech_md_common::num::{GetBit, SignBit};
 
 pub(super) fn add(
     opcode: u8,

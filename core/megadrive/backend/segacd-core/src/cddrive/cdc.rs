@@ -6,8 +6,8 @@ use crate::memory;
 use crate::rf5c164::Rf5c164;
 use crate::wordram::{WordRam, WordRamMode};
 use bincode::{Decode, Encode};
-use jgenesis_common::debug::{DebugBytesView, DebugMemoryView};
-use jgenesis_common::num::{GetBit, U16Ext};
+use ech_md_common::debug::{DebugBytesView, DebugMemoryView};
+use ech_md_common::num::{GetBit, U16Ext};
 
 // The register address is supposedly 4 bits, but internally it's actually 5 bits
 // Values $10-$1F are effectively unused

@@ -69,8 +69,8 @@ class AchievementsLoadInstrumentedTest {
             assertTrue(bridge.nativeSelectCore(0))
             bridge.nativeInit(system.absolutePath, File(work, "save").apply { mkdirs() }.absolutePath,
                 File(work, "assets").apply { mkdirs() }.absolutePath)
-            bridge.nativeSetOption("reicast_per_content_vmus", "All VMUs")
-            if (arguments.getString("raBios") == null) bridge.nativeSetOption("reicast_hle_bios", "enabled")
+            bridge.nativeSetOption("ech_dc_per_content_vmus", "All VMUs")
+            if (arguments.getString("raBios") == null) bridge.nativeSetOption("ech_dc_hle_bios", "enabled")
             bridge.resetAudioQueue()
             val format = if (arguments.getString("raSurface") == "rgbx") PixelFormat.RGBX_8888 else PixelFormat.RGBA_8888
             ImageReader.newInstance(640, 480, format, 3).use { reader ->

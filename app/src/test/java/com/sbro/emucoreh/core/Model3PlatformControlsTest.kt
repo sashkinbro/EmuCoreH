@@ -5,7 +5,7 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class Model3PlatformControlsTest {
-    @Test fun `Model 3 uses isolated controls without becoming a jgenesis platform`() {
+    @Test fun `Model 3 uses isolated controls without becoming a Mega Drive platform`() {
         assertTrue(EmulationPlatform.MODEL_3.usesPlatformTouchLayouts)
         assertFalse(EmulationPlatform.MODEL_3.isSega)
         assertEquals(2, EmulationPlatform.MODEL_3.coreId)

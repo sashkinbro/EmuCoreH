@@ -2380,7 +2380,7 @@ public:
 			} while (restarting);
 		} catch (const SH4ThrownException&) {
 			ERROR_LOG(DYNAREC, "SH4ThrownException in mainloop");
-			throw FlycastException("Fatal: Unhandled SH4 exception");
+			throw EchDcException("Fatal: Unhandled SH4 exception");
 		}
 	}
 

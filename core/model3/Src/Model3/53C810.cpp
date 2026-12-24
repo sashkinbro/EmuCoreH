@@ -46,7 +46,7 @@
 #include "53C810.h"
 
 #include <cstring>
-#include "Supermodel.h"
+#include "EchM3.h"
 #include "CPU/PowerPC/ppc.h"
 
 /******************************************************************************

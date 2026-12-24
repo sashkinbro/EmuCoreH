@@ -237,7 +237,7 @@ object GamepadManager {
     private var customBindingsByPad: Map<Int, Map<String, Int>> = emptyMap()
     @Volatile
     private var customShortcutBindingsByPadAndKeyCode: Map<Int, Map<Int, String>> = emptyMap()
-    // Dreamcast and arcade mappings are stored separately (like Flycast's own
+    // Dreamcast and arcade mappings are stored separately (like ECH-DC's own
     // per-system mapping files). [customBindingsByPad] is whichever profile is
     // active, optionally replaced by a per-game override.
     @Volatile

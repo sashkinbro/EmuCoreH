@@ -25,7 +25,7 @@
  * SCSP DSP emulation.
  */
  
-#include "Supermodel.h"
+#include "EchM3.h"
 #include "SCSPDSP.h"
 //#include <assert.h>
 #define assert(x)	;	// disable assert() for releases

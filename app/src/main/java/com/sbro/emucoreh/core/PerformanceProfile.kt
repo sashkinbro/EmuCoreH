@@ -2,7 +2,7 @@ package com.sbro.emucoreh.core
 
 /**
  * Startup performance profiles used by analytics dimensions. EmuCoreH ships a single
- * tuned Flycast configuration, so every install reports the safe profile.
+ * tuned ECH-DC configuration, so every install reports the safe profile.
  */
 object PerformanceProfiles {
     const val SAFE = 0

@@ -65,7 +65,7 @@ class Model3RuntimeInstrumentedTest {
             } finally {
                 if (handle != 0L) bridge.destroySession(handle)
             }
-            exerciseJgenesisAndFlycastAfterModel3(qa)
+            exerciseEchMdAndEchDcAfterModel3(qa)
         } finally {
             restoreFrontend()
         }
@@ -232,7 +232,7 @@ class Model3RuntimeInstrumentedTest {
             args.getString("model3QaNvram_$set")?.let { path ->
                 val source = File(path)
                 assertTrue("Owner cabinet NVRAM must be readable", source.isFile && source.canRead())
-                val destination = File(qa, "save/supermodel/$nativeSet/nvram.bin")
+                val destination = File(qa, "save/ech_m3/$nativeSet/nvram.bin")
                 destination.parentFile!!.mkdirs()
                 source.copyTo(destination, overwrite = true)
             }
@@ -247,7 +247,7 @@ class Model3RuntimeInstrumentedTest {
                             0, bridge.loadDisc(handle, Model3ContentPreparer.prepare(context, rom.absolutePath)))
                         assertTrue("Bind Model 3 GLES renderer: ${bridge.nativeLastBootError()}", bridge.ensureHardwareContext())
                         assertTrue("Loaded Model 3 core: ${bridge.getSystemInfo()}",
-                            bridge.getSystemInfo().contains("Super3", true))
+                            bridge.getSystemInfo().contains("ECH-M3", true))
                         assertFalse("Loaded Model 3 owns its core", bridge.nativeSelectCore(1))
                         assertFalse("Arcade set has no disc tray", bridge.hasDiscMedia(handle))
                         args.getString("model3QaLoadStateForProbe")?.let { path ->
@@ -282,7 +282,7 @@ class Model3RuntimeInstrumentedTest {
                         val after = requireNotNull(bridge.audioOutputStats(0))
                         assertTrue("Guest video callbacks must advance", after[9] > before[9])
                         assertTrue("Guest must produce PCM source frames", after[5] > before[5])
-                        val nvram = File(qa, "save/supermodel/$nativeSet/nvram.bin")
+                        val nvram = File(qa, "save/ech_m3/$nativeSet/nvram.bin")
                         assertTrue(!nvram.exists() || nvram.delete())
                         bridge.flushSaves(handle)
                         val nvramDeadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
@@ -305,9 +305,9 @@ class Model3RuntimeInstrumentedTest {
             } finally {
                 if (handle != 0L) bridge.destroySession(handle)
             }
-            exerciseJgenesisAndFlycastAfterModel3(qa)
+            exerciseEchMdAndEchDcAfterModel3(qa)
             assertTrue("Shutdown persists the verified set's isolated NVRAM",
-                File(qa, "save/supermodel/$nativeSet/nvram.bin").isFile)
+                File(qa, "save/ech_m3/$nativeSet/nvram.bin").isFile)
         } catch (error: Throwable) {
             report += "result=FAIL ${error.javaClass.simpleName}: ${error.message}"
             throw error
@@ -406,9 +406,9 @@ class Model3RuntimeInstrumentedTest {
         return hash.toLong()
     }
 
-    private fun exerciseJgenesisAndFlycastAfterModel3(qa: File) {
-        assertTrue("Select jgenesis after Model 3 shutdown", bridge.nativeSelectCore(1))
-        initializeIsolated(File(qa, "jgenesis"), copyDefinitions = false)
+    private fun exerciseEchMdAndEchDcAfterModel3(qa: File) {
+        assertTrue("Select ech_md after Model 3 shutdown", bridge.nativeSelectCore(1))
+        initializeIsolated(File(qa, "ech_md"), copyDefinitions = false)
         val rom = File(qa, "authored-recovery.md").apply { writeBytes(genesisRom()) }
         var handle = bridge.createSession()
         assertNotEquals(0L, handle)
@@ -416,12 +416,12 @@ class Model3RuntimeInstrumentedTest {
             PixelRecorder("Model3Recovery").use { pixels ->
                 try {
                     assertEquals(0, bridge.setSurface(handle, pixels.reader.surface, RendererDefaults.CORE_OPENGL))
-                    assertEquals("jgenesis survives Model 3 teardown", 0, bridge.loadDisc(handle, rom.absolutePath))
+                    assertEquals("ech_md survives Model 3 teardown", 0, bridge.loadDisc(handle, rom.absolutePath))
                     repeat(15) { bridge.runFrame(handle) }
                     assertTrue(pixels.presented.await(5, TimeUnit.SECONDS))
                     val frame = requireNotNull(bridge.captureSoftwareFrame(handle))
                     assertTrue("Authored MD fixture rendered actual colored pixels", frame.drop(2).any { it and 0x00ffffff != 0 })
-                    assertTrue(bridge.getSystemInfo().contains("jgenesis", true))
+                    assertTrue(bridge.getSystemInfo().contains("ech_md", true))
                 } finally {
                     bridge.destroySession(handle)
                     bridge.setSurface(handle, null, RendererDefaults.CORE_OPENGL)
@@ -431,9 +431,9 @@ class Model3RuntimeInstrumentedTest {
         } finally {
             if (handle != 0L) bridge.destroySession(handle)
         }
-        assertTrue("Flycast remains selectable after both other engines", bridge.nativeSelectCore(0))
+        assertTrue("ECH-DC remains selectable after both other engines", bridge.nativeSelectCore(0))
         assertEquals(1, bridge.apiVersion())
-        assertTrue(bridge.getSystemInfo().contains("Flycast", true))
+        assertTrue(bridge.getSystemInfo().contains("ECH-DC", true))
     }
 
     private fun initializeIsolated(qa: File, copyDefinitions: Boolean) {
@@ -441,8 +441,8 @@ class Model3RuntimeInstrumentedTest {
         val save = File(qa, "save").apply { mkdirs() }
         val assets = File(qa, "assets").apply { mkdirs() }
         if (copyDefinitions) {
-            val xml = File(system, "supermodel/Games.xml").apply { parentFile!!.mkdirs() }
-            context.assets.open("supermodel/Games.xml").use { source -> xml.outputStream().use { target -> source.copyTo(target) } }
+            val xml = File(system, "ech_m3/Games.xml").apply { parentFile!!.mkdirs() }
+            context.assets.open("ech_m3/Games.xml").use { source -> xml.outputStream().use { target -> source.copyTo(target) } }
         }
         bridge.nativeInit(system.absolutePath, save.absolutePath, assets.absolutePath)
         bridge.nativeSetShaderPreset("", false)

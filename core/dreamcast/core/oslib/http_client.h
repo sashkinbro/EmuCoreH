@@ -86,7 +86,7 @@ static inline std::string urlEncode(const std::string& value)
 
 static inline std::string getUserAgent() {
 	std::string uaVersion(GIT_VERSION);
-	return "Flycast/" + uaVersion.substr(1); // skip 'v'
+	return "EmuCoreH/" + uaVersion.substr(1); // skip 'v'
 }
 
 static inline std::string urlDecode(const std::string& encoded)

@@ -6,17 +6,17 @@ edition = "2024"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [features]
-jit-runtime = ["native-arm64", "jgenesis-common/jit-runtime"]
-jit-preview = ["jit-runtime", "jgenesis-common/jit-preview"]
+jit-runtime = ["native-arm64", "ech-md-common/jit-runtime"]
+jit-preview = ["jit-runtime", "ech-md-common/jit-preview"]
 default = []
 # Experimental and explicitly selected through execute_instruction_with_native.
-native-arm64 = ["jgenesis-common/native-code"]
+native-arm64 = ["ech-md-common/native-code"]
 bincode = ["dep:bincode"]
 memorybus = []
 
 [dependencies]
-jgenesis-proc-macros = { workspace = true }
-jgenesis-common = { workspace = true }
+ech-md-proc-macros = { workspace = true }
+ech-md-common = { workspace = true }
 
 bincode = { workspace = true, optional = true }
 log = { workspace = true }

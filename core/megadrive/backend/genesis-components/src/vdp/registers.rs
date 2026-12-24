@@ -1,6 +1,6 @@
 use bincode::{Decode, Encode};
-use jgenesis_common::frontend::TimingMode;
-use jgenesis_common::num::{GetBit, U16Ext};
+use ech_md_common::frontend::TimingMode;
+use ech_md_common::num::{GetBit, U16Ext};
 use std::fmt::{Display, Formatter};
 
 // Values from https://gendev.spritesmind.net/forum/viewtopic.php?p=37011#p37011

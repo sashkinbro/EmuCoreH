@@ -13,11 +13,11 @@
 use genesis_config::{GenesisButton, GenesisEmulatorConfig, GenesisInputs};
 use genesis_core::GenesisEmulator;
 use genesis_core::api::GenesisHardware;
-use jgenesis_common::frontend::{
+use ech_md_common::frontend::{
     AudioOutput, Color, ConstantInputPoller, EmulatorTrait, FrameSize, MappableInputs,
     RenderFrameOptions, Renderer, SaveWriter, TickEffect,
 };
-use jgenesis_common::input::Player;
+use ech_md_common::input::Player;
 use std::hash::Hasher;
 use std::path::PathBuf;
 use std::time::Instant;

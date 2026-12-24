@@ -2,9 +2,9 @@
 
 use bincode::{Decode, Encode};
 use genesis_config::GenesisEmulatorConfig;
-use jgenesis_common::boxedarray::{BoxedByteArray, BoxedWordArray};
-use jgenesis_common::cheats::CheatWordOverrides;
-use jgenesis_common::num::{GetBit, U16Ext};
+use ech_md_common::boxedarray::{BoxedByteArray, BoxedWordArray};
+use ech_md_common::cheats::CheatWordOverrides;
+use ech_md_common::num::{GetBit, U16Ext};
 
 const MAIN_RAM_LEN_WORDS: usize = 64 * 1024 / 2;
 const AUDIO_RAM_LEN: usize = 8 * 1024;

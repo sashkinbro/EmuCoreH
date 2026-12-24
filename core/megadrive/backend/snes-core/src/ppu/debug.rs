@@ -1,8 +1,8 @@
 use crate::ppu;
 use crate::ppu::Ppu;
 use crate::ppu::registers::{BgMode, BitsPerPixel, Registers, TileSize};
-use jgenesis_common::frontend::Color;
-use jgenesis_common::num::GetBit;
+use ech_md_common::frontend::Color;
+use ech_md_common::num::GetBit;
 
 impl Ppu {
     pub fn copy_cgram(&self, out: &mut [Color]) {

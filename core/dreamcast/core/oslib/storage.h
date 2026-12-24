@@ -117,10 +117,10 @@ public:
 	}
 };
 
-class StorageException : public FlycastException
+class StorageException : public EchDcException
 {
 public:
-	StorageException(const std::string& reason) : FlycastException(reason) {}
+	StorageException(const std::string& reason) : EchDcException(reason) {}
 };
 
 class Storage

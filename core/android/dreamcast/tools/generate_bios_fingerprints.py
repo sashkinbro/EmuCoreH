@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate BIOS metadata from the bundled Flycast table; no firmware is read or bundled."""
+"""Generate BIOS metadata from the bundled ECH-DC table; no firmware is read or bundled."""
 from pathlib import Path
 import re
 
@@ -26,7 +26,7 @@ for block in blocks:
         r'\{\s*\d+,\s*"([^"]+)"\s*,\s*0x[0-9a-fA-F]+\s*,\s*(0x[0-9a-fA-F]+)\s*,\s*(0x[0-9a-fA-F]+)', block):
         row = archive, filename, int(size, 16), int(crc, 16)
         if row not in rows: rows.append(row)
-# Flycast maps 64 KiB of an Atomiswave chip, but MAME archives contain
+# ECH-DC maps 64 KiB of an Atomiswave chip, but MAME archives contain
 # its full 128 KiB. The alternative dumps are listed alongside BIOS_t.
 for crc in (0x719b2b0b, 0xd3e80a9f, 0x82a105f0):
     rows.append(("awbios", "bios0.ic23", 131072, crc))

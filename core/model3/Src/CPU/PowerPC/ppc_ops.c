@@ -247,7 +247,7 @@ static void ppc_andis_rc(UINT32 op)
  * Countdown delay loops ("addic. rN,rN,-1 / bne") are skipped exactly instead: the register is counted down and
  * the cycles charged in one step. "b ." is treated as idle.
  *
- * From Supermodel (trzy) 036af1c. Here "no decrementer exception in this slice" is a trigger that is not below the
+ * From ECH-M3 (trzy) 036af1c. Here "no decrementer exception in this slice" is a trigger that is not below the
  * current cycle count, which also covers an exception that has already been taken, and only whole passes are
  * skipped, so states stay equal bit for bit to those of full execution.
  */

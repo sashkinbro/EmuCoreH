@@ -5,8 +5,8 @@
 use crate::cartridge::rtc::{RtcWrite, SeikoRealTimeClock};
 use crate::cartridge::solar::{SolarSensor, SolarSensorWrite};
 use bincode::{Decode, Encode};
-use jgenesis_common::define_bit_enum;
-use jgenesis_common::num::GetBit;
+use ech_md_common::define_bit_enum;
+use ech_md_common::num::GetBit;
 use std::array;
 
 define_bit_enum!(GpioPinDirection, [Input, Output]);

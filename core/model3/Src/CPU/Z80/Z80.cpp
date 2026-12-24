@@ -32,7 +32,7 @@
 #include "Z80.h"  // must include this first to define CZ80
 
 #include <cstdio> // for NULL
-#include "Supermodel.h"
+#include "EchM3.h"
 
 
 /******************************************************************************

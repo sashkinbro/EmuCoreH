@@ -3,8 +3,8 @@ mod debug;
 use crate::WhichCpu;
 use crate::vdp::Vdp;
 use bincode::{Decode, Encode};
-use jgenesis_common::define_bit_enum;
-use jgenesis_common::num::{GetBit, U16Ext, U24Ext};
+use ech_md_common::define_bit_enum;
+use ech_md_common::num::{GetBit, U16Ext, U24Ext};
 use std::array;
 use std::fmt::{Display, Formatter};
 

@@ -12,7 +12,7 @@ import java.nio.file.StandardCopyOption
 object Model3SaveFiles {
     const val MAX_NVRAM_BYTES = 16L * 1024 * 1024
     fun directory(context: Context, dataRoot: String? = null): File =
-        File(EmulatorStorage.runtimeDirectories(context, dataRoot).root, "saves/supermodel")
+        File(EmulatorStorage.runtimeDirectories(context, dataRoot).root, "saves/ech_m3")
 
     fun isBackupPath(relative: String): Boolean {
         val parts = relative.split('/')

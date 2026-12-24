@@ -1,6 +1,6 @@
 use bincode::{Decode, Encode};
-use jgenesis_common::frontend::TimingMode;
-use jgenesis_common::num::GetBit;
+use ech_md_common::frontend::TimingMode;
+use ech_md_common::num::GetBit;
 use std::fmt::{Display, Formatter};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Encode, Decode)]

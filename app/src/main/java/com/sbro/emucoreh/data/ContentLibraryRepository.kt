@@ -53,7 +53,7 @@ class ContentLibraryRepository(context: Context) {
         return SelectedGameIdentity(serial = serial, crc = crc, rawSerial = rawSerial)
     }
 
-    /** Romset name of a library archive, the id Flycast uses for arcade games. */
+    /** Romset name of a library archive, the id ECH-DC uses for arcade games. */
     private fun arcadeRomsetFor(game: GameItem): String? {
         val romset = ArcadeCatalogRepository.romsetKey(game.fileName) ?: return null
         return romset.takeIf { arcadeCatalog.isKnownRomset(it) }
@@ -76,13 +76,13 @@ class ContentLibraryRepository(context: Context) {
 
 /**
  * Dreamcast product codes come from the disc IP.BIN (for example `MK-51035` or
- * `T-9701N`). Flycast trims trailing whitespace and turns spaces into
+ * `T-9701N`). ECH-DC trims trailing whitespace and turns spaces into
  * underscores when it builds the game id, so the canonical form keeps the
  * separator untouched.
  */
 private fun String.normalizeGameSerial(): String? = DiscSerial.normalize(this)
 
-/** Model 3 exposes neither executable cheats nor Flycast replacement textures. */
+/** Model 3 exposes neither executable cheats nor ECH-DC replacement textures. */
 internal fun GameItem.usesModel3Core(): Boolean =
     EmulationPlatform.fromName(platform)?.coreId == 2 ||
         com.sbro.emucoreh.core.Model3Romsets.find(fileName) != null

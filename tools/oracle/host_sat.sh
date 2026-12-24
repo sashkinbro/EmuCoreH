@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Host (Windows + MSYS2 ucrt64) oracle for the Beetle Saturn core.
+# Host (Windows + MSYS2 ucrt64) oracle for the ECH-SS core.
 # Builds core/saturn plus tools/oracle/host_sat/host_sat.cpp natively, replays the
 # sat suites from suites.sh and compares state/frame/audio hashes and ms/frame.
 #

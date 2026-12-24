@@ -12,7 +12,7 @@
 use arm7tdmi_emu::Arm7Tdmi;
 use arm7tdmi_emu::bus::{BusInterface, MemoryCycle, OpSize};
 use bincode::{Decode, Encode};
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 use thiserror::Error;
 
 const PROGRAM_ROM_LEN_WORDS: usize = 128 * 1024 / 4;

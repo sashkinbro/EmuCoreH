@@ -3,13 +3,13 @@ name = "jg-host-oracle"
 version = "0.1.0"
 edition = "2024"
 publish = false
-description = "Host-side deterministic regression oracle / benchmark for the jgenesis libretro core"
+description = "Host-side deterministic regression oracle / benchmark for the ech_md libretro core"
 
-# Standalone workspace: links the vendored jgenesis libretro crate (rlib) directly.
+# Standalone workspace: links the vendored ECH-MD libretro crate (rlib) directly.
 [workspace]
 
 [dependencies]
-jgenesis-libretro = { path = "../../core/megadrive/frontend/jgenesis-libretro" }
+ech-md-libretro = { path = "../../core/megadrive/frontend/ech-md-libretro" }
 sha2 = "0.10"
 
 # Mirror the Android shipping profile of core/megadrive (fat LTO, one CGU, no debug assertions).

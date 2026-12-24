@@ -3,9 +3,9 @@
 
 use crate::ScdCpu;
 use bincode::{Decode, Encode};
-use jgenesis_common::boxedarray::BoxedByteArray;
-use jgenesis_common::debug::{DebugBytesView, DebugMemoryView};
-use jgenesis_common::num::GetBit;
+use ech_md_common::boxedarray::BoxedByteArray;
+use ech_md_common::debug::{DebugBytesView, DebugMemoryView};
+use ech_md_common::num::GetBit;
 
 // Word RAM is 256KB
 pub const ADDRESS_MASK: u32 = 0x03FFFF;

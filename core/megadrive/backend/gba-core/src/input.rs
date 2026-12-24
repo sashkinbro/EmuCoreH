@@ -4,8 +4,8 @@ use crate::api::GbaEmulatorConfig;
 use crate::interrupts::{InterruptRegisters, InterruptType};
 use bincode::{Decode, Encode};
 use gba_config::GbaInputs;
-use jgenesis_common::define_bit_enum;
-use jgenesis_common::num::GetBit;
+use ech_md_common::define_bit_enum;
+use ech_md_common::num::GetBit;
 
 define_bit_enum!(IrqLogic, [Or, And]);
 

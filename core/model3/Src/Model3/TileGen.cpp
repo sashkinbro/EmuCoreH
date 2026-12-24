@@ -54,7 +54,7 @@
 #include "TileGen.h"
 
 #include <cstring>
-#include "Supermodel.h"
+#include "EchM3.h"
 
 // Macros that divide memory regions into pages and mark them as dirty when they are written to
 #define PAGE_WIDTH 10

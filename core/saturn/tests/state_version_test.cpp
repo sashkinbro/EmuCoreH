@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Compile with the core's mednafen/state.cpp and libretro-common/include.
+// Compile with the core's ech_ss/state.cpp and libretro-common/include.
 #include <cassert>
 #include <cstdlib>
 #include <cstdarg>
 #include <libretro.h>
-#include "../mednafen/state.h"
+#include "../ech_ss/state.h"
 
 static unsigned observed_load = 0;
 static void TestLog(retro_log_level, const char*, ...) {}
@@ -18,14 +18,14 @@ int LibRetro_StateAction(StateMem*, const unsigned load, const bool) {
 int main() {
     constexpr uint32_t version = 0x00102202;
     StateMem state = {};
-    assert(MDFNSS_SaveSM(&state, version, nullptr, nullptr, nullptr));
+    assert(ECHSS_SaveSM(&state, version, nullptr, nullptr, nullptr));
     assert(observed_load == 0);
     state.loc = 0;
-    assert(MDFNSS_LoadSM(&state, version));
+    assert(ECHSS_LoadSM(&state, version));
     assert(observed_load == version); // Components must not receive boolean 1.
     observed_load = 0;
     state.loc = 0;
-    assert(!MDFNSS_LoadSM(&state, version ^ 1));
+    assert(!ECHSS_LoadSM(&state, version ^ 1));
     assert(observed_load == 0); // Reject other versions before touching guest state.
     free(state.data);
 }

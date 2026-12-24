@@ -2,7 +2,7 @@ mod disassemble;
 
 use crate::bus::{BusInterface, ClockSpeed};
 use crate::{BlockTransferState, BlockTransferStep, Flags, Huc6280, Registers};
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 use std::mem;
 
 // HuC6280 "zero" page is at logical $2000-$20FF, not $0000-$00FF like on 6502

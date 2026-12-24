@@ -90,7 +90,7 @@ struct State {
     int crop_right = 0;
     int crop_bottom = 0;
 
-    // The core passes both structs by pointer, and Flycast's hardware-render
+    // The core passes both structs by pointer, and ECH-DC's hardware-render
     // callback lives on the caller's stack, so the frontend must own copies.
     retro_hw_render_callback callback{};
     bool has_callback = false;
@@ -172,7 +172,7 @@ struct State {
     uint32_t sync_index = 0;
     uint32_t submitted_sync_index = UINT32_MAX;
 
-    // Cores without a hardware renderer (jgenesis) still get GPU output.
+    // Cores without a hardware renderer (ECH-MD) still get GPU output.
     // Their XRGB8888 frames are copied into this frontend-owned sampled image
     // and then go through the normal blit/effect/shader-chain present path.
     bool software_mode = false;
@@ -342,7 +342,7 @@ bool EnsureInstance() {
     }
 
     // The core is loaded after this early instance creation, so the requested
-    // version is usually the 1.0 default. Flycast needs a 1.1 instance for its
+    // version is usually the 1.0 default. ECH-DC needs a 1.1 instance for its
     // allocator; create one whenever the loader allows it. On a pre-1.1 loader
     // keep 1.0 and reject 1.1 devices in PickPhysicalDevice instead of letting
     // the allocator call null 1.1 entry points.
@@ -487,7 +487,7 @@ bool PickPhysicalDevice() {
         }
         if (properties.apiVersion >= kMinimumCoreVulkanApi &&
             g_vk.instance_api_version < kMinimumCoreVulkanApi) {
-            // Flycast takes the core 1.1 memory-requirements path for these
+            // ECH-DC takes the core 1.1 memory-requirements path for these
             // devices, but a 1.0 instance caps the device API version and the
             // entry points resolve to null. Skip instead of crashing.
             VK_LOGW("Skipping %s: requires a 1.1 instance but the loader only provides %u.%u",
@@ -559,7 +559,7 @@ bool CreateDevice() {
             g_vk.device = VK_NULL_HANDLE;
             return false;
         }
-        // Flycast/VMA resolve the 1.1 memory-requirements entry points themselves.
+        // ECH-DC/VMA resolve the 1.1 memory-requirements entry points themselves.
         // A device that advertises 1.1 must expose them; failing here keeps the
         // failure inside hardware setup instead of a null call on the first frame.
         VkPhysicalDeviceProperties device_properties{};
@@ -586,7 +586,7 @@ bool CreateDevice() {
             return false;
         }
     } else {
-        // The core only outputs CPU frames (jgenesis). The frontend owns the
+        // The core only outputs CPU frames (ECH-MD). The frontend owns the
         // device, uploads each frame into a sampled image and runs the same
         // GPU present/effect path used by hardware-rendered cores.
         const float priority = 1.0f;

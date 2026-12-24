@@ -2,8 +2,8 @@
 
 use bincode::{Decode, Encode};
 use gb_core::apu::components::{TimerTickEffect, WavetableLengthCounter, WavetableTimer};
-use jgenesis_common::define_bit_enum;
-use jgenesis_common::num::GetBit;
+use ech_md_common::define_bit_enum;
+use ech_md_common::num::GetBit;
 use std::array;
 
 const WAVE_RAM_BANK_LEN: usize = 16;

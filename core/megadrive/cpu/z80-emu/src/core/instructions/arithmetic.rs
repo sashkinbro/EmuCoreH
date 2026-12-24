@@ -4,7 +4,7 @@ use crate::core::instructions::{
 use crate::core::{Flags, IndexRegister, Register16};
 use crate::debug::BusDebugExt;
 use crate::traits::BusInterface;
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 
 macro_rules! impl_a_r_add_op {
     ($name:ident, $op_fn:ident) => {

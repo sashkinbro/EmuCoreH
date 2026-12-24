@@ -7,14 +7,14 @@ edition = "2024"
 
 [features]
 default = []
-jit-runtime = ["segacd-core/jit-runtime", "m68000-emu/jit-runtime", "jgenesis-common/jit-runtime"]
-jit-preview = ["jit-runtime", "jgenesis-common/jit-preview"]
+jit-runtime = ["segacd-core/jit-runtime", "m68000-emu/jit-runtime", "ech-md-common/jit-runtime"]
+jit-preview = ["jit-runtime", "ech-md-common/jit-preview"]
 
 [dependencies]
 cdrom = { workspace = true }
 dsp = { workspace = true }
-jgenesis-common = { workspace = true }
-jgenesis-proc-macros = { workspace = true }
+ech-md-common = { workspace = true }
+ech-md-proc-macros = { workspace = true }
 
 genesis-config = { workspace = true }
 

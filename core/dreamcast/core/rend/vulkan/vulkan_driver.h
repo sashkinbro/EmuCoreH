@@ -76,7 +76,7 @@ public:
 			context->resize();
 		} catch (const vk::SystemError& e) {
 			ERROR_LOG(RENDERER, "Vulkan system error: %s", e.what());
-			throw FlycastException("Vulkan system error");
+			throw EchDcException("Vulkan system error");
 		}
 	}
 
@@ -85,7 +85,7 @@ public:
 			getContext()->Present(); // may reset this driver
 		} catch (const vk::SystemError& e) {
 			ERROR_LOG(RENDERER, "Vulkan system error: %s", e.what());
-			throw FlycastException("Vulkan system error");
+			throw EchDcException("Vulkan system error");
 		}
 	}
 
@@ -153,7 +153,7 @@ public:
 			return texId;
 		} catch (const vk::SystemError& e) {
 			ERROR_LOG(RENDERER, "Vulkan system error: %s", e.what());
-			throw FlycastException("Vulkan system error");
+			throw EchDcException("Vulkan system error");
 		}
 	}
 

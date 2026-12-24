@@ -31,7 +31,7 @@
 
 #include "SkiBoard.h"
 
-#include "Supermodel.h"
+#include "EchM3.h"
 #include "Inputs/Input.h"
 
 #include <cstdio>

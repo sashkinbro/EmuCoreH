@@ -67,7 +67,7 @@ class BiosImportInstrumentedTest {
             // A Dreamcast flash file has the same size and must not be mistaken for CD firmware.
             File(source, "dc_flash.bin").writeBytes(flashFixture())
             val result = BiosImport.installFromDocument(context, DocumentFile.fromFile(source),
-                File(root, "flycast").absolutePath, destination.absolutePath)
+                File(root, "ech_dc").absolutePath, destination.absolutePath)
             assertEquals(2, result.segaCd)
             assertEquals(1, result.dreamcast)
             assertEquals(SegaCdBios.Region.US, SegaCdBios.detectRegion(File(destination, "bios_CD_U.bin").readBytes()))
@@ -83,8 +83,8 @@ class BiosImportInstrumentedTest {
         }
         try {
             val source = File(root, "bios").apply { mkdirs() }
-            val flycast = File(root, "flycast").apply { mkdirs() }
-            val sega = File(root, "jgenesis").apply { mkdirs() }
+            val ech_dc = File(root, "ech_dc").apply { mkdirs() }
+            val sega = File(root, "ech_md").apply { mkdirs() }
             source.resolve("dc_boot.bin").writeBytes(ByteArray(DreamcastBios.BOOT_ROM_SIZE.toInt()).apply {
                 "SEGA SEGAKATANA  KABUTO Ver.1.01d Copyright(c) SEGA ENTERPRISES, LTD.".toByteArray().copyInto(this, 0x7b0)
             })
@@ -102,7 +102,7 @@ class BiosImportInstrumentedTest {
             val result = BiosImport.installFromDocument(
                 context,
                 DocumentFile.fromFile(source),
-                flycast.absolutePath,
+                ech_dc.absolutePath,
                 sega.absolutePath
             )
 
@@ -110,9 +110,9 @@ class BiosImportInstrumentedTest {
             assertEquals(0, result.arcade)
             assertEquals(2, result.segaCd)
             assertEquals(if (firmware32x != null) 3 else 0, result.sega32x)
-            assertTrue(File(flycast, "dc/dc_boot.bin").isFile)
-            assertTrue(File(flycast, "dc/dc_nvmem.bin").isFile)
-            org.junit.Assert.assertFalse(File(flycast, "dc/naomi.zip").isFile)
+            assertTrue(File(ech_dc, "dc/dc_boot.bin").isFile)
+            assertTrue(File(ech_dc, "dc/dc_nvmem.bin").isFile)
+            org.junit.Assert.assertFalse(File(ech_dc, "dc/naomi.zip").isFile)
             assertTrue(File(sega, "bios_CD_U.bin").isFile)
             assertTrue(File(sega, "bios_CD_J.bin").isFile)
             if (firmware32x != null) {
@@ -135,14 +135,14 @@ class BiosImportInstrumentedTest {
         }
         try {
             val source = File(root, "bios").apply { mkdirs() }
-            val sega = File(root, "jgenesis").apply { mkdirs() }
+            val sega = File(root, "ech_md").apply { mkdirs() }
             Sega32XBios.Part.entries.forEachIndexed { index, part ->
                 File(firmware, part.fileName).copyTo(File(source, "dump-$index.rom"))
             }
             val result = BiosImport.installFromDocument(
                 context,
                 DocumentFile.fromFile(source),
-                File(root, "flycast").absolutePath,
+                File(root, "ech_dc").absolutePath,
                 sega.absolutePath
             )
             assertEquals(3, result.sega32x)
@@ -163,8 +163,8 @@ class BiosImportInstrumentedTest {
         }
         try {
             val source = File(root, "bios").apply { mkdirs() }
-            val flycast = File(root, "flycast").apply { mkdirs() }
-            val sega = File(root, "jgenesis").apply { mkdirs() }
+            val ech_dc = File(root, "ech_dc").apply { mkdirs() }
+            val sega = File(root, "ech_md").apply { mkdirs() }
             val existingCd = ByteArray(SegaCdBios.SIZE) { 0x66 }
             File(sega, "bios_CD_E.bin").writeBytes(existingCd)
             source.resolve("bios_CD_E.bin").writeBytes(ByteArray(SegaCdBios.SIZE - 1))
@@ -179,7 +179,7 @@ class BiosImportInstrumentedTest {
             val result = BiosImport.installFromDocument(
                 context,
                 DocumentFile.fromFile(source),
-                flycast.absolutePath,
+                ech_dc.absolutePath,
                 sega.absolutePath
             )
 
@@ -220,16 +220,16 @@ class BiosImportInstrumentedTest {
             File(source, "dc_boot.bin").writeBytes(bytes(naomiFile))
             File(source, "32X_G_BIOS.bin").writeBytes(bytes(naomi2File))
             File(source, "saturn_bios.bin").writeBytes(bytes(awFile))
-            val flycast = File(root, "system")
+            val ech_dc = File(root, "system")
             val result = BiosImport.installFromDocument(context, DocumentFile.fromFile(source),
-                flycast.path, File(root, "sega").path)
+                ech_dc.path, File(root, "sega").path)
             assertEquals(1, result.dreamcast)
             assertTrue(result.arcade >= 3)
             assertEquals(0, result.sega32x)
             assertEquals(0, result.saturn)
-            assertArrayEquals(bytes(dcFile), File(flycast, "dc/dc_boot.bin").readBytes())
+            assertArrayEquals(bytes(dcFile), File(ech_dc, "dc/dc_boot.bin").readBytes())
             for (set in listOf("naomi", "naomi2", "awbios")) {
-                val detected = File(flycast, "dc/$set.zip").inputStream().use(FirmwareContent::readSelection)
+                val detected = File(ech_dc, "dc/$set.zip").inputStream().use(FirmwareContent::readSelection)
                 assertTrue("$set has its own recognized firmware", detected.any { it.archive == set })
                 assertTrue("No Dreamcast ROM in $set", detected.none { it.family == FirmwareContent.Family.DREAMCAST })
             }
@@ -247,8 +247,8 @@ class BiosImportInstrumentedTest {
             assertEquals(0, sevenResult.arcade)
             // A corrupt replacement with a correct label must leave the known firmware intact.
             File(source, "naomi.zip").writeBytes(ByteArray(DreamcastBios.BOOT_ROM_SIZE.toInt()))
-            BiosImport.installFromDocument(context, DocumentFile.fromFile(source), flycast.path, File(root, "sega").path)
-            assertArrayEquals(bytes(dcFile), File(flycast, "dc/dc_boot.bin").readBytes())
+            BiosImport.installFromDocument(context, DocumentFile.fromFile(source), ech_dc.path, File(root, "sega").path)
+            assertArrayEquals(bytes(dcFile), File(ech_dc, "dc/dc_boot.bin").readBytes())
         } finally { root.deleteRecursively() }
     }
 
@@ -280,7 +280,7 @@ class BiosImportInstrumentedTest {
             File(selected, "dc_boot.bin").writeBytes(eu)
             File(selected, "bios_CD_U.bin").writeBytes(jp)
             val imported = BiosImport.installFromDocument(context, DocumentFile.fromFile(selected),
-                File(root, "flycast").path, File(root, "sega").path)
+                File(root, "ech_dc").path, File(root, "sega").path)
             assertEquals(2, imported.saturn)
             assertEquals(0, imported.dreamcast)
             assertEquals(0, imported.segaCd)
@@ -292,7 +292,7 @@ class BiosImportInstrumentedTest {
             assertTrue(File(SaturnBios.requireInstalled(context)).isFile)
             File(selected, "dc_boot.bin").writeBytes(ByteArray(SaturnBios.SIZE))
             BiosImport.installFromDocument(context, DocumentFile.fromFile(selected),
-                File(root, "flycast").path, File(root, "sega").path)
+                File(root, "ech_dc").path, File(root, "sega").path)
             assertArrayEquals(eu, File(system, "mpr-17933.bin").readBytes())
             File(system, "sega_101.bin").writeBytes(eu)
             File(system, "mpr-17933.bin").delete()
@@ -351,7 +351,7 @@ class BiosImportInstrumentedTest {
     }
 
     private fun find32xFirmware(context: Context): File? =
-        listOf(File(context.filesDir, "qa-32x-bios"), File(context.filesDir, "jgenesis/system"))
+        listOf(File(context.filesDir, "qa-32x-bios"), File(context.filesDir, "ech_md/system"))
             .firstOrNull { directory ->
                 Sega32XBios.Part.entries.all { File(directory, it.fileName).isFile }
             }

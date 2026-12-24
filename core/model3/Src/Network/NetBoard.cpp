@@ -94,7 +94,7 @@
 
 //#define NET_DEBUG
 
-#include "Supermodel.h"
+#include "EchM3.h"
 #include "NetBoard.h"
 #include "Util/Format.h"
 #include "Util/ByteSwap.h"

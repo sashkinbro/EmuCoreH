@@ -1,5 +1,6 @@
 package com.sbro.emucoreh.data
 
+import com.sbro.emucoreh.core.FormerCoreNames
 import android.content.Context
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -131,7 +132,7 @@ internal object PlayTimeSessionLog {
                             title = item.optString("title").ifBlank { gameKey },
                             serial = item.optString("serial").takeIf { it.isNotBlank() },
                             gamePath = item.optString("path").takeIf { it.isNotBlank() },
-                            coverArtPath = item.optString("cover").takeIf { it.isNotBlank() },
+                            coverArtPath = item.optString("cover").let(FormerCoreNames::coverPath).takeIf { it.isNotBlank() },
                             startedAt = startedAt,
                             endedAt = endedAt?.coerceAtLeast(startedAt),
                             durationMs = item.optLong("durationMs", 0L).coerceAtLeast(0L),

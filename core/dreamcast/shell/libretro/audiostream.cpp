@@ -65,7 +65,7 @@ void retro_audio_init(void)
 
 	/* Worst case is 25 fps content with an audio sample rate
 	 * of 44.1 kHz -> 1764 stereo samples
-	 * But flycast can stop rendering for arbitrary lengths of
+	 * But ECH-DC can stop rendering for arbitrary lengths of
 	 * time, leading to multiple 'frames' worth of audio being
 	 * uploaded in retro_run(). We therefore require some leniency,
 	 * but must limit the total number of samples that can be

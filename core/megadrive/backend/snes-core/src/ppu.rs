@@ -12,11 +12,11 @@ use crate::ppu::registers::{
 };
 use crate::ppu::sprites::{SpriteProcessor, SpriteState};
 use bincode::{Decode, Encode};
-use jgenesis_common::boxedarray::BoxedColorArray;
-use jgenesis_common::frontend::{
+use ech_md_common::boxedarray::BoxedColorArray;
+use ech_md_common::frontend::{
     Color, CompositeParams, FrameSize, SamplesPerColorCycle, TimingMode,
 };
-use jgenesis_common::num::{GetBit, U16Ext};
+use ech_md_common::num::{GetBit, U16Ext};
 use std::array;
 
 const MAX_BRIGHTNESS: u8 = 15;

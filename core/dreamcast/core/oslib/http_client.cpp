@@ -238,7 +238,7 @@ int post(const std::string& url, const char *payload, const char *contentType, s
 
 int post(const std::string& url, const std::vector<PostField>& fields)
 {
-	static const std::string boundary("----flycast-boundary-8304529454");
+	static const std::string boundary("----ech-dc-boundary-8304529454");
 
 	std::string content;
 	for (const PostField& field : fields)

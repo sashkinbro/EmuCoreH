@@ -48,7 +48,7 @@ class SaturnDiscSwapInstrumentedTest {
         try {
             assertTrue(bridge.nativeSelectCore(3))
             bridge.nativeInit(system.path, saves.path, root.path)
-            bridge.nativeSetOption("beetle_saturn_region", "North America")
+            bridge.nativeSetOption("ech_ss_region", "North America")
             val handle = bridge.createSession()
             try {
                 output.play()

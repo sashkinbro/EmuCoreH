@@ -5,7 +5,7 @@ use crate::bus::cartridge::mappers::{
 };
 use crate::bus::cartridge::{HasBasicPpuMapping, MapperImpl};
 use bincode::{Decode, Encode};
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 use std::sync::LazyLock;
 
 #[allow(clippy::upper_case_acronyms)]

@@ -8,11 +8,11 @@ use crate::video::palette::PcePalette;
 use crate::video::vce::Vce;
 use crate::video::vdc::Vdc;
 use bincode::{Decode, Encode};
-use jgenesis_common::frontend::{
+use ech_md_common::frontend::{
     Color, CompositeParams, FiniteF64, FrameSize, NtscPerFrameParams, SamplesPerColorCycle,
 };
-use jgenesis_common::num::U16Ext;
-use jgenesis_proc_macros::{FakeDecode, FakeEncode};
+use ech_md_common::num::U16Ext;
+use ech_md_proc_macros::{FakeDecode, FakeEncode};
 
 pub const FRAME_BUFFER_LEN: usize = vdc::FRAME_BUFFER_WIDTH * vdc::FRAME_BUFFER_HEIGHT;
 

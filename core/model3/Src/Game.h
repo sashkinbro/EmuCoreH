@@ -34,7 +34,7 @@ struct Game
 
   enum Inputs
   {
-    INPUT_UI              = 0,          // special code reserved for Supermodel UI inputs
+    INPUT_UI              = 0,          // special code reserved for ECH-M3 UI inputs
     INPUT_COMMON          = 0x00000001, // common controls (coins, service, test)
     INPUT_VEHICLE         = 0x00000002, // vehicle controls
     INPUT_JOYSTICK1       = 0x00000004, // joystick 1

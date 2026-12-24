@@ -17,7 +17,7 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 
-/** Optional regression using owner-supplied content and disposable Flycast/VMU directories. */
+/** Optional regression using owner-supplied content and disposable ECH-DC/VMU directories. */
 class DreamcastRegressionInstrumentedTest {
     @Test fun ownerSuppliedDreamcastDiscPresentsAndRestoresWithIsolatedSaves() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -55,12 +55,12 @@ class DreamcastRegressionInstrumentedTest {
             // Stops any earlier QA worker/audio output, leaving native audio pacing disabled.
             // This test does not call CoreRuntime.start(), which configures the real VMU paths.
             CoreRuntime.shutdown()
-            assertTrue("Select Flycast", bridge.nativeSelectCore(0))
+            assertTrue("Select ECH-DC", bridge.nativeSelectCore(0))
             bridge.nativeInit(system.absolutePath, save.absolutePath, assets.absolutePath)
-            bridge.nativeSetOption("reicast_hle_bios", "enabled")
-            bridge.nativeSetOption("reicast_internal_resolution", "640x480")
-            bridge.nativeSetOption("reicast_per_content_vmus", "All VMUs")
-            bridge.nativeSetOption("reicast_linked_vmu_storage", "disabled")
+            bridge.nativeSetOption("ech_dc_hle_bios", "enabled")
+            bridge.nativeSetOption("ech_dc_internal_resolution", "640x480")
+            bridge.nativeSetOption("ech_dc_per_content_vmus", "All VMUs")
+            bridge.nativeSetOption("ech_dc_linked_vmu_storage", "disabled")
             bridge.nativeSetShaderPreset("", false)
             bridge.nativeSetShaderEffect(0)
             bridge.setDisplayCrop(0, 0, 0, 0)
@@ -68,9 +68,9 @@ class DreamcastRegressionInstrumentedTest {
             bridge.setTimeControl(0)
             bridge.resetAudioQueue()
             handle = bridge.createSession()
-            assertTrue("Create isolated Flycast session", handle != 0L)
+            assertTrue("Create isolated ECH-DC session", handle != 0L)
             assertEquals(1, bridge.apiVersion())
-            assertTrue("Flycast selected: ${bridge.getSystemInfo()}", bridge.getSystemInfo().contains("Flycast", true))
+            assertTrue("ECH-DC selected: ${bridge.getSystemInfo()}", bridge.getSystemInfo().contains("ECH-DC", true))
             ImageReader.newInstance(640, 480, PixelFormat.RGBA_8888, 3).use { reader ->
                 reader.setOnImageAvailableListener({ source ->
                     try {
@@ -101,7 +101,7 @@ class DreamcastRegressionInstrumentedTest {
                     assertEquals("Boot ${disc.name}; ${bridge.nativeLastBootError()}",
                         0, bridge.loadDisc(handle, disc.absolutePath))
                     assertTrue("Mounted Dreamcast disc", bridge.hasDiscMedia(handle))
-                    assertTrue("Bind Flycast hardware renderer", bridge.ensureHardwareContext())
+                    assertTrue("Bind ECH-DC hardware renderer", bridge.ensureHardwareContext())
                     val baseline = requireNotNull(bridge.audioOutputStats(0))
                     val started = System.nanoTime()
                     repeat(180) { bridge.runFrame(handle) }
@@ -109,12 +109,12 @@ class DreamcastRegressionInstrumentedTest {
                         presented.await(5, TimeUnit.SECONDS))
                     assertNull("ImageReader failed", imageFailure.get())
                     val state = File(qa, "dreamcast.rawstate")
-                    assertEquals("Serialize Flycast state", 0, bridge.saveState(handle, state.absolutePath))
-                    assertTrue("Nonempty raw Flycast state", state.isFile && state.length() > 0)
-                    assertEquals("Restore Flycast state", 0, bridge.loadState(handle, state.absolutePath))
+                    assertEquals("Serialize ECH-DC state", 0, bridge.saveState(handle, state.absolutePath))
+                    assertTrue("Nonempty raw ECH-DC state", state.isFile && state.length() > 0)
+                    assertEquals("Restore ECH-DC state", 0, bridge.loadState(handle, state.absolutePath))
                     repeat(15) { bridge.runFrame(handle) }
                     assertTrue("Disc stays mounted after restore", bridge.hasDiscMedia(handle))
-                    assertTrue(bridge.getSystemInfo().contains("Flycast", true))
+                    assertTrue(bridge.getSystemInfo().contains("ECH-DC", true))
                     val stats = requireNotNull(bridge.audioOutputStats(0))
                     assertTrue("Core emitted video frames", stats[9] > baseline[9])
                     assertTrue("Core emitted audio without an output stream", stats[5] > baseline[5])
@@ -152,7 +152,7 @@ class DreamcastRegressionInstrumentedTest {
             try {
                 File(qa, "report.txt").writeText(report.joinToString("\n") + "\n")
                 assertTrue("Clear test-only core overrides", bridge.nativeSelectCore(1))
-                assertTrue("Flycast remains selectable after teardown", bridge.nativeSelectCore(0))
+                assertTrue("ECH-DC remains selectable after teardown", bridge.nativeSelectCore(0))
             } finally {
                 CoreRuntime.initialize(context)
             }

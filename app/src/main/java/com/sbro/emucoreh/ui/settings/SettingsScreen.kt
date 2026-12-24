@@ -190,7 +190,7 @@ import com.sbro.emucoreh.core.normalizeUpscaleForPlatform
 import com.sbro.emucoreh.core.buildUpscaleOptions
 import com.sbro.emucoreh.core.upscaleKeyToMultiplier
 import com.sbro.emucoreh.core.upscaleMultiplierKey
-import com.sbro.emucoreh.core.FlycastCoreOptions
+import com.sbro.emucoreh.core.EchDcCoreOptions
 import com.sbro.emucoreh.core.EmulationPlatform
 import com.sbro.emucoreh.core.LocalTvUiEnvironment
 import com.sbro.emucoreh.core.RendererDefaults
@@ -2067,7 +2067,7 @@ private fun SettingsContent(
                     if (platform.coreId == 0) SettingsSection(title = stringResource(R.string.settings_core_input)) {
                         var coreControlsVersion by remember { mutableIntStateOf(0) }
                         CoreOptionSettingsRows(
-                            options = remember { FlycastCoreOptions.inputOptions() },
+                            options = remember { EchDcCoreOptions.inputOptions() },
                             version = coreControlsVersion,
                             onValueChange = { key, value ->
                                 NativeApp.setCoreOption(key, value)
@@ -2075,7 +2075,7 @@ private fun SettingsContent(
                             }
                         )
                         CoreOptionSettingsRows(
-                            options = remember { FlycastCoreOptions.expansionsOptions() },
+                            options = remember { EchDcCoreOptions.expansionsOptions() },
                             version = coreControlsVersion,
                             onValueChange = { key, value ->
                                 NativeApp.setCoreOption(key, value)
@@ -2206,7 +2206,7 @@ private fun SettingsContent(
                     SettingsSection(title = stringResource(R.string.settings_graphics_tab)) {
                         if (platform.coreId == 0 || platform.isSega) {
                         val rendererOptions = if (platform.isSega) {
-                            // jgenesis always emulates on the CPU, but its
+                            // ECH-MD always emulates on the CPU, but its
                             // frames are presented through one of our GPU
                             // output backends.
                             listOf(
@@ -2321,7 +2321,7 @@ private fun SettingsContent(
                             onClick = launchShaderPackPicker
                         )
                         CoreOptionSettingsRows(
-                            options = remember(platform) { if (platform.coreId != 0) emptyList() else FlycastCoreOptions.videoOptions() },
+                            options = remember(platform) { if (platform.coreId != 0) emptyList() else EchDcCoreOptions.videoOptions() },
                             version = coreGraphicsVersion,
                             onValueChange = { key, value ->
                                 NativeApp.setCoreOption(key, value)
@@ -2329,7 +2329,7 @@ private fun SettingsContent(
                             }
                         )
                         CoreOptionSettingsRows(
-                            options = remember(platform) { if (platform.coreId != 0) emptyList() else FlycastCoreOptions.performanceOptions() },
+                            options = remember(platform) { if (platform.coreId != 0) emptyList() else EchDcCoreOptions.performanceOptions() },
                             version = coreGraphicsVersion,
                             onValueChange = { key, value ->
                                 NativeApp.setCoreOption(key, value)
@@ -2414,7 +2414,7 @@ private fun SettingsContent(
                     SettingsSection(title = stringResource(R.string.settings_core_cpu)) {
                         var coreEmulationVersion by remember { mutableIntStateOf(0) }
                         CoreOptionSettingsRows(
-                            options = remember { FlycastCoreOptions.systemOptions() },
+                            options = remember { EchDcCoreOptions.systemOptions() },
                             version = coreEmulationVersion,
                             onValueChange = { key, value ->
                                 NativeApp.setCoreOption(key, value)
@@ -2422,7 +2422,7 @@ private fun SettingsContent(
                             }
                         )
                         CoreOptionSettingsRows(
-                            options = remember { FlycastCoreOptions.hacksOptions() },
+                            options = remember { EchDcCoreOptions.hacksOptions() },
                             version = coreEmulationVersion,
                             onValueChange = { key, value ->
                                 NativeApp.setCoreOption(key, value)
@@ -2430,7 +2430,7 @@ private fun SettingsContent(
                             }
                         )
                         CoreOptionSettingsRows(
-                            options = remember { FlycastCoreOptions.vmuOptions() },
+                            options = remember { EchDcCoreOptions.vmuOptions() },
                             version = coreEmulationVersion,
                             onValueChange = { key, value ->
                                 NativeApp.setCoreOption(key, value)
@@ -2444,7 +2444,7 @@ private fun SettingsContent(
                     SettingsSection(title = stringResource(R.string.settings_network_tab)) {
                         var coreNetworkVersion by remember { mutableIntStateOf(0) }
                         CoreOptionSettingsRows(
-                            options = remember { FlycastCoreOptions.networkOptions() },
+                            options = remember { EchDcCoreOptions.networkOptions() },
                             version = coreNetworkVersion,
                             onValueChange = { key, value ->
                                 NativeApp.setCoreOption(key, value)
@@ -2535,8 +2535,7 @@ private fun SettingsContent(
                         SettingsItem(
                             icon = Icons.Rounded.Memory,
                             label = stringResource(R.string.settings_emulator_core),
-                              value = listOf(uiState.coreName, uiState.coreVersion)
-                                  .filter(String::isNotBlank).joinToString(" "),
+                            value = "ECH",
                             onClick = { }
                         )
                         AboutNote(
@@ -2558,26 +2557,6 @@ private fun SettingsContent(
                             body = stringResource(R.string.settings_about_app_source_desc),
                             linkLabel = stringResource(R.string.settings_about_app_source_link),
                             linkUrl = stringResource(R.string.settings_about_app_source_url)
-                        )
-                        AboutNote(
-                            title = stringResource(R.string.settings_about_core_source),
-                            body = stringResource(R.string.settings_about_core_source_desc),
-                            linkLabel = stringResource(R.string.settings_about_core_source_link),
-                            linkUrl = stringResource(R.string.settings_about_core_source_url)
-                        )
-                        AboutNote(
-                            title = stringResource(R.string.settings_about_jgenesis_source),
-                            body = stringResource(R.string.settings_about_jgenesis_source_desc),
-                            linkLabel = stringResource(R.string.settings_about_jgenesis_source_link),
-                            linkUrl = stringResource(R.string.settings_about_jgenesis_source_url)
-                        )
-                        AboutNote(
-                            title = stringResource(R.string.settings_about_model3_source),
-                            body = stringResource(R.string.settings_about_model3_source_desc),
-                            linkLabel = stringResource(R.string.settings_about_model3_source_link),
-                            linkUrl = stringResource(R.string.settings_about_model3_source_url),
-                            upstreamLinkLabel = stringResource(R.string.settings_about_model3_upstream_link),
-                            upstreamLinkUrl = stringResource(R.string.settings_about_model3_upstream_url)
                         )
                         AboutNote(
                             title = stringResource(R.string.settings_about_support_project),
@@ -4267,9 +4246,7 @@ private fun AboutNote(
     title: String,
     body: String,
     linkLabel: String? = null,
-    linkUrl: String? = null,
-    upstreamLinkLabel: String? = null,
-    upstreamLinkUrl: String? = null
+    linkUrl: String? = null
 ) {
     val context = LocalContext.current
     Surface(
@@ -4294,16 +4271,14 @@ private fun AboutNote(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            listOf(linkLabel to linkUrl, upstreamLinkLabel to upstreamLinkUrl).forEach { (label, url) ->
-                if (!label.isNullOrBlank() && !url.isNullOrBlank()) {
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                        color = MaterialTheme.colorScheme.primary,
-                        textDecoration = TextDecoration.Underline,
-                        modifier = Modifier.clickable { openUriInChrome(context, url) }
-                    )
-                }
+            if (!linkLabel.isNullOrBlank() && !linkUrl.isNullOrBlank()) {
+                Text(
+                    text = linkLabel,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                    color = MaterialTheme.colorScheme.primary,
+                    textDecoration = TextDecoration.Underline,
+                    modifier = Modifier.clickable { openUriInChrome(context, linkUrl) }
+                )
             }
         }
     }
@@ -4679,7 +4654,7 @@ private fun rememberSettingsSearchEntries(hasSecondaryDisplay: Boolean): List<Se
     return listOfNotNull(
         entry(SettingsTab.Emulation, R.string.saturn_addon_cart),
         entry(SettingsTab.Emulation, R.string.sega_region),
-        entry(SettingsTab.Emulation, R.string.flycast_opt_language_label),
+        entry(SettingsTab.Emulation, R.string.ech_dc_opt_language_label),
         entry(SettingsTab.Graphics, R.string.saturn_cd_image_cache),
         entry(SettingsTab.Emulation, R.string.saturn_midsync),
         entry(SettingsTab.Emulation, R.string.model3_cpu_jit),
@@ -6047,7 +6022,7 @@ internal fun ChoiceSection(
 @Suppress("UNUSED_EXPRESSION")
 @Composable
 internal fun CoreOptionSettingsRows(
-    options: List<FlycastCoreOptions.Option>,
+    options: List<EchDcCoreOptions.Option>,
     version: Int,
     onValueChange: (String, String) -> Unit
 ) {

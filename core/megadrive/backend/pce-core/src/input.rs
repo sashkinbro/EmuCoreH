@@ -1,6 +1,6 @@
 use crate::api::PceEmulatorConfig;
 use bincode::{Decode, Encode};
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 use pce_config::{PceInputDevice, PceInputs, PceJoypadState, PceRegion};
 
 const TURBO_TAP_GAMEPADS: u8 = pce_config::TURBO_TAP_GAMEPADS;

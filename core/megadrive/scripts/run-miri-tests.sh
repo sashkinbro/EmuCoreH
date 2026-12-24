@@ -9,7 +9,7 @@ export RUSTFLAGS="-C target-cpu=native"
 cargo +nightly miri test -p dsp
 
 # Boxed 2D array tests - allocates memory using unsafe code
-cargo +nightly miri test -p jgenesis-common
+cargo +nightly miri test -p ech-md-common
 
 # 32X bus tests - uses raw pointers to avoid lifetime params on the 32X SH-2 bus struct
 cargo +nightly miri test -p s32x-core

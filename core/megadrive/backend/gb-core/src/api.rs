@@ -16,11 +16,11 @@ use crate::timer::GbTimer;
 use crate::{HardwareMode, audio, ppu};
 use bincode::{Decode, Encode};
 use gb_config::{GameBoyButton, GameBoyInputs, GbAspectRatio, GbAudioResampler, GbPalette};
-use jgenesis_common::frontend::{
+use ech_md_common::frontend::{
     AudioOutput, Color, ColorCorrection, EmulatorConfigTrait, EmulatorTrait, InputPoller,
     PartialClone, RenderFrameOptions, Renderer, SaveWriter, TickEffect, TickResult,
 };
-use jgenesis_proc_macros::ConfigDisplay;
+use ech_md_proc_macros::ConfigDisplay;
 use std::fmt::{Debug, Display};
 use thiserror::Error;
 
@@ -160,7 +160,7 @@ impl GameBoyEmulator {
 
         let initial_sram = save_writer.load_bytes("sav").ok();
 
-        jgenesis_common::rom::mirror_to_next_power_of_two(&mut rom);
+        ech_md_common::rom::mirror_to_next_power_of_two(&mut rom);
         let cartridge = Cartridge::create(rom.into_boxed_slice(), initial_sram, save_writer)?;
 
         Ok(Self {

@@ -4,7 +4,7 @@ use crate::input::InputState;
 use crate::memory::Memory;
 use crate::vdp::Vdp;
 use crate::{SmsGgHardware, VdpVersion};
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 use smsgg_config::SmsGgRegion;
 use ti_sn76489::Sn76489;
 use ym_opll::Ym2413;

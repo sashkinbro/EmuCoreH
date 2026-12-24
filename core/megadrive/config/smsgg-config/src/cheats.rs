@@ -1,4 +1,4 @@
-use jgenesis_common::cheats::ByteCheatCodeU16Address;
+use ech_md_common::cheats::ByteCheatCodeU16Address;
 use regex::Regex;
 use std::sync::LazyLock;
 

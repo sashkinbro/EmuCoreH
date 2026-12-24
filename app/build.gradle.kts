@@ -182,7 +182,7 @@ android {
             // its hook libraries from the extracted native library directory.
             // Every core library must therefore be named lib*.so — some vendor
             // installers (Unisoc Anbernic firmware) only unpack libraries with
-            // that prefix and silently skip the rest, which left Flycast
+            // that prefix and silently skip the rest, which left ECH-DC
             // unloadable and made every Dreamcast launch fail.
             useLegacyPackaging = true
             discordSdkDirectory?.let { pickFirsts += "**/libdiscord_partner_sdk.so" }

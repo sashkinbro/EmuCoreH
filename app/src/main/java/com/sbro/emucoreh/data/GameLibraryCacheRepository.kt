@@ -1,5 +1,6 @@
 package com.sbro.emucoreh.data
 
+import com.sbro.emucoreh.core.FormerCoreNames
 import android.content.Context
 import com.sbro.emucoreh.core.BiosValidator
 import com.sbro.emucoreh.core.DocumentPathResolver
@@ -20,7 +21,7 @@ class GameLibraryCacheRepository(context: Context) {
         // v11: folder-title/platform hints and hidden GDI/CUE tracks; older
         // displayable snapshots refresh in the background instead of keeping
         // track files and shared `disc.gdi` titles in the library.
-        // v14: the Beetle Saturn swap changed disc detection, so every cached
+        // v14: the ECH-SS swap changed disc detection, so every cached
         // disc platform must be probed again instead of reusing the old core.
         private const val CACHE_SCHEMA_VERSION = 14
 
@@ -121,7 +122,7 @@ class GameLibraryCacheRepository(context: Context) {
                     for (gameIndex in 0 until games.length()) {
                         val game = games.optJSONObject(gameIndex) ?: continue
                         if (game.optString("path") != path) continue
-                        return game.optString("cover_art_path").takeIf { coverPath ->
+                        return game.optString("cover_art_path").let(FormerCoreNames::coverPath).takeIf { coverPath ->
                             coverPath.isNotBlank() && (
                                 coverPath.startsWith("content://") || coverPath.startsWith("http://") ||
                                     coverPath.startsWith("https://") || File(coverPath).isFile
@@ -264,7 +265,7 @@ internal fun JSONObject.readCachedGameItem(): GameItem? {
     return GameItem(
         title = optString("title", name), path = path, fileName = name,
         fileSize = optLong("file_size"), lastModified = optLong("last_modified"),
-        coverArtPath = optString("cover_art_path").takeIf(String::isNotBlank),
+        coverArtPath = optString("cover_art_path").let(FormerCoreNames::coverPath).takeIf(String::isNotBlank),
         serial = optString("serial").takeIf(String::isNotBlank),
         discSize = optLong("disc_size").takeIf { it > 0L }, discs = members,
         platform = optString("platform").takeIf(String::isNotBlank)

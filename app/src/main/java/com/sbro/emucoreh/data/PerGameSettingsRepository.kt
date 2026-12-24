@@ -1,5 +1,6 @@
 ﻿package com.sbro.emucoreh.data
 
+import com.sbro.emucoreh.core.FormerCoreNames
 import android.content.Context
 import com.sbro.emucoreh.core.AudioDefaults
 import com.sbro.emucoreh.core.CrashLogger
@@ -79,7 +80,7 @@ data class PerGameSettings(
     val audioMuted: Boolean = false,
     val audioOutputLatencyMs: Int = AudioDefaults.OUTPUT_LATENCY_MS_DEFAULT,
     val audioMinimalOutputLatency: Boolean = AudioDefaults.MINIMAL_OUTPUT_LATENCY_DEFAULT,
-    /** Per-game Flycast libretro core option overrides (key -> value). */
+    /** Per-game ECH-DC libretro core option overrides (key -> value). */
     val coreOptions: Map<String, String> = emptyMap(),
     /** Sparse interface overrides (overlay, FPS overlay, auto-save); null = the game follows the app settings. */
     val interfaceSettings: PerGameInterfaceSettings? = null,
@@ -348,7 +349,7 @@ internal fun JSONObject.toPerGameSettings(): PerGameSettings {
         coreOptions = optJSONObject("coreOptions")?.let { obj ->
             buildMap {
                 obj.keys().forEach { optionKey ->
-                    obj.optString(optionKey).takeIf { it.isNotBlank() }?.let { put(optionKey, it) }
+                    obj.optString(optionKey).takeIf { it.isNotBlank() }?.let { put(FormerCoreNames.optionKey(optionKey), it) }
                 }
             }
         } ?: emptyMap(),

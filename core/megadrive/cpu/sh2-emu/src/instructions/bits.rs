@@ -3,7 +3,7 @@
 use crate::Sh2;
 use crate::bus::BusInterface;
 use crate::instructions::{rm, rn};
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 
 impl Sh2 {
     // AND Rm, Rn

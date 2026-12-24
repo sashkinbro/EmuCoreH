@@ -1,4 +1,4 @@
-use jgenesis_proc_macros::{FakeDecode, FakeEncode};
+use ech_md_proc_macros::{FakeDecode, FakeEncode};
 use std::ops::Deref;
 
 // Main SNES master clock frequencies

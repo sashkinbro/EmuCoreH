@@ -11,7 +11,7 @@ import java.io.File
 class SaturnContentPreparerInstrumentedTest {
     private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
 
-    @Test fun rawIsoAndBinImagesReceiveBeetleCompatibleCueSheets() {
+    @Test fun rawIsoAndBinImagesReceiveCueSheets() {
         val root = File(context.cacheDir, "saturn-content-qa-${java.util.UUID.randomUUID()}").apply { mkdirs() }
         try {
             val iso = File(root, "disc.iso").apply { writeBytes(ByteArray(2048 * 40)) }

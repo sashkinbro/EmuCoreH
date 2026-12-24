@@ -162,7 +162,7 @@ static void *prepare_jit_block_template(size_t size, Mapper mapper)
 	// Take this function addr as reference.
 	uintptr_t base_addr = reinterpret_cast<uintptr_t>(&init) & ~0xFFFFF;
 
-	// Probably safe to assume reicast code is <200MB (today seems to be <16MB on every platform I've seen).
+	// Probably safe to assume ECH-DC code is <200MB (today seems to be <16MB on every platform I've seen).
 	for (uintptr_t i = 0; i < 1800_MB; i += 1_MB) {  // Some arbitrary step size.
 		uintptr_t try_addr_above = base_addr + i;
 		uintptr_t try_addr_below = base_addr - i;

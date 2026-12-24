@@ -106,7 +106,7 @@ class CustomVulkanDriverInstrumentedTest {
                 assertTrue(bridge.configureVulkanDriver(driverPath, context.applicationInfo.nativeLibraryDir, root.absolutePath))
                 assertTrue(bridge.nativeSelectCore(0))
                 bridge.nativeInit(root.absolutePath, root.absolutePath, root.absolutePath)
-                bridge.nativeSetOption("reicast_hle_bios", "enabled")
+                bridge.nativeSetOption("ech_dc_hle_bios", "enabled")
                 val session = bridge.createSession()
                 try {
                     assertEquals(0, bridge.setSurface(session, reader.surface, RendererDefaults.CORE_VULKAN))

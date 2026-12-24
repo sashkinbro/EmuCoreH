@@ -44,7 +44,7 @@
 
 #include "Real3D.h"
 
-#include "Supermodel.h"
+#include "EchM3.h"
 #include "JTAG.h"
 #include "CPU/PowerPC/ppc.h"
 #include "Util/BMPFile.h"

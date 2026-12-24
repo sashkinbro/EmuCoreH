@@ -4,7 +4,7 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class SegaControlProfilesTest {
-    @Test fun model3AnalogDirectionsCanBeBoundWithoutAddingDefaultsOrFlycastActions() {
+    @Test fun model3AnalogDirectionsCanBeBoundWithoutAddingDefaultsOrEchDcActions() {
         val directions = listOf("left_stick_up", "left_stick_down", "left_stick_left", "left_stick_right",
             "right_stick_up", "right_stick_down", "right_stick_left", "right_stick_right")
         for (action in directions) {

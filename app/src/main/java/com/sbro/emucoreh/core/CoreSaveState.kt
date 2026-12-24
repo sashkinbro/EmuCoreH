@@ -3,7 +3,7 @@ package com.sbro.emucoreh.core
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
-/** Flycast keeps its v1 format; additional cores carry an explicit identity. */
+/** ECH-DC keeps its v1 format; additional cores carry an explicit identity. */
 internal object CoreSaveState {
     private const val MAGIC = 0x54534345
 

@@ -58,7 +58,7 @@ class Model3SaveStatePayloadTest {
         assertNull(Model3SaveStatePayload.read(oversized.inputStream()))
     }
 
-    @Test fun rejectsCrossCoreContainersAndRecognizedRawModel3PayloadInFlycast() {
+    @Test fun rejectsCrossCoreContainersAndRecognizedRawModel3PayloadInEchDc() {
         val payload = model3PayloadFixture()
         val state = CoreSaveState.wrap(payload, 2)
         assertArrayEquals(payload, CoreSaveState.unwrap(state, 2))

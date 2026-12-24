@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Host sampling profile of one jgenesis oracle suite (Windows x64, MSYS2 binutils).
+# Host sampling profile of one ECH-MD oracle suite (Windows x64, MSYS2 binutils).
 # Usage: tools/oracle/host_jg_profile.sh <out-dir> <suite> [top-n]
 # Builds the `profiling` cargo profile (release + debuginfo), runs the suite with --profile,
 # and prints the hottest functions: "self" = innermost inlined frame, "fn" = containing symbol.

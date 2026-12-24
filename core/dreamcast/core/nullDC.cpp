@@ -61,7 +61,7 @@ struct SavestateHeader
 	static constexpr const char *MAGIC = "FLYSAVE1";
 };
 
-int flycast_init(int argc, char* argv[])
+int ech_dc_init(int argc, char* argv[])
 {
 #if defined(TEST_AUTOMATION)
 	setbuf(stdout, 0);
@@ -108,10 +108,10 @@ int flycast_init(int argc, char* argv[])
 
 		return 0;
 	} catch (const std::exception& e) {
-		ERROR_LOG(BOOT, "flycast_init failed: %s", e.what());
+		ERROR_LOG(BOOT, "ech_dc_init failed: %s", e.what());
 		return 1;
 	} catch (...) {
-		ERROR_LOG(BOOT, "flycast_init: unknown exception");
+		ERROR_LOG(BOOT, "ech_dc_init: unknown exception");
 		return 1;
 	}
 }
@@ -139,7 +139,7 @@ void SaveSettings()
 	LogManager::GetInstance()->UpdateConfig();
 }
 
-void flycast_term()
+void ech_dc_term()
 {
 	gui_cancel_load();
 	emu.term();

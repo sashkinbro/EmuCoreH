@@ -1,7 +1,7 @@
 #[allow(clippy::wildcard_imports)]
 use super::*;
 use crate::StatusRegister;
-use jgenesis_common::num::U16Ext;
+use ech_md_common::num::U16Ext;
 
 fn adc(operand_l: u8, operand_r: u8, psw: &mut StatusRegister) -> u8 {
     let existing_carry: u8 = psw.carry.into();

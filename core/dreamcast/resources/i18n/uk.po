@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: flycast\n"
+"Project-Id-Version: ech_dc\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-01-22 12:49+0100\n"
 "PO-Revision-Date: 2026-06-13 13:06\n"
@@ -10,10 +10,10 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=4; plural=((n%10==1 && n%100!=11) ? 0 : ((n%10 >= 2 && n%10 <=4 && (n%100 < 12 || n%100 > 14)) ? 1 : ((n%10 == 0 || (n%10 >= 5 && n%10 <=9)) || (n%100 >= 11 && n%100 <= 14)) ? 2 : 3));\n"
-"X-Crowdin-Project: flycast\n"
+"X-Crowdin-Project: ech_dc\n"
 "X-Crowdin-Project-ID: 852682\n"
 "X-Crowdin-Language: uk\n"
-"X-Crowdin-File: /dev/resources/i18n/flycast.pot\n"
+"X-Crowdin-File: /dev/resources/i18n/ech_dc.pot\n"
 "X-Crowdin-File-ID: 13\n"
 "Language-Team: Ukrainian\n"
 
@@ -153,7 +153,7 @@ msgid "Disconnected"
 msgstr ""
 
 #: core/sdl/sdl_gamepad.cpp:549
-#: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:95
+#: shell/android-studio/ech_dc/src/main/jni/src/android_gamepad.h:95
 msgid "Back"
 msgstr ""
 
@@ -163,30 +163,30 @@ msgstr ""
 
 #: core/sdl/sdl_gamepad.cpp:551 core/ui/settings_controls.cpp:218
 #: core/ui/settings_controls.cpp:274
-#: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:131
+#: shell/android-studio/ech_dc/src/main/jni/src/android_gamepad.h:131
 msgid "Start"
 msgstr ""
 
 #: core/sdl/sdl_gamepad.cpp:556 core/sdl/sdl_gamepad.cpp:589
-#: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:97
+#: shell/android-studio/ech_dc/src/main/jni/src/android_gamepad.h:97
 #: shell/apple/emulator-ios/emulator/ios_gamepad.h:351
 msgid "DPad Up"
 msgstr ""
 
 #: core/sdl/sdl_gamepad.cpp:557 core/sdl/sdl_gamepad.cpp:593
-#: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:99
+#: shell/android-studio/ech_dc/src/main/jni/src/android_gamepad.h:99
 #: shell/apple/emulator-ios/emulator/ios_gamepad.h:353
 msgid "DPad Down"
 msgstr ""
 
 #: core/sdl/sdl_gamepad.cpp:558 core/sdl/sdl_gamepad.cpp:597
-#: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:101
+#: shell/android-studio/ech_dc/src/main/jni/src/android_gamepad.h:101
 #: shell/apple/emulator-ios/emulator/ios_gamepad.h:355
 msgid "DPad Left"
 msgstr ""
 
 #: core/sdl/sdl_gamepad.cpp:559 core/sdl/sdl_gamepad.cpp:601
-#: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:103
+#: shell/android-studio/ech_dc/src/main/jni/src/android_gamepad.h:103
 #: shell/apple/emulator-ios/emulator/ios_gamepad.h:357
 msgid "DPad Right"
 msgstr ""
@@ -250,7 +250,7 @@ msgid "Mouse %d"
 msgstr ""
 
 #: core/sdl/sdl.cpp:928 core/windows/winmain.cpp:376
-msgid "Flycast Error"
+msgid "ECH-DC Error"
 msgstr ""
 
 #: core/audio/audiobackend_null.cpp:12
@@ -1130,7 +1130,7 @@ msgid "Reveal in Finder"
 msgstr ""
 
 #: core/ui/settings_general.cpp:355
-msgid "The folder where Flycast saves configuration files and VMUs. BIOS files should be in a subfolder named \"data\""
+msgid "The folder where ECH-DC saves configuration files and VMUs. BIOS files should be in a subfolder named \"data\""
 msgstr ""
 
 #: core/ui/settings_general.cpp:366
@@ -1366,7 +1366,7 @@ msgid "Select the box art folder"
 msgstr ""
 
 #: core/ui/settings_general.cpp:494
-msgid "Folder containing box art images (png/jpg). If empty, Flycast will use the default Home Folder/boxart for downloads and generated art"
+msgid "Folder containing box art images (png/jpg). If empty, ECH-DC will use the default Home Folder/boxart for downloads and generated art"
 msgstr ""
 
 #: core/ui/settings_general.cpp:497
@@ -1390,7 +1390,7 @@ msgid "Select a cheat folder"
 msgstr ""
 
 #: core/ui/settings_general.cpp:502
-msgid "Folders containing cheat files (.cht/.txt) named with the game ID. Flycast will auto-load matching files if present"
+msgid "Folders containing cheat files (.cht/.txt) named with the game ID. ECH-DC will auto-load matching files if present"
 msgstr ""
 
 #: core/ui/gui_chat.h:46 core/ui/gui_chat.h:48
@@ -1551,14 +1551,14 @@ msgid "Triggers"
 msgstr ""
 
 #: core/ui/settings_controls.cpp:212 core/ui/settings_controls.cpp:268
-#: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:159
+#: shell/android-studio/ech_dc/src/main/jni/src/android_gamepad.h:159
 #: shell/apple/emulator-ios/emulator/ios_gamepad.h:369
 #: shell/apple/emulator-ios/emulator/ios_gamepad.h:401
 msgid "Left Trigger"
 msgstr ""
 
 #: core/ui/settings_controls.cpp:213 core/ui/settings_controls.cpp:269
-#: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:161
+#: shell/android-studio/ech_dc/src/main/jni/src/android_gamepad.h:161
 #: shell/apple/emulator-ios/emulator/ios_gamepad.h:371
 #: shell/apple/emulator-ios/emulator/ios_gamepad.h:403
 msgid "Right Trigger"
@@ -1965,7 +1965,7 @@ msgid "Renderer error:"
 msgstr ""
 
 #: core/ui/mainui.cpp:67
-msgid "The game has been paused but it is recommended to restart Flycast"
+msgid "The game has been paused but it is recommended to restart ECH-DC"
 msgstr ""
 
 #: core/ui/mainui.cpp:87
@@ -1974,7 +1974,7 @@ msgid "Renderer initialization failed.\n"
 msgstr ""
 
 #: core/ui/gui.cpp:469
-msgid "Flycast has stopped."
+msgid "ECH-DC has stopped."
 msgstr ""
 
 #: core/ui/gui.cpp:576
@@ -2062,11 +2062,11 @@ msgid "Invalid selection:"
 msgstr ""
 
 #: core/ui/gui.cpp:1053 core/ui/gui.cpp:1064
-msgid "Flycast cannot write to this folder."
+msgid "ECH-DC cannot write to this folder."
 msgstr ""
 
 #: core/ui/gui.cpp:1092
-msgid "Select Flycast Home Folder"
+msgid "Select ECH-DC Home Folder"
 msgstr ""
 
 #: core/ui/gui.cpp:1126 core/ui/gui.cpp:1247 core/emulator.cpp:690
@@ -2279,7 +2279,7 @@ msgid "Log to File"
 msgstr ""
 
 #: core/ui/settings.cpp:123
-msgid "Log debug information to flycast.log"
+msgid "Log debug information to ech_dc.log"
 msgstr ""
 
 #: core/ui/settings.cpp:125
@@ -2299,7 +2299,7 @@ msgid "Lua Filename"
 msgstr ""
 
 #: core/ui/settings.cpp:135
-msgid "Specify lua filename to use. Should be located in Flycast config folder. Defaults to flycast.lua when empty."
+msgid "Specify lua filename to use. Should be located in ECH-DC config folder. Defaults to ech_dc.lua when empty."
 msgstr ""
 
 #: core/ui/settings.cpp:281
@@ -2894,51 +2894,51 @@ msgstr ""
 msgid "Cannot run without JIT"
 msgstr ""
 
-#: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:105
+#: shell/android-studio/ech_dc/src/main/jni/src/android_gamepad.h:105
 msgid "DPad Center"
 msgstr ""
 
-#: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:133
+#: shell/android-studio/ech_dc/src/main/jni/src/android_gamepad.h:133
 msgid "Select"
 msgstr ""
 
-#: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:135
+#: shell/android-studio/ech_dc/src/main/jni/src/android_gamepad.h:135
 msgid "Mode"
 msgstr ""
 
-#: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:163
+#: shell/android-studio/ech_dc/src/main/jni/src/android_gamepad.h:163
 msgid "Hat X"
 msgstr ""
 
-#: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:165
+#: shell/android-studio/ech_dc/src/main/jni/src/android_gamepad.h:165
 msgid "Hat Y"
 msgstr ""
 
-#: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:167
+#: shell/android-studio/ech_dc/src/main/jni/src/android_gamepad.h:167
 msgid "Gas"
 msgstr ""
 
-#: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:169
+#: shell/android-studio/ech_dc/src/main/jni/src/android_gamepad.h:169
 msgid "Brake"
 msgstr ""
 
-#: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:171
+#: shell/android-studio/ech_dc/src/main/jni/src/android_gamepad.h:171
 msgid "Rudder"
 msgstr ""
 
-#: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:173
+#: shell/android-studio/ech_dc/src/main/jni/src/android_gamepad.h:173
 msgid "Wheel"
 msgstr ""
 
-#: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:175
+#: shell/android-studio/ech_dc/src/main/jni/src/android_gamepad.h:175
 msgid "Throttle"
 msgstr ""
 
-#: shell/android-studio/flycast/src/main/jni/src/Android.cpp:173
+#: shell/android-studio/ech_dc/src/main/jni/src/Android.cpp:173
 msgid "Memory initialization failed"
 msgstr ""
 
-#: shell/android-studio/flycast/src/main/jni/src/android_storage.h:198
+#: shell/android-studio/ech_dc/src/main/jni/src/android_storage.h:198
 #, c-format
 msgid "Storage access failed: %s"
 msgstr ""

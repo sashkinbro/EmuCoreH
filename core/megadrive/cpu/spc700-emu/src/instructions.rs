@@ -7,7 +7,7 @@ mod load;
 
 use crate::Spc700;
 use crate::traits::BusInterface;
-use jgenesis_common::num::{GetBit, SignBit};
+use ech_md_common::num::{GetBit, SignBit};
 
 fn fetch_operand<B: BusInterface>(cpu: &mut Spc700, bus: &mut B) -> u8 {
     let operand = bus.read(cpu.registers.pc);

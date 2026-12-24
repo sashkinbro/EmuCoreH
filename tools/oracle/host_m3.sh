@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Host-side Model 3 (Supermodel) regression oracle and benchmark: runs the device m3/vf3 suites
+# Host-side Model 3 (ECH-M3) regression oracle and benchmark: runs the device m3/vf3 suites
 # (tools/oracle/suites.sh) headless through tools/m3-host-oracle (the core sources built for the
 # host with the Android code paths; Real3D scene built on the CPU and hashed, no GPU).
 #

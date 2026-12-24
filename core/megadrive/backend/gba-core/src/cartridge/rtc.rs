@@ -4,8 +4,8 @@
 
 use crate::interrupts::{InterruptRegisters, InterruptType};
 use bincode::{Decode, Encode};
-use jgenesis_common::num::{GetBit, U16Ext};
-use jgenesis_common::{define_bit_enum, timeutils};
+use ech_md_common::num::{GetBit, U16Ext};
+use ech_md_common::{define_bit_enum, timeutils};
 
 define_bit_enum!(Hours, [Twelve, TwentyFour]);
 define_bit_enum!(BeforeNoon, [Am, Pm]);

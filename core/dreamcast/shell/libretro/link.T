@@ -1,4 +1,4 @@
 {
-	global: retro_*; flycast_*; emucoreh_*;
+	global: retro_*; ech_dc_*; emucoreh_*;
 	local: *;
 };

@@ -2,7 +2,7 @@
 #define __DISC_H__
 
 #include "libretro.h"
-#include "mednafen/mednafen-types.h"
+#include "ech_ss/ech-ss-types.h"
 
 extern void extract_basename(char *buf, const char *path, size_t size);
 extern void extract_directory(char *buf, const char *path, size_t size);
@@ -21,6 +21,6 @@ extern bool disc_test();
 
 extern void disc_select( unsigned disc_num );
 
-extern bool disc_load_content( MDFNGI* game_inteface, const char *name, uint8* fd_id, char* sgid, bool image_memcache );
+extern bool disc_load_content( ECHGI* game_inteface, const char *name, uint8* fd_id, char* sgid, bool image_memcache );
 
 #endif

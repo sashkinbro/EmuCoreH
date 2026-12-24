@@ -40,7 +40,7 @@
 
 #include "DSB.h"
 
-#include "Supermodel.h"
+#include "EchM3.h"
 #include "Sound/MPEG/MpegAudio.h"
 #include <algorithm>
 

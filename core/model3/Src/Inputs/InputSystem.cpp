@@ -35,7 +35,7 @@
 
 #include "InputSystem.h"
 
-#include "Supermodel.h"
+#include "EchM3.h"
 #include "Input.h"
 #include "OSD/Thread.h"
 
@@ -1054,7 +1054,7 @@ CInputSource *CInputSystem::ParseSingleSource(string str)
   }
 
   // As last option, assume mapping is just a key name and try creating keyboard source from it (to retain compatibility with previous 
-  // versions of Supermodel)
+  // versions of ECH-M3)
   if (IsValidKeyName(str))
   {
     // Lookup key index and map to key source

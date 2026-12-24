@@ -131,9 +131,9 @@ static inline void rend_updateFogTable() {
 		renderer->updateFogTable = true;
 }
 
-class RendererException : public FlycastException
+class RendererException : public EchDcException
 {
 public:
-	RendererException(const std::string& reason) : FlycastException(reason) {}
-	RendererException(const char *reason) : FlycastException(reason) {}
+	RendererException(const std::string& reason) : EchDcException(reason) {}
+	RendererException(const char *reason) : EchDcException(reason) {}
 };

@@ -251,7 +251,7 @@ private:
 				postDebugTrapNeeded = false;
 				try {
 					agent.postDebugTrap();
-				} catch (const FlycastException& e) {
+				} catch (const EchDcException& e) {
 					throw Error(e.what());
 				}
 			}
@@ -741,7 +741,7 @@ private:
 		try {
 			agent.step();
 			return "S05";
-		} catch (const FlycastException& e) {
+		} catch (const EchDcException& e) {
 			throw Error(e.what());
 		}
 	}
@@ -754,7 +754,7 @@ private:
 			else
 				agent.stepRange(from, to);
 			return { "OK", "S05" };
-		} catch (const FlycastException& e) {
+		} catch (const EchDcException& e) {
 			throw Error(e.what());
 		}
 	}
@@ -861,7 +861,7 @@ private:
 	{
 		try {
 			return agent.interrupt();
-		} catch (const FlycastException& e) {
+		} catch (const EchDcException& e) {
 			throw Error(e.what());
 		}
 	}

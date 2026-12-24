@@ -1,10 +1,10 @@
 
 #include "libretro.h"
 #include "libretro_settings.h"
-#include "mednafen/mednafen-types.h"
-#include "mednafen/ss/ss.h"
-#include "mednafen/ss/smpc.h"
-#include "mednafen/state.h"
+#include "ech_ss/ech-ss-types.h"
+#include "ech_ss/ss/ss.h"
+#include "ech_ss/ss/smpc.h"
+#include "ech_ss/state.h"
 #include <math.h>
 
 //------------------------------------------------------------------------------
@@ -426,7 +426,7 @@ static uint16_t get_analog_trigger( retro_input_state_t input_state_cb,
 	{
 		// We got something, which means the front-end can handle analog buttons.
 		// So we apply a deadzone to the input and use it.
-		// Mednafen wants 0 - 65535 so we scale up from 0 - 32767
+		// ECH-SS wants 0 - 65535 so we scale up from 0 - 32767
 
 		trigger = apply_trigger_deadzone( (unsigned)trigger );
 	}
@@ -695,7 +695,7 @@ void input_update(bool supports_bitmasks,
 				int analog_x, analog_y;
 				get_analog_stick( input_state_cb, iplayer, RETRO_DEVICE_INDEX_ANALOG_LEFT, &analog_x, &analog_y );
 
-				// mednafen wants 0 - 32767 - 65535
+				// ECH-SS wants 0 - 32767 - 65535
 				uint16_t thumb_x, thumb_y;
 				thumb_x = static_cast< uint16_t >( analog_x + 32767 );
 				thumb_y = static_cast< uint16_t >( analog_y + 32767 );
@@ -703,7 +703,7 @@ void input_update(bool supports_bitmasks,
 				//
 				// -- triggers
 
-				// mednafen wants 0 - 65535
+				// ECH-SS wants 0 - 65535
 				uint16_t l_trigger, r_trigger;
 				l_trigger = get_analog_trigger( input_state_cb, iplayer, RETRO_DEVICE_ID_JOYPAD_L2 );
 				r_trigger = get_analog_trigger( input_state_cb, iplayer, RETRO_DEVICE_ID_JOYPAD_R2 );
@@ -1214,7 +1214,7 @@ int input_StateAction( StateMem* sm, const unsigned load, const bool data_only )
 		SFEND
 	};
 
-	success = MDFNSS_StateAction( sm, load, data_only, StateRegs, "LIBRETRO-INPUT", false);
+	success = ECHSS_StateAction( sm, load, data_only, StateRegs, "LIBRETRO-INPUT", false);
 
 	// ok?
 	return success;

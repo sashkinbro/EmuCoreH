@@ -8,18 +8,18 @@ use crate::input::NesInputs;
 use crate::ppu::PpuState;
 use crate::{apu, audio, cpu, graphics, ppu};
 use bincode::{Decode, Encode};
-use jgenesis_common::frontend::{
+use ech_md_common::frontend::{
     AudioOutput, Color, CompositeParams, EmulatorConfigTrait, EmulatorTrait, FrameSize,
     InputPoller, NtscPerFrameParams, PartialClone, RenderFrameOptions, Renderer,
     SamplesPerColorCycle, SaveWriter, TickEffect, TickResult, TimingMode,
 };
-use jgenesis_proc_macros::ConfigDisplay;
+use ech_md_proc_macros::ConfigDisplay;
 use std::fmt::{Debug, Display};
 use std::mem;
 use thiserror::Error;
 
 pub use graphics::PatternTable;
-use jgenesis_common::boxedarray::BoxedColorArray;
+use ech_md_common::boxedarray::BoxedColorArray;
 use mos6502_emu::bus::BusInterface;
 use nes_config::{NesAspectRatio, NesAudioResampler, NesButton, NesPalette, Overscan};
 

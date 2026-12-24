@@ -70,7 +70,7 @@ class SegaTouchProfileInstrumentedTest {
         val default = store.load(platform)
         store.save(platform, default.layout.copy(centerOffset = 17f to -22f),
             CustomTouchControlLibrary(controls = listOf(CustomTouchControl(id = "extra", actionId = "a"))))
-        com.sbro.emucoreh.core.SegaCoreOptions.set(isolated, "jgenesis_region", "japan", platform)
+        com.sbro.emucoreh.core.SegaCoreOptions.set(isolated, "ech_md_region", "japan", platform)
         com.sbro.emucoreh.core.SegaControlProfiles.save(isolated, platform, mapOf(0 to mapOf("cross" to 30)))
         val legacy = isolated.getSharedPreferences("legacy-layout-proof", Context.MODE_PRIVATE)
         legacy.edit().putString("layout", "unchanged").commit()

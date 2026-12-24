@@ -30,7 +30,7 @@ DX11Context::DX11Context(ID3D11Device *device, ID3D11DeviceContext *deviceContex
 	: GraphicsContext(nullptr, nullptr)
 {
 	if (!init(device, deviceContext, D3DCompile, featureLevel))
-		throw FlycastException("DX11 initialization failed");
+		throw EchDcException("DX11 initialization failed");
 }
 
 DX11Context::~DX11Context() {

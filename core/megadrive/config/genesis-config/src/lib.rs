@@ -1,12 +1,12 @@
 pub mod cheats;
 
 use bincode::{Decode, Encode};
-use jgenesis_common::define_controller_inputs;
-use jgenesis_common::frontend::{
+use ech_md_common::define_controller_inputs;
+use ech_md_common::frontend::{
     DisplayInfo, EmulatorConfigTrait, FiniteF64, FrameSize, MappableInputs, TimingMode,
 };
-use jgenesis_common::input::Player;
-use jgenesis_proc_macros::{ConfigDisplay, EnumAll, EnumDisplay, EnumFromStr};
+use ech_md_common::input::Player;
+use ech_md_proc_macros::{ConfigDisplay, EnumAll, EnumDisplay, EnumFromStr};
 use std::fmt::{Display, Formatter};
 use std::num::{NonZeroU16, NonZeroU64};
 
@@ -34,7 +34,7 @@ pub struct GenParParams {
     Debug, Clone, Copy, PartialEq, Eq, Default, Encode, Decode, EnumDisplay, EnumFromStr, EnumAll,
 )]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[cfg_attr(feature = "clap", derive(jgenesis_proc_macros::CustomValueEnum))]
+#[cfg_attr(feature = "clap", derive(ech_md_proc_macros::CustomValueEnum))]
 pub enum GenesisAspectRatio {
     #[default]
     Auto,
@@ -124,7 +124,7 @@ impl GenesisAspectRatio {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Encode, Decode, EnumDisplay, EnumAll)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[cfg_attr(feature = "clap", derive(jgenesis_proc_macros::CustomValueEnum))]
+#[cfg_attr(feature = "clap", derive(ech_md_proc_macros::CustomValueEnum))]
 pub enum GenesisRegion {
     Americas,
     Japan,
@@ -153,7 +153,7 @@ impl GenesisRegion {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Encode, Decode, EnumAll, EnumDisplay)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[cfg_attr(feature = "clap", derive(jgenesis_proc_macros::CustomValueEnum))]
+#[cfg_attr(feature = "clap", derive(ech_md_proc_macros::CustomValueEnum))]
 pub enum Opn2BusyBehavior {
     Ym2612,
     #[default]
@@ -163,7 +163,7 @@ pub enum Opn2BusyBehavior {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Encode, Decode, EnumDisplay, EnumAll)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[cfg_attr(feature = "clap", derive(jgenesis_proc_macros::CustomValueEnum))]
+#[cfg_attr(feature = "clap", derive(ech_md_proc_macros::CustomValueEnum))]
 pub enum GenesisControllerType {
     ThreeButton,
     #[default]
@@ -177,7 +177,7 @@ pub enum GenesisControllerType {
     Debug, Clone, Copy, PartialEq, Eq, Default, Encode, Decode, EnumDisplay, EnumFromStr, EnumAll,
 )]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[cfg_attr(feature = "clap", derive(jgenesis_proc_macros::CustomValueEnum))]
+#[cfg_attr(feature = "clap", derive(ech_md_proc_macros::CustomValueEnum))]
 pub enum PcmInterpolation {
     #[default]
     None,
@@ -188,7 +188,7 @@ pub enum PcmInterpolation {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Encode, Decode, EnumDisplay, EnumAll)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[cfg_attr(feature = "clap", derive(jgenesis_proc_macros::CustomValueEnum))]
+#[cfg_attr(feature = "clap", derive(ech_md_proc_macros::CustomValueEnum))]
 pub enum S32XVideoOut {
     #[default]
     Combined,
@@ -198,7 +198,7 @@ pub enum S32XVideoOut {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Encode, Decode, EnumDisplay, EnumAll)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[cfg_attr(feature = "clap", derive(jgenesis_proc_macros::CustomValueEnum))]
+#[cfg_attr(feature = "clap", derive(ech_md_proc_macros::CustomValueEnum))]
 pub enum S32XColorTint {
     #[default]
     None,
@@ -232,7 +232,7 @@ impl Display for S32XVoidColor {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Encode, Decode, EnumDisplay, EnumAll)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[cfg_attr(feature = "clap", derive(jgenesis_proc_macros::CustomValueEnum))]
+#[cfg_attr(feature = "clap", derive(ech_md_proc_macros::CustomValueEnum))]
 pub enum S32XVoidColorType {
     PaletteRam,
     #[default]
@@ -241,7 +241,7 @@ pub enum S32XVoidColorType {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Encode, Decode, EnumDisplay, EnumAll)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[cfg_attr(feature = "clap", derive(jgenesis_proc_macros::CustomValueEnum))]
+#[cfg_attr(feature = "clap", derive(ech_md_proc_macros::CustomValueEnum))]
 pub enum S32XPwmResampling {
     CubicHermite,
     #[default]

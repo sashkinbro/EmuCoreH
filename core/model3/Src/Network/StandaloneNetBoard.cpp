@@ -20,7 +20,7 @@
  ** with this program.  If not, see <http://www.gnu.org/licenses/>.
  **/
 
-#include "Supermodel.h"
+#include "EchM3.h"
 #include "StandaloneNetBoard.h"
 
 #include <cstring>

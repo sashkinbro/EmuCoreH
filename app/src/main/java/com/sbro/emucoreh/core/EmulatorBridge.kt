@@ -86,7 +86,7 @@ object EmulatorBridge {
 
     /**
      * Renderer the runtime wants to switch to after a hardware-context
-     * failure (Flycast-style Vulkan to OpenGL fallback). The ViewModel
+     * failure (ECH-DC-style Vulkan to OpenGL fallback). The ViewModel
      * consumes the request and relaunches the session.
      */
     val rendererFallbackRequested: StateFlow<Int?> get() = CoreRuntime.rendererFallbackRequested
@@ -315,7 +315,7 @@ object EmulatorBridge {
         // saves previously ignored the configured location.
         NativeApp.reloadDataRoot(emulatorDataPath ?: "")
         val runtimeDirectories = EmulatorStorage.runtimeDirectories(context, emulatorDataPath)
-        // Flycast keeps saves under the configured data root.
+        // ECH-DC keeps saves under the configured data root.
         NativeApp.setDataRootOverride(runtimeDirectories.root.absolutePath)
 
         val normalizedGpuHardwareProfile = GpuHardwareProfiles.normalize(gpuHardwareProfile)
@@ -444,7 +444,7 @@ object EmulatorBridge {
             isVmActive = NativeApp.hasOwnedVm()
             if (!isVmActive) {
                 DocumentPathResolver.releasePreparedLaunchHandles()
-                getContext()?.let(JGenesisContentPreparer::releasePreparedContent)
+                getContext()?.let(EchMdContentPreparer::releasePreparedContent)
             }
             if (result && !allowBiosBoot && !path.isBlank()) {
                 recordLearnedGameSerial(path)
@@ -749,7 +749,7 @@ object EmulatorBridge {
 
     private suspend fun captureSaveStatePreview(savePath: String, softwareFrame: IntArray?) {
         // Sega is rendered in software. Capture the actual source image even if Android
-        // discarded/cleared its paused SurfaceView buffer; Flycast keeps PixelCopy.
+        // discarded/cleared its paused SurfaceView buffer; ECH-DC keeps PixelCopy.
         val bitmap = withContext(Dispatchers.IO) {
             runCatching { createSoftwareSaveStatePreviewBitmap(softwareFrame) }.getOrNull()
         } ?: captureSurfacePreview() ?: return

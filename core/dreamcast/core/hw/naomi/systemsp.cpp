@@ -2173,14 +2173,14 @@ void SystemSpCart::Init(LoadProgress *progress, std::vector<u8> *digest)
 		try {
 			gdrom_path = hostfs::storage().getSubPath(parent, gdrom_path);
 			chd = openChd(gdrom_path);
-		} catch (const FlycastException& e) {
+		} catch (const EchDcException& e) {
 		}
 		if (parentName != nullptr && chd == nullptr)
 		{
 			try {
 				std::string gdrom_parent_path = hostfs::storage().getSubPath(parent, std::string(parentName) + "/" + std::string(mediaName) + ".chd");
 				chd = openChd(gdrom_parent_path);
-			} catch (const FlycastException& e) {
+			} catch (const EchDcException& e) {
 			}
 		}
 		if (chd == nullptr)

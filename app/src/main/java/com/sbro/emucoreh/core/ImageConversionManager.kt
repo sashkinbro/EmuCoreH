@@ -29,7 +29,7 @@ object ImageConversionManager {
     )
 
     // Conversion is not offered until its CHD output has been validated with
-    // the bundled Flycast core.
+    // the bundled ECH-DC core.
     fun isIsoToChdAvailable(): Boolean = false
 
     fun buildOutputName(sourceDisplayName: String): String {

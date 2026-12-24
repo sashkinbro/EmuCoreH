@@ -1,3 +1,6 @@
+Names in this tree were changed to the ones of EmuCoreH (ECH-M3, ech_m3); "Supermodel" in the notes below and in the
+licence headers is the project the code comes from.
+
 Super3 / Supermodel Android libretro port
 
 Source: https://github.com/izzy2lost/Super3

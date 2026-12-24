@@ -607,7 +607,7 @@ void Emulator::loadGame(const char *path, LoadProgress *progress)
 			{
 				// Boot BIOS
 				if (!nvmem::loadFiles())
-					throw FlycastException(strprintf(i18n::T("No BIOS file found in %s"), hostfs::getFlashSavePath("", "").c_str()));
+					throw EchDcException(strprintf(i18n::T("No BIOS file found in %s"), hostfs::getFlashSavePath("", "").c_str()));
 				gdr::initDrive("");
 			}
 			else
@@ -631,7 +631,7 @@ void Emulator::loadGame(const char *path, LoadProgress *progress)
 						// Content load failed. Boot the BIOS
 						settings.content.path.clear();
 						if (!nvmem::loadFiles())
-							throw FlycastException(i18n::Ts("This media cannot be loaded"));
+							throw EchDcException(i18n::Ts("This media cannot be loaded"));
 						gdr::initDrive("");
 					}
 				}
@@ -761,7 +761,7 @@ void Emulator::unloadGame()
 #endif
 		try {
 			dc_reset(true);
-		} catch (const FlycastException& e) {
+		} catch (const EchDcException& e) {
 			ERROR_LOG(COMMON, "%s", e.what());
 		}
 		// Flush the VMU files to disk
@@ -827,7 +827,7 @@ void Emulator::stop()
 		rend_cancel_emu_wait();
 		try {
 			checkStatus(true);
-		} catch (const FlycastException& e) {
+		} catch (const EchDcException& e) {
 			WARN_LOG(COMMON, "%s", e.what());
 			throw e;
 		}
@@ -1012,7 +1012,7 @@ void Emulator::start()
 		if (lockstep)
 			rend_lockstep_reset();
 		threadResult = std::async(std::launch::async, [this, lockstep] {
-				ThreadName _("Flycast-emu");
+				ThreadName _("ECH-DC-emu");
 				InitAudio();
 
 				try {

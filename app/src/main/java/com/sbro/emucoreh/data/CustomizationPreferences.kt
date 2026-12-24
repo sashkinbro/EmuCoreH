@@ -170,7 +170,7 @@ enum class GameMenuSectionId(val tab: GameMenuTabId) {
 }
 
 /**
- * Tabs and sections backed by the live Flycast runtime or by frontend-owned state.
+ * Tabs and sections backed by the live ECH-DC runtime or by frontend-owned state.
  *
  * The remaining enum values are retained solely so preferences imported from an
  * earlier frontend build can be decoded and migrated without crashing. They must

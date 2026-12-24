@@ -9,7 +9,7 @@ import java.security.MessageDigest
 import java.util.Locale
 
 /**
- * Beetle Saturn needs a cue-sheet for raw ISO/BIN images. The shared Sega
+ * ECH-SS needs a cue-sheet for raw ISO/BIN images. The shared Sega
  * materializer still handles SAF descriptors and CUE/M3U rewriting.
  */
 object SaturnContentPreparer {
@@ -17,7 +17,7 @@ object SaturnContentPreparer {
     private val preparedCues = mutableSetOf<File>()
 
     fun prepare(context: Context, path: String): String {
-        val prepared = JGenesisContentPreparer.prepare(context, path, disc = true)
+        val prepared = EchMdContentPreparer.prepare(context, path, disc = true)
         val image = File(prepared)
         if (image.extension.lowercase(Locale.ROOT) !in setOf("iso", "bin")) return prepared
         val cue = openImage(image).use { cueFor(context, path, image, it) }
@@ -26,7 +26,7 @@ object SaturnContentPreparer {
     }
 
     fun releasePreparedContent(context: Context): Boolean {
-        val released = JGenesisContentPreparer.releasePreparedContent(context)
+        val released = EchMdContentPreparer.releasePreparedContent(context)
         synchronized(preparedCues) {
             preparedCues.forEach { it.delete() }
             preparedCues.clear()
@@ -35,7 +35,7 @@ object SaturnContentPreparer {
     }
 
     fun cleanupAbandonedContent(context: Context): Boolean {
-        val cleaned = JGenesisContentPreparer.cleanupAbandonedContent(context)
+        val cleaned = EchMdContentPreparer.cleanupAbandonedContent(context)
         File(context.cacheDir, CUE_DIRECTORY).listFiles()?.forEach { it.delete() }
         return cleaned
     }
@@ -50,7 +50,7 @@ object SaturnContentPreparer {
     private fun cueFor(context: Context, sourcePath: String, image: File, opened: ParcelFileDescriptor): File {
         val directory = File(context.cacheDir, CUE_DIRECTORY).apply { mkdirs() }
         // The prepared SAF copy gets a new session directory on every launch; derive
-        // the cue identity from the stable source path so Beetle's per-content save
+        // the cue identity from the stable source path so the core's per-content save
         // names do not change between sessions.
         val digest = MessageDigest.getInstance("SHA-256")
             .digest("$sourcePath|${opened.statSize}".toByteArray())

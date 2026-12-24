@@ -1,22 +1,22 @@
 /**
- ** Supermodel
+ ** ECH-M3
  ** A Sega Model 3 Arcade Emulator.
  ** Copyright 2011 Bart Trzynadlowski, Nik Henson
  **
- ** This file is part of Supermodel. Added for the EmuCoreH Android port, 2026 SBRO.
+ ** This file is part of ECH-M3. Added for the EmuCoreH Android port, 2026 SBRO.
  **
- ** Supermodel is free software: you can redistribute it and/or modify it under
+ ** ECH-M3 is free software: you can redistribute it and/or modify it under
  ** the terms of the GNU General Public License as published by the Free
  ** Software Foundation, either version 3 of the License, or (at your option)
  ** any later version.
  **
- ** Supermodel is distributed in the hope that it will be useful, but WITHOUT
+ ** ECH-M3 is distributed in the hope that it will be useful, but WITHOUT
  ** ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
  ** FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for
  ** more details.
  **
  ** You should have received a copy of the GNU General Public License along
- ** with Supermodel.  If not, see <http://www.gnu.org/licenses/>.
+ ** with ECH-M3.  If not, see <http://www.gnu.org/licenses/>.
  **/
 
 /*

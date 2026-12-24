@@ -7,15 +7,15 @@ import android.content.SharedPreferences
 import org.json.JSONObject
 
 /**
- * Persisted overrides for the Flycast libretro core options.
+ * Persisted overrides for the ECH-DC libretro core options.
  *
- * The keys and accepted values are defined by [FlycastCoreOptions] and the
+ * The keys and accepted values are defined by [EchDcCoreOptions] and the
  * vendored core itself; this store only remembers what the user picked so the
  * options can be pushed again before every launch. The settings UI reads the
  * same values synchronously.
  */
 object CoreOptionStore {
-    private const val PREFS_NAME = "flycast_core_options"
+    private const val PREFS_NAME = "ech_dc_core_options"
     private var prefs: SharedPreferences? = null
     private val cache = HashMap<String, String>()
 
@@ -29,7 +29,7 @@ object CoreOptionStore {
         prefs?.edit()?.putString(key, value)?.apply()
     }
 
-    /** Global Flycast overrides for backups (local file, Google Drive, cloud profiles). */
+    /** Global ECH-DC overrides for backups (local file, Google Drive, cloud profiles). */
     @Synchronized
     fun exportJson(context: Context): JSONObject {
         if (prefs == null) initialize(context)
@@ -54,9 +54,10 @@ object CoreOptionStore {
 
     /** The options of a backup this build knows, with oversized values dropped. */
     internal fun importableEntries(json: JSONObject): Map<String, String> = buildMap {
-        json.keys().forEach { key ->
-            val value = json.opt(key) as? String ?: return@forEach
-            if (FlycastCoreOptions.option(key) != null && value.length <= MAX_IMPORTED_VALUE_LENGTH) put(key, value)
+        json.keys().forEach { stored ->
+            val value = json.opt(stored) as? String ?: return@forEach
+            val key = FormerCoreNames.optionKey(stored)
+            if (EchDcCoreOptions.option(key) != null && value.length <= MAX_IMPORTED_VALUE_LENGTH) put(key, value)
         }
     }
 

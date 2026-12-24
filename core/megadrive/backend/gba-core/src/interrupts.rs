@@ -1,8 +1,8 @@
 //! GBA interrupt registers
 
 use bincode::{Decode, Encode};
-use jgenesis_common::num::GetBit;
-use jgenesis_proc_macros::EnumAll;
+use ech_md_common::num::GetBit;
+use ech_md_proc_macros::EnumAll;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, EnumAll, Encode, Decode)]
 pub enum InterruptType {

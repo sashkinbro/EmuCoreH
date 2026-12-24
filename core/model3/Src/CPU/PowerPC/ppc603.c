@@ -298,7 +298,7 @@ int ppc_execute(int cycles)
 		}
 		*/
 			
-		opcode = *ppc.op++;	// Supermodel byte reverses each aligned word (converting them to little endian) so they can be fetched directly
+		opcode = *ppc.op++;	// ECH-M3 byte reverses each aligned word (converting them to little endian) so they can be fetched directly
 		ppc.npc = ppc.pc + 4;
 
 

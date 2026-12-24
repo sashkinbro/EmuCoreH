@@ -65,7 +65,7 @@ Anyways credit to R. Belmont and ElSemi for the code, and for being awesome emul
 
 #include "SCSP.h"
 
-#include "Supermodel.h"
+#include "EchM3.h"
 #include "SCSPDSP.h"
 #include "OSD/Thread.h"
 
@@ -428,7 +428,7 @@ void CheckPendingIRQ()
 	Int68kCB(0);
 }
 
-//void ResetInterrupts() // Can't get this to work correctly in Supermodel.
+//void ResetInterrupts() // Can't get this to work correctly in ECH-M3.
 //{
 //	unsigned int reset = SCSP->data[0x22 / 2];
 //
@@ -888,7 +888,7 @@ void SCSP_UpdateReg(int reg)
 {
 	switch(reg&0x3f)
 	{
-		case 0x0: // Need to get this working in Supermodel as well
+		case 0x0: // Need to get this working in ECH-M3 as well
 			//m_stream->set_output_gain(0, MVOL() / 15.0);
 			//m_stream->set_output_gain(1, MVOL() / 15.0);
 			//break;
@@ -2023,7 +2023,7 @@ unsigned int SCSP_Slave_r32(unsigned int addr)
 
 
 /******************************************************************************
- Supermodel Interface Functions
+ ECH-M3 Interface Functions
 ******************************************************************************/
 
 void SCSP_SaveState(CBlockFile *StateFile)

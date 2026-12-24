@@ -213,7 +213,7 @@ SDLGamepad::SDLGamepad(int maple_port, int joystick_idx, SDL_Joystick* sdl_joyst
 	if (joyName == nullptr)
 	{
 		WARN_LOG(INPUT, "Can't get joystick %d name: %s", joystick_idx, SDL_GetError());
-		throw FlycastException("joystick failure");
+		throw EchDcException("joystick failure");
 	}
 	_name = joyName;
 	sdl_joystick_instance = SDL_JoystickInstanceID(sdl_joystick);

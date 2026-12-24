@@ -2,7 +2,7 @@ use crate::sa1::mmc::{BwramBitmapBits, BwramMapSource, Sa1Mmc};
 use crate::sa1::registers::{InterruptVectorSource, Sa1Registers};
 use crate::sa1::timer::Sa1Timer;
 use crate::sa1::{Iram, Sa1};
-use jgenesis_common::num::U16Ext;
+use ech_md_common::num::U16Ext;
 use wdc65816_emu::traits::BusInterface;
 
 impl Sa1 {

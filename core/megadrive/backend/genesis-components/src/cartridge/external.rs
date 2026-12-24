@@ -5,7 +5,7 @@ mod metadata;
 use crate::cartridge::eeprom::{X24C01Chip, X24C02Chip, X24C08Chip, X24C16Chip, X24C64Chip};
 use crate::cartridge::external::metadata::{EepromMetadata, EepromType};
 use bincode::{Decode, Encode};
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 use std::ops::Range;
 
 // Games that expect to have 8KB of SRAM mapped to $200001-$203FFF but don't specify that in the header

@@ -28,8 +28,8 @@
 #ifndef INCLUDED_VERSION_H
 #define INCLUDED_VERSION_H
 
-#ifndef SUPERMODEL_VERSION
-#define SUPERMODEL_VERSION	"0.3a-fa1e305-arm-mm DirtBagXon (Sinden)"
+#ifndef ECH_M3_VERSION
+#define ECH_M3_VERSION	"0.3a-fa1e305-arm-mm DirtBagXon (Sinden)"
 #endif
 
 #endif	// INCLUDED_VERSION_H

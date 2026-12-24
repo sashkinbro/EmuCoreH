@@ -2,7 +2,7 @@ use crate::superfx::gsu::instructions::{
     MemoryType, clear_prefix_flags, fetch_opcode, read_register, write_register,
 };
 use crate::superfx::gsu::{ClockSpeed, GraphicsSupportUnit};
-use jgenesis_common::num::{SignBit, U16Ext};
+use ech_md_common::num::{SignBit, U16Ext};
 
 pub(super) fn ldb(
     opcode: u8,

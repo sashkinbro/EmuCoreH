@@ -44,7 +44,7 @@ internal fun rememberGamePlatform(path: String?, stored: String? = null): Emulat
 @Composable
 internal fun platformLabel(platform: EmulationPlatform): String = stringResource(when (platform) {
     EmulationPlatform.MODEL_3 -> R.string.home_platform_model_3
-    EmulationPlatform.DREAMCAST -> R.string.sega_flycast_systems
+    EmulationPlatform.DREAMCAST -> R.string.sega_ech_dc_systems
     EmulationPlatform.GENESIS -> R.string.home_platform_genesis
     EmulationPlatform.SATURN -> R.string.home_platform_saturn
     EmulationPlatform.SEGA_CD -> R.string.home_platform_sega_cd

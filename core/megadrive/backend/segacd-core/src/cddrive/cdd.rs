@@ -7,7 +7,7 @@ use cdrom::cdtime::CdTime;
 use cdrom::cue::{Track, TrackType};
 use cdrom::reader::CdRom;
 use genesis_config::{GenesisRegion, SegaCdEmulatorConfig};
-use jgenesis_proc_macros::PartialClone;
+use ech_md_proc_macros::PartialClone;
 use regex::Regex;
 use std::cmp::Ordering;
 use std::sync::LazyLock;

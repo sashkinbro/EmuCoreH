@@ -19,11 +19,11 @@ use arm7tdmi_emu::bus::BusInterface;
 use arm7tdmi_emu::{Arm7Tdmi, Arm7TdmiResetArgs, CpuMode};
 use bincode::{Decode, Encode};
 use gba_config::{GbaAspectRatio, GbaAudioInterpolation, GbaButton, GbaInputs, GbaSaveMemory};
-use jgenesis_common::frontend::{
+use ech_md_common::frontend::{
     AudioOutput, Color, ColorCorrection, EmulatorConfigTrait, EmulatorTrait, InputPoller,
     PartialClone, RenderFrameOptions, Renderer, SaveWriter, TickEffect, TickResult,
 };
-use jgenesis_proc_macros::ConfigDisplay;
+use ech_md_proc_macros::ConfigDisplay;
 use std::fmt::{Debug, Display};
 use thiserror::Error;
 

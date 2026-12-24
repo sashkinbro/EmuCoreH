@@ -6,11 +6,11 @@ use crate::video;
 use crate::video::VideoSubsystem;
 use bincode::{Decode, Encode};
 use huc6280_emu::Huc6280;
-use jgenesis_common::frontend::{
+use ech_md_common::frontend::{
     AudioOutput, Color, EmulatorConfigTrait, EmulatorTrait, FiniteF64, InputPoller, PartialClone,
     RenderFrameOptions, Renderer, SaveWriter, TickEffect, TickResult,
 };
-use jgenesis_proc_macros::ConfigDisplay;
+use ech_md_proc_macros::ConfigDisplay;
 use pce_config::{
     PceAspectRatio, PceAudioResampler, PceButton, PceInputDevice, PceInputs, PcePaletteType,
     PceRegion,

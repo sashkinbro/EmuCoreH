@@ -21,9 +21,9 @@ if(MINGW)
 endif()
 
 if(LIBRETRO)
-	project(flycast_libretro)
+	project(ech_dc_libretro)
 else()
-	project(flycast)
+	project(ech_dc)
 endif()
 
 set(CMAKE_CXX_STANDARD 17)
@@ -70,7 +70,7 @@ option(USE_OPENGL "Use OpenGL API" ON)
 option(USE_BREAKPAD "Build and link with breakpad library" ON)
 option(ENABLE_GDB_SERVER "Build with GDB debugging support" OFF)
 option(ENABLE_DC_PROFILER "Build with support for target machine (SH4) profiler" OFF)
-option(ENABLE_FC_PROFILER "Build with support for host app (Flycast) profiler" OFF)
+option(ENABLE_FC_PROFILER "Build with support for host app (ECH-DC) profiler" OFF)
 
 if(WEBOS)
 	if(CMAKE_CXX_COMPILER MATCHES "aarch64")
@@ -87,7 +87,7 @@ include(CMakeRC)
 
 if(ENABLE_CTEST)
 	include(CTest)
-	add_compile_definitions(FLYCAST_TEST_FILES="${CMAKE_CURRENT_SOURCE_DIR}/tests/files")
+	add_compile_definitions(ECH_DC_TEST_FILES="${CMAKE_CURRENT_SOURCE_DIR}/tests/files")
 endif()
 
 # EmuCoreH is Android-only: the desktop frontends are gone, a desktop host only builds the unit tests.
@@ -126,7 +126,7 @@ if(NINTENDO_SWITCH)
 		target_compile_definitions(${PROJECT_NAME} PRIVATE LIBRETRO HAVE_LIBNX HAVE_OPENGL HAVE_OIT)
 		find_path(GLEXT_H_INCLUDE_DIR NAMES GL/glext.h REQUIRED)
 		target_include_directories(${PROJECT_NAME} PRIVATE ${GLEXT_H_INCLUDE_DIR})
-		set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "flycast_libretro_libnx")
+		set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "ech_dc_libretro_libnx")
 		set(CMAKE_STATIC_LIBRARY_PREFIX "")
 	else()
 		add_executable(${PROJECT_NAME} core/emulator.cpp)
@@ -150,9 +150,9 @@ elseif(LIBRETRO)
 	endif()
 	# Android's package installer only extracts native libraries whose file name
 	# starts with "lib", and the Android build ships every core under the
-	# EmuCore brand. Other platforms keep the upstream "flycast_libretro" name.
+	# EmuCore brand. Other platforms keep the upstream "ech_dc_libretro" name.
 	if(NOT DEFINED EMUCORE_LIBRETRO_OUTPUT_NAME)
-		set(EMUCORE_LIBRETRO_OUTPUT_NAME "flycast_libretro")
+		set(EMUCORE_LIBRETRO_OUTPUT_NAME "ech_dc_libretro")
 	endif()
 	set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "${EMUCORE_LIBRETRO_OUTPUT_NAME}")
 	set(CMAKE_SHARED_LIBRARY_PREFIX "")
@@ -177,7 +177,7 @@ elseif(LIBRETRO)
 			# Profile-guided optimisation from the oracle workloads (tools/oracle):
 			# Elan T&L, TA/renderer, AICA and memory handlers are C++ hot paths.
 			include(${CMAKE_CURRENT_SOURCE_DIR}/../pgo/EmuCorePgo.cmake)
-			emucore_enable_pgo(${PROJECT_NAME} flycast "${CMAKE_CURRENT_SOURCE_DIR}/../android/dreamcast/pgo/flycast.profdata")
+			emucore_enable_pgo(${PROJECT_NAME} ech_dc "${CMAKE_CURRENT_SOURCE_DIR}/../android/dreamcast/pgo/ech_dc.profdata")
 		endif()
 	elseif(USE_GLES2)
 		target_compile_definitions(${PROJECT_NAME} PRIVATE GLES GLES2 HAVE_OPENGLES HAVE_OPENGLES2)
@@ -664,7 +664,7 @@ endif()
 target_sources(${PROJECT_NAME} PRIVATE core/deps/xbrz/xbrz.cpp)
 target_sources(${PROJECT_NAME} PRIVATE core/deps/md5/md5.cpp)
 
-target_link_libraries(${PROJECT_NAME} PRIVATE flycast::res)
+target_link_libraries(${PROJECT_NAME} PRIVATE ech_dc::res)
 
 if(LIBRETRO)
 	target_include_directories(${PROJECT_NAME} PRIVATE core/deps/libretro-common/include)
@@ -964,21 +964,7 @@ if(NOT LIBRETRO)
 		core/deps/ggpo/lib/ggpo/network/udp.cpp
 		core/deps/ggpo/lib/ggpo/network/udp.h)
 
-	if(ANDROID)
-		target_compile_definitions(${PROJECT_NAME} PRIVATE GLES GLES3)
-		add_subdirectory(shell/android-studio/flycast/src/main/jni/src)
-		target_link_libraries(${PROJECT_NAME} PRIVATE android log)
-
-		set(GAMESDK_THREAD_CHECKS 0)
-		add_subdirectory(core/deps/gamesdk/games-frame-pacing EXCLUDE_FROM_ALL)
-		target_compile_options(swappy_static PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-Wno-vla-cxx-extension>)
-		target_compile_definitions(swappy_static PRIVATE ANDROIDGAMESDK_NO_BINARY_DEX_LINKAGE)
-	
-		target_include_directories(${PROJECT_NAME} PRIVATE core/deps/gamesdk/games-frame-pacing/include)
-		target_link_libraries(${PROJECT_NAME} PRIVATE swappy_static)
-		target_compile_definitions(${PROJECT_NAME} PRIVATE SWAPPY)
-
-	elseif(WIN32)
+	if(WIN32)
 		target_sources(${PROJECT_NAME} PRIVATE
 			core/windows/rawinput.cpp
 			core/windows/rawinput.h)
@@ -1017,20 +1003,20 @@ if(NINTENDO_SWITCH)
 			COMMAND ${CMAKE_COMMAND} -E chdir combined-objs/tinygettext
 				${CMAKE_AR} -x $<TARGET_FILE:tinygettext::tinygettext>
 			COMMAND ${CMAKE_COMMAND} -E chdir combined-objs/res
-				${CMAKE_AR} -x $<TARGET_FILE:flycast::res>
-			COMMAND ${CMAKE_AR} -rs flycast_libretro_libnx.a combined-objs/*/*.o
+				${CMAKE_AR} -x $<TARGET_FILE:ech_dc::res>
+			COMMAND ${CMAKE_AR} -rs ech_dc_libretro_libnx.a combined-objs/*/*.o
 			COMMAND ${CMAKE_COMMAND} -E rm -rf combined-objs
 			WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/${CMAKE_ARCHIVE_OUTPUT_DIRECTORY}
 			DEPENDS xxHash::xxhash chdr-static zip libzstd_static
 				tinygettext::tinygettext ${PROJECT_NAME})
 	else()
-		nx_generate_nacp(flycast.nacp NAME "Flycast" AUTHOR "flyinghead, M4xw" VERSION "${GIT_VERSION}")
-		nx_create_nro(flycast NACP flycast.nacp ICON "${CMAKE_SOURCE_DIR}/shell/switch/flycast.jpeg")
+		nx_generate_nacp(ech_dc.nacp NAME "ECH-DC" AUTHOR "flyinghead, M4xw" VERSION "${GIT_VERSION}")
+		nx_create_nro(ech_dc NACP ech_dc.nacp ICON "${CMAKE_SOURCE_DIR}/shell/switch/ech_dc.jpeg")
 	endif()
 endif()
 
 if(NINTENDO_SWITCH AND NOT LIBRETRO)
-	install(FILES ${CMAKE_BINARY_DIR}/flycast.nro DESTINATION "${CMAKE_INSTALL_BINDIR}")
+	install(FILES ${CMAKE_BINARY_DIR}/ech_dc.nro DESTINATION "${CMAKE_INSTALL_BINDIR}")
 elseif(LIBRETRO)
 	install(TARGETS ${PROJECT_NAME} DESTINATION "${CMAKE_INSTALL_LIBDIR}/libretro")
 else()

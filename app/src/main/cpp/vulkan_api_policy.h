@@ -7,7 +7,7 @@
 
 namespace emucoreh::vulkan {
 
-// Flycast's Vulkan backend and its VMA allocator use Vulkan 1.1 core entry
+// ECH-DC's Vulkan backend and its VMA allocator use Vulkan 1.1 core entry
 // points (vkGetBufferMemoryRequirements2, vkBindMemory2, ...) whenever the
 // physical device advertises 1.1. The device API version is capped by the
 // instance API version at vkCreateDevice time, so creating the instance as

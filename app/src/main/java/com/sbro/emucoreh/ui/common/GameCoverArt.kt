@@ -46,7 +46,7 @@ import kotlinx.coroutines.sync.withPermit
 import com.sbro.emucoreh.ui.theme.neon.neonShape
 
 /**
- * Square box-art tile, like Flycast's box art game list: the artwork keeps its
+ * Square box-art tile, like ECH-DC's box art game list: the artwork keeps its
  * own proportions and is fitted inside the tile without being cropped.
  */
 val LocalGameCoverAspectRatio = androidx.compose.runtime.staticCompositionLocalOf { 1f }

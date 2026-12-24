@@ -3,7 +3,7 @@
 //! FRT functionality is not emulated; this module exists only so that the registers are R/W
 
 use bincode::{Decode, Encode};
-use jgenesis_common::num::{GetBit, U16Ext};
+use ech_md_common::num::{GetBit, U16Ext};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Encode, Decode)]
 enum CompareRegister {

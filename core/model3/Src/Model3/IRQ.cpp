@@ -33,7 +33,7 @@
 
 #include "IRQ.h"
 
-#include "Supermodel.h"
+#include "EchM3.h"
 #include "CPU/PowerPC/ppc.h"
 
 

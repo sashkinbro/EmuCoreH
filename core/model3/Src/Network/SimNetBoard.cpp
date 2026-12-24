@@ -22,7 +22,7 @@
 
 #include <chrono>
 #include <thread>
-#include "Supermodel.h"
+#include "EchM3.h"
 #include "SimNetBoard.h"
 
  // these make 16-bit read/writes much neater
@@ -229,7 +229,7 @@ void CSimNetBoard::RunFrame(void)
 				nets->Send(&numMachines, sizeof(numMachines));
 			}
 
-			// if there are no other linked machines, only continue if Supermodel is linked to itself
+			// if there are no other linked machines, only continue if ECH-M3 is linked to itself
 			// there might be more than one machine set to master which would cause glitches
 			if ((numMachines == 0) && ((port_in != port_out) || (addr_out.compare("127.0.0.1") != 0)))
 			{
@@ -415,7 +415,7 @@ void CSimNetBoard::RunFrame(void)
 					machineIndex.playable |= 0x80;
 			}
 
-			// if there are no other linked machines, only continue if Supermodel is linked to itself
+			// if there are no other linked machines, only continue if ECH-M3 is linked to itself
 			// there might be more than one machine set to master which would cause glitches
 			if ((numMachines.total == 0) && ((port_in != port_out) || (addr_out.compare("127.0.0.1") != 0)))
 			{

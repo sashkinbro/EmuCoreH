@@ -1,6 +1,6 @@
 use bincode::{Decode, Encode};
-use jgenesis_common::frontend::{DisplayInfo, MappableInputs};
-use jgenesis_common::input::Player;
+use ech_md_common::frontend::{DisplayInfo, MappableInputs};
+use ech_md_common::input::Player;
 use nes_config::{NesButton, NesJoypadState};
 
 pub(crate) trait NesJoypadStateExt {
@@ -88,7 +88,7 @@ impl MappableInputs<NesButton> for NesInputs {
     ) {
         if let NesInputDevice::Zapper(zapper_state) = &mut self.p2 {
             zapper_state.position =
-                jgenesis_common::input::viewport_position_to_frame_position(x, y, display_info);
+                ech_md_common::input::viewport_position_to_frame_position(x, y, display_info);
             log::debug!("Set Zapper position to {:?}", zapper_state.position);
         }
     }

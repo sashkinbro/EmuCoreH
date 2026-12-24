@@ -73,7 +73,7 @@ object Model3ContentPreparer {
         val directory = context.applicationContext.cacheDir
         caches.getOrPut(directory.canonicalPath) {
             val assets = context.applicationContext.assets
-            val contents = Model3SetContents { assets.open("supermodel/Games.xml") }
+            val contents = Model3SetContents { assets.open("ech_m3/Games.xml") }
             Model3ContentCache(directory, isComplete = { file, game -> contents.isComplete(file, game.name) })
         }
     }

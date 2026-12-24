@@ -6,9 +6,9 @@ use dsp::design::FilterType;
 use dsp::iir::FirstOrderIirFilter;
 use dsp::sinc::PerformanceSincResampler;
 use gb_config::GbAudioResampler;
-use jgenesis_common::audio::fir_resampler::{FirKernel, LpfCoefficients, StereoFirResampler};
-use jgenesis_common::frontend::AudioOutput;
-use jgenesis_proc_macros::MatchEachVariantMacro;
+use ech_md_common::audio::fir_resampler::{FirKernel, LpfCoefficients, StereoFirResampler};
+use ech_md_common::frontend::AudioOutput;
+use ech_md_proc_macros::MatchEachVariantMacro;
 
 pub const GB_APU_FREQUENCY: f64 = (1 << 21) as f64;
 

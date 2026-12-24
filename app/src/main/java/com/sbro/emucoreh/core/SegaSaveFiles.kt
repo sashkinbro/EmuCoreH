@@ -7,7 +7,7 @@ import java.util.Locale
 /** Explicit battery-save allowlist shared by local and Drive backup. */
 object SegaSaveFiles {
     fun directory(context: Context, dataRoot: String? = null): File =
-        File(EmulatorStorage.runtimeDirectories(context, dataRoot).root, "saves/jgenesis")
+        File(EmulatorStorage.runtimeDirectories(context, dataRoot).root, "saves/ech_md")
 
     fun isBackupPath(relative: String): Boolean {
         val parts = relative.split('/')

@@ -32,7 +32,7 @@ class SaturnPerformanceBenchmarkInstrumentedTest {
                 reader.setOnImageAvailableListener({ it.acquireLatestImage()?.close() }, Handler(consumer.looper))
                 assertTrue(bridge.nativeSelectCore(3))
                 bridge.nativeInit(root.path, root.path, root.path)
-                bridge.nativeSetOption("beetle_saturn_midsync", "disabled")
+                bridge.nativeSetOption("ech_ss_midsync", "disabled")
                 val handle = bridge.createSession()
                 try {
                     assertEquals(0, bridge.setSurface(handle, reader.surface, RendererDefaults.CORE_OPENGL))

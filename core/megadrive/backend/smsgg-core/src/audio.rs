@@ -4,7 +4,7 @@ use bincode::{Decode, Encode};
 use dsp::design::FilterType;
 use dsp::iir::FirstOrderIirFilter;
 use dsp::sinc::PerformanceSincResampler;
-use jgenesis_common::frontend::{AudioOutput, TimingMode};
+use ech_md_common::frontend::{AudioOutput, TimingMode};
 
 pub const NTSC_MCLK_FREQUENCY: f64 = 53_693_175.0;
 pub const PAL_MCLK_FREQUENCY: f64 = 53_203_424.0;

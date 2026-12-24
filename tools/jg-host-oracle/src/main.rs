@@ -1,4 +1,4 @@
-//! Host-side regression oracle and benchmark for the jgenesis libretro core.
+//! Host-side regression oracle and benchmark for the ECH-MD libretro core.
 //!
 //! Drives the same libretro entry points the Android frontend uses (linked directly as an
 //! rlib), runs N unpaced frames with an optional scripted pad input and, every K frames,
@@ -11,7 +11,7 @@
 //!                  [--input "from-to:mask,..."] [--label name] [--json out.json]
 //!                  [--save <dir>] [--option key=value]...
 
-use jgenesis_libretro::*;
+use ech_md_libretro::*;
 use sha2::{Digest, Sha256};
 use std::ffi::{CStr, CString, c_char, c_void};
 use std::fmt::Write as _;
@@ -360,7 +360,7 @@ fn main() {
     let load_start = Instant::now();
     // SAFETY: layout-compatible with retro_game_info.
     if !retro_load_game((&info as *const RetroGameInfo).cast()) {
-        let error = unsafe { CStr::from_ptr(jgenesis_boot_error()) }.to_string_lossy().into_owned();
+        let error = unsafe { CStr::from_ptr(ech_md_boot_error()) }.to_string_lossy().into_owned();
         eprintln!("ORACLE_ERROR label={label} boot failed: {error}");
         std::process::exit(2);
     }

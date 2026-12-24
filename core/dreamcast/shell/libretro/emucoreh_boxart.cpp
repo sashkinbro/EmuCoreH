@@ -3,7 +3,7 @@
 
 	Opens a Dreamcast/GD-ROM image with the same drivers and ISO filesystem
 	reader as the emulator core (GDI, CUE, ISO, CDI and CHD), reads the IP.BIN
-	metadata and extracts the 0GDTEX.PVR cover texture exactly like Flycast's
+	metadata and extracts the 0GDTEX.PVR cover texture exactly like ECH-DC's
 	offline box art scraper (core/ui/boxart/scraper.cpp).
 */
 
@@ -35,7 +35,7 @@ void copyTrimmed(char *dst, int dstSize, const char *src, int srcSize)
 	memcpy(dst, src, copy);
 	dst[copy] = '\0';
 	// IP.BIN fields are padded with non-printable bytes: replace them like
-	// Flycast does so the strings can be used in search requests.
+	// ECH-DC does so the strings can be used in search requests.
 	for (char *p = dst; *p != '\0'; p++)
 		if (!std::isprint(static_cast<unsigned char>(*p)))
 			*p = ' ';

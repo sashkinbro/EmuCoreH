@@ -1,6 +1,6 @@
 use bincode::{Decode, Encode};
-use jgenesis_common::num::{GetBit, U16Ext};
-use jgenesis_common::timeutils;
+use ech_md_common::num::{GetBit, U16Ext};
+use ech_md_common::timeutils;
 
 #[derive(Debug, Clone, Copy, Encode, Decode)]
 struct RtcTime {

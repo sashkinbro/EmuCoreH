@@ -3,7 +3,7 @@ use crate::superfx::gsu::instructions::{
 };
 use crate::superfx::gsu::{ClockSpeed, GraphicsSupportUnit, ScreenHeight};
 use bincode::{Decode, Encode};
-use jgenesis_common::num::{GetBit, SignBit};
+use ech_md_common::num::{GetBit, SignBit};
 use std::cmp;
 
 #[derive(Debug, Clone, Encode, Decode)]

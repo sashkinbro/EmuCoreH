@@ -5,7 +5,7 @@ use crate::dma::DmaState;
 use crate::interrupts::{InterruptRegisters, InterruptType};
 use crate::scheduler::{Scheduler, SchedulerEvent};
 use bincode::{Decode, Encode};
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 use std::{array, cmp};
 
 #[derive(Debug, Clone, Encode, Decode)]

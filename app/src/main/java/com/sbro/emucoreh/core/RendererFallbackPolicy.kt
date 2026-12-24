@@ -3,7 +3,7 @@
 package com.sbro.emucoreh.core
 
 /**
- * Flycast-style renderer fallback rule: when a hardware context cannot be
+ * ECH-DC-style renderer fallback rule: when a hardware context cannot be
  * initialized, a session running on Vulkan is rebooted on OpenGL once. Every
  * other renderer (and a second Vulkan failure) is reported to the user
  * instead, so a broken driver can never cause an endless restart loop.

@@ -2,7 +2,7 @@
 #define __INPUT_H__
 
 #include "libretro.h"
-#include "mednafen/state.h"
+#include "ech_ss/state.h"
 
 // These input routines tell libretro about Saturn peripherals
 // and map input from the abstract 'retropad' into Saturn land.

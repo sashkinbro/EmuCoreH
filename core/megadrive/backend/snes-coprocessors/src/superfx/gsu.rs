@@ -4,8 +4,8 @@ mod instructions;
 use crate::superfx::gsu::codecache::CodeCache;
 use crate::superfx::gsu::instructions::PlotState;
 use bincode::{Decode, Encode};
-use jgenesis_common::num::{GetBit, U16Ext};
-use jgenesis_proc_macros::EnumDisplay;
+use ech_md_common::num::{GetBit, U16Ext};
+use ech_md_proc_macros::EnumDisplay;
 use std::fmt::{Display, Formatter};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Encode, Decode, EnumDisplay)]

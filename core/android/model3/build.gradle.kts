@@ -3,7 +3,7 @@
 plugins { alias(libs.plugins.android.library) }
 
 android {
-    namespace = "com.sbro.emucoreh.core.supermodel"
+    namespace = "com.sbro.emucoreh.core.ech_m3"
     compileSdk { version = release(37) }
     ndkVersion = "29.0.14206865"
     defaultConfig {
@@ -37,17 +37,17 @@ android {
     }
 }
 
-val prepareSupermodelAssets = tasks.register<Sync>("prepareSupermodelAssets") {
+val prepareEchM3Assets = tasks.register<Sync>("prepareEchM3Assets") {
     description = "Package pinned Model 3 ROM definitions and emulator source notices"
-    from("../../model3/Config/Games.xml") { into("supermodel") }
+    from("../../model3/Config/Games.xml") { into("ech_m3") }
     from("../../model3") {
         include("LICENSE", "THIRD-PARTY-NOTICES.txt", "UPSTREAM.txt", "README-ANDROID.md", "licenses/**")
-        into("licenses/supermodel")
+        into("licenses/ech_m3")
     }
-    into(layout.buildDirectory.dir("generated/supermodelAssets"))
+    into(layout.buildDirectory.dir("generated/echM3Assets"))
 }
-tasks.named("preBuild") { dependsOn(prepareSupermodelAssets) }
+tasks.named("preBuild") { dependsOn(prepareEchM3Assets) }
 
 androidComponents.onVariants { variant ->
-    variant.sources.assets?.addStaticSourceDirectory(layout.buildDirectory.dir("generated/supermodelAssets").get().asFile.absolutePath)
+    variant.sources.assets?.addStaticSourceDirectory(layout.buildDirectory.dir("generated/echM3Assets").get().asFile.absolutePath)
 }

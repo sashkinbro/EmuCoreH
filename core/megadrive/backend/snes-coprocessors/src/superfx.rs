@@ -17,8 +17,8 @@ use crate::common;
 use crate::common::{Rom, impl_take_set_rom};
 use crate::superfx::gsu::{BusAccess, GraphicsSupportUnit};
 use bincode::{Decode, Encode};
-use jgenesis_common::num::U16Ext;
-use jgenesis_proc_macros::PartialClone;
+use ech_md_common::num::U16Ext;
+use ech_md_proc_macros::PartialClone;
 use std::num::NonZeroU64;
 
 #[derive(Debug, Clone, Encode, Decode, PartialClone)]

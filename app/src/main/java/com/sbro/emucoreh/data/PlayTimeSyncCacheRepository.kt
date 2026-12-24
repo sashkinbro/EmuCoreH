@@ -1,5 +1,6 @@
 package com.sbro.emucoreh.data
 
+import com.sbro.emucoreh.core.FormerCoreNames
 import android.content.Context
 import androidx.core.content.edit
 import kotlinx.coroutines.Dispatchers
@@ -111,7 +112,7 @@ class PlayTimeSyncCacheRepository(context: Context) {
                         gamePath = json.optString("path").takeIf { it.isNotBlank() },
                         title = json.optString("title"),
                         serial = json.optString("serial").takeIf { it.isNotBlank() },
-                        coverArtPath = json.optString("cover").takeIf { it.isNotBlank() },
+                        coverArtPath = json.optString("cover").let(FormerCoreNames::coverPath).takeIf { it.isNotBlank() },
                         durationMs = json.optLong("durationMs"),
                         sessionCount = json.optLong("sessions"),
                         lastPlayedAtMs = json.optLong("lastPlayedAtMs"),

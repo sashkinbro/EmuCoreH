@@ -24,8 +24,8 @@ static bool environment(unsigned command,void* data){
   switch(command){
     case RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY:*static_cast<const char**>(data)=system_directory.c_str();return true;
     case RETRO_ENVIRONMENT_GET_SAVE_DIRECTORY:*static_cast<const char**>(data)=save_directory.c_str();return true;
-    case RETRO_ENVIRONMENT_SET_VARIABLES:{auto* vars=static_cast<retro_variable*>(data);for(;vars->key;++vars)if(!std::strcmp(vars->key,"supermodel_internal_resolution"))registered=!std::strcmp(vars->value,"Internal resolution; 1x|2x|3x|4x");return true;}
-    case RETRO_ENVIRONMENT_GET_VARIABLE:{auto* var=static_cast<retro_variable*>(data);if(std::strcmp(var->key,"supermodel_internal_resolution"))return false;var->value=option.c_str();return true;}
+    case RETRO_ENVIRONMENT_SET_VARIABLES:{auto* vars=static_cast<retro_variable*>(data);for(;vars->key;++vars)if(!std::strcmp(vars->key,"ech_m3_internal_resolution"))registered=!std::strcmp(vars->value,"Internal resolution; 1x|2x|3x|4x");return true;}
+    case RETRO_ENVIRONMENT_GET_VARIABLE:{auto* var=static_cast<retro_variable*>(data);if(std::strcmp(var->key,"ech_m3_internal_resolution"))return false;var->value=option.c_str();return true;}
     case RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE:*static_cast<bool*>(data)=updated;updated=false;return true;
     case RETRO_ENVIRONMENT_SET_GEOMETRY:pending=*static_cast<retro_game_geometry*>(data);has_pending=true;++publishes;return true;
     case RETRO_ENVIRONMENT_SET_HW_RENDER:{auto* cb=static_cast<retro_hw_render_callback*>(data);cb->get_current_framebuffer=framebuffer;cb->get_proc_address=procedure;hardware=*cb;return true;}
@@ -63,7 +63,7 @@ int main(int argc,char** argv){
   check(eglMakeCurrent(display,surface,surface,context),"current GLES context");
   void* library=dlopen(argv[1],RTLD_NOW);check(library!=nullptr,dlerror());
   auto init=symbol<void(*)()>(library,"retro_init"),deinit=symbol<void(*)()>(library,"retro_deinit"),run=symbol<void(*)()>(library,"retro_run"),reset=symbol<void(*)()>(library,"retro_reset"),unload=symbol<void(*)()>(library,"retro_unload_game");
-  auto load=symbol<bool(*)(const retro_game_info*)>(library,"retro_load_game");auto error=symbol<const char*(*)()>(library,"supermodel_boot_error");
+  auto load=symbol<bool(*)(const retro_game_info*)>(library,"retro_load_game");auto error=symbol<const char*(*)()>(library,"ech_m3_boot_error");
   auto av=symbol<void(*)(retro_system_av_info*)>(library,"retro_get_system_av_info");
   auto state_size=symbol<size_t(*)()>(library,"retro_serialize_size");auto save=symbol<bool(*)(void*,size_t)>(library,"retro_serialize");auto restore=symbol<bool(*)(const void*,size_t)>(library,"retro_unserialize");
   symbol<void(*)(retro_environment_t)>(library,"retro_set_environment")(environment);

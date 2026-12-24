@@ -510,7 +510,7 @@ void GDCartridge::device_start(LoadProgress *progress, std::vector<u8> *digest)
 			gdrom_path = hostfs::storage().getSubPath(parent, gdrom_path);
 			gdrom = std::unique_ptr<Disc>(OpenDisc(gdrom_path + ".chd", digest));
 		}
-		catch (const FlycastException& e)
+		catch (const EchDcException& e)
 		{
 			WARN_LOG(NAOMI, "Opening chd failed: %s", e.what());
 			if (gdrom_parent_name != nullptr)
@@ -518,7 +518,7 @@ void GDCartridge::device_start(LoadProgress *progress, std::vector<u8> *digest)
 				try {
 					std::string gdrom_parent_path = hostfs::storage().getSubPath(parent, std::string(gdrom_parent_name) + "/" + gdrom_name);
 					gdrom = std::unique_ptr<Disc>(OpenDisc(gdrom_parent_path + ".chd", digest));
-				} catch (const FlycastException& e) {
+				} catch (const EchDcException& e) {
 					WARN_LOG(NAOMI, "Opening parent chd failed: %s", e.what());
 				}
 			}

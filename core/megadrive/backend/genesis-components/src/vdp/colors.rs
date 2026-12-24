@@ -1,6 +1,6 @@
 use crate::vdp::{Cram, DarkenColors, VdpConfig};
 use bincode::{Decode, Encode};
-use jgenesis_common::frontend::Color;
+use ech_md_common::frontend::Color;
 use std::ops::{Add, AddAssign};
 
 #[derive(Debug, Clone, Encode, Decode)]

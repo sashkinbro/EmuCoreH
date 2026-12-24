@@ -69,7 +69,7 @@
 #include "MPC10x.h"
 
 #include <cstring>
-#include "Supermodel.h"
+#include "EchM3.h"
 
 
 /******************************************************************************

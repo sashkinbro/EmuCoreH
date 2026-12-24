@@ -10,12 +10,12 @@ use crate::vdp::registers::{FrameBufferMode, Registers, SelectedFrameBuffer, Ver
 use bincode::{Decode, Encode};
 use genesis_components::vdp::BorderSize;
 use genesis_config::{S32XColorTint, S32XVideoOut, S32XVoidColor, Sega32XEmulatorConfig};
-use jgenesis_common::boxedarray::{Boxed2DWordArray, BoxedColorArray, BoxedWordArray};
-use jgenesis_common::frontend::{
+use ech_md_common::boxedarray::{Boxed2DWordArray, BoxedColorArray, BoxedWordArray};
+use ech_md_common::frontend::{
     Color, CompositeParams, FiniteF64, FrameSize, RenderFrameOptions, Renderer,
     SamplesPerColorCycle, TimingMode,
 };
-use jgenesis_common::num::{GetBit, U16Ext};
+use ech_md_common::num::{GetBit, U16Ext};
 use std::cmp;
 use std::ops::Range;
 

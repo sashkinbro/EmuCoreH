@@ -36,7 +36,7 @@
 #ifdef STANDALONE
 #include <cstdlib>
 #endif
-#include "Supermodel.h"
+#include "EchM3.h"
 
 #define DISASM_VERSION  "1.1"
 

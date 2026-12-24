@@ -32,7 +32,7 @@ pub struct NativeExecutor {
 struct Entry {
     pc: u16,
     bytes: Vec<u8>,
-    code: jgenesis_common::native_code::PublishedCode,
+    code: ech_md_common::native_code::PublishedCode,
 }
 
 impl NativeExecutor {
@@ -77,7 +77,7 @@ impl NativeExecutor {
                         let index = if let Some(index) = found {
                             Some(index)
                         } else {
-                            jgenesis_common::native_code::PublishedCode::publish(&emit(bytes)).map(
+                            ech_md_common::native_code::PublishedCode::publish(&emit(bytes)).map(
                                 |code| {
                                     // FIFO bounded by entries AND actual runtime page-rounded memory.
                                     // Bytes are compared against the current mapping on every entry,
@@ -434,7 +434,7 @@ mod tests {
             target_endian = "little",
             any(target_os = "linux", target_os = "android")
         ))]
-        published: jgenesis_common::native_code::PublishedCode,
+        published: ech_md_common::native_code::PublishedCode,
     }
     impl TestBody {
         fn new(words: Vec<u32>) -> Self {
@@ -445,7 +445,7 @@ mod tests {
             ))]
             {
                 Self {
-                    published: jgenesis_common::native_code::PublishedCode::publish(&words)
+                    published: ech_md_common::native_code::PublishedCode::publish(&words)
                         .unwrap(),
                 }
             }

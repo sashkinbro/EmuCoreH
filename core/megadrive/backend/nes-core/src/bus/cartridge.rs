@@ -4,9 +4,9 @@ use bincode::de::{BorrowDecoder, Decoder};
 use bincode::enc::Encoder;
 use bincode::error::{DecodeError, EncodeError};
 use bincode::{BorrowDecode, Decode, Encode};
-use jgenesis_common::frontend::{PartialClone, TimingMode};
-use jgenesis_common::num::GetBit;
-use jgenesis_proc_macros::MatchEachVariantMacro;
+use ech_md_common::frontend::{PartialClone, TimingMode};
+use ech_md_common::num::GetBit;
+use ech_md_proc_macros::MatchEachVariantMacro;
 use std::fmt::{Display, Formatter};
 use std::{io, mem};
 use thiserror::Error;
@@ -672,7 +672,7 @@ pub(crate) fn from_ines_file(
     let mut prg_rom = Vec::from(&file_bytes[prg_rom_start_address..prg_rom_end_address]);
     let mut chr_rom = Vec::from(&file_bytes[prg_rom_end_address..chr_rom_end_address]);
     if !chr_rom.is_empty() {
-        jgenesis_common::rom::mirror_to_next_power_of_two(&mut chr_rom);
+        ech_md_common::rom::mirror_to_next_power_of_two(&mut chr_rom);
     }
 
     // UNROM 512 stores save data in flashable PRG ROM instead of PRG RAM; replace PRG ROM with

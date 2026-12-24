@@ -2,9 +2,9 @@ use crate::api::PceEmulatorConfig;
 use bincode::{Decode, Encode};
 use crc::Crc;
 use huc6280_emu::bus::{ClockSpeed, InterruptLines};
-use jgenesis_common::boxedarray::BoxedByteArray;
-use jgenesis_common::num::GetBit;
-use jgenesis_proc_macros::{FakeDecode, FakeEncode, PartialClone};
+use ech_md_common::boxedarray::BoxedByteArray;
+use ech_md_common::num::GetBit;
+use ech_md_proc_macros::{FakeDecode, FakeEncode, PartialClone};
 use std::ops::Deref;
 use std::{cmp, iter, mem};
 
@@ -223,7 +223,7 @@ fn mirror_hucard_rom(mut rom: Vec<u8>) -> Vec<u8> {
         rom
     };
 
-    jgenesis_common::rom::mirror_to_next_power_of_two(&mut new_rom);
+    ech_md_common::rom::mirror_to_next_power_of_two(&mut new_rom);
 
     new_rom
 }

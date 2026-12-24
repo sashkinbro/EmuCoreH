@@ -6,7 +6,7 @@ use crate::sci::SerialInterface;
 use crate::wdt::WatchdogTimer;
 use crate::{RESET_INTERRUPT_MASK, Sh2};
 use bincode::{Decode, Encode};
-use jgenesis_common::num::{GetBit, U16Ext};
+use ech_md_common::num::{GetBit, U16Ext};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Encode, Decode)]
 pub struct StatusRegister {

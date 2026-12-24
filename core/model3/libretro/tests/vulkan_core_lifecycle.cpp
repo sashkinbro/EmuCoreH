@@ -65,7 +65,7 @@ static bool environment(unsigned command, void *data) {
     return true;
   case RETRO_ENVIRONMENT_GET_VARIABLE: {
     auto *var = static_cast<retro_variable *>(data);
-    if (std::strcmp(var->key, "supermodel_internal_resolution"))
+    if (std::strcmp(var->key, "ech_m3_internal_resolution"))
       return false;
     var->value = option.c_str();
     return true;
@@ -275,7 +275,7 @@ int main(int argc, char **argv) {
   game.path = argv[3];
   check(
       symbol<bool (*)(const retro_game_info *)>(lib, "retro_load_game")(&game),
-      symbol<const char *(*)()>(lib, "supermodel_boot_error")());
+      symbol<const char *(*)()>(lib, "ech_m3_boot_error")());
   hardware.context_reset();
   if (argc > 7) {
     std::ifstream inputState(argv[7], std::ios::binary | std::ios::ate);

@@ -59,7 +59,7 @@ This avoids device-global layer settings. The normal application is unaffected.
 For the retail adapter suite, copy owner content into the QA package's files
 directory, retaining the canonical ROM-set basename (for example `srally2.zip`).
 Put that basename in `retail.enabled`, the matching exported baseline in
-`state.rstate`, and ROM definitions in `system/supermodel/Games.xml`.
+`state.rstate`, and ROM definitions in `system/ech_m3/Games.xml`.
 
 Observed on the Anbernic test device: synthetic pixel/resource suite passes
 with Khronos validation enabled and zero errors. Sega Rally 2 reaches actual

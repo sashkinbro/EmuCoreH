@@ -20,7 +20,7 @@
 // Run:
 //   adb push vulkan_device_feature_probe /data/local/tmp/
 //   adb shell /data/local/tmp/vulkan_device_feature_probe
-#include "../../../../core/core/rend/vulkan/vk_device_retry_policy.h"
+#include "../../../../core/dreamcast/core/rend/vulkan/vk_device_retry_policy.h"
 
 #include <vulkan/vulkan.h>
 

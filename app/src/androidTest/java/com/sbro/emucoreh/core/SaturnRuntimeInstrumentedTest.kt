@@ -88,7 +88,7 @@ class SaturnRuntimeInstrumentedTest {
             repeat(3) {
                 assertTrue(bridge.nativeSelectCore(3))
                 assertEquals(1, bridge.apiVersion())
-                assertTrue(bridge.getSystemInfo().contains("Beetle Saturn"))
+                assertTrue(bridge.getSystemInfo().contains("ECH-SS"))
                 val system = File(root, "empty-system").apply { mkdirs() }
                 val saves = File(root, "save").apply { mkdirs() }
                 bridge.nativeInit(system.path, saves.path, root.path)
@@ -141,8 +141,8 @@ class SaturnRuntimeInstrumentedTest {
         try {
             assertTrue(bridge.nativeSelectCore(3))
             bridge.nativeInit(system.path, saves.path, root.path)
-            bridge.nativeSetOption("beetle_saturn_cart", "Auto Detect")
-            bridge.nativeSetOption("beetle_saturn_region", "Auto Detect")
+            bridge.nativeSetOption("ech_ss_cart", "Auto Detect")
+            bridge.nativeSetOption("ech_ss_region", "Auto Detect")
             bridge.resetAudioQueue()
             val output = NativeAudioOutput()
             val handle = bridge.createSession()
@@ -254,7 +254,7 @@ class SaturnRuntimeInstrumentedTest {
                 latest.set(null)
                 assertTrue(bridge.nativeSelectCore(3))
                 bridge.nativeInit(system.path, saves.path, root.path)
-                bridge.nativeSetOption("beetle_saturn_midsync", "disabled")
+                bridge.nativeSetOption("ech_ss_midsync", "disabled")
                 bridge.resetAudioQueue()
                 val output = NativeAudioOutput()
                 var target = reader()

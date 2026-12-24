@@ -80,7 +80,7 @@ UINT8 SCSP_Slave_r8(UINT32 addr);
 UINT16 SCSP_Slave_r16(UINT32 addr);
 UINT32 SCSP_Slave_r32(UINT32 addr);
 
-// Supermodel interface functions
+// ECH-M3 interface functions
 void SCSP_SaveState(CBlockFile *StateFile);
 void SCSP_LoadState(CBlockFile *StateFile);
 void SCSP_SetBuffers(INT16 *leftBufferPtr, INT16 *rightBufferPtr, INT16* leftRearBufferPtr, INT16* rightRearBufferPtr, int bufferLength);

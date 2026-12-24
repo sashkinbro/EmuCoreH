@@ -167,7 +167,7 @@ bool VulkanContext::InitInstance(const char** extensions, uint32_t extensions_co
 			vulkan11 = (apiVersion >= VK_API_VERSION_1_1);
 		}
 
-		vk::ApplicationInfo applicationInfo("Flycast", 1, "Flycast", 1, vulkan11 ? VK_API_VERSION_1_1 : VK_API_VERSION_1_0);
+		vk::ApplicationInfo applicationInfo("ECH-DC", 1, "ECH-DC", 1, vulkan11 ? VK_API_VERSION_1_1 : VK_API_VERSION_1_0);
 		std::vector<const char *> vext;
 		for (uint32_t i = 0; i < extensions_count; i++)
 			vext.push_back(extensions[i]);
@@ -347,7 +347,7 @@ void VulkanContext::InitImgui()
 #endif
 
 	if (!ImGui_ImplVulkan_Init(&initInfo))
-		throw FlycastException("Vulkan ImGui initialization failed");
+		throw EchDcException("Vulkan ImGui initialization failed");
 }
 
 bool VulkanContext::InitDevice()
@@ -576,7 +576,7 @@ bool VulkanContext::InitDevice()
 	    std::string cachePath = hostfs::getShaderCachePath("vulkan_pipeline.cache");
 	    bool pipelineCacheCorrupted = config::loadBool(PipelineSection, PipelineKey, false);
 	    if (pipelineCacheCorrupted) {
-	    	flycast::unlink(cachePath.c_str());
+	    	ech_dc::unlink(cachePath.c_str());
 	    	config::saveBool(PipelineSection, PipelineKey, false);
 	    }
 	    FILE *f = nowide::fopen(cachePath.c_str(), "rb");
@@ -600,7 +600,7 @@ bool VulkanContext::InitDevice()
 	    	catch (const vk::SystemError& err) {
 	    		WARN_LOG(RENDERER, "Error loading pipeline cache: %s", err.what());
 	    		pipelineCache = device->createPipelineCacheUnique(vk::PipelineCacheCreateInfo());
-	    		flycast::unlink(cachePath.c_str());
+	    		ech_dc::unlink(cachePath.c_str());
 	    	}
     		delete [] cacheData;
     		config::saveBool(PipelineSection, PipelineKey, false);
@@ -947,7 +947,7 @@ void VulkanContext::NewFrame()
 			throw InvalidVulkanContext();
 	} catch (const vk::SystemError& e) {
 		WARN_LOG(RENDERER, "vk:SystemError: %s", e.what());
-		throw FlycastException("Vulkan system error");
+		throw EchDcException("Vulkan system error");
 	}
 	device->resetCommandPool(*commandPools[currentImage], vk::CommandPoolResetFlagBits::eReleaseResources);
 	inFlightObjects[currentImage].clear();
@@ -1337,7 +1337,7 @@ void VulkanContext::DoSwapAutomation()
 			device->unmapMemory(*deviceMemory);
 		}
 		dc_exit();
-		flycast_term();
+		ech_dc_term();
 		exit(0);
 	}
 #endif
@@ -1393,7 +1393,7 @@ VulkanContext::VulkanContext(void *window, void *display)
 	: GraphicsContext(window, display)
 {
 	if (!init())
-		throw FlycastException("Vulkan initialization failed");
+		throw EchDcException("Vulkan initialization failed");
 }
 
 VulkanContext::~VulkanContext() {

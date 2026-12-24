@@ -62,7 +62,7 @@ class CloudEmulatorSettingsRepository(context: Context) {
         }
 
         // Remapping, the per-console settings (core options, touch layouts, pad profiles) and the
-        // global Flycast core options ride inside portableSettings as one JSON string: the Firestore
+        // global ECH-DC core options ride inside portableSettings as one JSON string: the Firestore
         // rules only allow the known top-level fields, and per-game keys would otherwise become
         // field names. importEmulatorCloudJson ignores this key, so older apps skip it.
         val portable = preferences.exportEmulatorCloudJson()

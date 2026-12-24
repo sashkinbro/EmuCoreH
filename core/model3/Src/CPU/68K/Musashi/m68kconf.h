@@ -82,7 +82,7 @@
  * and m68k_read_pcrelative_xx() for PC-relative addressing.
  * If off, all read requests from the CPU will be redirected to m68k_read_xx()
  */
-#define M68K_SEPARATE_READS         OPT_ON	// fixes Supermodel compilation on MacOS
+#define M68K_SEPARATE_READS         OPT_ON	// fixes ECH-M3 compilation on MacOS
 
 /* If ON, the CPU will call m68k_write_32_pd() when it executes move.l with a
  * predecrement destination EA mode instead of m68k_write_32().
@@ -199,10 +199,10 @@
 #endif /* INLINE */
 
 /******************************************************************************
- Supermodel Interface
+ ECH-M3 Interface
 ******************************************************************************/
 
-// Supermodel 68K interface (these functions defined in CPU/68K.cpp)
+// ECH-M3 68K interface (these functions defined in CPU/68K.cpp)
 //#ifndef FASTCALL (this doesn't work for now (needs to be added to the prototypes in m68k.h for m68k_read_memory*)
 	#undef FASTCALL
 	#define FASTCALL

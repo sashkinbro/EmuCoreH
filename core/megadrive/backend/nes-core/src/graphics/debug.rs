@@ -1,8 +1,8 @@
 use crate::bus::PpuBus;
 use crate::graphics;
 use crate::ppu::ColorEmphasis;
-use jgenesis_common::frontend::Color;
-use jgenesis_common::num::GetBit;
+use ech_md_common::frontend::Color;
+use ech_md_common::num::GetBit;
 use nes_config::NesPalette;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]

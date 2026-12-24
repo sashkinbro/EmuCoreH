@@ -1,5 +1,5 @@
 // EmuCoreH: final framebuffer is owned by the libretro frontend, not EGL framebuffer zero.
-extern unsigned SupermodelFrontendFramebuffer();
+extern unsigned EchM3FrontendFramebuffer();
 #include "R3DFrameBuffers.h"
 #include "Mat4.h"
 
@@ -71,7 +71,7 @@ bool R3DFrameBuffers::CreateFBO(int width, int height)
 	// check setup was successful
 	auto fboStatus = glCheckFramebufferStatus(GL_FRAMEBUFFER);
 
-	glBindFramebuffer(GL_FRAMEBUFFER, SupermodelFrontendFramebuffer());	//created R3DFrameBuffers now disable it
+	glBindFramebuffer(GL_FRAMEBUFFER, EchM3FrontendFramebuffer());	//created R3DFrameBuffers now disable it
 
 	CreateFBODepthCopy(width, height);
 
@@ -89,7 +89,7 @@ bool R3DFrameBuffers::CreateFBODepthCopy(int width, int height)
 	glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, m_renderBufferIDCopy);
 	glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_STENCIL_ATTACHMENT, GL_RENDERBUFFER, m_renderBufferIDCopy);
 
-	glBindFramebuffer(GL_FRAMEBUFFER, SupermodelFrontendFramebuffer());
+	glBindFramebuffer(GL_FRAMEBUFFER, EchM3FrontendFramebuffer());
 
 	// check setup was successful
 	auto fboStatus = glCheckFramebufferStatus(GL_FRAMEBUFFER);
@@ -114,7 +114,7 @@ void R3DFrameBuffers::RestoreDepth()
 void R3DFrameBuffers::DestroyFBO()
 {
 	if (m_frameBufferID) {
-		glBindFramebuffer(GL_FRAMEBUFFER, SupermodelFrontendFramebuffer());
+		glBindFramebuffer(GL_FRAMEBUFFER, EchM3FrontendFramebuffer());
 		glDeleteRenderbuffers(1, &m_renderBufferID);
 		glDeleteFramebuffers(1, &m_frameBufferID);
 	}
@@ -200,8 +200,8 @@ void R3DFrameBuffers::SetFBO(Layer layer)
 	}
 	case Layer::none:
 	{
-		glBindFramebuffer(GL_FRAMEBUFFER, SupermodelFrontendFramebuffer());
-		GLenum buffers[] = { static_cast<GLenum>(SupermodelFrontendFramebuffer() ? GL_COLOR_ATTACHMENT0 : GL_BACK) };
+		glBindFramebuffer(GL_FRAMEBUFFER, EchM3FrontendFramebuffer());
+		GLenum buffers[] = { static_cast<GLenum>(EchM3FrontendFramebuffer() ? GL_COLOR_ATTACHMENT0 : GL_BACK) };
 		glDrawBuffers(countof(buffers), buffers);
 		break;
 	}

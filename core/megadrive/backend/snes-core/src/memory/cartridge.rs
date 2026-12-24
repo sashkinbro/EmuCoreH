@@ -3,8 +3,8 @@
 use crate::api::{CoprocessorRoms, SnesLoadError, SnesLoadResult};
 use bincode::{Decode, Encode};
 use crc::Crc;
-use jgenesis_common::frontend::{PartialClone, SaveWriter, TimingMode};
-use jgenesis_proc_macros::{FakeDecode, FakeEncode};
+use ech_md_common::frontend::{PartialClone, SaveWriter, TimingMode};
+use ech_md_proc_macros::{FakeDecode, FakeEncode};
 use snes_coprocessors::cx4::Cx4;
 use snes_coprocessors::obc1::Obc1;
 use snes_coprocessors::sa1::Sa1;
@@ -231,7 +231,7 @@ impl Cartridge {
         });
 
         if cartridge_type != CartridgeType::Spc7110 {
-            jgenesis_common::rom::mirror_to_next_power_of_two(&mut rom);
+            ech_md_common::rom::mirror_to_next_power_of_two(&mut rom);
             log::debug!("ROM length after mirroring is {} bytes", rom.len());
 
             debug_assert_eq!(rom.len().count_ones(), 1);

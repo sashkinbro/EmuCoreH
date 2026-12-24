@@ -1776,7 +1776,7 @@ struct maple_dreamparapara_controller : maple_device
 		if (buffer_in[0] == 0x08000000)
 		{
 			*buffer_out++ = 0x80888888;
-			strncpy((char*)buffer_out, "Flycast DreamParaPara", 24); // official name unknown
+			strncpy((char*)buffer_out, "ECH DreamParaPara", 24); // official name unknown
 			outlen = 4 + 24;
 		}
 		else

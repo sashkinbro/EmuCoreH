@@ -14,7 +14,7 @@ data class SegaTouchLayoutProfile(
     val customControls: CustomTouchControlLibrary = CustomTouchControlLibrary.Empty
 )
 
-/** Separate preference namespace: creating/resetting a Sega layout never mutates Flycast layouts. */
+/** Separate preference namespace: creating/resetting a Sega layout never mutates ECH-DC layouts. */
 class SegaTouchLayoutPreferences(context: Context) {
     private val preferences = context.applicationContext.getSharedPreferences("sega_touch_layouts", Context.MODE_PRIVATE)
 

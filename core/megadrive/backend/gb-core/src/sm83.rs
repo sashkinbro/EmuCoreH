@@ -14,7 +14,7 @@ mod load;
 use crate::HardwareMode;
 use crate::sm83::bus::BusInterface;
 use bincode::{Decode, Encode};
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 
 #[derive(Debug, Clone, Copy, Encode, Decode)]
 struct Flags {

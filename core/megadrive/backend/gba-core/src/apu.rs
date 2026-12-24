@@ -11,9 +11,9 @@ use crate::apu::psg::Psg;
 use crate::dma::DmaState;
 use bincode::{Decode, Encode};
 use gba_config::GbaAudioInterpolation;
-use jgenesis_common::define_bit_enum;
-use jgenesis_common::frontend::AudioOutput;
-use jgenesis_common::num::GetBit;
+use ech_md_common::define_bit_enum;
+use ech_md_common::frontend::AudioOutput;
+use ech_md_common::num::GetBit;
 use std::array;
 
 pub const FIFO_A_ADDRESS: u32 = 0x40000A0;

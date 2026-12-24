@@ -46,7 +46,7 @@ bool mainui_rend_frame()
 	{
 		try {
 			gui_display_ui();
-		} catch (const FlycastException& e) {
+		} catch (const EchDcException& e) {
 			// Assume this is a graphics API issue
 			forceReinit = true;
 			return false;
@@ -62,13 +62,13 @@ bool mainui_rend_frame()
 				gui_display_profiler();
 		} catch (const RendererException& e) {
 			gui_error(i18n::Ts("Renderer error:") + "\n" + e.what() + "\n\n"
-					+ i18n::Ts("The game has been paused but it is recommended to restart Flycast"));
+					+ i18n::Ts("The game has been paused but it is recommended to restart ECH-DC"));
 			rend_term_renderer();
 			if (!rend_init_renderer())
 				ERROR_LOG(RENDERER, "Renderer re-initialization failed");
 			gui_open_settings();
 			return false;
-		} catch (const FlycastException& e) {
+		} catch (const EchDcException& e) {
 			gui_stop_game(e.what());
 			return false;
 		}
@@ -93,7 +93,7 @@ void mainui_term()
 
 void mainui_loop(bool forceStart)
 {
-	ThreadName _("Flycast-rend");
+	ThreadName _("ECH-DC-rend");
 	if (forceStart)
 		mainui_enabled = true;
 	mainui_init();
@@ -107,7 +107,7 @@ void mainui_loop(bool forceStart)
 		{
 			try {
 				imguiDriver->present();
-			} catch (const FlycastException& e) {
+			} catch (const EchDcException& e) {
 				forceReinit = true;
 			}
 		}
@@ -123,7 +123,7 @@ void mainui_loop(bool forceStart)
 			{
 				try {
 					switchRenderApi();
-				} catch (const FlycastException& e) {
+				} catch (const EchDcException& e) {
 					ERROR_LOG(RENDERER, "switchRenderApi failed: %s", e.what());
 					if (prevApi == newApi)
 						// fatal
@@ -132,7 +132,7 @@ void mainui_loop(bool forceStart)
 					config::RendererType = currentRenderer;
 					try {
 						switchRenderApi();
-					} catch (const FlycastException& e) {
+					} catch (const EchDcException& e) {
 						ERROR_LOG(RENDERER, "Falling back to previous renderer also failed: %s", e.what());
 						// fatal
 						throw;

@@ -435,7 +435,7 @@ void do_swap_automation()
 		dc_exit();
 		void sdl_window_destroy();
 		sdl_window_destroy(); // avoid crash
-		flycast_term();
+		ech_dc_term();
 		exit(0);
 	}
 }

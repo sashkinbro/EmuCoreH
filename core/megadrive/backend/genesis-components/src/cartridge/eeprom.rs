@@ -4,7 +4,7 @@
 mod tests;
 
 use bincode::{Decode, Encode};
-use jgenesis_common::num::{GetBit, U16Ext};
+use ech_md_common::num::{GetBit, U16Ext};
 use std::fmt::Debug;
 
 pub trait EepromState: Copy + Default {

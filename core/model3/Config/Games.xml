@@ -1097,7 +1097,7 @@
         <file offset="0" name="epr-18261.ic9" crc32="0x0C7FAC58" />
       <!-- Driveboard program from scud - Can be a replacement from original model2 z80 program -->
       <!-- I think Model3 driveboard hardware acts exactly like Model2 driveboard hardware (same irq, same memory mapping, same commands etc...)  -->
-      <!-- This is why we can exchange micro program (rom) in Supermodel to have ffb in lemans24 -->
+      <!-- This is why we can exchange micro program (rom) in ECH-M3 to have ffb in lemans24 -->
       <!-- Simply comment and uncomment - for test purpose only -->
       <!--
         <file offset="0" name="epr-19338a.bin" crc32="0xC9FAC464" />
@@ -3039,7 +3039,7 @@
         <file offset="0" name="epr-20920.20" crc32="0x428D05FC" />
         <file offset="2" name="epr-20919.19" crc32="0x7A0713D2" />
         <file offset="4" name="epr-20918.18" crc32="0x0E9CDC5B" />
-        <!-- crc32_alt: the redump that upstream Supermodel and current ROM sets use -->
+        <!-- crc32_alt: the redump that upstream ECH-M3 and current ROM sets use -->
         <file offset="6" name="epr-20917.17" crc32="0xC3BBB270" crc32_alt="0x969E4BDA" />
       </region>
       <region name="banked_crom" stride="8" chunk_size="2" byte_swap="true">

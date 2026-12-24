@@ -2,7 +2,7 @@
 
 use crate::ym2612::debug::LfoState;
 use bincode::{Decode, Encode};
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 
 // LFO counter is 7 bits
 const LFO_COUNTER_MASK: u8 = 0x7F;

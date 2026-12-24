@@ -3,7 +3,7 @@ package com.sbro.emucoreh.data
 import java.util.Locale
 
 /**
- * Canonical disc product code. Flycast reports the Dreamcast IP.BIN value
+ * Canonical disc product code. ECH-DC reports the Dreamcast IP.BIN value
  * (for example `MK-51035` or `T-3601N`), while some metadata readers hand back
  * the compact form without a separator, so both are accepted and rebuilt.
  */

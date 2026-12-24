@@ -14,7 +14,7 @@ use cdc::Rchip;
 use cdd::CdDrive;
 use cdrom::reader::CdRom;
 use genesis_config::{GenesisRegion, SegaCdEmulatorConfig};
-use jgenesis_proc_macros::PartialClone;
+use ech_md_proc_macros::PartialClone;
 use std::array;
 
 const SEGA_CD_MCLK_FREQUENCY: u64 = api::SEGA_CD_MASTER_CLOCK_RATE;

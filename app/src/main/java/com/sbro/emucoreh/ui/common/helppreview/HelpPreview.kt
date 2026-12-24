@@ -133,23 +133,23 @@ internal val PREVIEW_BY_HELP_TEXT: List<KindPreview> = listOf(
         R.string.settings_help_aspect_ratio, HelpPreviewKind.AspectRatio,
         R.string.settings_aspect_ratio_43 to R.string.settings_aspect_ratio_169
     ),
-    KindPreview(R.string.flycast_opt_internal_resolution_info, HelpPreviewKind.Upscale,
-        labelText = flycastChoices("reicast_internal_resolution", "640x480", "1280x960")),
-    KindPreview(R.string.flycast_opt_texture_filtering_info, HelpPreviewKind.TextureFiltering,
-        labelText = flycastChoices("reicast_texture_filtering", "1", "2")),
-    KindPreview(R.string.flycast_opt_pvr2_filtering_info, HelpPreviewKind.TextureFiltering, OFF_ON),
-    KindPreview(R.string.flycast_opt_anisotropic_filtering_info, HelpPreviewKind.Anisotropic,
-        labelText = flycastChoices("reicast_anisotropic_filtering", "off", "16")),
-    KindPreview(R.string.flycast_opt_frame_skipping_info, HelpPreviewKind.FrameSkip,
-        labelText = flycastChoices("reicast_frame_skipping", "disabled", "4")),
-    KindPreview(R.string.flycast_opt_widescreen_hack_info, HelpPreviewKind.Widescreen, OFF_ON),
-    KindPreview(R.string.flycast_opt_widescreen_cheats_info, HelpPreviewKind.Widescreen, OFF_ON)
+    KindPreview(R.string.ech_dc_opt_internal_resolution_info, HelpPreviewKind.Upscale,
+        labelText = echDcChoices("ech_dc_internal_resolution", "640x480", "1280x960")),
+    KindPreview(R.string.ech_dc_opt_texture_filtering_info, HelpPreviewKind.TextureFiltering,
+        labelText = echDcChoices("ech_dc_texture_filtering", "1", "2")),
+    KindPreview(R.string.ech_dc_opt_pvr2_filtering_info, HelpPreviewKind.TextureFiltering, OFF_ON),
+    KindPreview(R.string.ech_dc_opt_anisotropic_filtering_info, HelpPreviewKind.Anisotropic,
+        labelText = echDcChoices("ech_dc_anisotropic_filtering", "off", "16")),
+    KindPreview(R.string.ech_dc_opt_frame_skipping_info, HelpPreviewKind.FrameSkip,
+        labelText = echDcChoices("ech_dc_frame_skipping", "disabled", "4")),
+    KindPreview(R.string.ech_dc_opt_widescreen_hack_info, HelpPreviewKind.Widescreen, OFF_ON),
+    KindPreview(R.string.ech_dc_opt_widescreen_cheats_info, HelpPreviewKind.Widescreen, OFF_ON)
 )
 
 /** Every custom preview, family by family. Each family file owns its own list. */
 internal val CUSTOM_PREVIEWS: List<Pair<Int, CustomPreview>> by lazy {
     controlsPreviews + audioAppPreviews + graphicsFixPreviews +
-        extraInputPreviews + extraAppPreviews + dualScreenPreviews + miscPreviews + segaPreviews + flycastExtraPreviews
+        extraInputPreviews + extraAppPreviews + dualScreenPreviews + miscPreviews + segaPreviews + echDcExtraPreviews
 }
 
 /** The preview for a help dialog, found by its (already localized) description text. */

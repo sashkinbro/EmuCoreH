@@ -1,6 +1,6 @@
-// Android wrapper around the vendored Flycast core in core/dreamcast.
+// Android wrapper around the vendored ECH-DC core in core/dreamcast.
 //
-// This module does not contain any Java/Kotlin code or Flycast's own
+// This module does not contain any Java/Kotlin code or ECH-DC's own
 // frontend: it only compiles the upstream CMake project with LIBRETRO=ON,
 // producing libemucore_dreamcast.so. The EmuCoreH JNI bridge in :app loads the
 // produced library at runtime through dlopen.
@@ -9,7 +9,7 @@ plugins {
 }
 
 android {
-    namespace = "com.sbro.emucoreh.core.flycast"
+    namespace = "com.sbro.emucoreh.core.ech_dc"
     compileSdk {
         version = release(37)
     }
@@ -34,7 +34,7 @@ android {
                     "-DUSE_HOST_GLSLANG=OFF",
                     "-DEMUCORE_PGO_MODE=${providers.gradleProperty("emucore.pgo").getOrElse("use")}"
                 )
-                targets += "flycast_libretro"
+                targets += "ech_dc_libretro"
             }
         }
     }

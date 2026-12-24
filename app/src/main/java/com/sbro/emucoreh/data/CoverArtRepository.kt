@@ -1,5 +1,6 @@
 package com.sbro.emucoreh.data
 
+import com.sbro.emucoreh.core.FormerCoreNames
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -18,9 +19,9 @@ import com.sbro.emucoreh.data.boxart.BoxartRetryException
 import com.sbro.emucoreh.data.boxart.CoverFetchMode
 import com.sbro.emucoreh.data.boxart.CoverFetchOrder
 import com.sbro.emucoreh.data.boxart.ArcadeLandscapeCoverRefresh
-import com.sbro.emucoreh.data.boxart.FlycastCoverCache
-import com.sbro.emucoreh.data.boxart.FlycastImageDownloader
-import com.sbro.emucoreh.data.boxart.FlycastBoxartSource
+import com.sbro.emucoreh.data.boxart.EchDcCoverCache
+import com.sbro.emucoreh.data.boxart.EchDcImageDownloader
+import com.sbro.emucoreh.data.boxart.EchDcBoxartSource
 import com.sbro.emucoreh.data.boxart.TheGamesDb
 import com.sbro.emucoreh.data.boxart.PreparedBoxartLookup
 import com.sbro.emucoreh.core.SafStorageBridge
@@ -49,10 +50,10 @@ data class CoverDisplaySettings(
 )
 
 /**
- * Box art retrieval using Flycast's offline scraper and the EmuCoreH catalog:
+ * Box art retrieval using ECH-DC's offline scraper and the EmuCoreH catalog:
  *  1. cached artwork, then EmuCoreH-Covers by known product code and title,
  *  2. the disc's 0GDTEX.PVR texture when offline or outside our catalog,
- *  3. disc metadata, Flycast arcade artwork and TheGamesDB as fallbacks.
+ *  3. disc metadata, ECH-DC arcade artwork and TheGamesDB as fallbacks.
  */
 class CoverArtRepository(context: Context) {
 
@@ -78,18 +79,19 @@ class CoverArtRepository(context: Context) {
     private val prefetchedInfo = PreparedBoxartLookup()
     private val retryAt = AtomicLong(0L)
     val nextOnlineRetryAtMillis: Long get() = retryAt.get()
-    private val cache by lazy { FlycastCoverCache(fetchDirectory, ::isUsableCoverFile) }
-    private val imageDownloader by lazy { FlycastImageDownloader(fetchDirectory, ::isUsableCoverFile) }
+    private val cache by lazy { EchDcCoverCache(fetchDirectory, ::isUsableCoverFile) }
+    private val imageDownloader by lazy { EchDcImageDownloader(fetchDirectory, ::isUsableCoverFile) }
     private val coverIndex by lazy { CoverIndexRepository(this.context) }
 
     private val fetchDirectory by lazy {
         // The old EmuCoreH cover server cache is no longer used: drop it so the
-        // library switches to the Flycast artwork on the next scan.
+        // library switches to the ECH-DC artwork on the next scan.
         val _ = runCatching {
             val legacy = File(coverCacheDirectory, "igdb-psp-v13")
             if (legacy.isDirectory) legacy.deleteRecursively()
         }
-        File(coverCacheDirectory, "flycast").apply {
+        FormerCoreNames.migrateCovers(coverCacheDirectory)
+        File(coverCacheDirectory, "ech_dc").apply {
             if (!exists()) mkdirs()
             // Invalidate old uncropped/padded 3D covers once so the app downloads
             // the new tight-cropped 3D covers from EmuCoreH-Covers.
@@ -119,7 +121,7 @@ class CoverArtRepository(context: Context) {
 
     /**
      * True for managed covers that only hold the offline GD-ROM label artwork:
-     * Flycast shows the disc label immediately and replaces it with the online
+     * ECH-DC shows the disc label immediately and replaces it with the online
      * box art once TheGamesDB answers, so these covers are still upgradeable.
      */
     fun isPendingOnlineCover(path: String?): Boolean {
@@ -127,7 +129,7 @@ class CoverArtRepository(context: Context) {
         return !cache.isOnline(File(path))
     }
 
-    /** Resolve raw disc UIDs in batches, as Flycast does, before parallel downloads. */
+    /** Resolve raw disc UIDs in batches, as ECH-DC does, before parallel downloads. */
     fun prepareOnlineCovers(games: List<GameItem>, shouldAbort: () -> Boolean = { false }) {
         retryAt.set(0L)
         if (!isFetchBoxartEnabled()) return
@@ -145,7 +147,7 @@ class CoverArtRepository(context: Context) {
             if (shouldAbort()) return@flatMap emptyList()
             val key = normalizeSerial(game.serial) ?: titleCoverKey(game.title) ?: return@flatMap emptyList()
             val scrape = scrapeDiscBoxart(game, key, extractCover = false)
-            FlycastBoxartSource.uniqueIdCandidates(scrape?.uniqueId, game.serial)
+            EchDcBoxartSource.uniqueIdCandidates(scrape?.uniqueId, game.serial)
         }.distinct().filter { uniqueId ->
             when {
                 prefetchedInfo.contains(uniqueId) -> false
@@ -415,8 +417,8 @@ class CoverArtRepository(context: Context) {
                 val label = labelPath?.let(::File)
                 val arcade = isArcadeGame(game.fileName)
                 if (arcade) {
-                    for (url in FlycastBoxartSource.arcadeImageUrls(game.fileName, game.serial)) {
-                        downloadImage(url, key, "Flycast arcade", mute = true)?.let {
+                    for (url in EchDcBoxartSource.arcadeImageUrls(game.fileName, game.serial)) {
+                        downloadImage(url, key, "ECH-DC arcade", mute = true)?.let {
                             return@fallback acceptOnlineCover(label, it)
                         }
                     }
@@ -429,7 +431,7 @@ class CoverArtRepository(context: Context) {
                 }
 
                 val uniqueIds = if (arcade) emptyList() else
-                    FlycastBoxartSource.uniqueIdCandidates(scrape?.uniqueId, game.serial)
+                    EchDcBoxartSource.uniqueIdCandidates(scrape?.uniqueId, game.serial)
 
                 // 1. EmuCoreH-Covers GitHub repository by UID / product code first
                 for (uniqueId in uniqueIds) {
@@ -443,7 +445,7 @@ class CoverArtRepository(context: Context) {
                 }
 
                 // 2. EmuCoreH-Covers GitHub repository by game title second
-                val searchName = FlycastBoxartSource.searchName(
+                val searchName = EchDcBoxartSource.searchName(
                     scrape?.searchName ?: game.title.ifBlank { game.fileName.substringBeforeLast('.') }, arcade
                 )
                 if (searchName.isNotBlank()) {
@@ -506,7 +508,7 @@ class CoverArtRepository(context: Context) {
         val arcade = isArcadeGame(game.fileName)
         val arcadePlatform = catalogPlatformName(gamePlatform(game)) in
             setOf("Sega Naomi", "Sega Naomi 2", "Sammy Atomiswave", "Arcade")
-        val title = FlycastBoxartSource.searchName(game.title, arcade)
+        val title = EchDcBoxartSource.searchName(game.title, arcade)
         val urls = listOfNotNull(
             if (arcade) coverIndex.findArcadeCover(game.fileName, game.serial, style, isLight)
             else coverIndex.findCoverBySerial(game.serial, style, isLight),
@@ -534,7 +536,7 @@ class CoverArtRepository(context: Context) {
     )
 
     /**
-     * Runs Flycast's offline scraper over the image through the core's disc
+     * Runs ECH-DC's offline scraper over the image through the core's disc
      * drivers. When [extractCover] is set the 0GDTEX.PVR cover is written to
      * the cache; otherwise only the IP.BIN metadata is read.
      */

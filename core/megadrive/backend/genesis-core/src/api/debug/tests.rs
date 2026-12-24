@@ -2,7 +2,7 @@ use super::*;
 use crate::api::GenesisHardware;
 use bincode::{Decode, Encode};
 use genesis_config::GenesisEmulatorConfig;
-use jgenesis_common::frontend::SaveWriter;
+use ech_md_common::frontend::SaveWriter;
 use s32x_core::api::debug::Dummy32XDebugger;
 
 struct NullOutput;
@@ -52,7 +52,7 @@ fn check_for_memory_model_violations() {
     )
     .expect("Failed to create emulator");
 
-    let (state_sender, _state_receiver) = jgenesis_common::sync::new_shared_var();
+    let (state_sender, _state_receiver) = ech_md_common::sync::new_shared_var();
     let (mut debugger, debugger_handle) = GenesisDebugger::new(state_sender);
 
     let sega_32x = emulator.bus.sega_32x.as_mut().unwrap();

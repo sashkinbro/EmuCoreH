@@ -4,8 +4,8 @@ edition = "2024"
 version.workspace = true
 
 [dependencies]
-jgenesis-common = { workspace = true }
-jgenesis-proc-macros = { workspace = true }
+ech-md-common = { workspace = true }
+ech-md-proc-macros = { workspace = true }
 
 genesis-config = { workspace = true }
 

@@ -3,7 +3,7 @@
 use crate::HardwareMode;
 use crate::api::GameBoyLoadError;
 use bincode::{Decode, Encode};
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 use std::iter;
 
 pub const DMG_BOOT_ROM_LEN: usize = 256;

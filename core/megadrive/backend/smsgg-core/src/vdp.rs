@@ -9,10 +9,10 @@ mod tms9918;
 
 use crate::{SmsGgEmulatorConfig, SmsGgHardware};
 use bincode::{Decode, Encode};
-use jgenesis_common::boxedarray::BoxedWordArray;
-use jgenesis_common::frontend::{Color, TimingMode};
-use jgenesis_common::num::{GetBit, U16Ext};
-use jgenesis_proc_macros::EnumDisplay;
+use ech_md_common::boxedarray::BoxedWordArray;
+use ech_md_common::frontend::{Color, TimingMode};
+use ech_md_common::num::{GetBit, U16Ext};
+use ech_md_proc_macros::EnumDisplay;
 use std::fmt::{Display, Formatter};
 use std::{array, cmp};
 use z80_emu::traits::InterruptLine;

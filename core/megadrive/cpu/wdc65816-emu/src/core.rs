@@ -2,7 +2,7 @@ mod instructions;
 
 use crate::traits::BusInterface;
 use bincode::{Decode, Encode};
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Encode, Decode)]
 enum SizeBits {

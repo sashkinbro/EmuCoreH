@@ -23,12 +23,12 @@ use crate::vdp::registers::{
 use crate::vdp::render::{BgPlane, RasterLine};
 use crate::vdp::sprites::{SpriteBuffers, SpriteState};
 use bincode::{Decode, Encode};
-use jgenesis_common::boxedarray::{BoxedByteArray, BoxedColorArray, BoxedWordArray};
-use jgenesis_common::frontend::{
+use ech_md_common::boxedarray::{BoxedByteArray, BoxedColorArray, BoxedWordArray};
+use ech_md_common::frontend::{
     Color, CompositeParams, FrameSize, SamplesPerColorCycle, TimingMode,
 };
-use jgenesis_common::num::{GetBit, U16Ext};
-use jgenesis_proc_macros::EnumAll;
+use ech_md_common::num::{GetBit, U16Ext};
+use ech_md_proc_macros::EnumAll;
 use std::collections::VecDeque;
 use std::ops::Range;
 use std::{array, cmp};

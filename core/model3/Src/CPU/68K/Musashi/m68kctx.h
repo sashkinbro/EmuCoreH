@@ -26,7 +26,7 @@
  * save state management. It is used internally by m68kcpu.h. 
  */
  
-#include "Types.h"	// Supermodel types
+#include "Types.h"	// ECH-M3 types
 
 typedef struct
 {

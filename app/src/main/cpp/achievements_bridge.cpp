@@ -27,7 +27,7 @@
 
 extern "C" void* EmuCoreHGetMemoryData(unsigned id);
 extern "C" size_t EmuCoreHGetMemorySize(unsigned id);
-extern "C" void* EmuCoreHFlycastSymbol(const char* name);
+extern "C" void* EmuCoreHEchDcSymbol(const char* name);
 
 #include "rc_api_request.h"
 #include "rc_client.h"
@@ -514,13 +514,13 @@ void EnsureHashSupportLocked()
   // rcheevos itself reads only CUE and GDI. The core opens every format it plays, CHD and CDI too.
   rc_hash_cdreader disc{};
   disc.open_track = reinterpret_cast<rc_hash_cdreader_open_track_handler>(
-    EmuCoreHFlycastSymbol("emucoreh_disc_track_open"));
+    EmuCoreHEchDcSymbol("emucoreh_disc_track_open"));
   disc.read_sector = reinterpret_cast<rc_hash_cdreader_read_sector_handler>(
-    EmuCoreHFlycastSymbol("emucoreh_disc_track_read"));
+    EmuCoreHEchDcSymbol("emucoreh_disc_track_read"));
   disc.close_track = reinterpret_cast<rc_hash_cdreader_close_track_handler>(
-    EmuCoreHFlycastSymbol("emucoreh_disc_track_close"));
+    EmuCoreHEchDcSymbol("emucoreh_disc_track_close"));
   disc.first_track_sector = reinterpret_cast<rc_hash_cdreader_first_track_sector_handler>(
-    EmuCoreHFlycastSymbol("emucoreh_disc_track_start"));
+    EmuCoreHEchDcSymbol("emucoreh_disc_track_start"));
   if (disc.open_track != nullptr && disc.read_sector != nullptr && disc.close_track != nullptr &&
       disc.first_track_sector != nullptr)
     rc_hash_init_custom_cdreader(&disc);

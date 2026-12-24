@@ -52,7 +52,7 @@ class SegaSettingsPolicyTest {
         }
     }
 
-    @Test fun model3SearchExposesAnalogSettingsWithoutFlycastFeatures() {
+    @Test fun model3SearchExposesAnalogSettingsWithoutEchDcFeatures() {
         val analogSettings = listOf(
             R.string.settings_touchscreen_right_stick,
             R.string.settings_touchscreen_right_stick_sensitivity,

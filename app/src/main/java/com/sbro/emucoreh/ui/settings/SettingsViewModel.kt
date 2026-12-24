@@ -167,8 +167,6 @@ data class SettingsUiState(
     val coverArtStyle: Int = AppPreferences.COVER_ART_STYLE_3D,
     val biosValid: Boolean = false,
     val appVersion: String = BuildConfig.VERSION_NAME,
-    val coreName: String = "Flycast",
-    val coreVersion: String = "",
     // Overlay
     val overlayScale: Int = 100,
     val overlayOpacity: Int = AppPreferences.DEFAULT_OVERLAY_OPACITY,
@@ -295,13 +293,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         val appVersion = runCatching {
             application.packageManager.getPackageInfo(application.packageName, 0).versionName
         }.getOrNull()?.takeIf { it.isNotBlank() } ?: BuildConfig.VERSION_NAME
-        val coreName = NativeApp.getCoreName().orEmpty().ifBlank { "Flycast" }
-        val coreVersion = NativeApp.getCoreVersion().orEmpty()
-        _uiState.update { it.copy(
-            appVersion = appVersion,
-            coreName = coreName,
-            coreVersion = coreVersion
-        ) }
+        _uiState.update { it.copy(appVersion = appVersion) }
     }
 
     private fun applySettingsSnapshot(snapshot: SettingsSnapshot) {

@@ -4,7 +4,7 @@ mod instructions;
 use crate::bus::{BusInterface, InterruptLines};
 use crate::instructions::InstructionExecutor;
 use bincode::{Decode, Encode};
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 use std::array;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Encode, Decode)]

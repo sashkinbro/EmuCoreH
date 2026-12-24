@@ -3,7 +3,7 @@
 use crate::SmsGgEmulatorConfig;
 use crate::vdp::Vdp;
 use bincode::{Decode, Encode};
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 use smsgg_config::{SmsGgInputs, SmsGgRegion};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Encode, Decode)]

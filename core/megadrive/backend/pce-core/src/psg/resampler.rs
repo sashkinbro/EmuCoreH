@@ -3,7 +3,7 @@ mod constants;
 use crate::psg::PSG_FREQUENCY;
 use bincode::{Decode, Encode};
 use dsp::sinc::PerformanceSincResampler;
-use jgenesis_common::audio::fir_resampler::{FirKernel, LpfCoefficients, StereoFirResampler};
+use ech_md_common::audio::fir_resampler::{FirKernel, LpfCoefficients, StereoFirResampler};
 use pce_config::PceAudioResampler;
 
 #[derive(Debug, Clone, Encode, Decode)]

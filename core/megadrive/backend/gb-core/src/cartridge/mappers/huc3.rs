@@ -6,9 +6,9 @@
 
 use crate::cartridge::mappers::{basic_map_ram_address, basic_map_rom_address};
 use bincode::{Decode, Encode};
-use jgenesis_common::frontend::SaveWriter;
-use jgenesis_common::num::GetBit;
-use jgenesis_common::timeutils;
+use ech_md_common::frontend::SaveWriter;
+use ech_md_common::num::GetBit;
+use ech_md_common::timeutils;
 use std::iter;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Encode, Decode)]

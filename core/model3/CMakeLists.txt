@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 cmake_minimum_required(VERSION 3.22)
-project(supermodel_libretro LANGUAGES C CXX)
+project(ech_m3_libretro LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 if(NOT ANDROID OR NOT ANDROID_ABI STREQUAL "arm64-v8a")
@@ -12,22 +12,22 @@ set(NEW3D_NAMES Mat4 GLSLShader Model New3D PolyHeader R3DFloat R3DFrameBuffers 
 foreach(name IN LISTS NEW3D_NAMES)
   list(APPEND CORE_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/Src/Graphics/New3D/${name}.cpp")
 endforeach()
-add_library(supermodel_libretro SHARED ${CORE_SOURCES}
+add_library(ech_m3_libretro SHARED ${CORE_SOURCES}
   Src/Network/StandaloneNetBoard.cpp
   libretro/libretro.cpp libretro/platform.cpp libretro/gles_presenter.cpp
   libretro/render2d_android.cpp
   libretro/generated/m68kops.c libretro/generated/m68kopac.c libretro/generated/m68kopdm.c libretro/generated/m68kopnz.c)
-target_include_directories(supermodel_libretro PRIVATE Src Src/CPU/68K/Musashi libretro libretro/generated)
+target_include_directories(ech_m3_libretro PRIVATE Src Src/CPU/68K/Musashi libretro libretro/generated)
 # Model 3 games with a network board (Daytona USA 2, Scud Race, Sega Rally 2,
 # ...) refuse to boot when the board is absent. Android uses the standalone
 # one-cabinet implementation: no SDL_net, real socket or second instance.
-target_compile_definitions(supermodel_libretro PRIVATE ANDROID __ANDROID__ EMUCOREH_LIBRETRO=1 NET_BOARD=1 NET_BOARD_STANDALONE=1)
+target_compile_definitions(ech_m3_libretro PRIVATE ANDROID __ANDROID__ EMUCOREH_LIBRETRO=1 NET_BOARD=1 NET_BOARD_STANDALONE=1)
 # Release contains only terminal adapter error reporting, not guest diagnostics.
-target_compile_definitions(supermodel_libretro PRIVATE
+target_compile_definitions(ech_m3_libretro PRIVATE
   "$<$<NOT:$<CONFIG:Debug>>:MODEL3_RELEASE_SILENT_LOGS=1>")
-target_compile_options(supermodel_libretro PRIVATE -fvisibility=hidden -fvisibility-inlines-hidden -O3 -flto=thin)
-target_link_options(supermodel_libretro PRIVATE -flto=thin "-Wl,--icf=safe" "-Wl,-z,max-page-size=16384" "-Wl,-z,common-page-size=16384" "-Wl,--no-undefined" "-Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/libretro/$<IF:$<CONFIG:Debug>,exports.map,exports-release.map>")
-target_link_libraries(supermodel_libretro PRIVATE log android z EGL GLESv3)
+target_compile_options(ech_m3_libretro PRIVATE -fvisibility=hidden -fvisibility-inlines-hidden -O3 -flto=thin)
+target_link_options(ech_m3_libretro PRIVATE -flto=thin "-Wl,--icf=safe" "-Wl,-z,max-page-size=16384" "-Wl,-z,common-page-size=16384" "-Wl,--no-undefined" "-Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/libretro/$<IF:$<CONFIG:Debug>,exports.map,exports-release.map>")
+target_link_libraries(ech_m3_libretro PRIVATE log android z EGL GLESv3)
 option(MODEL3_ENABLE_EXPERIMENTAL_VULKAN "Build the experimental Real3D Vulkan consumer" OFF)
 option(MODEL3_TEST_ACCURATE_GLES "Use upstream accurate GLES passes for renderer comparison probes" OFF)
 if(NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
@@ -35,7 +35,7 @@ if(NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
   set(MODEL3_BUILD_LIFECYCLE_TESTS OFF)
 endif()
 if(MODEL3_TEST_ACCURATE_GLES)
-  target_compile_definitions(supermodel_libretro PRIVATE MODEL3_TEST_ACCURATE_GLES=1)
+  target_compile_definitions(ech_m3_libretro PRIVATE MODEL3_TEST_ACCURATE_GLES=1)
 endif()
 option(MODEL3_BUILD_LIFECYCLE_TESTS "Build Android libretro ABI/lifecycle test executables" OFF)
 if(MODEL3_ENABLE_EXPERIMENTAL_VULKAN OR MODEL3_BUILD_LIFECYCLE_TESTS)
@@ -50,16 +50,16 @@ if(MODEL3_ENABLE_EXPERIMENTAL_VULKAN OR MODEL3_BUILD_LIFECYCLE_TESTS)
     VERBATIM)
 endif()
 if(MODEL3_ENABLE_EXPERIMENTAL_VULKAN)
-  target_sources(supermodel_libretro PRIVATE Src/Graphics/Vulkan/VulkanScene.cpp "${MODEL3_VULKAN_SHADER_HEADER}")
-  target_include_directories(supermodel_libretro PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
-  target_compile_definitions(supermodel_libretro PRIVATE MODEL3_ENABLE_EXPERIMENTAL_VULKAN=1)
-  target_link_libraries(supermodel_libretro PRIVATE vulkan)
+  target_sources(ech_m3_libretro PRIVATE Src/Graphics/Vulkan/VulkanScene.cpp "${MODEL3_VULKAN_SHADER_HEADER}")
+  target_include_directories(ech_m3_libretro PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
+  target_compile_definitions(ech_m3_libretro PRIVATE MODEL3_ENABLE_EXPERIMENTAL_VULKAN=1)
+  target_link_libraries(ech_m3_libretro PRIVATE vulkan)
 endif()
 include(${CMAKE_CURRENT_SOURCE_DIR}/../pgo/EmuCorePgo.cmake)
-emucore_enable_pgo(supermodel_libretro model3 "${CMAKE_CURRENT_SOURCE_DIR}/../android/model3/pgo/model3.profdata")
-set_target_properties(supermodel_libretro PROPERTIES OUTPUT_NAME emucore_model3)
+emucore_enable_pgo(ech_m3_libretro model3 "${CMAKE_CURRENT_SOURCE_DIR}/../android/model3/pgo/model3.profdata")
+set_target_properties(ech_m3_libretro PROPERTIES OUTPUT_NAME emucore_model3)
 if(MODEL3_BUILD_LIFECYCLE_TESTS)
-  target_compile_definitions(supermodel_libretro PRIVATE MODEL3_RENDER_SNAPSHOT=1)
+  target_compile_definitions(ech_m3_libretro PRIVATE MODEL3_RENDER_SNAPSHOT=1)
   add_library(model3_vulkan_validation SHARED libretro/tests/vulkan_activity.cpp libretro/tests/vulkan_core_activity.cpp
     Src/Graphics/Vulkan/VulkanScene.cpp Src/Graphics/New3D/Mat4.cpp "${MODEL3_VULKAN_SHADER_HEADER}")
   target_include_directories(model3_vulkan_validation PRIVATE Src libretro "${CMAKE_CURRENT_BINARY_DIR}/generated")

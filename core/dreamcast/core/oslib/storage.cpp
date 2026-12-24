@@ -70,7 +70,7 @@ public:
 		if (path.empty())
 			return listRoots();
 
-		DIR *dir = flycast::opendir(path.c_str());
+		DIR *dir = ech_dc::opendir(path.c_str());
 		if (dir == nullptr) {
 			WARN_LOG(COMMON, "Cannot read directory '%s' errno 0x%x", path.c_str(), errno);
 			throw StorageException(strprintf(i18n::T("Can't read directory %s"), path.c_str()));
@@ -78,7 +78,7 @@ public:
 		std::vector<FileInfo> entries;
 		while (true)
 		{
-			dirent *direntry = flycast::readdir(dir);
+			dirent *direntry = ech_dc::readdir(dir);
 			if (direntry == nullptr)
 				break;
 
@@ -92,13 +92,13 @@ public:
 				entry.path = path + entry.name;
 			// Silently skip unreadable entries
 			// On UWP with broadFileSystemAccess, we should have read access to everything we can enumerate
-			if (flycast::access(entry.path.c_str(), R_OK) != 0)
+			if (ech_dc::access(entry.path.c_str(), R_OK) != 0)
 				continue;
 
 			bool isDir = false;
 #if defined(__HAIKU__)
 			struct stat st;
-			if (flycast::stat(entry.path.c_str(), &st) != 0)
+			if (ech_dc::stat(entry.path.c_str(), &st) != 0)
 			{
 				WARN_LOG(COMMON, "Cannot stat file '%s' errno 0x%x", entry.path.c_str(), errno);
 				continue;
@@ -111,7 +111,7 @@ public:
 			else if (direntry->d_type == DT_UNKNOWN || direntry->d_type == DT_LNK)
 			{
 				struct stat st;
-				if (flycast::stat(entry.path.c_str(), &st) != 0)
+				if (ech_dc::stat(entry.path.c_str(), &st) != 0)
 				{
 					WARN_LOG(COMMON, "Cannot stat file '%s' errno 0x%x", entry.path.c_str(), errno);
 					continue;
@@ -136,7 +136,7 @@ public:
 			entry.isDirectory = isDir;
 			entries.emplace_back(entry);
 		}
-		flycast::closedir(dir);
+		ech_dc::closedir(dir);
 
 		return entries;
 	}
@@ -170,7 +170,7 @@ public:
 		if (parentPath.size() == 2 && std::isalpha(static_cast<u8>(parentPath[0])) && parentPath[1] == ':')
 			parentPath += '\\';
 #endif
-		if (flycast::access(parentPath.c_str(), R_OK) != 0)
+		if (ech_dc::access(parentPath.c_str(), R_OK) != 0)
 			return "";
 		else
 			return parentPath;
@@ -191,10 +191,10 @@ public:
 			info.name = path.substr(slash + 1);
 		else
 			info.name = path;
-		info.isWritable = flycast::access(path.c_str(), W_OK) == 0;
+		info.isWritable = ech_dc::access(path.c_str(), W_OK) == 0;
 #ifndef _WIN32
 		struct stat st;
-		if (flycast::stat(path.c_str(), &st) != 0) {
+		if (ech_dc::stat(path.c_str(), &st) != 0) {
 			if (errno != ENOENT)
 				INFO_LOG(COMMON, "Cannot stat file '%s' errno %d", path.c_str(), errno);
 			throw StorageException(strprintf(i18n::T("Cannot stat %s"), path.c_str()));
@@ -255,7 +255,7 @@ public:
 	{
 #ifndef _WIN32
 		struct stat st;
-		return flycast::stat(path.c_str(), &st) == 0;
+		return ech_dc::stat(path.c_str(), &st) == 0;
 #else // _WIN32
 		nowide::wstackstring wname;
 		if (wname.convert(path.c_str()))
@@ -285,7 +285,7 @@ private:
 
 #elif defined(__ANDROID__)
 		std::vector<FileInfo> roots;
-		const char *home = nowide::getenv("FLYCAST_HOME");
+		const char *home = nowide::getenv("ECH_DC_HOME");
 		while (home != nullptr)
 		{
 			const char *pcolon = strchr(home, ':');
@@ -372,7 +372,7 @@ std::string AllStorage::getDefaultDirectory()
 {
 	std::string directory;
 #if defined(__ANDROID__)
-	const char *home = nowide::getenv("FLYCAST_HOME");
+	const char *home = nowide::getenv("ECH_DC_HOME");
 	if (home != NULL)
 	{
 		const char *pcolon = strchr(home, ':');

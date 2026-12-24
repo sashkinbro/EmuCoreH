@@ -5,7 +5,7 @@ package com.sbro.emucoreh.core
 import android.view.Surface
 
 /**
- * JNI surface over the bundled Flycast libretro frontend.
+ * JNI surface over the bundled ECH-DC libretro frontend.
  *
  * The native side drives the core through the libretro API (video, audio,
  * input, environment); the frame loop and pad state stay on the Kotlin side.
@@ -23,7 +23,7 @@ class NativeCoreBridge {
     // Lifecycle / configuration.
     // ---------------------------------------------------------------------
     external fun nativeInit(systemDir: String, saveDir: String, coreAssetsDir: String)
-    /** Only switch after the previous session has fully stopped. 0 Flycast, 1 jgenesis. */
+    /** Only switch after the previous session has fully stopped. 0 ECH-DC, 1 ECH-MD. */
     external fun nativeSelectCore(coreId: Int): Boolean
     /** Read-only CHD/CUE identification, independent of the active session. */
     external fun probeSegaDisc(path: String): Int
@@ -156,7 +156,7 @@ class NativeCoreBridge {
     external fun nativeGameSerial(): String?
 
     /** Human-readable core name/version used by statistics and the About screen. */
-    fun coreName(): String? = getSystemInfo().substringBefore(' ').takeIf { it.isNotBlank() } ?: "Flycast"
+    fun coreName(): String? = getSystemInfo().substringBefore(' ').takeIf { it.isNotBlank() } ?: "ECH-DC"
     fun coreVersion(): String? = getSystemInfo().substringAfter(' ', "").trim()
         .takeUnless {
             it.isBlank() || it == "?" || it == "-" || it.equals("unknown", ignoreCase = true) ||
@@ -170,7 +170,7 @@ class NativeCoreBridge {
     external fun clearCheats()
 
     /**
-     * Overrides the data root Flycast writes its save data to (null or blank
+     * Overrides the data root ECH-DC writes its save data to (null or blank
      * restores the core default). Replacement textures are resolved by the core
      * from its own system directory, not from this root.
      */
@@ -239,7 +239,7 @@ class NativeCoreBridge {
 
     /**
      * Scrapes a disc image without booting the emulator, exactly like
-     * Flycast's offline scraper: reads the IP.BIN metadata and extracts the
+     * ECH-DC's offline scraper: reads the IP.BIN metadata and extracts the
      * 0GDTEX.PVR cover to [pngPath].
      *
      * Returns "searchName\nuniqueId\ncoverWritten" or null when the image

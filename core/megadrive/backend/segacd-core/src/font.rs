@@ -1,7 +1,7 @@
 //! Sega CD font rendering / color calculation registers
 
 use bincode::{Decode, Encode};
-use jgenesis_common::num::{GetBit, U16Ext};
+use ech_md_common::num::{GetBit, U16Ext};
 
 #[derive(Debug, Clone, Default, Encode, Decode)]
 pub struct FontRegisters {

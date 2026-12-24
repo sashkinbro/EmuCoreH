@@ -147,7 +147,7 @@ version = "0.14.1"
 dependencies = [
  "bincode",
  "chd",
- "jgenesis-proc-macros",
+ "ech-md-proc-macros",
  "log",
  "regex",
  "thiserror",
@@ -347,6 +347,49 @@ dependencies = [
 ]
 
 [[package]]
+name = "ech-md-common"
+version = "0.14.1"
+dependencies = [
+ "bincode",
+ "bytemuck",
+ "ech-md-proc-macros",
+ "js-sys",
+ "log",
+ "multiversion",
+ "rand",
+ "rustc-hash",
+ "time",
+]
+
+[[package]]
+name = "ech-md-libretro"
+version = "0.1.0"
+dependencies = [
+ "bincode",
+ "cdrom",
+ "crc",
+ "ech-md-common",
+ "genesis-config",
+ "genesis-core",
+ "log",
+ "s32x-core",
+ "segacd-core",
+ "smsgg-config",
+ "smsgg-core",
+ "zip",
+]
+
+[[package]]
+name = "ech-md-proc-macros"
+version = "0.14.1"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "serde",
+ "syn 2.0.118",
+]
+
+[[package]]
 name = "equivalent"
 version = "1.0.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -437,9 +480,9 @@ version = "0.14.1"
 dependencies = [
  "bincode",
  "crc",
+ "ech-md-common",
+ "ech-md-proc-macros",
  "genesis-config",
- "jgenesis-common",
- "jgenesis-proc-macros",
  "log",
  "m68000-emu",
  "regex",
@@ -451,8 +494,8 @@ name = "genesis-config"
 version = "0.14.1"
 dependencies = [
  "bincode",
- "jgenesis-common",
- "jgenesis-proc-macros",
+ "ech-md-common",
+ "ech-md-proc-macros",
  "log",
  "regex",
  "toml",
@@ -465,10 +508,10 @@ dependencies = [
  "bincode",
  "cdrom",
  "dsp",
+ "ech-md-common",
+ "ech-md-proc-macros",
  "genesis-components",
  "genesis-config",
- "jgenesis-common",
- "jgenesis-proc-macros",
  "log",
  "m68000-emu",
  "s32x-core",
@@ -552,51 +595,8 @@ dependencies = [
 name = "jg-host-oracle"
 version = "0.1.0"
 dependencies = [
- "jgenesis-libretro",
+ "ech-md-libretro",
  "sha2 0.10.9",
-]
-
-[[package]]
-name = "jgenesis-common"
-version = "0.14.1"
-dependencies = [
- "bincode",
- "bytemuck",
- "jgenesis-proc-macros",
- "js-sys",
- "log",
- "multiversion",
- "rand",
- "rustc-hash",
- "time",
-]
-
-[[package]]
-name = "jgenesis-libretro"
-version = "0.1.0"
-dependencies = [
- "bincode",
- "cdrom",
- "crc",
- "genesis-config",
- "genesis-core",
- "jgenesis-common",
- "log",
- "s32x-core",
- "segacd-core",
- "smsgg-config",
- "smsgg-core",
- "zip",
-]
-
-[[package]]
-name = "jgenesis-proc-macros"
-version = "0.14.1"
-dependencies = [
- "proc-macro2",
- "quote",
- "serde",
- "syn 2.0.118",
 ]
 
 [[package]]
@@ -687,8 +687,8 @@ name = "m68000-emu"
 version = "0.14.1"
 dependencies = [
  "bincode",
- "jgenesis-common",
- "jgenesis-proc-macros",
+ "ech-md-common",
+ "ech-md-proc-macros",
  "log",
 ]
 
@@ -1018,10 +1018,10 @@ version = "0.14.1"
 dependencies = [
  "bincode",
  "dsp",
+ "ech-md-common",
+ "ech-md-proc-macros",
  "genesis-components",
  "genesis-config",
- "jgenesis-common",
- "jgenesis-proc-macros",
  "log",
  "sh2-emu",
 ]
@@ -1033,10 +1033,10 @@ dependencies = [
  "bincode",
  "cdrom",
  "dsp",
+ "ech-md-common",
+ "ech-md-proc-macros",
  "genesis-components",
  "genesis-config",
- "jgenesis-common",
- "jgenesis-proc-macros",
  "log",
  "m68000-emu",
  "regex",
@@ -1087,7 +1087,7 @@ name = "sh2-emu"
 version = "0.14.1"
 dependencies = [
  "bincode",
- "jgenesis-common",
+ "ech-md-common",
  "log",
 ]
 
@@ -1147,8 +1147,8 @@ name = "smsgg-config"
 version = "0.14.1"
 dependencies = [
  "bincode",
- "jgenesis-common",
- "jgenesis-proc-macros",
+ "ech-md-common",
+ "ech-md-proc-macros",
  "regex",
 ]
 
@@ -1159,8 +1159,8 @@ dependencies = [
  "bincode",
  "crc",
  "dsp",
- "jgenesis-common",
- "jgenesis-proc-macros",
+ "ech-md-common",
+ "ech-md-proc-macros",
  "log",
  "smsgg-config",
  "thiserror",
@@ -1229,8 +1229,8 @@ name = "ti-sn76489"
 version = "0.14.1"
 dependencies = [
  "bincode",
- "jgenesis-common",
- "jgenesis-proc-macros",
+ "ech-md-common",
+ "ech-md-proc-macros",
 ]
 
 [[package]]
@@ -1411,7 +1411,7 @@ name = "ym-opll"
 version = "0.14.1"
 dependencies = [
  "bincode",
- "jgenesis-common",
+ "ech-md-common",
  "log",
 ]
 
@@ -1420,7 +1420,7 @@ name = "z80-emu"
 version = "0.14.1"
 dependencies = [
  "bincode",
- "jgenesis-common",
+ "ech-md-common",
  "log",
 ]
 

@@ -343,7 +343,7 @@ void gui_settings_general()
         endFrame();
     }
     ImGui::SameLine();
-    ShowHelpMarker(T("The folder where Flycast saves configuration files and VMUs. BIOS files should be in a subfolder named \"data\""));
+    ShowHelpMarker(T("The folder where ECH-DC saves configuration files and VMUs. BIOS files should be in a subfolder named \"data\""));
 #endif // !linux
     ImGui::Spacing();
     ImGui::Spacing();
@@ -420,7 +420,7 @@ void gui_settings_general()
 					{
 						try {
 							futureLogin.get();
-						} catch (const FlycastException& e) {
+						} catch (const EchDcException& e) {
 							gui_error(e.what());
 						}
 					}
@@ -471,7 +471,7 @@ void gui_settings_general()
     ImGui::Spacing();
     
     manageSinglePath(T("Box Art Folder"), T("Select the box art folder"), config::BoxartPath,
-    		T("Folder containing box art images (png/jpg). If empty, Flycast will use the default Home Folder/boxart for downloads and generated art"));
+    		T("Folder containing box art images (png/jpg). If empty, ECH-DC will use the default Home Folder/boxart for downloads and generated art"));
     ImGui::Spacing();
 
     managePathList(T("Controller Mapping Folders"), T("Select a controller mapping folder"), config::MappingsPath.get(),
@@ -479,18 +479,18 @@ void gui_settings_general()
     ImGui::Spacing();
 
     managePathList(T("Cheat Folders"), T("Select a cheat folder"), config::CheatPath.get(),
-    		T("Folders containing cheat files (.cht/.txt) named with the game ID. Flycast will auto-load matching files if present"));
+    		T("Folders containing cheat files (.cht/.txt) named with the game ID. ECH-DC will auto-load matching files if present"));
     ImGui::Spacing();
 #endif  // !ANDROID
 }
 
 static void applyDarkTheme()
 {
-	// Reset style first, then apply dark colors - exactly like original Flycast
+	// Reset style first, then apply dark colors - exactly like original ECH-DC
 	ImGui::GetStyle() = ImGuiStyle{};
 	ImGui::StyleColorsDark();
 
-	// Apply original Flycast styling to match exactly how it was
+	// Apply original ECH-DC styling to match exactly how it was
 	ImGuiStyle& style = ImGui::GetStyle();
 	style.TabRounding = 5.0f;
 	style.FrameRounding = 3.0f;

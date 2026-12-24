@@ -162,7 +162,7 @@ public:
    *    file  File path.
    *
    * Returns:
-   *    OKAY if successfully opened and confirmed to be a valid Supermodel
+   *    OKAY if successfully opened and confirmed to be a valid ECH-M3
    *    block file, otherwise FAIL. If the file could not be opened, all 
    *    subsequent operations will be silently ignored (reads will return
    *    0's). Write commands will be ignored.

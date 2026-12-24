@@ -3,7 +3,7 @@
 use crate::bus::cartridge::MapperImpl;
 use crate::bus::cartridge::mappers::{BankSizeKb, CpuMapResult, NametableMirroring};
 use bincode::{Decode, Encode};
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Encode, Decode)]
 enum ChrBankLatch {

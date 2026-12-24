@@ -49,7 +49,7 @@
 /*
  * CLogger
  *
- * Abstract class that receives log messages from Supermodel's log functions.
+ * Abstract class that receives log messages from ECH-M3's log functions.
  * The logger object handles actual output of messages. Use the function-based
  * message logging interface to generate messages.
  */

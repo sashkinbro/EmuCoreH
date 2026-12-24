@@ -2,7 +2,7 @@ mod rom;
 
 use crate::common;
 use crate::cx4::{Cx4Ram, Cx4Registers};
-use jgenesis_common::num::{GetBit, U16Ext, U24Ext};
+use ech_md_common::num::{GetBit, U16Ext, U24Ext};
 
 #[derive(Debug, Clone, Default)]
 struct DspRegisters {

@@ -54,7 +54,7 @@ data class RemoteCheatPack(
     val sourceName: String,
     val license: String,
     val blockCount: Int,
-    val platform: String = "FLYCAST"
+    val platform: String = "ECH_DC"
 )
 
 data class RemoteCatalogResult<T>(
@@ -236,7 +236,8 @@ class RemoteContentCatalogRepository(context: Context) {
                     sourceName = item.requiredString("sourceName"),
                     license = item.string("license"),
                     blockCount = item.int("blockCount"),
-                    platform = item.string("platform").ifBlank { "FLYCAST" }.uppercase(Locale.US)
+                    platform = item.string("platform").uppercase(Locale.US)
+                        .let { if (it.isBlank() || it == "FLYCAST") "ECH_DC" else it }
                 ).also { pack ->
                     require(pack.crc.isEmpty() || pack.crc.matches(Regex("[0-9A-F]{8}")))
                     require(pack.authors.isNotEmpty())

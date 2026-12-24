@@ -38,7 +38,7 @@ static void customDriverCallback(bool cancelled, std::string selection)
 			uploadCustomGpuDriver(selection);
 			config::CustomGpuDriver = true;
 			driverDirty = true;
-		} catch (const FlycastException& e) {
+		} catch (const EchDcException& e) {
 			gui_error(e.what());
 			config::CustomGpuDriver = false;
 		}
@@ -48,7 +48,7 @@ static void customDriverCallback(bool cancelled, std::string selection)
 
 void gui_settings_about()
 {
-    header("Flycast");
+    header("ECH-DC");
     {
 		ImGui::Text(T("Version: %s"), GIT_VERSION);
 		ImGui::Text(T("Git Hash: %s"), GIT_HASH);

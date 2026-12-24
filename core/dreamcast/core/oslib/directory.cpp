@@ -24,7 +24,7 @@
 #include <cstring>
 
 
-namespace flycast
+namespace ech_dc
 {
 
 DIR *opendir(char const *dirname)
@@ -140,6 +140,6 @@ int unlink(const char *path)
     return ::_wunlink(wpath.get());
 }
 
-}	// namespace flycast
+}	// namespace ECH-DC
 #endif	// NOWIDE_WINDOWS
 

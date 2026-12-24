@@ -34,7 +34,7 @@
 #include "RTC72421.h"
 
 #include <ctime>
-#include "Supermodel.h"
+#include "EchM3.h"
 #include "BlockFile.h"
 
 
@@ -63,7 +63,7 @@ void CRTC72421::Reset(void)
 ******************************************************************************/
 
 // EmuCoreH: regression oracle runs pin the guest calendar (set by the libretro
-// adapter from the hidden supermodel_emucoreh_fixed_rtc variable).
+// adapter from the hidden ech_m3_emucoreh_fixed_rtc variable).
 bool g_model3FixedRtc = false;
 
 void CRTC72421::Init(void)

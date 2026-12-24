@@ -22,7 +22,7 @@ object LightGunAimGeometry {
 
 internal data class LightGunFrame(val aim: AimPoint, val buttons: Int)
 
-/** Keeps short taps visible to Flycast even when touch release precedes the next guest frame. */
+/** Keeps short taps visible to ECH-DC even when touch release precedes the next guest frame. */
 internal class LightGunInputState {
     private var aim = AimPoint(.5f, .5f, false)
     private var held = 0

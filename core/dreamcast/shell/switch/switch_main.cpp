@@ -43,21 +43,21 @@ int main(int argc, char *argv[])
 	i18n::init();
 
 	// Set directories
-	flycast::mkdir("/flycast", 0755);
-	flycast::mkdir("/flycast/data", 0755);
-	set_user_config_dir("/flycast/");
-	set_user_data_dir("/flycast/data/");
+	ech_dc::mkdir("/ech_dc", 0755);
+	ech_dc::mkdir("/ech_dc/data", 0755);
+	set_user_config_dir("/ech_dc/");
+	set_user_data_dir("/ech_dc/data/");
 
-	add_system_config_dir("/flycast");
+	add_system_config_dir("/ech_dc");
 	add_system_config_dir("./");
-	add_system_data_dir("/flycast/data/");
+	add_system_data_dir("/ech_dc/data/");
 	add_system_data_dir("./");
 	add_system_data_dir("data/");
 
 	warmUpSwitchExceptions();
 
-	if (flycast_init(argc, argv))
-		die("Flycast initialization failed");
+	if (ech_dc_init(argc, argv))
+		die("ECH-DC initialization failed");
 
 	try {
 		mainui_loop();
@@ -67,7 +67,7 @@ int main(int argc, char *argv[])
 		ERROR_LOG(BOOT, "mainui_loop unknown exception");
 	}
 
-	flycast_term();
+	ech_dc_term();
 
 	socketExit();
 
@@ -83,7 +83,7 @@ namespace hostfs
 
 void saveScreenshot(const std::string& name, const std::vector<u8>& data)
 {
-	throw FlycastException(i18n::Ts("Not supported on Switch"));
+	throw EchDcException(i18n::Ts("Not supported on Switch"));
 }
 
 }

@@ -23,14 +23,14 @@ static void verifyDisk(Disc *disk)
 TEST_F(CueTest, LoadD)
 {
 	std::locale::global(std::locale("fr_FR.UTF-8"));
-	Disc *disk = OpenDisc(FLYCAST_TEST_FILES "/test_cues/d/cs.cue");
+	Disc *disk = OpenDisc(ECH_DC_TEST_FILES "/test_cues/d/cs.cue");
 	verifyDisk(disk);
 	delete disk;
 }
 
 TEST_F(CueTest, LoadE)
 {
-	Disc *disk = OpenDisc(FLYCAST_TEST_FILES "/test_cues/e/cs.cue");
+	Disc *disk = OpenDisc(ECH_DC_TEST_FILES "/test_cues/e/cs.cue");
 
 	ASSERT_EQ(CdRom_XA, disk->type);
 	ASSERT_EQ(2, disk->tracks.size());
@@ -45,7 +45,7 @@ TEST_F(CueTest, LoadE)
 
 TEST_F(CueTest, LoadAudio)
 {
-	Disc *disk = OpenDisc(FLYCAST_TEST_FILES "/test_cues/d/audio.cue");
+	Disc *disk = OpenDisc(ECH_DC_TEST_FILES "/test_cues/d/audio.cue");
 
 	ASSERT_EQ(CdRom, disk->type);
 	ASSERT_EQ(3, disk->tracks.size());

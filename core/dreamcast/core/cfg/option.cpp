@@ -172,7 +172,7 @@ Option<bool> NetworkOutput("NetworkOutput", false, "network");
 Option<int> MultiboardSlaves("MultiboardSlaves", 1, "network");
 Option<bool> BattleCableEnable("BattleCable", false, "network");
 Option<bool> UseDCNet("DCNet", true, "network");
-OptionString ISPUsername("ISPUsername", "flycast1", "network");
+OptionString ISPUsername("ISPUsername", "ech1", "network");
 
 
 // Maple

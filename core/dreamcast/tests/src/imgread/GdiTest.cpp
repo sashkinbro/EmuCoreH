@@ -24,10 +24,10 @@ TEST_F(GdiTest, LoadA)
 {
 	// uses backslash instead of slash
 #ifndef _WIN32
-	ASSERT_THROW(OpenDisc(FLYCAST_TEST_FILES "/test_gdis/a/cs.gdi"),
-			FlycastException);
+	ASSERT_THROW(OpenDisc(ECH_DC_TEST_FILES "/test_gdis/a/cs.gdi"),
+			EchDcException);
 #else
-	Disc *disk = OpenDisc(FLYCAST_TEST_FILES "/test_gdis/a/cs.gdi");
+	Disc *disk = OpenDisc(ECH_DC_TEST_FILES "/test_gdis/a/cs.gdi");
 	verifyDisk(disk);
 	delete disk;
 #endif
@@ -36,21 +36,21 @@ TEST_F(GdiTest, LoadA)
 TEST_F(GdiTest, LoadB)
 {
 	std::locale::global(std::locale("fr_FR.UTF-8"));
-	Disc *disk = OpenDisc(FLYCAST_TEST_FILES "/test_gdis/b/cs.gdi");
+	Disc *disk = OpenDisc(ECH_DC_TEST_FILES "/test_gdis/b/cs.gdi");
 	verifyDisk(disk);
 	delete disk;
 }
 
 TEST_F(GdiTest, LoadC)
 {
-	Disc *disk = OpenDisc(FLYCAST_TEST_FILES "/test_gdis/c/cs.gdi");
+	Disc *disk = OpenDisc(ECH_DC_TEST_FILES "/test_gdis/c/cs.gdi");
 	verifyDisk(disk);
 	delete disk;
 }
 
 TEST_F(GdiTest, LoadD)
 {
-	Disc *disk = OpenDisc(FLYCAST_TEST_FILES "/test_gdis/d/cs.gdi");
+	Disc *disk = OpenDisc(ECH_DC_TEST_FILES "/test_gdis/d/cs.gdi");
 	verifyDisk(disk);
 	delete disk;
 }

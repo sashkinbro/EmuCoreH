@@ -11,7 +11,7 @@ use cdrom::reader::CdRom;
 use genesis_components::cartridge::Cartridge;
 use genesis_components::vdp::{Vdp, VdpTickEffect};
 use genesis_config::{GenesisButton, GenesisEmulatorConfig, GenesisInputs, GenesisRegion};
-use jgenesis_common::frontend::{
+use ech_md_common::frontend::{
     AudioOutput, EmulatorTrait, InputPoller, Modal, PartialClone, RenderFrameOptions, Renderer,
     SaveWriter, TickEffect, TickResult, TimingMode,
 };
@@ -502,7 +502,7 @@ impl GenesisEmulator {
         I: InputPoller<GenesisInputs>,
         S: SaveWriter,
     {
-        if !jgenesis_common::jit::enabled() || self.bus.cycles.m68k_wait_cpu_cycles != 0 {
+        if !ech_md_common::jit::enabled() || self.bus.cycles.m68k_wait_cpu_cycles != 0 {
             return self.tick_inner::<false, _, _, _, _>(
                 renderer,
                 audio_output,

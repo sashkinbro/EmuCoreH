@@ -126,7 +126,7 @@ hostfs::File *hostfs::LibretroStorage::openFile(const std::string& path, const s
 			case 'T':
 			case 't':
 				// Binary mode unfortunately just gets assumed by default...
-				// TODO: Do any of Flycast's text parsers require text mode?
+				// TODO: Do any of ECH-DC's text parsers require text mode?
 				break;
 
 			default:

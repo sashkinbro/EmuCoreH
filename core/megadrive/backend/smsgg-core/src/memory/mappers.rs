@@ -1,6 +1,6 @@
 use bincode::{Decode, Encode};
-use jgenesis_common::num::GetBit;
-use jgenesis_proc_macros::MatchEachVariantMacro;
+use ech_md_common::num::GetBit;
+use ech_md_proc_macros::MatchEachVariantMacro;
 use std::cmp;
 use std::ops::RangeInclusive;
 

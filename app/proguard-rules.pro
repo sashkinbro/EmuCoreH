@@ -1,6 +1,6 @@
 # EmuCoreH R8 rules.
 #
-# This app is a Compose/Kotlin frontend around the bundled Flycast libretro
+# This app is a Compose/Kotlin frontend around the bundled ECH-DC libretro
 # core and its JNI bridges (libemucoreh_jni.so and the optional
 # libemucoreh_discord.so). Runtime name lookups need explicit keeps:
 # JNI entry points, the classes and members the native code resolves by name,

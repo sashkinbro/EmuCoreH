@@ -3,7 +3,7 @@ use crate::cgb::{CgbRegisters, ObjPriority};
 use crate::ppu::registers::{CgbPaletteRam, Registers, TileDataArea};
 use crate::ppu::{MAX_SPRITES_PER_LINE, PpuFrameBuffer, SCREEN_WIDTH, SpriteData, Vram};
 use bincode::{Decode, Encode};
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 use std::array;
 use std::collections::VecDeque;
 

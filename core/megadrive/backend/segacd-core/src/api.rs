@@ -13,8 +13,8 @@ use cdrom::reader::CdRom;
 use genesis_components::cartridge::GenesisRegionExt;
 use genesis_config::GenesisEmulatorConfig;
 use genesis_config::GenesisRegion;
-use jgenesis_common::frontend::{PartialClone, TimingMode};
-use jgenesis_common::num::U16Ext;
+use ech_md_common::frontend::{PartialClone, TimingMode};
+use ech_md_common::num::U16Ext;
 use m68000_emu::M68000;
 use std::fmt::Debug;
 use std::mem;
@@ -169,7 +169,7 @@ impl SegaCd {
         }
 
         #[cfg(feature = "jit-runtime")]
-        if !DEBUG && jgenesis_common::jit::enabled() {
+        if !DEBUG && ech_md_common::jit::enabled() {
             // Cells coordinate before/after callbacks without keeping a borrow
             // across native bodies or cross-CPU bus/device callbacks.
             let remaining = std::cell::Cell::new(sub_cpu_cycles);

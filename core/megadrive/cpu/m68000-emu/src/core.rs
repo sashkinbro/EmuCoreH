@@ -4,8 +4,8 @@ mod native_bridge;
 
 use crate::core::instructions::Instruction;
 use crate::traits::BusInterface;
-use jgenesis_common::num::GetBit;
-use jgenesis_proc_macros::EnumAll;
+use ech_md_common::num::GetBit;
+use ech_md_proc_macros::EnumAll;
 use std::fmt::{Display, Formatter};
 
 use crate::debug::{BusDebugExt, M68000Debugger};
@@ -1244,15 +1244,15 @@ impl M68000 {
         }
         #[cfg(feature = "jit-runtime")]
         {
-            if !jgenesis_common::jit::enabled() {
+            if !ech_md_common::jit::enabled() {
                 return self.execute_instruction_interpreter(bus);
             }
             let cpu = if self.name == "Sub" {
-                jgenesis_common::jit::Cpu::SubM68k
+                ech_md_common::jit::Cpu::SubM68k
             } else {
-                jgenesis_common::jit::Cpu::MainM68k
+                ech_md_common::jit::Cpu::MainM68k
             };
-            jgenesis_common::jit::with_cpu(cpu, || {
+            ech_md_common::jit::with_cpu(cpu, || {
                 self.with_preview_executor(|cpu, native| {
                     cpu.execute_instruction_with_native(bus, native)
                 })
@@ -1271,7 +1271,7 @@ impl M68000 {
         body: impl FnOnce(&mut Self, &mut crate::native::NativeExecutor) -> T,
     ) -> T {
         let key = std::ptr::from_mut(self) as usize;
-        let epoch = jgenesis_common::jit::epoch();
+        let epoch = ech_md_common::jit::epoch();
         let mut executor = PREVIEW_EXECUTORS.with_borrow_mut(|(generation, map)| {
             if *generation != epoch {
                 map.clear();
@@ -1305,12 +1305,12 @@ impl M68000 {
         After: FnMut(&mut Self, &mut B, u32, u32) -> bool,
     {
         let cpu = if self.name == "Sub" {
-            jgenesis_common::jit::Cpu::SubM68k
+            ech_md_common::jit::Cpu::SubM68k
         } else {
-            jgenesis_common::jit::Cpu::MainM68k
+            ech_md_common::jit::Cpu::MainM68k
         };
-        jgenesis_common::jit::with_cpu(cpu, || {
-            if !jgenesis_common::jit::enabled() {
+        ech_md_common::jit::with_cpu(cpu, || {
+            if !ech_md_common::jit::enabled() {
                 before(self, bus);
                 let pc = self.pc();
                 let cycles = self.execute_instruction_interpreter(bus);
@@ -1346,11 +1346,11 @@ impl M68000 {
         After: FnMut(&mut Self, &mut B, u32, u32) -> bool,
     {
         let cpu = if self.name == "Sub" {
-            jgenesis_common::jit::Cpu::SubM68k
+            ech_md_common::jit::Cpu::SubM68k
         } else {
-            jgenesis_common::jit::Cpu::MainM68k
+            ech_md_common::jit::Cpu::MainM68k
         };
-        jgenesis_common::jit::with_cpu(cpu, || {
+        ech_md_common::jit::with_cpu(cpu, || {
             native_bridge::block::run(self, bus, native, &mut before, &mut after)
         })
     }

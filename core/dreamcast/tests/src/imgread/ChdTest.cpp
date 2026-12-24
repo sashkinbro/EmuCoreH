@@ -27,7 +27,7 @@ protected:
 // the track data (PGTYPE:V...), and a single data track in session 2 with no pregap of its own.
 TEST_F(ChdTest, LoadMilCd)
 {
-	Disc *disc = OpenDisc(FLYCAST_TEST_FILES "/test_chds/milcd.chd");
+	Disc *disc = OpenDisc(ECH_DC_TEST_FILES "/test_chds/milcd.chd");
 
 	ASSERT_EQ(CdRom_XA, disc->type);
 	ASSERT_EQ(4u, disc->tracks.size());
@@ -78,7 +78,7 @@ TEST_F(ChdTest, LoadMilCd)
 // session gap must then be shortened by as much, INDEX 01 sits at the very same FAD.
 TEST_F(ChdTest, LoadMilCdSessionPregap)
 {
-	Disc *disc = OpenDisc(FLYCAST_TEST_FILES "/test_chds/milcd_pregap.chd");
+	Disc *disc = OpenDisc(ECH_DC_TEST_FILES "/test_chds/milcd_pregap.chd");
 
 	ASSERT_EQ(CdRom_XA, disc->type);
 	ASSERT_EQ(2u, disc->tracks.size());
@@ -106,7 +106,7 @@ TEST_F(ChdTest, LoadMilCdSessionPregap)
 // that isn't prefixed with 'V', meaning the sectors aren't stored in the image
 TEST_F(ChdTest, LoadMilCdUnstoredPregap)
 {
-	Disc *disc = OpenDisc(FLYCAST_TEST_FILES "/test_chds/milcd_nogap.chd");
+	Disc *disc = OpenDisc(ECH_DC_TEST_FILES "/test_chds/milcd_nogap.chd");
 
 	ASSERT_EQ(CdRom_XA, disc->type);
 	ASSERT_EQ(2u, disc->tracks.size());
@@ -134,7 +134,7 @@ TEST_F(ChdTest, LoadMilCdUnstoredPregap)
 // Single-session audio CD: no session gap must be inserted
 TEST_F(ChdTest, LoadAudioCd)
 {
-	Disc *disc = OpenDisc(FLYCAST_TEST_FILES "/test_chds/audiocd.chd");
+	Disc *disc = OpenDisc(ECH_DC_TEST_FILES "/test_chds/audiocd.chd");
 
 	ASSERT_EQ(CdRom, disc->type);
 	ASSERT_EQ(3u, disc->tracks.size());

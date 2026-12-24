@@ -2,8 +2,8 @@
 
 use crate::ym2612::lfo;
 use bincode::{Decode, Encode};
-use jgenesis_common::hostcache::HostCache;
-use jgenesis_common::num::GetBit;
+use ech_md_common::hostcache::HostCache;
+use ech_md_common::num::GetBit;
 
 // Shifted F-num values are 17 bits
 const SHIFTED_F_NUM_MASK: u32 = 0x1FFFF;

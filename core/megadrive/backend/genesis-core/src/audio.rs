@@ -7,7 +7,7 @@ use dsp::design::FilterType;
 use dsp::iir::{FirstOrderIirFilter, IirFilter, SecondOrderIirFilter};
 use dsp::sinc::{PerformanceSincResampler, QualitySincResampler};
 use genesis_config::{GenesisEmulatorConfig, LowPassSettings};
-use jgenesis_common::frontend::{AudioOutput, TimingMode};
+use ech_md_common::frontend::{AudioOutput, TimingMode};
 use s32x_core::api::Sega32XAudioOutput;
 use s32x_core::audio::PwmResampler;
 use segacd_core::api::SegaCdAudioOutput;

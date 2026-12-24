@@ -16,7 +16,7 @@ source "$here/suites.sh"
 C=/sdcard/Android/data/com.sbro.emucoreh/files/oracle-content
 eval "core=\${SUITE_${suite}_CORE} game=\${SUITE_${suite}_GAME} frames=\${SUITE_${suite}_FRAMES:-1200} every=\${SUITE_${suite}_EVERY:-300} options=\${SUITE_${suite}_OPTIONS:-} input=\${SUITE_${suite}_INPUT:-} sysfiles=\${SUITE_${suite}_SYSFILES:-} runs=\${SUITE_${suite}_RUNS:-${RUNS:-1}}"
 label="${suite}${suffix}"
-# EXTRA_OPTIONS="k=v;k=v" appends core options for this run (e.g. jgenesis_jit_backend=native).
+# EXTRA_OPTIONS="k=v;k=v" appends core options for this run (e.g. ech_md_jit_backend=native).
 if [ -n "${EXTRA_OPTIONS:-}" ]; then options="${options:+$options;}$EXTRA_OPTIONS"; fi
 mkdir -p "$out"
 args=(-e class com.sbro.emucoreh.core.CoreOracleInstrumentedTest

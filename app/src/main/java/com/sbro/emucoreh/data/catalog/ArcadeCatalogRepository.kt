@@ -7,10 +7,10 @@ import org.json.JSONObject
 import java.util.Locale
 
 /**
- * Frontend mirror of the vendored Flycast core's arcade game table (`Games[]`
+ * Frontend mirror of the vendored ECH-DC core's arcade game table (`Games[]`
  * in `core/dreamcast/core/hw/naomi/naomi_roms.cpp`).
  *
- * Flycast's standalone scanner only lists a `.zip`/`.7z` when its base name is
+ * ECH-DC's standalone scanner only lists a `.zip`/`.7z` when its base name is
  * a known Naomi, Naomi 2, Atomiswave or System SP romset, and it hides raw
  * arcade GD-ROM images whose basename is part of such a set. Without this
  * table the library cannot tell a ROM set from an unrelated archive, so arcade
@@ -89,7 +89,7 @@ class ArcadeCatalogRepository(context: Context) {
         CoverIndexRepository.normalizeTitle(title.orEmpty())
 
     /**
-     * True when the disc image belongs to an arcade GD-ROM set. Flycast boots
+     * True when the disc image belongs to an arcade GD-ROM set. ECH-DC boots
      * those through the romset archive, so the raw image is hidden from the
      * library just like the standalone scanner does.
      */

@@ -1324,7 +1324,7 @@ void PicoThread::run()
 		// PPP
 		pico_dev = pico_ppp_create();
 		if (!pico_dev)
-			throw FlycastException("PicoTCP ppp creation failed");
+			throw EchDcException("PicoTCP ppp creation failed");
 		pico_string_to_ipv4("192.168.167.2", &addr);
 		memcpy(&dcaddr.addr, &addr, sizeof(addr));
 		pico_ppp_set_peer_ip(pico_dev, dcaddr);
@@ -1346,7 +1346,7 @@ void PicoThread::run()
 		// Ethernet
 		pico_dev = pico_eth_create();
 		if (pico_dev == nullptr)
-			throw FlycastException("PicoTCP eth creation failed");
+			throw EchDcException("PicoTCP eth creation failed");
 		pico_dev->send = &send_eth_frame;
 		pico_dev->proxied = 1;
 		pico_queue_protect(pico_dev->q_in);

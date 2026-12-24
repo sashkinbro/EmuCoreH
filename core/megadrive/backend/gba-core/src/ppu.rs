@@ -11,9 +11,9 @@ use crate::ppu::registers::{
 };
 use crate::scheduler::{Scheduler, SchedulerEvent};
 use bincode::{Decode, Encode};
-use jgenesis_common::boxedarray::{BoxedByteArray, BoxedColorArray, BoxedWordArray};
-use jgenesis_common::frontend::{Color, FrameSize};
-use jgenesis_common::num::{GetBit, U16Ext};
+use ech_md_common::boxedarray::{BoxedByteArray, BoxedColorArray, BoxedWordArray};
+use ech_md_common::frontend::{Color, FrameSize};
+use ech_md_common::num::{GetBit, U16Ext};
 use std::ops::Range;
 use std::{array, cmp, iter, mem};
 

@@ -118,7 +118,7 @@ public:
 				room = "aeroi";
 			// TODO sega tetris, hell gate
 			else
-				throw FlycastException(i18n::Ts("Game not supported"));
+				throw EchDcException(i18n::Ts("Game not supported"));
 			this->username = username;
 		}
 		EventManager::listen(Event::Start, onEmuEvent, this);
@@ -234,7 +234,7 @@ private:
 		std::error_code ec;
 		WsClient::connection_ptr con = wsclient.get_connection("ws://lobby.flyca.st/" + room, ec);
 		if (ec)
-			throw FlycastException(i18n::Ts("Connection to lobby failed:") + ' ' + ec.message());
+			throw EchDcException(i18n::Ts("Connection to lobby failed:") + ' ' + ec.message());
 		hdl = con->get_handle();
 		// Set handlers
 		con->set_open_handler([this](websocketpp::connection_hdl hdl)
@@ -446,7 +446,7 @@ private:
 
 		agent = juice_create(&config);
 		if (agent == nullptr)
-			throw FlycastException(i18n::Ts("Connection failed"));
+			throw EchDcException(i18n::Ts("Connection failed"));
 		juice_gather_candidates(agent);
 	}
 

@@ -36,8 +36,8 @@ class CrossCoreRetailLifecycleInstrumentedTest {
                 val saves = File(sessionRoot, "save").apply { mkdirs() }
                 if (core == 3) bios.copyTo(File(system, "saturn_bios.bin"))
                 if (core == 2) {
-                    val definitions = File(system, "supermodel/Games.xml").apply { parentFile!!.mkdirs() }
-                    context.assets.open("supermodel/Games.xml").use { source -> definitions.outputStream().use(source::copyTo) }
+                    val definitions = File(system, "ech_m3/Games.xml").apply { parentFile!!.mkdirs() }
+                    context.assets.open("ech_m3/Games.xml").use { source -> definitions.outputStream().use(source::copyTo) }
                 }
                 val started = System.nanoTime()
                 assertTrue("Select core $core after step ${index - 1}", bridge.nativeSelectCore(core))
@@ -48,12 +48,12 @@ class CrossCoreRetailLifecycleInstrumentedTest {
                 bridge.setDisplayCrop(0, 0, 0, 0)
                 bridge.resetAudioQueue()
                 if (core == 0) {
-                    bridge.nativeSetOption("reicast_hle_bios", "enabled")
-                    bridge.nativeSetOption("reicast_per_content_vmus", "All VMUs")
-                    bridge.nativeSetOption("reicast_linked_vmu_storage", "disabled")
-                    bridge.nativeSetOption("reicast_internal_resolution", "640x480")
+                    bridge.nativeSetOption("ech_dc_hle_bios", "enabled")
+                    bridge.nativeSetOption("ech_dc_per_content_vmus", "All VMUs")
+                    bridge.nativeSetOption("ech_dc_linked_vmu_storage", "disabled")
+                    bridge.nativeSetOption("ech_dc_internal_resolution", "640x480")
                 }
-                if (core == 3) bridge.nativeSetOption("beetle_saturn_midsync", "disabled")
+                if (core == 3) bridge.nativeSetOption("ech_ss_midsync", "disabled")
                 val presented = AtomicInteger()
                 ImageReader.newInstance(640, 480, PixelFormat.RGBA_8888, 3).use { reader ->
                     reader.setOnImageAvailableListener({ source -> source.acquireLatestImage()?.use { presented.incrementAndGet() } }, Handler(consumer.looper))

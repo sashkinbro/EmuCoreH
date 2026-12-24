@@ -1,4 +1,4 @@
-use jgenesis_common::frontend::Color;
+use ech_md_common::frontend::Color;
 
 #[derive(Debug, Clone, Copy, Default)]
 pub struct CramEntry {

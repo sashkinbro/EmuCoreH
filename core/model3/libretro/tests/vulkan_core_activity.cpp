@@ -6,7 +6,7 @@
 int Model3RunRetailValidation(const char* directory){
   Dl_info own{};check(dladdr(reinterpret_cast<const void*>(&Model3RunRetailValidation),&own)!=0,"QA native library directory");
   const auto base=std::filesystem::path(directory);
-  // Preserve the ROM-set basename: Supermodel uses it to choose Games.xml definitions.
+  // Preserve the ROM-set basename: ECH-M3 uses it to choose Games.xml definitions.
   std::string romName;
   std::ifstream marker(base/"retail.enabled");
   std::getline(marker,romName);
@@ -14,7 +14,7 @@ int Model3RunRetailValidation(const char* directory){
   check(std::filesystem::path(romName).filename()==std::filesystem::path(romName) &&
         std::filesystem::path(romName).extension()==".zip","local retail ROM-set filename");
   std::vector<std::string> strings={"model3-retail-validation",
-    (std::filesystem::path(own.dli_fname).parent_path()/"libsupermodel_libretro.so").string(),
+    (std::filesystem::path(own.dli_fname).parent_path()/"libech_m3_libretro.so").string(),
     (base/"system").string(),(base/romName).string(),(base/"retail-save").string(),(base/"retail").string(),
     std::filesystem::exists(base/"state.rstate")?"1":"1800"};
   if(std::filesystem::exists(base/"state.rstate"))strings.push_back((base/"state.rstate").string());

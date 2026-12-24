@@ -6,8 +6,8 @@ use crate::vdp::Vdp;
 use crate::vdp::debug::VdpDebugState;
 use genesis_components::cartridge::Cartridge;
 use genesis_components::debug::CramEntry;
-use jgenesis_common::debug::{DebugMemoryView, DebugWordsView, Endian};
-use jgenesis_proc_macros::EnumAll;
+use ech_md_common::debug::{DebugMemoryView, DebugWordsView, Endian};
+use ech_md_proc_macros::EnumAll;
 use sh2_emu::Sh2;
 use sh2_emu::bus::OpSizeEnum;
 

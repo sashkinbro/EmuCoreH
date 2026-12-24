@@ -3,15 +3,15 @@
 #include <string/stdstring.h>
 #include <streams/file_stream.h>
 
-#include "mednafen/mednafen-types.h"
-#include "mednafen/git.h"
-#include "mednafen/general.h"
-#include "mednafen/cdrom/cdromif.h"
-#include "mednafen/hash/md5.h"
-#include "mednafen/hash/sha256.h"
-#include "mednafen/ss/ss.h"
-#include "mednafen/ss/cdb.h"
-#include "mednafen/ss/smpc.h"
+#include "ech_ss/ech-ss-types.h"
+#include "ech_ss/git.h"
+#include "ech_ss/general.h"
+#include "ech_ss/cdrom/cdromif.h"
+#include "ech_ss/hash/md5.h"
+#include "ech_ss/hash/sha256.h"
+#include "ech_ss/ss/ss.h"
+#include "ech_ss/ss/cdb.h"
+#include "ech_ss/ss/smpc.h"
 
 extern "C"{
 RFILE* rfopen(const char *path, const char *mode);
@@ -80,7 +80,7 @@ static void ReadM3U( std::vector<std::string> &file_list, std::string path, unsi
 	if (!fp)
 		return;
 
-	MDFN_GetFilePathComponents(path, &dir_path);
+	ECH_GetFilePathComponents(path, &dir_path);
 
 	while(rfgets(linebuf, sizeof(linebuf), fp) != NULL)
 	{
@@ -92,7 +92,7 @@ static void ReadM3U( std::vector<std::string> &file_list, std::string path, unsi
 		if(linebuf[0] == 0)
 			continue;
 
-		efp = MDFN_EvalFIP(dir_path, std::string(linebuf));
+		efp = ECH_EvalFIP(dir_path, std::string(linebuf));
 		if(efp.size() >= 4 && efp.substr(efp.size() - 4) == ".m3u")
 		{
 			if(efp == path)
@@ -189,7 +189,7 @@ static unsigned disk_get_num_images(void)
 
 /*
 #if 0
-// Mednafen really doesn't support adding disk images on the fly ...
+// ECH-SS really doesn't support adding disk images on the fly ...
 // Hack around this.
 static void update_md5_checksum(CDIF *iface)
 {
@@ -214,10 +214,10 @@ static void update_md5_checksum(CDIF *iface)
    }
 
    md5_finish(&layout_md5, LayoutMD5);
-   memcpy(MDFNGameInfo->MD5, LayoutMD5, 16);
+   memcpy(ECHGameInfo->MD5, LayoutMD5, 16);
 
-   char *md5 = md5_asciistr(MDFNGameInfo->MD5);
-   log_cb(RETRO_LOG_INFO, "[Mednafen]: Updated md5 checksum: %s.\n", md5);
+   char *md5 = md5_asciistr(ECHGameInfo->MD5);
+   log_cb(RETRO_LOG_INFO, "[ECH-SS]: Updated md5 checksum: %s.\n", md5);
 }
 #endif
 */
@@ -620,7 +620,7 @@ void disc_select( unsigned disc_num )
 	}
 }
 
-bool disc_load_content( MDFNGI* game_interface, const char* content_name, uint8* fd_id, char* sgid, bool image_memcache )
+bool disc_load_content( ECHGI* game_interface, const char* content_name, uint8* fd_id, char* sgid, bool image_memcache )
 {
 	disc_cleanup();
 
@@ -686,7 +686,7 @@ bool disc_load_content( MDFNGI* game_interface, const char* content_name, uint8*
 						g_current_disc = (int)g_initial_disc;
 		}
 	}
-	catch( ... ) // MDFN_Error is not a std::exception
+	catch( ... ) // ECH_Error is not a std::exception
 	{
 		log_cb(RETRO_LOG_ERROR, "Loading Failed.\n");
 		return false;

@@ -5,8 +5,8 @@ use crate::vdp::registers::{
     ScrollSize, VerticalDisplaySize, VerticalScrollMode,
 };
 use crate::vdp::{TilePixel, TimingModeExt, Vdp, Vram, Vsram, colors};
-use jgenesis_common::frontend::{Color, TimingMode};
-use jgenesis_common::num::GetBit;
+use ech_md_common::frontend::{Color, TimingMode};
+use ech_md_common::num::GetBit;
 use std::{array, cmp};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

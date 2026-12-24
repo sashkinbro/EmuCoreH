@@ -7,9 +7,9 @@ use bincode::{Decode, Encode};
 use dsp::design::FilterType;
 use dsp::iir::FirstOrderIirFilter;
 use dsp::sinc::PerformanceSincResampler;
-use jgenesis_common::audio::fir_resampler::{FirKernel, LpfCoefficients, MonoFirResampler};
-use jgenesis_common::frontend::{AudioOutput, TimingMode};
-use jgenesis_proc_macros::MatchEachVariantMacro;
+use ech_md_common::audio::fir_resampler::{FirKernel, LpfCoefficients, MonoFirResampler};
+use ech_md_common::frontend::{AudioOutput, TimingMode};
+use ech_md_proc_macros::MatchEachVariantMacro;
 use nes_config::NesAudioResampler;
 
 // 236.25MHz / 11 / 12

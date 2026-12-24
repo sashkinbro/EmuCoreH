@@ -7,7 +7,7 @@ real ROMs, AArch64 encoder and first translator), see sections 11-15; ARM64 code
 Goal: a block-compiling execution backend that is **bit-exact** with the interpreter in
 `cpu/sh2-emu/src/lib.rs` (`execute_with_body`): same register file, same cache state (including the
 pseudo-LRU bits), same bus accesses at the same cycle counts, same `execute()` return points, same
-savestate bytes. The oracle (24 jgenesis suites, state hashes) is the acceptance test; the host unit test
+savestate bytes. The oracle (24 ECH-MD suites, state hashes) is the acceptance test; the host unit test
 `predecoded_blocks_match_interpreter_exactly` is the fast inner loop.
 
 The existing `native*` "JIT" (feature `jit-runtime`) is a guarded trace that calls back into Rust
@@ -168,7 +168,7 @@ must leave it holding `Data{pc, opcode}` of the last executed instruction at eve
 ## 9. Phases and exit criteria
 
 * **(a)** predecoded block cache + threaded handler calls. Done: `predecode.rs`, runtime-toggled by the
-  hidden core option `jgenesis_sh2_predecode=enabled` (`sh2_emu::set_predecode_enabled`), default OFF.
+  hidden core option `ech_md_sh2_predecode=enabled` (`sh2_emu::set_predecode_enabled`), default OFF.
   Verified by the differential fuzz test and the oracle.
 * **(b)** ARM64 codegen for register-only ALU/move/branch instructions with an interpreter fallback per
   instruction (call-out to the same handler, state spilled). The block engine of section 11 already provides
@@ -211,7 +211,7 @@ Collected on the Lenovo with the phase (a) executor (32X, 1800 frames per suite)
 ## 11. Block engine (implemented: `cpu/sh2-emu/src/jit/`)
 
 Selected by `sh2_emu::set_jit_enabled` / `s32x_core::set_sh2_jit`, i.e. the hidden core option
-`jgenesis_sh2_jit=enabled` (default OFF; takes precedence over `jgenesis_sh2_predecode`). Only buses with
+`ech_md_sh2_jit=enabled` (default OFF; takes precedence over `ech_md_sh2_predecode`). Only buses with
 `IDLE_LOOPS = true` use it. Hook: one branch in `Sh2::execute` (`execute_jit`) and one
 `HostCache<JitCache>` field in `Sh2`; everything else is in the `jit` module, the code-line bitmap in
 `cache.rs`, and one `jit-verify`-only default method on `BusInterface` (`jit_checkpoint`).
@@ -482,7 +482,7 @@ overhead on top. Consequences for phase (b):
    post-call checks of section 13.
 5. Device-side lockstep verification: cross-compile `sh2-difftest` for `aarch64-linux-android`, push
    ROM/BIOS to `/data/local/tmp`, run `--mode verify` and `--mode compare` on all seven suites, then the
-   oracle suites with `jgenesis_sh2_jit=enabled`.
+   oracle suites with `ech_md_sh2_jit=enabled`.
 6. Phase (c): inline cached-read hits, then measure against the interpreter on the Lenovo and Anbernic.
 
 ## 16. AArch64 backend (phase 2, implemented: `jit/native.rs`, `jit/arena.rs`)

@@ -77,7 +77,7 @@ bool MiniUPnP::AddPortMapping(int port, bool tcp)
 								portStr.c_str(), // WAN port
 								portStr.c_str(), // LAN port
 								lanAddress,
-								"Flycast",
+								"ECH-DC",
 								tcp ? "TCP" : "UDP",
 								nullptr,   // remote (peer) host address or nullptr for no restriction
 								"86400");  // port map lease duration (in seconds) or zero for "as long as possible"

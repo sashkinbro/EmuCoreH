@@ -394,7 +394,7 @@ public:
 				stbi_image_free(data);
 				try {
 					hostfs::saveScreenshot(filename, pngData);
-				} catch (const FlycastException& e) {
+				} catch (const EchDcException& e) {
 					ERROR_LOG(NAOMI, "Error saving print out: %s", e.what());
 					return false;
 				}
@@ -408,7 +408,7 @@ public:
 		stbi_write_png_to_func(appendData, &pngData, printerWidth, lines, 1, &page[0], printerWidth);
 		try {
 			hostfs::saveScreenshot(filename, pngData);
-		} catch (const FlycastException& e) {
+		} catch (const EchDcException& e) {
 			ERROR_LOG(NAOMI, "Error saving print out: %s", e.what());
 			return false;
 		}

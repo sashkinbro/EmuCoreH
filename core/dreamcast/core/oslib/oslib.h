@@ -26,7 +26,7 @@ public:
 	}
 	~ThreadName() {
 		// default name
-		os_SetThreadName("flycast");
+		os_SetThreadName("ech_dc");
 	}
 };
 

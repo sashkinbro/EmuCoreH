@@ -387,7 +387,7 @@ void UnwindInfo::deregisterFrame(void *frame)
 #if HOST_CPU == CPU_ARM
 #include "rec-ARM/arm_unwind.h"
 
-bool flycastFindDynarecFDE(uintptr_t targetAddr, uintptr_t &fde)
+bool echDcFindDynarecFDE(uintptr_t targetAddr, uintptr_t &fde)
 {
 	return ArmUnwindInfo::findFDE(targetAddr, fde);
 }

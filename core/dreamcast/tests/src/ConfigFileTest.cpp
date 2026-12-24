@@ -9,7 +9,7 @@ class ConfigTest : public ::testing::Test {
 TEST_F(ConfigTest, parseCommandLine)
 {
 	settings.content.path = "foo";
-	const char *argv[10] = { "flycast" };
+	const char *argv[10] = { "ech_dc" };
 	parseCommandLine(1, argv);
 	ASSERT_TRUE(settings.content.path.empty());
 

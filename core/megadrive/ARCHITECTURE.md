@@ -3,11 +3,11 @@
 ## Overview
 
 The crates can be broken up roughly into 6 categories:
-* Common libraries: `jgenesis-common`, `jgenesis-proc-macros`, `cdrom`, `dsp`
+* Common libraries: `ech-md-common`, `ech-md-proc-macros`, `cdrom`, `dsp`
 * CPU emulators: `z80-emu`, `m68000-emu`, `mos6502-emu`, `wdc65816-emu`, `spc700-emu`, `sh2-emu`
 * Config libraries: `smsgg-config`, `genesis-config`, `nes-config`, `snes-config`, `gb-config`
 * Emulation backend: `smsgg-core`, `genesis-core`, `segacd-core`, `s32x-core`, `nes-core`, `snes-core`, `snes-coprocessors`, `gb-core`, `ym-opll`
-* Emulation frontend: `jgenesis-renderer`, `jgenesis-web`
+* Emulation frontend: `ech-md-renderer`, `ech-md-web`
 * CPU emulator test harnesses: `z80-test-runner`, `m68000-test-runner`, `mos6502-test-runner`, `wdc65816-test-runner`, `spc700-test-runner`
 
 Repo structure:
@@ -25,11 +25,11 @@ For the most part, the backends interact with the frontends through trait implem
 
 ## Common Crates
 
-### `jgenesis-common`
+### `ech-md-common`
 
 Contains traits that define the interface between the emulation backends and the emulation frontends, as well as some dependency-light common code that is used across many of the other crates (e.g. helper extension traits).
 
-### `jgenesis-proc-macros`
+### `ech-md-proc-macros`
 
 Custom derive macros and other proc macros used across many of the other crates.
 
@@ -129,11 +129,11 @@ Emulation core for the Game Boy and Game Boy Color.
 
 ## Frontend Crates
 
-### `jgenesis-renderer`
+### `ech-md-renderer`
 
-GPU-based implementation of the `Renderer` trait in `jgenesis-traits`, built on top of `wgpu`. Can be used with any window that implements the `raw-window-handle` traits. Exists in its own crate so that it can be used in native and web frontends.
+GPU-based implementation of the `Renderer` trait in `ech-md-traits`, built on top of `wgpu`. Can be used with any window that implements the `raw-window-handle` traits. Exists in its own crate so that it can be used in native and web frontends.
 
-### `jgenesis-web`
+### `ech-md-web`
 
 Web emulation frontend that compiles to WASM and runs in a web browser.
 

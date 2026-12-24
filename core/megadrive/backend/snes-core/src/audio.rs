@@ -5,7 +5,7 @@ use bincode::{Decode, Encode};
 use dsp::design::FilterType;
 use dsp::iir::FirstOrderIirFilter;
 use dsp::sinc::QualitySincResampler;
-use jgenesis_common::frontend::AudioOutput;
+use ech_md_common::frontend::AudioOutput;
 
 const SNES_AUDIO_FREQUENCY: f64 = apu::OUTPUT_FREQUENCY as f64;
 

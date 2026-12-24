@@ -1,5 +1,5 @@
 use bincode::{Decode, Encode};
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 
 const CODE_CACHE_RAM_LEN: usize = 512;
 

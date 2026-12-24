@@ -17,7 +17,7 @@ native = ["sh2-emu/jit-arm64"]
 [dependencies]
 genesis-config = { workspace = true }
 genesis-core = { workspace = true }
-jgenesis-common = { workspace = true }
+ech-md-common = { workspace = true }
 s32x-core = { workspace = true }
 sh2-emu = { workspace = true }
 

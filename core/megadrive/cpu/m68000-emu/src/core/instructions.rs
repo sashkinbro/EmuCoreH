@@ -10,7 +10,7 @@ use crate::core::{
 };
 use crate::debug::BusDebugExt;
 use crate::traits::BusInterface;
-use jgenesis_proc_macros::EnumAll;
+use ech_md_proc_macros::EnumAll;
 use std::fmt::{Display, Formatter};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -465,7 +465,7 @@ impl<B: BusInterface> InstructionExecutor<'_, '_, B> {
             self.native = Some(native);
             if let Some(result) = result {
                 #[cfg(feature = "jit-runtime")]
-                jgenesis_common::jit::record_opcode(opcode, true);
+                ech_md_common::jit::record_opcode(opcode, true);
                 return result;
             }
         }
@@ -475,7 +475,7 @@ impl<B: BusInterface> InstructionExecutor<'_, '_, B> {
             let mut ccr = self.cpu.registers.ccr.into();
             if native.execute(&mut self.cpu.registers.data, &mut ccr, opcode) {
                 #[cfg(feature = "jit-runtime")]
-                jgenesis_common::jit::record_opcode(opcode, true);
+                ech_md_common::jit::record_opcode(opcode, true);
                 self.cpu.registers.ccr = ccr.into();
                 #[cfg(feature = "jit-runtime")]
                 native.record_instruction(initial_pc, opcode, self.cpu.pc(), true);
@@ -484,7 +484,7 @@ impl<B: BusInterface> InstructionExecutor<'_, '_, B> {
         }
 
         #[cfg(feature = "jit-runtime")]
-        jgenesis_common::jit::record_opcode(opcode, false);
+        ech_md_common::jit::record_opcode(opcode, false);
 
         match instruction {
             Add { size: OpSize::Byte, source, dest, with_extend } => {

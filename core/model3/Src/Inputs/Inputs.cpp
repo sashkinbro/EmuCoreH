@@ -30,7 +30,7 @@
 
 #include "Inputs.h"
 
-#include "Supermodel.h"
+#include "EchM3.h"
 #include "InputSystem.h"
 #include "InputTypes.h"
 #include "Game.h"

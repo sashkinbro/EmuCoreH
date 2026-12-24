@@ -4,7 +4,7 @@ use crate::ppu::{
     line_overlaps_sprite,
 };
 use bincode::{Decode, Encode};
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 use std::cmp;
 
 pub const SPRITE_EVALUATION_END_DOT: u16 = 256;

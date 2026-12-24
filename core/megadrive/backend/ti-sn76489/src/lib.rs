@@ -1,13 +1,13 @@
 //! SN76489 PSG (programmable sound generator)
 
 use bincode::{Decode, Encode};
-use jgenesis_common::num::GetBit;
-use jgenesis_proc_macros::{EnumAll, EnumDisplay};
+use ech_md_common::num::GetBit;
+use ech_md_proc_macros::{EnumAll, EnumDisplay};
 use std::{array, cmp};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Encode, Decode, EnumDisplay, EnumAll)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[cfg_attr(feature = "clap", derive(jgenesis_proc_macros::CustomValueEnum))]
+#[cfg_attr(feature = "clap", derive(ech_md_proc_macros::CustomValueEnum))]
 pub enum Sn76489Version {
     #[default]
     MasterSystem2,

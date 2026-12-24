@@ -398,7 +398,7 @@ Multiboard::Multiboard()
 	}
 #endif
 	if (sharedMem == nullptr)
-		throw FlycastException("Cannot initialize Naomi multiboard shared memory");
+		throw EchDcException("Cannot initialize Naomi multiboard shared memory");
 	if (isMaster())
 	{
 		new (sharedMem) SharedMemory();
@@ -520,7 +520,7 @@ void Multiboard::syncWait()
 	do {
 		if (isSlave() && sharedMem->exit) {
 			NOTICE_LOG(NAOMI, "Slave exiting");
-			throw FlycastException("Slave exit");
+			throw EchDcException("Slave exit");
 		}
 		{
 			std::unique_lock<IpcMutex> lock(sharedMem->mutex);

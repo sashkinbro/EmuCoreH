@@ -95,7 +95,7 @@ void initRenderApi(void *window, void *display)
 		}
 	}
 #endif
-	throw FlycastException(i18n::T("Cannot initialize the graphics API"));
+	throw EchDcException(i18n::T("Cannot initialize the graphics API"));
 }
 
 void termRenderApi() {

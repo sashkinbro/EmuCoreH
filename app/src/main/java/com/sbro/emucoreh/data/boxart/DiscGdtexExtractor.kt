@@ -29,11 +29,11 @@ import java.io.RandomAccessFile
 import java.util.Locale
 
 /**
- * Kotlin port of Flycast's offline box art scraper: reads the 0GDTEX.PVR
+ * Kotlin port of ECH-DC's offline box art scraper: reads the 0GDTEX.PVR
  * texture stored on Dreamcast GD-ROMs and converts it to a bitmap. The ISO9660
  * primary volume descriptor is located through the data track referenced by
  * the GDI/CUE descriptor (or read straight from an ISO image), exactly like
- * core/dreamcast/core/ui/boxart/scraper.cpp does through Flycast's Disc and IsoFs.
+ * core/dreamcast/core/ui/boxart/scraper.cpp does through ECH-DC's Disc and IsoFs.
  */
 object DiscGdtexExtractor {
 
@@ -174,7 +174,7 @@ object DiscGdtexExtractor {
         var currentFile: String? = null
         var currentType: String? = null
         var isDataTrack = false
-        // FAD tracking mirrors Flycast's cue parser: a GD-ROM cue switches the
+        // FAD tracking mirrors ECH-DC's cue parser: a GD-ROM cue switches the
         // running FAD to 45000 when it declares REM HIGH-DENSITY, and the track
         // file offset is the INDEX 01 position inside the current file.
         var currentFad = 150L

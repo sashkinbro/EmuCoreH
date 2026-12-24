@@ -44,7 +44,7 @@ int main(int argc,char** argv){
   check(eglMakeCurrent(display,surface,surface,context),"current GLES3 context");
   void* library=dlopen(argv[1],RTLD_NOW|RTLD_LOCAL);if(!library){std::fprintf(stderr,"%s\n",dlerror());return 1;}
   auto init=symbol<void(*)()>(library,"retro_init"),deinit=symbol<void(*)()>(library,"retro_deinit"),unload=symbol<void(*)()>(library,"retro_unload_game"),run=symbol<void(*)()>(library,"retro_run");
-  auto load=symbol<bool(*)(const retro_game_info*)>(library,"retro_load_game");auto error=symbol<const char*(*)()>(library,"supermodel_boot_error");
+  auto load=symbol<bool(*)(const retro_game_info*)>(library,"retro_load_game");auto error=symbol<const char*(*)()>(library,"ech_m3_boot_error");
   symbol<void(*)(retro_environment_t)>(library,"retro_set_environment")(environment);
   symbol<void(*)(retro_input_poll_t)>(library,"retro_set_input_poll")(poll);
   symbol<void(*)(retro_input_state_t)>(library,"retro_set_input_state")(input);

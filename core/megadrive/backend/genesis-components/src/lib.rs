@@ -7,7 +7,7 @@ pub mod ym2612;
 
 use crate::vdp::{DarkenColors, Vdp, VdpConfig};
 use genesis_config::GenesisEmulatorConfig;
-use jgenesis_common::frontend::TimingMode;
+use ech_md_common::frontend::TimingMode;
 
 pub const NTSC_GENESIS_MCLK_FREQUENCY: f64 = 53_693_175.0;
 pub const PAL_GENESIS_MCLK_FREQUENCY: f64 = 53_203_424.0;

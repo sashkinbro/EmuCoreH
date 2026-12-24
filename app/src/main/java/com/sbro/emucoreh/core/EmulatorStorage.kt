@@ -86,10 +86,13 @@ object EmulatorStorage {
         // access must not repeat create/delete probes because repositories can resolve paths from
         // the main thread while rendering UI.
         if (customRoot != null && isPreparedDirectoryTree(customRoot)) {
-            return customRoot
+            return customRoot.apply(FormerCoreNames::migrateDataRoot)
         }
 
-        return defaultRoot(context).apply { ensureRootDirectories(this) }
+        return defaultRoot(context).apply {
+            ensureRootDirectories(this)
+            FormerCoreNames.migrateDataRoot(this)
+        }
     }
 
     fun saveStatesDir(context: Context, customRootPath: String? = null): File =
@@ -98,20 +101,20 @@ object EmulatorStorage {
     fun memoryCardsDir(context: Context, customRootPath: String? = null): File =
         File(root(context, customRootPath), "memcards").apply { mkdirs() }
 
-    /** Flycast keeps its BIOS, VMU and runtime data under the system directory. */
-    fun flycastSystemDir(context: Context): File =
-        File(context.filesDir, "flycast/system").apply { mkdirs() }
+    /** ECH-DC keeps its BIOS, VMU and runtime data under the system directory. */
+    fun echDcSystemDir(context: Context): File =
+        File(context.filesDir, "ech_dc/system").apply { mkdirs() }
 
     /**
-     * Flycast resolves replacement textures from `<system>/dc/textures/<game id>`,
+     * ECH-DC resolves replacement textures from `<system>/dc/textures/<game id>`,
      * where the game id is the disc product code (for example `MK-51035`).
      */
     fun texturesDir(context: Context): File =
-        File(flycastSystemDir(context), "dc/textures").apply { mkdirs() }
+        File(echDcSystemDir(context), "dc/textures").apply { mkdirs() }
 
-    /** Flycast dumps used textures into `<system>/dc/texdump/<game id>`. */
+    /** ECH-DC dumps used textures into `<system>/dc/texdump/<game id>`. */
     fun textureDumpDir(context: Context): File =
-        File(flycastSystemDir(context), "dc/texdump").apply { mkdirs() }
+        File(echDcSystemDir(context), "dc/texdump").apply { mkdirs() }
 
     fun cheatsDir(context: Context, customRootPath: String? = null): File =
         File(root(context, customRootPath), "cheats").apply { mkdirs() }

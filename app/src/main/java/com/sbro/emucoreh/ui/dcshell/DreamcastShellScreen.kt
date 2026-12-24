@@ -438,9 +438,9 @@ private fun readSystemSnapshot(context: Context): DcSystemSnapshot {
         }
     }.getOrDefault("")
 
-    val flycastSys = EmulatorStorage.flycastSystemDir(context).absolutePath
-    val dcOk = DreamcastBios.hasBootRom(flycastSys)
-    val arcOk = DreamcastBios.hasArcadeBios(flycastSys)
+    val echDcSys = EmulatorStorage.echDcSystemDir(context).absolutePath
+    val dcOk = DreamcastBios.hasBootRom(echDcSys)
+    val arcOk = DreamcastBios.hasArcadeBios(echDcSys)
     val satOk = SaturnBios.isInstalled(context)
     val scdOk = SegaCdBios.Region.entries.any { SegaCdBios.isInstalled(context, it) }
     val s32xOk = Sega32XBios.Part.entries.all { Sega32XBios.isInstalled(context, it) }

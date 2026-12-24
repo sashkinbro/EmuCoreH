@@ -9,8 +9,8 @@ test-apis = []
 
 [dependencies]
 dsp = { workspace = true }
-jgenesis-common = { workspace = true }
-jgenesis-proc-macros = { workspace = true }
+ech-md-common = { workspace = true }
+ech-md-proc-macros = { workspace = true }
 
 genesis-config = { workspace = true }
 

@@ -3,8 +3,8 @@ use crate::ppu::fifo::BgTileAttributes;
 use crate::ppu::registers::{CgbPaletteRam, TileDataArea};
 use crate::ppu::{Ppu, registers};
 use crate::{HardwareMode, graphics};
-use jgenesis_common::frontend::Color;
-use jgenesis_common::num::GetBit;
+use ech_md_common::frontend::Color;
+use ech_md_common::num::GetBit;
 
 impl Ppu {
     pub fn is_using_double_height_sprites(&self) -> bool {

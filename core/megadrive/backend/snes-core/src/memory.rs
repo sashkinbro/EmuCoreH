@@ -10,9 +10,9 @@ use crate::memory::cartridge::Cartridge;
 use crate::memory::inputs::InputState;
 use crate::ppu::Ppu;
 use bincode::{Decode, Encode};
-use jgenesis_common::frontend::{SaveWriter, TimingMode};
-use jgenesis_common::num::{GetBit, U16Ext, U24Ext};
-use jgenesis_proc_macros::PartialClone;
+use ech_md_common::frontend::{SaveWriter, TimingMode};
+use ech_md_common::num::{GetBit, U16Ext, U24Ext};
+use ech_md_proc_macros::PartialClone;
 use std::num::NonZeroU64;
 use std::{array, iter};
 

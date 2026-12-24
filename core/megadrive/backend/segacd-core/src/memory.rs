@@ -1,7 +1,7 @@
 //! Sega CD memory map and sub CPU bus interface
 
 use bincode::{Decode, Encode};
-use jgenesis_proc_macros::{FakeDecode, FakeEncode};
+use ech_md_proc_macros::{FakeDecode, FakeEncode};
 use std::array;
 use std::ops::Deref;
 

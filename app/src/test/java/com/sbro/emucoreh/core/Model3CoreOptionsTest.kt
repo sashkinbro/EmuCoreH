@@ -33,9 +33,9 @@ class Model3CoreOptionsTest {
 
     @Test fun keysBelongToTheirCore() {
         assertEquals(EmulationPlatform.MODEL_3, ConsoleCoreOptions.ownerOf(key, EmulationPlatform.GENESIS))
-        assertEquals(EmulationPlatform.SATURN, ConsoleCoreOptions.ownerOf("beetle_saturn_cart", EmulationPlatform.GENESIS))
-        assertEquals(EmulationPlatform.SEGA_32X, ConsoleCoreOptions.ownerOf("jgenesis_region", EmulationPlatform.SEGA_32X))
-        assertNull(ConsoleCoreOptions.ownerOf("reicast_region", EmulationPlatform.GENESIS))
+        assertEquals(EmulationPlatform.SATURN, ConsoleCoreOptions.ownerOf("ech_ss_cart", EmulationPlatform.GENESIS))
+        assertEquals(EmulationPlatform.SEGA_32X, ConsoleCoreOptions.ownerOf("ech_md_region", EmulationPlatform.SEGA_32X))
+        assertNull(ConsoleCoreOptions.ownerOf("ech_dc_region", EmulationPlatform.GENESIS))
         for (platform in EmulationPlatform.entries.filter { it.coreId != 0 })
             for (option in ConsoleCoreOptions.options(platform))
                 assertEquals(platform, ConsoleCoreOptions.ownerOf(option.key, platform))

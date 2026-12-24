@@ -22,7 +22,7 @@ package com.sbro.emucoreh.data.boxart
 import android.graphics.Bitmap
 
 /**
- * Kotlin port of Flycast's PVR texture reader (core/dreamcast/core/ui/boxart/pvrparser.h
+ * Kotlin port of ECH-DC's PVR texture reader (core/dreamcast/core/ui/boxart/pvrparser.h
  * plus the OpenGL conversion routines of core/dreamcast/core/rend/texconv.cpp). Used to
  * turn the 0GDTEX.PVR file found on Dreamcast discs into a Bitmap, exactly like
  * the offline box art scraper of the official emulator.

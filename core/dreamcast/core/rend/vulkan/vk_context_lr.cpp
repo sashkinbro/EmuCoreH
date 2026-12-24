@@ -42,7 +42,7 @@ bool VulkanContext::bufferDeviceAddressSupported = false;
 const VkApplicationInfo* VkGetApplicationInfo()
 {
 	// apiVersion is the maximum vulkan version supported by the app
-	static vk::ApplicationInfo applicationInfo("Flycast", 1, "Flycast", 1, VK_API_VERSION_1_1);
+	static vk::ApplicationInfo applicationInfo("ECH-DC", 1, "ECH-DC", 1, VK_API_VERSION_1_1);
 	return &(VkApplicationInfo&)applicationInfo;
 }
 
@@ -267,7 +267,7 @@ bool VkCreateDevice(retro_vulkan_context* context, VkInstance instance, VkPhysic
 			{
 			case vk_retry_policy::FeatureProfile::Core:
 			{
-				// Match the long-standing Flycast behavior that is known to
+				// Match the long-standing ECH-DC behavior that is known to
 				// work on quirky Android drivers: request only the two
 				// features the renderer actually toggles, with the optional
 				// extension feature structs fully zeroed.
@@ -663,7 +663,7 @@ VulkanContext::VulkanContext(retro_hw_render_interface_vulkan *render_if)
 	: GraphicsContext(nullptr, nullptr)
 {
 	if (!init(render_if))
-		throw FlycastException("Vulkan initialization failed");
+		throw EchDcException("Vulkan initialization failed");
 }
 
 VulkanContext::~VulkanContext() {

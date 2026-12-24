@@ -1,7 +1,7 @@
 use crate::input::Pins;
 use bincode::{Decode, Encode};
 use genesis_config::Xe1apJoypadState;
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 use std::cmp;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Encode, Decode)]

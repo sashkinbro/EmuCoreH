@@ -5,12 +5,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class CoreOptionBackupTest {
-    @Test fun onlyKnownFlycastOptionsAreRestored() {
+    @Test fun onlyKnownEchDcOptionsAreRestored() {
         val incoming = JSONObject()
-            .put("reicast_region", "Japan")
+            .put("ech_dc_region", "Japan")
             .put("not_a_core_option", "x")
-            .put("reicast_enable_dsp", "y".repeat(5000))
-            .put("reicast_language", 3)
-        assertEquals(mapOf("reicast_region" to "Japan"), CoreOptionStore.importableEntries(incoming))
+            .put("ech_dc_enable_dsp", "y".repeat(5000))
+            .put("ech_dc_language", 3)
+        assertEquals(mapOf("ech_dc_region" to "Japan"), CoreOptionStore.importableEntries(incoming))
     }
 }

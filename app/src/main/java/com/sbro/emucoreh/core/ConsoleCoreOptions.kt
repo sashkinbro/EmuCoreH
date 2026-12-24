@@ -2,16 +2,16 @@ package com.sbro.emucoreh.core
 
 import android.content.Context
 
-/** Options of every core but Flycast, which has its own large catalogue and store. */
+/** Options of every core but ECH-DC, which has its own large catalogue and store. */
 object ConsoleCoreOptions {
-    fun options(platform: EmulationPlatform, liveOnly: Boolean = false): List<FlycastCoreOptions.Option> = when {
+    fun options(platform: EmulationPlatform, liveOnly: Boolean = false): List<EchDcCoreOptions.Option> = when {
         platform.isSega -> SegaCoreOptions.options(platform, liveOnly)
         platform.isSaturn -> SaturnCoreOptions.options(platform, liveOnly)
         platform.isModel3 -> Model3CoreOptions.options(platform, liveOnly)
         else -> emptyList()
     }
 
-    fun options(platform: EmulationPlatform, category: String, liveOnly: Boolean = false): List<FlycastCoreOptions.Option> =
+    fun options(platform: EmulationPlatform, category: String, liveOnly: Boolean = false): List<EchDcCoreOptions.Option> =
         options(platform, liveOnly).filter { it.category == category }
 
     /** The value chosen by the user for all games of [platform], or null. */
@@ -37,21 +37,21 @@ object ConsoleCoreOptions {
     fun launchValues(context: Context, platform: EmulationPlatform, gameOverrides: Map<String, String>): Map<String, String> =
         launchValues(options(platform), persistedEntries(context, platform), gameOverrides)
 
-    internal fun launchValues(options: List<FlycastCoreOptions.Option>, global: Map<String, String>, game: Map<String, String>): Map<String, String> =
+    internal fun launchValues(options: List<EchDcCoreOptions.Option>, global: Map<String, String>, game: Map<String, String>): Map<String, String> =
         options.associate { option ->
             option.key to ((global + game)[option.key]?.takeIf { value -> option.choices.any { it.value == value } } ?: option.defaultValue)
         }
 
-    /** Platform to store [key] for, null for a Flycast option; the consoles of the Sega core keep separate values. */
+    /** Platform to store [key] for, null for an ECH-DC option; the consoles of the Sega core keep separate values. */
     fun ownerOf(key: String, current: EmulationPlatform): EmulationPlatform? = when {
-        key.startsWith("jgenesis_") -> current
-        key.startsWith("beetle_saturn_") -> EmulationPlatform.SATURN
-        key.startsWith("supermodel_") -> EmulationPlatform.MODEL_3
+        key.startsWith("ech_md_") -> current
+        key.startsWith("ech_ss_") -> EmulationPlatform.SATURN
+        key.startsWith("ech_m3_") -> EmulationPlatform.MODEL_3
         else -> null
     }
 
     /** Options whose rows say that the game has to be started again. */
-    fun needsRestartNote(key: String): Boolean = key == "beetle_saturn_cdimagecache" ||
+    fun needsRestartNote(key: String): Boolean = key == "ech_ss_cdimagecache" ||
         key == Model3CoreOptions.CPU_RECOMPILER_KEY || key == Model3CoreOptions.CPU_SPEED_KEY
 
     fun resetAll(context: Context) {

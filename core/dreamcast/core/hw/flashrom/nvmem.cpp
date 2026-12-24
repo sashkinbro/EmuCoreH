@@ -80,7 +80,7 @@ static void add_isp_to_nvmem(DCFlashChip *flash, const char *username)
 		isp1._unknown[3] = 1;
 		memcpy(isp1.sega, "SEGA", 4);
 		if (username == nullptr || username[0] == '\0')
-			strcpy(isp1.username, "flycast1");
+			strcpy(isp1.username, "ech1");
 		else
 			strncpy(isp1.username, username, sizeof(isp1.username) - 1);
 		strcpy(isp1.password, "password");
@@ -91,7 +91,7 @@ static void add_isp_to_nvmem(DCFlashChip *flash, const char *username)
 		memset(block, 0, sizeof(block));
 		flash->WriteBlock(FLASH_PT_USER, FLASH_USER_ISP1 + 1, block);
 		flash->WriteBlock(FLASH_PT_USER, FLASH_USER_ISP1 + 2, block);
-		strcpy((char *)block + 2, "flycast@gmail.com");
+		strcpy((char *)block + 2, "ech@ech.local");
 		flash->WriteBlock(FLASH_PT_USER, FLASH_USER_ISP1 + 3, block);
 		memset(block, 0, sizeof(block));
 		flash->WriteBlock(FLASH_PT_USER, FLASH_USER_ISP1 + 4, block);
@@ -101,7 +101,7 @@ static void add_isp_to_nvmem(DCFlashChip *flash, const char *username)
 		flash_isp2_block isp2{};
 		memcpy(isp2.sega, "SEGA", 4);
 		if (username == nullptr || username[0] == '\0')
-			strcpy(isp2.username, "flycast2");
+			strcpy(isp2.username, "ech2");
 		else
 			strncpy(isp2.username, username, sizeof(isp2.username) - 1);
 		strcpy(isp2.password, "password");

@@ -1,4 +1,4 @@
-"""Compile the actual frontend/Flycast logging policies in both configurations."""
+"""Compile the actual frontend/ECH-DC logging policies in both configurations."""
 import os
 from pathlib import Path
 import shutil
@@ -22,7 +22,7 @@ with tempfile.TemporaryDirectory(prefix="emucoreh-release-logs-") as directory:
             compiler, "-std=c++17", "-O2", "-DLIBRETRO",
             *(["-DNDEBUG"] if release else []),
             "-I" + str(work), "-I" + str(root / "app/src/main/cpp"),
-            "-I" + str(root / "core/core"),
+            "-I" + str(root / "core/dreamcast/core"),
             str(root / "app/src/test/cpp/release_logging_test.cpp"), "-o", str(binary)
         ], check=True, env=env)
         subprocess.run([str(binary)], check=True, env=env)

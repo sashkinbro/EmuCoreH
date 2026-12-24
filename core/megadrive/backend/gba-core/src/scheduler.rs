@@ -1,5 +1,5 @@
 use bincode::{Decode, Encode};
-use jgenesis_proc_macros::EnumAll;
+use ech_md_proc_macros::EnumAll;
 use std::array;
 use std::cmp::Ordering;
 

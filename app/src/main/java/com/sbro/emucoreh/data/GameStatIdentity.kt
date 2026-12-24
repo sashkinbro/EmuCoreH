@@ -60,7 +60,7 @@ internal fun resolveGameStatIdentity(
     findArcade: () -> ArcadeCatalogRepository.ArcadeGame?,
     findCatalog: (String) -> CatalogIdentity?
 ): GameStatIdentity? {
-    // Flycast records carry no platform: they are Dreamcast discs or arcade sets.
+    // ECH-DC records carry no platform: they are Dreamcast discs or arcade sets.
     if (platform.isNullOrBlank() && arcade) {
         val game = findArcade() ?: return null
         val key = "A_" + (game.parent ?: game.romset).uppercase(Locale.ROOT).replace(Regex("[^A-Z0-9_-]"), "_")

@@ -291,13 +291,13 @@ void Achievements::setHostOverride(const std::string& host)
 void Achievements::loadCache()
 {
 	cachePath = get_writable_data_path("achievements/");
-	flycast::mkdir(cachePath.c_str(), 0755);
-	DIR *dir = flycast::opendir(cachePath.c_str());
+	ech_dc::mkdir(cachePath.c_str(), 0755);
+	DIR *dir = ech_dc::opendir(cachePath.c_str());
 	if (dir != nullptr)
 	{
 		while (true)
 		{
-			dirent *direntry = flycast::readdir(dir);
+			dirent *direntry = ech_dc::readdir(dir);
 			if (direntry == nullptr)
 				break;
 			std::string name = direntry->d_name;
@@ -308,7 +308,7 @@ void Achievements::loadCache()
 			std::lock_guard<std::mutex> _(cacheMutex);
 			cacheMap[v] = name;
 		}
-		flycast::closedir(dir);
+		ech_dc::closedir(dir);
 	}
 }
 
@@ -427,7 +427,7 @@ void Achievements::clientLoginWithPasswordCallback(int result, const char *error
 		std::string errorMsg = rc_error_str(result);
 		if (error_message != nullptr)
 			errorMsg += ": " + std::string(error_message);
-		promise->set_exception(std::make_exception_ptr(FlycastException(errorMsg)));
+		promise->set_exception(std::make_exception_ptr(EchDcException(errorMsg)));
 		delete promise;
 		WARN_LOG(COMMON, "RA Login failed: %s", errorMsg.c_str());
 		return;
@@ -437,7 +437,7 @@ void Achievements::clientLoginWithPasswordCallback(int result, const char *error
 	if (!user || !user->token)
 	{
 		WARN_LOG(COMMON, "RA: rc_client_get_user_info() returned NULL");
-		promise->set_exception(std::make_exception_ptr(FlycastException(i18n::Ts("No user token returned"))));
+		promise->set_exception(std::make_exception_ptr(EchDcException(i18n::Ts("No user token returned"))));
 		delete promise;
 		return;
 	}
@@ -797,7 +797,7 @@ std::string Achievements::getGameHash()
 		// Reopen the disk locally to avoid threading issues (CHD)
 		try {
 			hashDisk = OpenDisc(settings.content.path);
-		} catch (const FlycastException& e) {
+		} catch (const EchDcException& e) {
 			return {};
 		}
 		add150 = false;

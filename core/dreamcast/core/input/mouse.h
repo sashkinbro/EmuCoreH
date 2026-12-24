@@ -118,7 +118,7 @@ public:
 class TouchMouse : public SystemMouse
 {
 public:
-	TouchMouse() : SystemMouse("Flycast", -1, true)
+	TouchMouse() : SystemMouse("ECH-DC", -1, true)
 	{
 		refreshName();
 		_unique_id = "touch_mouse";

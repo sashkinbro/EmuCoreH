@@ -3,7 +3,7 @@ use crate::sa1::mmc::Sa1Mmc;
 use crate::sa1::registers::{
     CharacterConversionColorBits, DmaDestinationDevice, DmaSourceDevice, DmaState, Sa1Registers,
 };
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 
 impl Sa1Registers {
     pub fn next_ccdma_byte(&mut self, iram: &mut Iram, bwram: &[u8]) -> u8 {

@@ -8,7 +8,7 @@
 
 use crate::apu::units::{LengthCounter, LengthCounterChannel, PhaseTimer};
 use bincode::{Decode, Encode};
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 
 type TrianglePhaseTimer = PhaseTimer<32, 1, 11, false>;
 

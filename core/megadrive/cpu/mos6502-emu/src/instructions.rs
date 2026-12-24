@@ -1,6 +1,6 @@
 use bincode::{Decode, Encode};
 
-use jgenesis_common::num::{GetBit, SignBit};
+use ech_md_common::num::{GetBit, SignBit};
 
 use crate::bus::BusInterface;
 use crate::{CpuRegisters, IRQ_VECTOR, Mos6502, NMI_VECTOR, StatusFlags, StatusReadContext};

@@ -60,8 +60,8 @@ class SegaSaveStateImportInstrumentedTest {
         assertEquals(0, rejected.importableCount)
         assertEquals(1, rejected.incompatibleCount)
         repository.discardImport(rejected)
-        val flycast = File(root, "MK-51000.01.rstate").apply { writeBytes(CoreSaveState.wrap(byteArrayOf(42), 0)) }
-        val wrongCore = repository.analyzeImport(Uri.fromFile(flycast), game.path)
+        val ech_dc = File(root, "MK-51000.01.rstate").apply { writeBytes(CoreSaveState.wrap(byteArrayOf(42), 0)) }
+        val wrongCore = repository.analyzeImport(Uri.fromFile(ech_dc), game.path)
         assertEquals(0, wrongCore.importableCount)
         repository.discardImport(wrongCore)
     }

@@ -2,7 +2,7 @@ use crate::core::instructions::{InstructionExecutor, parity_flag, sign_flag, zer
 use crate::core::{Flags, IndexRegister, Register16, Registers};
 use crate::debug::BusDebugExt;
 use crate::traits::BusInterface;
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 
 fn compute_index_address(registers: &Registers, index: IndexRegister, offset: i8) -> u16 {
     let index_value = index.read_from(registers);

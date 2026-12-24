@@ -3,9 +3,9 @@ use crate::svp::Svp;
 use bincode::{Decode, Encode};
 use crc::Crc;
 use genesis_config::{GenesisEmulatorConfig, GenesisRegion};
-use jgenesis_common::cheats::CheatWordOverrides;
-use jgenesis_common::num::{GetBit, U16Ext};
-use jgenesis_proc_macros::{FakeDecode, FakeEncode, PartialClone};
+use ech_md_common::cheats::CheatWordOverrides;
+use ech_md_common::num::{GetBit, U16Ext};
+use ech_md_proc_macros::{FakeDecode, FakeEncode, PartialClone};
 use regex::Regex;
 use std::num::NonZeroU8;
 use std::sync::LazyLock;
@@ -851,7 +851,7 @@ fn ensure_rom_in_expected_format(mut rom: Vec<u8>) -> Vec<u8> {
     const MIN_ROM_LEN: usize = 1024;
 
     if rom.len() < MIN_ROM_LEN {
-        jgenesis_common::rom::mirror_to_next_power_of_two(&mut rom);
+        ech_md_common::rom::mirror_to_next_power_of_two(&mut rom);
 
         while rom.len() < MIN_ROM_LEN {
             for i in 0..rom.len() {

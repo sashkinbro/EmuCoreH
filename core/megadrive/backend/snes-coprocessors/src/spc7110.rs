@@ -11,9 +11,9 @@ use crate::spc7110::decompressor::Spc7110Decompressor;
 use crate::spc7110::registers::Registers;
 use crate::spc7110::rtc::Rtc4513;
 use bincode::{Decode, Encode};
-use jgenesis_common::frontend::SaveWriter;
-use jgenesis_common::num::{U16Ext, U24Ext};
-use jgenesis_proc_macros::PartialClone;
+use ech_md_common::frontend::SaveWriter;
+use ech_md_common::num::{U16Ext, U24Ext};
+use ech_md_proc_macros::PartialClone;
 
 // All 3 SPC7110 game images have a 1MB program ROM followed by a data ROM
 const DATA_ROM_START: usize = 0x100000;

@@ -135,7 +135,7 @@ class CheatPackBrowserLogicTest {
      */
     @Test
     fun `sega selection only offers packs of the running platform`() {
-        val dreamcast = pack(id = "dc", platform = "FLYCAST")
+        val dreamcast = pack(id = "dc", platform = "ECH_DC")
         val genesis = pack(id = "genesis", platform = "GENESIS")
 
         val selection = selectInGameCheatPacks(
@@ -304,7 +304,7 @@ class CheatPackBrowserLogicTest {
         crc: String = "28703748",
         serials: List<String> = listOf("SLUS-21269"),
         blockCount: Int = 1,
-        platform: String = "FLYCAST"
+        platform: String = "ECH_DC"
     ) = RemoteCheatPack(
         id = id,
         title = title,

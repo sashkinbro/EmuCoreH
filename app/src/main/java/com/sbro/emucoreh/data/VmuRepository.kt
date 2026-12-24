@@ -11,7 +11,7 @@ import java.util.zip.ZipOutputStream
 data class VmuFile(val name: String, val bytes: Long, val modifiedAt: Long)
 
 /**
- * Flycast stores Visual Memory Units as 128 KiB `*.bin` images. With the
+ * ECH-DC stores Visual Memory Units as 128 KiB `*.bin` images. With the
  * default per-game setting disabled they live in the core's system folder
  * (`<system>/dc/vmu_save_A1.bin` ...), which is what the manager lists.
  */

@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: flycast\n"
+"Project-Id-Version: ech_dc\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-01-22 12:49+0100\n"
 "PO-Revision-Date: 2026-06-13 14:53\n"
@@ -10,10 +10,10 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
-"X-Crowdin-Project: flycast\n"
+"X-Crowdin-Project: ech_dc\n"
 "X-Crowdin-Project-ID: 852682\n"
 "X-Crowdin-Language: fr\n"
-"X-Crowdin-File: /dev/resources/i18n/flycast.pot\n"
+"X-Crowdin-File: /dev/resources/i18n/ech_dc.pot\n"
 "X-Crowdin-File-ID: 13\n"
 "Language-Team: French\n"
 
@@ -153,7 +153,7 @@ msgid "Disconnected"
 msgstr "Déconnecté"
 
 #: core/sdl/sdl_gamepad.cpp:549
-#: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:95
+#: shell/android-studio/ech_dc/src/main/jni/src/android_gamepad.h:95
 msgid "Back"
 msgstr "Retour"
 
@@ -163,30 +163,30 @@ msgstr "Guide"
 
 #: core/sdl/sdl_gamepad.cpp:551 core/ui/settings_controls.cpp:218
 #: core/ui/settings_controls.cpp:274
-#: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:131
+#: shell/android-studio/ech_dc/src/main/jni/src/android_gamepad.h:131
 msgid "Start"
 msgstr "Démarrer"
 
 #: core/sdl/sdl_gamepad.cpp:556 core/sdl/sdl_gamepad.cpp:589
-#: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:97
+#: shell/android-studio/ech_dc/src/main/jni/src/android_gamepad.h:97
 #: shell/apple/emulator-ios/emulator/ios_gamepad.h:351
 msgid "DPad Up"
 msgstr "Direction Haut"
 
 #: core/sdl/sdl_gamepad.cpp:557 core/sdl/sdl_gamepad.cpp:593
-#: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:99
+#: shell/android-studio/ech_dc/src/main/jni/src/android_gamepad.h:99
 #: shell/apple/emulator-ios/emulator/ios_gamepad.h:353
 msgid "DPad Down"
 msgstr "Direction Bas"
 
 #: core/sdl/sdl_gamepad.cpp:558 core/sdl/sdl_gamepad.cpp:597
-#: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:101
+#: shell/android-studio/ech_dc/src/main/jni/src/android_gamepad.h:101
 #: shell/apple/emulator-ios/emulator/ios_gamepad.h:355
 msgid "DPad Left"
 msgstr "Direction Gauche"
 
 #: core/sdl/sdl_gamepad.cpp:559 core/sdl/sdl_gamepad.cpp:601
-#: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:103
+#: shell/android-studio/ech_dc/src/main/jni/src/android_gamepad.h:103
 #: shell/apple/emulator-ios/emulator/ios_gamepad.h:357
 msgid "DPad Right"
 msgstr "Direction Droite"
@@ -250,8 +250,8 @@ msgid "Mouse %d"
 msgstr "Souris %d"
 
 #: core/sdl/sdl.cpp:928 core/windows/winmain.cpp:376
-msgid "Flycast Error"
-msgstr "Erreur Flycast"
+msgid "ECH-DC Error"
+msgstr "Erreur ECH-DC"
 
 #: core/audio/audiobackend_null.cpp:12
 msgid "No Audio"
@@ -1132,8 +1132,8 @@ msgid "Reveal in Finder"
 msgstr "Afficher dans le Finder"
 
 #: core/ui/settings_general.cpp:355
-msgid "The folder where Flycast saves configuration files and VMUs. BIOS files should be in a subfolder named \"data\""
-msgstr "Le dossier où Flycast sauvegarde les fichiers de configuration et les VMUs. Les fichiers BIOS doivent être dans un sous-dossier nommé \"data\""
+msgid "The folder where ECH-DC saves configuration files and VMUs. BIOS files should be in a subfolder named \"data\""
+msgstr "Le dossier où ECH-DC sauvegarde les fichiers de configuration et les VMUs. Les fichiers BIOS doivent être dans un sous-dossier nommé \"data\""
 
 #: core/ui/settings_general.cpp:366
 msgid "Box Art Game List"
@@ -1368,8 +1368,8 @@ msgid "Select the box art folder"
 msgstr "Select le dossier pour les couvertures des jeux"
 
 #: core/ui/settings_general.cpp:494
-msgid "Folder containing box art images (png/jpg). If empty, Flycast will use the default Home Folder/boxart for downloads and generated art"
-msgstr "Dossier contenant les images de couverture (png, jpg). Si non spécifié, Flycast utilisera un dossier par défaut"
+msgid "Folder containing box art images (png/jpg). If empty, ECH-DC will use the default Home Folder/boxart for downloads and generated art"
+msgstr "Dossier contenant les images de couverture (png, jpg). Si non spécifié, ECH-DC utilisera un dossier par défaut"
 
 #: core/ui/settings_general.cpp:497
 msgid "Controller Mapping Folders"
@@ -1381,7 +1381,7 @@ msgstr "Sélectionner un dossier de configuration contrôleurs"
 
 #: core/ui/settings_general.cpp:498
 msgid "Folders containing controller mapping files (.cfg). The emulator also looks in Home Folder/mappings. Per-game mappings are suffixed with _<gameId>.cfg"
-msgstr "Dossiers contenant les fichiers de configuration des contrôleurs (.cfg). Flycast recherche aussi dans Dossier Principal/mappings. Les configurations spécifiques à un jeu utilisent le suffixe '_<id jeu>.cfg'"
+msgstr "Dossiers contenant les fichiers de configuration des contrôleurs (.cfg). ECH-DC recherche aussi dans Dossier Principal/mappings. Les configurations spécifiques à un jeu utilisent le suffixe '_<id jeu>.cfg'"
 
 #: core/ui/settings_general.cpp:501
 msgid "Cheat Folders"
@@ -1392,8 +1392,8 @@ msgid "Select a cheat folder"
 msgstr "Sélectionner un dossier de fichiers de triche"
 
 #: core/ui/settings_general.cpp:502
-msgid "Folders containing cheat files (.cht/.txt) named with the game ID. Flycast will auto-load matching files if present"
-msgstr "Dossiers contenant les fichiers de triche (.cht/.txt) nommés avec l'identifiant jeu. Flycast charge automatiquement le fichier correspondant au jeu actif"
+msgid "Folders containing cheat files (.cht/.txt) named with the game ID. ECH-DC will auto-load matching files if present"
+msgstr "Dossiers contenant les fichiers de triche (.cht/.txt) nommés avec l'identifiant jeu. ECH-DC charge automatiquement le fichier correspondant au jeu actif"
 
 #: core/ui/gui_chat.h:46 core/ui/gui_chat.h:48
 msgid "P2"
@@ -1553,14 +1553,14 @@ msgid "Triggers"
 msgstr "Gâchettes"
 
 #: core/ui/settings_controls.cpp:212 core/ui/settings_controls.cpp:268
-#: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:159
+#: shell/android-studio/ech_dc/src/main/jni/src/android_gamepad.h:159
 #: shell/apple/emulator-ios/emulator/ios_gamepad.h:369
 #: shell/apple/emulator-ios/emulator/ios_gamepad.h:401
 msgid "Left Trigger"
 msgstr "Gâchette Gauche"
 
 #: core/ui/settings_controls.cpp:213 core/ui/settings_controls.cpp:269
-#: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:161
+#: shell/android-studio/ech_dc/src/main/jni/src/android_gamepad.h:161
 #: shell/apple/emulator-ios/emulator/ios_gamepad.h:371
 #: shell/apple/emulator-ios/emulator/ios_gamepad.h:403
 msgid "Right Trigger"
@@ -1968,8 +1968,8 @@ msgid "Renderer error:"
 msgstr "Erreur de rendu :"
 
 #: core/ui/mainui.cpp:67
-msgid "The game has been paused but it is recommended to restart Flycast"
-msgstr "Le jeu a été mis en pause mais il est recommandé de redémarrer Flycast"
+msgid "The game has been paused but it is recommended to restart ECH-DC"
+msgstr "Le jeu a été mis en pause mais il est recommandé de redémarrer ECH-DC"
 
 #: core/ui/mainui.cpp:87
 msgid "Renderer initialization failed.\n"
@@ -1978,8 +1978,8 @@ msgstr "L'initialisation du moteur de rendu a échoué.\n"
 "Veuillez sélectionner une API graphique différente"
 
 #: core/ui/gui.cpp:469
-msgid "Flycast has stopped."
-msgstr "Flycast a stoppé."
+msgid "ECH-DC has stopped."
+msgstr "ECH-DC a stoppé."
 
 #: core/ui/gui.cpp:576
 msgid "Resume"
@@ -2066,12 +2066,12 @@ msgid "Invalid selection:"
 msgstr "Sélection invalide :"
 
 #: core/ui/gui.cpp:1053 core/ui/gui.cpp:1064
-msgid "Flycast cannot write to this folder."
-msgstr "Flycast ne peut pas écrire dans ce dossier."
+msgid "ECH-DC cannot write to this folder."
+msgstr "ECH-DC ne peut pas écrire dans ce dossier."
 
 #: core/ui/gui.cpp:1092
-msgid "Select Flycast Home Folder"
-msgstr "Sélectionner le dossier principal de Flycast"
+msgid "Select ECH-DC Home Folder"
+msgstr "Sélectionner le dossier principal de ECH-DC"
 
 #: core/ui/gui.cpp:1126 core/ui/gui.cpp:1247 core/emulator.cpp:690
 msgid "Starting..."
@@ -2283,8 +2283,8 @@ msgid "Log to File"
 msgstr "Journal dans fichier"
 
 #: core/ui/settings.cpp:123
-msgid "Log debug information to flycast.log"
-msgstr "Sauvegarde le journal de débogage dans flycast.log"
+msgid "Log debug information to ech_dc.log"
+msgstr "Sauvegarde le journal de débogage dans ech_dc.log"
 
 #: core/ui/settings.cpp:125
 msgid "Automatically Report Crashes"
@@ -2303,8 +2303,8 @@ msgid "Lua Filename"
 msgstr "Fichier Lua"
 
 #: core/ui/settings.cpp:135
-msgid "Specify lua filename to use. Should be located in Flycast config folder. Defaults to flycast.lua when empty."
-msgstr "Indique le fichier Lua à utiliser. Il devrait être situé dans le dossier de configuration de Flycast. Le fichier par défaut est flycast.lua si aucun nom n'est spécifié."
+msgid "Specify lua filename to use. Should be located in ECH-DC config folder. Defaults to ech_dc.lua when empty."
+msgstr "Indique le fichier Lua à utiliser. Il devrait être situé dans le dossier de configuration de ECH-DC. Le fichier par défaut est ech_dc.lua si aucun nom n'est spécifié."
 
 #: core/ui/settings.cpp:281
 msgid "General"
@@ -2896,51 +2896,51 @@ msgstr "Impossible d'initialiser l'API graphique"
 msgid "Cannot run without JIT"
 msgstr "Impossible de fonctionner sans JIT"
 
-#: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:105
+#: shell/android-studio/ech_dc/src/main/jni/src/android_gamepad.h:105
 msgid "DPad Center"
 msgstr "Direction Centre"
 
-#: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:133
+#: shell/android-studio/ech_dc/src/main/jni/src/android_gamepad.h:133
 msgid "Select"
 msgstr "Sélection"
 
-#: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:135
+#: shell/android-studio/ech_dc/src/main/jni/src/android_gamepad.h:135
 msgid "Mode"
 msgstr "Mode"
 
-#: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:163
+#: shell/android-studio/ech_dc/src/main/jni/src/android_gamepad.h:163
 msgid "Hat X"
 msgstr "Direction X"
 
-#: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:165
+#: shell/android-studio/ech_dc/src/main/jni/src/android_gamepad.h:165
 msgid "Hat Y"
 msgstr "Direction Y"
 
-#: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:167
+#: shell/android-studio/ech_dc/src/main/jni/src/android_gamepad.h:167
 msgid "Gas"
 msgstr "Accélérateur"
 
-#: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:169
+#: shell/android-studio/ech_dc/src/main/jni/src/android_gamepad.h:169
 msgid "Brake"
 msgstr "Frein"
 
-#: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:171
+#: shell/android-studio/ech_dc/src/main/jni/src/android_gamepad.h:171
 msgid "Rudder"
 msgstr "Gouvernail"
 
-#: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:173
+#: shell/android-studio/ech_dc/src/main/jni/src/android_gamepad.h:173
 msgid "Wheel"
 msgstr "Volant"
 
-#: shell/android-studio/flycast/src/main/jni/src/android_gamepad.h:175
+#: shell/android-studio/ech_dc/src/main/jni/src/android_gamepad.h:175
 msgid "Throttle"
 msgstr "Gaz"
 
-#: shell/android-studio/flycast/src/main/jni/src/Android.cpp:173
+#: shell/android-studio/ech_dc/src/main/jni/src/Android.cpp:173
 msgid "Memory initialization failed"
 msgstr "Échec d'initialisation de la mémoire"
 
-#: shell/android-studio/flycast/src/main/jni/src/android_storage.h:198
+#: shell/android-studio/ech_dc/src/main/jni/src/android_storage.h:198
 #, c-format
 msgid "Storage access failed: %s"
 msgstr "Erreur de stockage : %s"

@@ -679,7 +679,7 @@ private fun SideNavigation(
     val proPreferences = remember(context) { AppPreferences(context) }
     val isProUnlocked by proPreferences.proUnlocked.collectAsState(initial = false)
     val biosInstalled by produceState(initialValue = false, context) {
-        val systemDir = EmulatorStorage.flycastSystemDir(context).absolutePath
+        val systemDir = EmulatorStorage.echDcSystemDir(context).absolutePath
         while (true) {
             value = withContext(Dispatchers.IO) {
                 runCatching { DreamcastBios.hasBootRom(systemDir) }.getOrDefault(false)

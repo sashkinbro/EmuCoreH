@@ -191,7 +191,7 @@ class StringsLocalizationTest {
             "sega_remove_sprite_limit" to "sega_sprite_limit_help", "sega_low_pass_filter" to "sega_low_pass_help",
             "sega_fm_audio" to "sega_fm_audio_help", "sega_crop_border" to "sega_crop_border_help",
             "sega_gg_resolution" to "sega_gg_resolution_help", "saturn_addon_cart" to "saturn_cart_help",
-            "flycast_opt_language_label" to "saturn_language_help",
+            "ech_dc_opt_language_label" to "saturn_language_help",
             "settings_gyro_stick" to "settings_help_gyro_stick",
             "settings_arcade_device_player_1" to "settings_help_arcade_device",
             "settings_light_gun_aim" to "settings_help_light_gun_aim"

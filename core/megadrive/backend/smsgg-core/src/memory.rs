@@ -7,9 +7,9 @@ use crate::memory::mappers::{Mapper, Sg1000Mapper};
 use crate::{SmsGgEmulatorConfig, SmsGgHardware};
 use bincode::{Decode, Encode};
 use crc::Crc;
-use jgenesis_common::cheats::CheatByteOverridesU16Address;
-use jgenesis_common::num::{GetBit, U16Ext};
-use jgenesis_proc_macros::{FakeDecode, FakeEncode, PartialClone};
+use ech_md_common::cheats::CheatByteOverridesU16Address;
+use ech_md_common::num::{GetBit, U16Ext};
+use ech_md_proc_macros::{FakeDecode, FakeEncode, PartialClone};
 use smsgg_config::SmsGgRegion;
 use std::ops::Index;
 use std::{array, mem};
@@ -65,7 +65,7 @@ impl Cartridge {
             _ => vec![0; CARTRIDGE_RAM_SIZE],
         };
 
-        jgenesis_common::rom::mirror_to_next_power_of_two(&mut rom);
+        ech_md_common::rom::mirror_to_next_power_of_two(&mut rom);
 
         Self { rom: Rom(rom), ram, mapper, has_battery, ram_dirty: false }
     }

@@ -38,7 +38,7 @@ DX11Context::DX11Context(void *window, void *display)
 	: GraphicsContext(window, display)
 {
 	if (!init())
-		throw FlycastException("DX11 initialization failed");
+		throw EchDcException("DX11 initialization failed");
 }
 
 DX11Context::~DX11Context() {

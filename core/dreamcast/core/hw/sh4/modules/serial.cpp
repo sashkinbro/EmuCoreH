@@ -496,7 +496,7 @@ struct PTYPipe : public SerialPort::Pipe
 		{
 			if (AllocConsole())
 			{
-				SetConsoleTitle(TEXT("Flycast Serial Output"));
+				SetConsoleTitle(TEXT("ECH-DC Serial Output"));
 
 				// Pipe stdout
 				HANDLE hStd = GetStdHandle(STD_OUTPUT_HANDLE);

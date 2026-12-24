@@ -106,13 +106,13 @@ class FramePerformanceHintTest {
         val threads: List<Pair<Int, String?>> = listOf(
             100 to "EmuCoreH-Frame",
             7 to "main",
-            300 to FLYCAST_EMU_THREAD_NAME,
+            300 to ECH_DC_EMU_THREAD_NAME,
             205 to FRAME_HINT_CORE_THREAD_NAME,
             204 to FRAME_HINT_CORE_THREAD_NAME,
-            206 to "jgenesis-save-w",
+            206 to "ech-md-save-w",
             207 to "DefaultDispatch",
             208 to null,
-            300 to FLYCAST_EMU_THREAD_NAME,
+            300 to ECH_DC_EMU_THREAD_NAME,
         )
         assertArrayEquals(intArrayOf(100, 204, 205, 300), selectFrameHintThreads(FRAME, threads))
     }
@@ -124,11 +124,11 @@ class FramePerformanceHintTest {
         val many: List<Pair<Int, String?>> = (1..20).map { it to FRAME_HINT_CORE_THREAD_NAME }
         assertArrayEquals(intArrayOf(FRAME, 1, 2, 3), selectFrameHintThreads(FRAME, many, maxThreads = 4))
         assertArrayEquals(intArrayOf(FRAME), selectFrameHintThreads(FRAME, emptyList()))
-        assertArrayEquals(intArrayOf(FRAME), selectFrameHintThreads(FRAME, listOf(0 to FLYCAST_EMU_THREAD_NAME)))
+        assertArrayEquals(intArrayOf(FRAME), selectFrameHintThreads(FRAME, listOf(0 to ECH_DC_EMU_THREAD_NAME)))
     }
 
     @Test fun resolverScansOnceThenOnlyRevalidatesKnownWorkers() {
-        val directory = FakeDirectory(FRAME to "EmuCoreH-Frame", 300 to FLYCAST_EMU_THREAD_NAME, 9 to "RenderThread")
+        val directory = FakeDirectory(FRAME to "EmuCoreH-Frame", 300 to ECH_DC_EMU_THREAD_NAME, 9 to "RenderThread")
         val threads = FrameHintThreads(directory)
         assertArrayEquals(intArrayOf(FRAME, 300), threads.resolve(FRAME, 0L))
         assertEquals(1, directory.idScans)
@@ -150,12 +150,12 @@ class FramePerformanceHintTest {
     }
 
     @Test fun resolverFindsARestartedWorker() {
-        // Flycast restarts its emu thread on a state load: same name, new tid.
-        val directory = FakeDirectory(FRAME to "EmuCoreH-Frame", 300 to FLYCAST_EMU_THREAD_NAME)
+        // ECH-DC restarts its emu thread on a state load: same name, new tid.
+        val directory = FakeDirectory(FRAME to "EmuCoreH-Frame", 300 to ECH_DC_EMU_THREAD_NAME)
         val threads = FrameHintThreads(directory)
         assertArrayEquals(intArrayOf(FRAME, 300), threads.resolve(FRAME, 0L))
         directory.threads.remove(300)
-        directory.threads[301] = FLYCAST_EMU_THREAD_NAME
+        directory.threads[301] = ECH_DC_EMU_THREAD_NAME
         assertArrayEquals(intArrayOf(FRAME, 300), threads.resolve(FRAME, S))
         assertArrayEquals(intArrayOf(FRAME, 301), threads.resolve(FRAME, 2 * S))
         // A recycled tid with another name is no longer a worker.
@@ -164,7 +164,7 @@ class FramePerformanceHintTest {
     }
 
     @Test fun resolverBacksOffWhileNothingChangesAndPicksUpLateWorkers() {
-        // jgenesis: no worker threads. Full scans back off 2, 4, 8, 16, 16 s.
+        // ECH-MD: no worker threads. Full scans back off 2, 4, 8, 16, 16 s.
         val directory = FakeDirectory(FRAME to "EmuCoreH-Frame")
         val threads = FrameHintThreads(directory)
         threads.resolve(FRAME, 0L)
@@ -178,8 +178,8 @@ class FramePerformanceHintTest {
         }
         assertEquals(listOf(2L, 6L, 14L, 30L, 46L), scanTimes)
 
-        // A worker that appears later (Flycast-emu after the first run) is found by the next scan.
-        directory.threads[300] = FLYCAST_EMU_THREAD_NAME
+        // A worker that appears later (ECH-DC-emu after the first run) is found by the next scan.
+        directory.threads[300] = ECH_DC_EMU_THREAD_NAME
         assertArrayEquals(intArrayOf(FRAME), threads.resolve(FRAME, 61 * S))
         assertArrayEquals(intArrayOf(FRAME, 300), threads.resolve(FRAME, 63 * S))
     }
@@ -202,7 +202,7 @@ class FramePerformanceHintTest {
 
     @Test fun firstFrameCreatesTheSessionAndLaterFramesReport() {
         val factory = FakeFactory()
-        val directory = FakeDirectory(FRAME to "EmuCoreH-Frame", 300 to FLYCAST_EMU_THREAD_NAME)
+        val directory = FakeDirectory(FRAME to "EmuCoreH-Frame", 300 to ECH_DC_EMU_THREAD_NAME)
         val hint = hint(factory, directory)
         hint.onFrameCompleted(10 * MS, TARGET)
         assertTrue(hint.hasSession)
@@ -270,11 +270,11 @@ class FramePerformanceHintTest {
     @Test fun threadChangesMoveTheSessionOrRecreateIt() {
         for (supportsSetThreads in listOf(true, false)) {
             val factory = FakeFactory(supportsSetThreads)
-            val directory = FakeDirectory(FRAME to "EmuCoreH-Frame", 300 to FLYCAST_EMU_THREAD_NAME)
+            val directory = FakeDirectory(FRAME to "EmuCoreH-Frame", 300 to ECH_DC_EMU_THREAD_NAME)
             val hint = hint(factory, directory)
             hint.onFrameCompleted(0L, TARGET)
             directory.threads.remove(300)
-            directory.threads[301] = FLYCAST_EMU_THREAD_NAME
+            directory.threads[301] = ECH_DC_EMU_THREAD_NAME
             var now = 0L
             while (now < 2 * S) {
                 now += TARGET

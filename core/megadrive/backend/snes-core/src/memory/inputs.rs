@@ -3,7 +3,7 @@ use crate::input::{
     SnesController, SnesInputs, SnesJoypadStateExt, SnesMouseState, SuperScopeState,
 };
 use bincode::{Decode, Encode};
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 use snes_config::SnesJoypadState;
 
 const AUTO_JOYPAD_DURATION_MCLK: u64 = 4224;

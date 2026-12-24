@@ -56,13 +56,13 @@
 
 #include "SoundBoard.h"
 
-#include "Supermodel.h"
+#include "EchM3.h"
 #include "OSD/Audio.h"
 #include "Sound/SCSP.h"
 
 // DEBUG
-//#define SUPERMODEL_LOG_AUDIO	// define this to log all audio to sound.bin
-#if defined(SUPERMODEL_LOG_AUDIO) && !defined(MODEL3_RELEASE_SILENT_LOGS)
+//#define ECH_M3_LOG_AUDIO	// define this to log all audio to sound.bin
+#if defined(ECH_M3_LOG_AUDIO) && !defined(MODEL3_RELEASE_SILENT_LOGS)
 static FILE		*soundFP;
 #endif
 
@@ -394,7 +394,7 @@ bool CSoundBoard::RunFrame(void)
 	// Output the audio buffers
 	bool bufferFull = OutputAudio(NUM_SAMPLES_PER_FRAME, audioFL, audioFR, audioRL, audioRR, m_config["FlipStereo"].ValueAs<bool>());
 
-#if defined(SUPERMODEL_LOG_AUDIO) && !defined(MODEL3_RELEASE_SILENT_LOGS)
+#if defined(ECH_M3_LOG_AUDIO) && !defined(MODEL3_RELEASE_SILENT_LOGS)
 	// Output to binary file
 	INT16	s;
 	for (int i = 0; i < NUM_SAMPLES_PER_FRAME; i++)
@@ -404,7 +404,7 @@ bool CSoundBoard::RunFrame(void)
 		s = audioR[i];
 		fwrite(&s, sizeof(INT16), 1, soundFP);	// right channel
 	}
-#endif // SUPERMODEL_LOG_AUDIO
+#endif // ECH_M3_LOG_AUDIO
 
 	return bufferFull;
 }
@@ -525,7 +525,7 @@ bool CSoundBoard::Init(const UINT8 *soundROMPtr, const UINT8 *sampleROMPtr)
 	SCSP_SetRAM(1, ram2);
 	
 	// Binary logging
-#if defined(SUPERMODEL_LOG_AUDIO) && !defined(MODEL3_RELEASE_SILENT_LOGS)
+#if defined(ECH_M3_LOG_AUDIO) && !defined(MODEL3_RELEASE_SILENT_LOGS)
 	soundFP = fopen("sound.bin","wb");	// delete existing file
 	fclose(soundFP);
 	soundFP = fopen("sound.bin","ab");	// append mode
@@ -576,7 +576,7 @@ static void Reverse16(UINT8 *buf, unsigned size)
 
 CSoundBoard::~CSoundBoard(void)
 {	
-#if defined(SUPERMODEL_LOG_AUDIO) && !defined(MODEL3_RELEASE_SILENT_LOGS)
+#if defined(ECH_M3_LOG_AUDIO) && !defined(MODEL3_RELEASE_SILENT_LOGS)
 	// close binary log file
 	fclose(soundFP);
 #endif

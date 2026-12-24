@@ -116,7 +116,7 @@ TEST_F(HttpTest, get)
 	json req = getLastRequest();
 	ASSERT_EQ("GET", req.at("method"));
 	std::string ua = req.at("headers").at("user-agent").get<std::string>();
-	ASSERT_EQ("Flycast/", ua.substr(0, 8));
+	ASSERT_EQ("EmuCoreH/", ua.substr(0, 9));
 	ASSERT_EQ(req.at("reqId"), reqId);
 }
 
@@ -136,7 +136,7 @@ TEST_F(HttpTest, getHeaders)
 	json req = getLastRequest();
 	ASSERT_EQ("GET", req.at("method"));
 	std::string ua = req.at("headers").at("user-agent").get<std::string>();
-	ASSERT_EQ("Flycast/", ua.substr(0, 8));
+	ASSERT_EQ("EmuCoreH/", ua.substr(0, 9));
 	ASSERT_EQ(req.at("reqId"), reqId);
 	std::string v = req.at("headers").at("test-header").get<std::string>();
 	ASSERT_EQ("test-value", v);
@@ -147,14 +147,14 @@ TEST_F(HttpTest, postFields)
 	std::vector<http::PostField> fields;
 	fields.emplace_back("field1", "value1");
 	fields.emplace_back("field2", "value2");
-	fields.emplace_back("fileField", FLYCAST_TEST_FILES "/test_cues/d/cs.cue", "text/plain");
+	fields.emplace_back("fileField", ECH_DC_TEST_FILES "/test_cues/d/cs.cue", "text/plain");
 	int rc = http::post(testUrl, fields);
 	ASSERT_EQ(200, rc);
 
 	json req = getLastRequest();
 	ASSERT_EQ("POST", req.at("method"));
 	std::string ua = req.at("headers").at("user-agent").get<std::string>();
-	ASSERT_EQ("Flycast/", ua.substr(0, 8));
+	ASSERT_EQ("EmuCoreH/", ua.substr(0, 9));
 	std::string contentType = req.at("headers").at("content-type").get<std::string>();
 	ASSERT_EQ("multipart/form-data; boundary=", contentType.substr(0, 30));
 	// postb.in doesn't seem to save the request body so we can't check the form fields? :(
@@ -171,7 +171,7 @@ TEST_F(HttpTest, postContent)
 	json req = getLastRequest();
 	ASSERT_EQ("POST", req.at("method"));
 	std::string ua = req.at("headers").at("user-agent").get<std::string>();
-	ASSERT_EQ("Flycast/", ua.substr(0, 8));
+	ASSERT_EQ("EmuCoreH/", ua.substr(0, 9));
 	std::string contentType = req.at("headers").at("content-type").get<std::string>();
 	ASSERT_EQ("text/plain; charset=x-sjis", contentType);
 	// can't check the payload for the same reason

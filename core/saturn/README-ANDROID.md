@@ -1,6 +1,6 @@
 # Saturn native core
 
-Pinned Beetle Saturn (Mednafen) libretro core, Android ARM64.
+ECH-SS, the Saturn core of EmuCoreH for Android ARM64. It started from Beetle Saturn (Mednafen).
 The Gradle module `core/android/saturn` builds `libsaturn_libretro.so` using
 NDK 29.0.14206865 and CMake 3.30.5. All sources are local and pinned; consult
 UPSTREAM.txt and THIRD-PARTY-NOTICES.txt before updating them.
@@ -24,8 +24,8 @@ save directory: `<content>.bkr` and `<content>.smpc`. Cartridge NV data uses
 `<content>.<ext>` when the selected cartridge has battery-backed storage.
 Shared internal/backup memory is disabled by default.
 
-Save states use Mednafen's `MDFNSVST` container with core version 0x00102202
-(Beetle Saturn v1.22.2). States from another Saturn core, another core version
+Save states use the `MDFNSVST` container with core version 0x00102202
+(Mednafen 1.22.2). States from another Saturn core, another core version
 or another BIOS are rejected. The BIOS SHA-256 is stored in each state.
 
 Additional ABI: `saturn_boot_error()` gives the last initialization error;
@@ -34,6 +34,6 @@ disc signature and 0 otherwise; `saturn_disc_metadata(...)` returns the boot
 header title and product code. Probes use independent handles and preserve the
 caller's FD cursor. No emulator is initialized for disc identification.
 
-The upstream option table is available under the `beetle_saturn_` prefix.
+The upstream option table is available under the `ech_ss_` prefix.
 The frontend exposes cartridge, region, BIOS language, CD image cache and
 mid-frame input synchronization options.

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 SBRO
 // SPDX-License-Identifier: LicenseRef-EmuCoreH-Proprietary
 //
-// EmuCoreH libretro frontend for the vendored Flycast core.
+// EmuCoreH libretro frontend for the vendored ECH-DC core.
 //
 // The core (libemucore_dreamcast.so, built by the :core/android/dreamcast module
 // from /core) is loaded with dlopen and driven through the libretro C API.
@@ -358,12 +358,12 @@ bool LoadCoreLocked() {
     g_core.api_version = reinterpret_cast<unsigned (*)()>(resolve("retro_api_version"));
     g_core.get_system_info = reinterpret_cast<void (*)(retro_system_info*)>(resolve("retro_get_system_info"));
     g_core.get_system_av_info = reinterpret_cast<void (*)(retro_system_av_info*)>(resolve("retro_get_system_av_info"));
-    g_core.get_refresh_rate = reinterpret_cast<double (*)()>(resolve("flycast_get_refresh_rate"));
-    g_core.get_input_mode = reinterpret_cast<int (*)()>(resolve("flycast_get_input_mode"));
-    g_core.set_lightgun_cursor_visible = reinterpret_cast<void (*)(bool)>(resolve("flycast_set_lightgun_cursor_visible"));
-    g_core.set_cabinet_buttons = reinterpret_cast<void (*)(unsigned, unsigned)>(resolve("flycast_set_cabinet_buttons"));
+    g_core.get_refresh_rate = reinterpret_cast<double (*)()>(resolve("ech_dc_get_refresh_rate"));
+    g_core.get_input_mode = reinterpret_cast<int (*)()>(resolve("ech_dc_get_input_mode"));
+    g_core.set_lightgun_cursor_visible = reinterpret_cast<void (*)(bool)>(resolve("ech_dc_set_lightgun_cursor_visible"));
+    g_core.set_cabinet_buttons = reinterpret_cast<void (*)(unsigned, unsigned)>(resolve("ech_dc_set_cabinet_buttons"));
     g_core.get_memory_data = reinterpret_cast<void* (*)(unsigned)>(resolve("retro_get_memory_data"));
-    g_core.boot_error = reinterpret_cast<const char* (*)()>(resolve(core_id == 3 ? "saturn_boot_error" : core_id == 2 ? "supermodel_boot_error" : core_id == 1 ? "jgenesis_boot_error" : "flycast_boot_error"));
+    g_core.boot_error = reinterpret_cast<const char* (*)()>(resolve(core_id == 3 ? "saturn_boot_error" : core_id == 2 ? "ech_m3_boot_error" : core_id == 1 ? "ech_md_boot_error" : "ech_dc_boot_error"));
     g_core.scrape_disc = reinterpret_cast<int (*)(const char*, const char*, char*, int, char*, int)>(
         resolve("emucoreh_scrape_disc"));
     g_core.get_memory_size = reinterpret_cast<size_t (*)(unsigned)>(resolve("retro_get_memory_size"));
@@ -372,7 +372,7 @@ bool LoadCoreLocked() {
     g_core.flush_saves = reinterpret_cast<void (*)()>(resolve("emucoreh_flush_saves"));
     g_core.serialize_size = reinterpret_cast<size_t (*)()>(resolve("retro_serialize_size"));
     g_core.serialize = reinterpret_cast<bool (*)(void*, size_t)>(resolve("retro_serialize"));
-    g_core.save_state = reinterpret_cast<bool (*)(void* (*)(void*, size_t), void*)>(resolve("flycast_save_state"));
+    g_core.save_state = reinterpret_cast<bool (*)(void* (*)(void*, size_t), void*)>(resolve("ech_dc_save_state"));
     g_core.unserialize = reinterpret_cast<bool (*)(const void*, size_t)>(resolve("retro_unserialize"));
     g_core.cheat_reset = reinterpret_cast<void (*)()>(resolve("retro_cheat_reset"));
     g_core.cheat_set = reinterpret_cast<void (*)(unsigned, bool, const char*)>(resolve("retro_cheat_set"));
@@ -387,7 +387,7 @@ bool LoadCoreLocked() {
     }
 
     g_core.handle = handle;
-    if (auto set_opener = reinterpret_cast<void (*)(int (*)(const char*))>(resolve("jgenesis_set_content_opener"))) {
+    if (auto set_opener = reinterpret_cast<void (*)(int (*)(const char*))>(resolve("ech_md_set_content_opener"))) {
         set_opener(OpenContentDescriptor);
     }
     g_core.set_environment(EnvironmentCallback);
@@ -730,7 +730,7 @@ void RetroLogCallback(enum retro_log_level level, const char* fmt, ...) {
 #ifdef NDEBUG
     if (level == RETRO_LOG_DEBUG || level == RETRO_LOG_INFO) return;
 #else
-    // Flycast runs its LogManager at debug verbosity and traces every MMIO
+    // ECH-DC runs its LogManager at debug verbosity and traces every MMIO
     // access and dynarec bookkeeping entry. Forwarding that to logcat floods
     // the ring buffer and evicts the frontend's own logs, so debug output
     // stays out of logcat and only notices, warnings and errors are kept.
@@ -779,7 +779,7 @@ uint32_t AudioBlockLevel(int32_t high_water) {
     return static_cast<uint32_t>(std::max(high_water, g_frontend.audio_needed_frames.load() * 2));
 }
 
-// Standalone Flycast blocks inside AudioBackend::push() while the output ring
+// Standalone ECH-DC blocks inside AudioBackend::push() while the output ring
 // is full. Here the frame timer paces the game and the resampler follows the
 // sound card's clock, so this only catches a queue that grows regardless. The
 // bound keeps a stalled output from freezing the emulation.
@@ -1111,7 +1111,7 @@ bool CreatePresentFramebuffer() {
     GLsizei height = info.geometry.max_height > 0 ? static_cast<GLsizei>(info.geometry.max_height) : 512;
     if (width < 64) width = 64;
     if (height < 64) height = 64;
-    // Only Supermodel draws 3D into this framebuffer. Flycast copies a finished picture to it and
+    // Only ECH-M3 draws 3D into this framebuffer. ECH-DC copies a finished picture to it and
     // the software cores upload one.
     const bool needs_depth = g_core_id.load() == 2;
     if (g_gl.fbo != 0 && g_gl.fbo_width == width && g_gl.fbo_height == height &&
@@ -1124,7 +1124,7 @@ bool CreatePresentFramebuffer() {
     glBindTexture(GL_TEXTURE_2D, g_gl.fbo_texture);
     // EXT_texture_format_BGRA8888 uploads require matching BGRA storage on
     // GLES. Uploading BGRA into RGBA8 is rejected by drivers such as Mali.
-    // Saturn and jgenesis are software-only cores, so their frame texture uses
+    // Saturn and ECH-MD are software-only cores, so their frame texture uses
     // the same format as PresentSoftwareFrame's direct upload path.
     const int core_id = g_core_id.load();
     const bool software_bgra = (core_id == 1 || core_id == 3) && BgraTextureUploadSupported();
@@ -1345,7 +1345,7 @@ bool BgraTextureUploadSupported() {
 // PresentHardwareFrame scales it with linear filtering, which also samples the
 // texel row/column just outside the frame. Replicate the frame's edge pixels
 // there so the top and right edges never blend with stale texture contents
-// (a darker, partly transparent line along the top of jgenesis frames).
+// (a darker, partly transparent line along the top of ECH-MD frames).
 void PadSoftwareFrameEdges(const uint8_t* flipped, unsigned width, unsigned height, GLenum format) {
     const size_t row_bytes = static_cast<size_t>(width) * 4;
     const bool pad_row = height < static_cast<unsigned>(g_gl.fbo_height);
@@ -1375,7 +1375,7 @@ void PresentSoftwareFrame(const void* data, unsigned width, unsigned height, siz
     const auto* source = static_cast<const uint8_t*>(data);
 
     // Save-state thumbnails read the last frame at arbitrary later times (also
-    // while paused). jgenesis emits opaque 0xFFRRGGBB pixels, so the rows flipped
+    // while paused). ECH-MD emits opaque 0xFFRRGGBB pixels, so the rows flipped
     // for a direct upload below serve as that snapshot; the other paths need a copy.
     const bool direct = g_gl.ready && g_gl.fbo_texture != 0 &&
         width <= static_cast<unsigned>(g_gl.fbo_width) && height <= static_cast<unsigned>(g_gl.fbo_height) &&
@@ -1682,7 +1682,7 @@ JNIEXPORT void JNICALL JNI_OnUnload(JavaVM*, void*) {
 }
 
 // A function of the Dreamcast core that is not part of the libretro interface.
-void* EmuCoreHFlycastSymbol(const char* name) {
+void* EmuCoreHEchDcSymbol(const char* name) {
     void* handle = RetainCoreLibrary(0);
     return handle != nullptr ? dlsym(handle, name) : nullptr;
 }
@@ -1736,7 +1736,7 @@ JNIEXPORT jint JNICALL
 Java_com_sbro_emucoreh_core_NativeCoreBridge_probeSegaDiscDescriptor(JNIEnv*, jobject, jint descriptor) {
     if (descriptor < 0) return 0;
     void* handle = RetainCoreLibrary(1);
-    auto probe = handle ? reinterpret_cast<int (*)(int)>(dlsym(handle, "jgenesis_probe_disc_fd")) : nullptr;
+    auto probe = handle ? reinterpret_cast<int (*)(int)>(dlsym(handle, "ech_md_probe_disc_fd")) : nullptr;
     const int result = probe != nullptr ? probe(descriptor) : 0;
     if (result != 0) return result;
     handle = RetainCoreLibrary(3);
@@ -1751,7 +1751,7 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_probeSegaDisc(JNIEnv* env, jobject,
     // Probe without touching the running core; its DSO remains mapped when this
     // coroutine/scanner thread later runs native thread-local destructors.
     void* handle = RetainCoreLibrary(1);
-    auto probe = handle ? reinterpret_cast<int (*)(const char*)>(dlsym(handle, "jgenesis_probe_disc")) : nullptr;
+    auto probe = handle ? reinterpret_cast<int (*)(const char*)>(dlsym(handle, "ech_md_probe_disc")) : nullptr;
     const int result = probe != nullptr ? probe(file.c_str()) : 0;
     if (result != 0) return result;
     handle = RetainCoreLibrary(3);
@@ -1837,7 +1837,7 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_destroySession(JNIEnv*, jobject, jl
     }
     EmuCoreHAchievementsOnSessionEnd();
     // The frame worker has already joined. Rebind its EGL context on this
-    // teardown thread before Flycast releases GPU resources in context_destroy
+    // teardown thread before ECH-DC releases GPU resources in context_destroy
     // and retro_unload_game. Otherwise repeated game exits can corrupt GL
     // state and crash the following launch.
     if (g_gl.display != EGL_NO_DISPLAY && g_gl.surface != EGL_NO_SURFACE &&
@@ -1850,7 +1850,7 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_destroySession(JNIEnv*, jobject, jl
         if (g_core.unload_game != nullptr) g_core.unload_game();
         g_frontend.game_loaded.store(false);
     }
-    // A full core teardown is required between sessions: Flycast builds its
+    // A full core teardown is required between sessions: ECH-DC builds its
     // renderer during retro_init/retro_load_game and releases it in
     // retro_deinit, which is what makes a renderer change take effect on the
     // next boot. Emulator::init() in the core is re-armed for the Terminated
@@ -1872,12 +1872,12 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_runFrame(JNIEnv* env, jobject, jlon
         if (g_frontend.shutdown_requested.load()) {
             const char* detail = g_core.boot_error ? g_core.boot_error() : nullptr;
             env->ThrowNew(env->FindClass("java/lang/IllegalStateException"),
-                          detail && *detail ? detail : "Flycast requested shutdown");
+                          detail && *detail ? detail : "ECH-DC requested shutdown");
             return;
         }
         if (handle == 0 || !g_frontend.core_initialized.load()) return;
         if (!EnsureHardwareContext()) return;
-        // Flycast updates its AV geometry when internal resolution changes. The
+        // ECH-DC updates its AV geometry when internal resolution changes. The
         // render target must grow before the next retro_run(), otherwise 4x and
         // higher frames are clipped to the old (for example 3x) framebuffer.
         if (g_frontend.av_info_refresh_pending.exchange(false)) {
@@ -1912,7 +1912,7 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_runFrame(JNIEnv* env, jobject, jlon
         if (g_frontend.shutdown_requested.load()) {
             const char* detail = g_core.boot_error ? g_core.boot_error() : nullptr;
             env->ThrowNew(env->FindClass("java/lang/IllegalStateException"),
-                          detail && *detail ? detail : "Flycast requested shutdown");
+                          detail && *detail ? detail : "ECH-DC requested shutdown");
             return;
         }
         if (g_core_id.load() == 0) EmuCoreHAchievementsOnFrame();
@@ -2118,7 +2118,7 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_loadDisc(JNIEnv* env, jobject, jlon
         LOGE("retro_load_game failed for %s", path_string.c_str());
         return -3;
     }
-    // Frontends announce the attached pads after loading. Flycast builds its
+    // Frontends announce the attached pads after loading. ECH-DC builds its
     // Maple devices (controller + VMU in each expansion slot) from this call.
     if (g_core.set_controller_port_device != nullptr) {
         for (unsigned port = 0; port < 4; ++port) {
@@ -2472,7 +2472,7 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_resetModel3AudioFingerprint(JNIEnv*
 #ifndef NDEBUG
     if (g_core_id.load() != 2) return;
     void* handle = RetainCoreLibrary(2);
-    auto reset = handle ? reinterpret_cast<void (*)()>(dlsym(handle, "supermodel_reset_audio_fingerprint")) : nullptr;
+    auto reset = handle ? reinterpret_cast<void (*)()>(dlsym(handle, "ech_m3_reset_audio_fingerprint")) : nullptr;
     if (reset) reset();
 #else
 #endif
@@ -2483,7 +2483,7 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_model3AudioFingerprint(JNIEnv*, job
 #ifndef NDEBUG
     if (g_core_id.load() != 2) return 0;
     void* handle = RetainCoreLibrary(2);
-    auto fingerprint = handle ? reinterpret_cast<uint64_t (*)()>(dlsym(handle, "supermodel_audio_fingerprint")) : nullptr;
+    auto fingerprint = handle ? reinterpret_cast<uint64_t (*)()>(dlsym(handle, "ech_m3_audio_fingerprint")) : nullptr;
     return fingerprint ? static_cast<jlong>(fingerprint()) : 0;
 #else
     return 0;
@@ -2545,7 +2545,7 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_apiVersion(JNIEnv* env, jobject) {
     if (!LoadCoreLocked()) {
         jclass exception_class = env->FindClass("java/lang/IllegalStateException");
         if (exception_class != nullptr) {
-            env->ThrowNew(exception_class, "Flycast libretro core could not be loaded");
+            env->ThrowNew(exception_class, "ECH-DC libretro core could not be loaded");
         }
         return 0;
     }
@@ -2629,7 +2629,7 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_hasDiscMedia(JNIEnv*, jobject, jlon
 // core's result bit mask. False when the disc cannot be opened at all.
 static bool ScrapeDisc(JNIEnv* env, jstring jPath, jstring jPngPath, std::string& metadata, int& result) {
     // Metadata scanning may run while a Sega session owns the frontend. Resolve a
-    // dedicated Flycast scraper reference without switching the active emulator.
+    // dedicated ECH-DC scraper reference without switching the active emulator.
     static std::mutex scrape_mutex;
     std::lock_guard<std::mutex> scrape_lock(scrape_mutex);
     static void* scraper_handle = RetainCoreLibrary(0);

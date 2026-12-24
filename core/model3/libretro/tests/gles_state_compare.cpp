@@ -143,7 +143,7 @@ int main(int argc, char **argv) {
   game.path = argv[3];
   check(
       symbol<bool (*)(const retro_game_info *)>(lib, "retro_load_game")(&game),
-      symbol<const char *(*)()>(lib, "supermodel_boot_error")());
+      symbol<const char *(*)()>(lib, "ech_m3_boot_error")());
   hardware.context_reset();
   errors("renderer-init");
   std::ifstream file(argv[5], std::ios::binary | std::ios::ate);

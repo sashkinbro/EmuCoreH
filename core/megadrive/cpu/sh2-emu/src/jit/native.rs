@@ -249,7 +249,7 @@ fn reg_off(field: usize) -> u32 {
 
 fn watch_offset() -> u32 {
     (offset_of!(Sh2, idle_watch)
-        + offset_of!(jgenesis_common::hostcache::HostCache<crate::idle::IdleWatch>, 0)
+        + offset_of!(ech_md_common::hostcache::HostCache<crate::idle::IdleWatch>, 0)
         + offset_of!(crate::idle::IdleWatch, head)) as u32
 }
 
@@ -283,7 +283,7 @@ fn emit_tramp(a: &mut Asm, kind: u64, index: usize) {
 fn emit_f_note_check(a: &mut Asm, target: u32, skip: super::a64::Label, miss: super::a64::Label) {
     let rslot = crate::idle::RejectedFilter::slot(target);
     let rej_off = (offset_of!(Sh2, idle_rejected)
-        + offset_of!(jgenesis_common::hostcache::HostCache<crate::idle::RejectedFilter>, 0)
+        + offset_of!(ech_md_common::hostcache::HostCache<crate::idle::RejectedFilter>, 0)
         + offset_of!(crate::idle::RejectedFilter, 0)
         + 4 * rslot) as u32;
     a.ldr(W, T0, CPU, watch_offset());

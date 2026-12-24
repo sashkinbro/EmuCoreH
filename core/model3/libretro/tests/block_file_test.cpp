@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // A block file in memory must have the bytes of one on disk and read back the same way.
 #include "BlockFile.h"
-#include "Supermodel.h"
+#include "EchM3.h"
 #undef NDEBUG
 #include <cassert>
 #include <cstdio>

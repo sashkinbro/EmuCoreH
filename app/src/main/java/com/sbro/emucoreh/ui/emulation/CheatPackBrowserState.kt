@@ -79,14 +79,14 @@ internal fun distinctCheatPacksForGame(packs: List<RemoteCheatPack>): List<Remot
  *
  * [platform] is the catalog platform of the running game. Sega cores share one
  * catalog with distinct platform tags, so the in-game browser has to ask for
- * the same platform the cheat manager uses; Flycast stays the default.
+ * the same platform the cheat manager uses; ECH-DC stays the default.
  */
 internal fun selectInGameCheatPacks(
     entries: List<RemoteCheatPack>,
     serial: String,
     crc: String,
     gameTitle: String,
-    platform: String = "FLYCAST"
+    platform: String = "ECH_DC"
 ): RemoteCheatSelection {
     val selection = selectRemoteCheatPacks(
         index = indexRemoteCheatCatalog(entries),

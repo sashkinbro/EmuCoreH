@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Adapted from Super3 c410f82 (izzy2lost), preserving Supermodel GPL3+ provenance.
+// Adapted from Super3 c410f82 (izzy2lost), preserving ECH-M3 GPL3+ provenance.
 class CompositedRender3D final : public IRender3D
 {
 public:

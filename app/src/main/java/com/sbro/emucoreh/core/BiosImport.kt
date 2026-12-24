@@ -23,15 +23,15 @@ object BiosImport {
     private const val MAX_DIRECTORIES = 128
 
     fun hasAnyBios(context: Context): Boolean =
-        SaturnBios.isInstalled(context) || DreamcastBios.hasAnyBios(flycastSystemDir(context)) ||
+        SaturnBios.isInstalled(context) || DreamcastBios.hasAnyBios(echDcSystemDir(context)) ||
             SegaCdBios.Region.entries.any { SegaCdBios.isInstalled(context, it) } ||
             Sega32XBios.Part.entries.any { Sega32XBios.isInstalled(context, it) }
 
     /** A flash ROM or an incomplete 32X set cannot satisfy required setup. */
     fun hasBootableBios(context: Context): Boolean =
         SaturnBios.isInstalled(context) ||
-            DreamcastBios.hasUsableBootRom(flycastSystemDir(context)) ||
-            DreamcastBios.hasArcadeBios(flycastSystemDir(context)) ||
+            DreamcastBios.hasUsableBootRom(echDcSystemDir(context)) ||
+            DreamcastBios.hasArcadeBios(echDcSystemDir(context)) ||
             SegaCdBios.Region.entries.any { SegaCdBios.isInstalled(context, it) } ||
             Sega32XBios.Part.entries.all { Sega32XBios.isInstalled(context, it) }
 
@@ -61,7 +61,7 @@ object BiosImport {
         val result = installSelection(
             context,
             uri,
-            EmulatorStorage.flycastSystemDir(context).absolutePath,
+            EmulatorStorage.echDcSystemDir(context).absolutePath,
             Sega32XBios.directory(context).absolutePath
         )
         // Persist before addBiosPath wakes either onboarding or home collectors.
@@ -80,17 +80,17 @@ object BiosImport {
     internal fun installSelection(
         context: Context,
         uri: Uri,
-        flycastSystemDir: String,
+        echDcSystemDir: String,
         segaSystemDir: String
     ): BiosInstallResult {
         if (uri.scheme == null || uri.scheme.equals("file", ignoreCase = true)) {
             val file = File(uri.path.orEmpty())
             if (file.isDirectory) {
-                return installFromDocument(context, DocumentFile.fromFile(file), flycastSystemDir, segaSystemDir)
+                return installFromDocument(context, DocumentFile.fromFile(file), echDcSystemDir, segaSystemDir)
             }
             if (file.isFile) {
                 val counts = Counts()
-                installFile(context, Uri.fromFile(file), file.length(), flycastSystemDir, segaSystemDir, counts)
+                installFile(context, Uri.fromFile(file), file.length(), echDcSystemDir, segaSystemDir, counts)
                 return counts.result()
             }
             return BiosInstallResult()
@@ -98,31 +98,31 @@ object BiosImport {
         if (DocumentsContract.isTreeUri(uri)) {
             val root = runCatching { DocumentFile.fromTreeUri(context, uri) }.getOrNull()
                 ?: return BiosInstallResult()
-            return installFromDocument(context, root, flycastSystemDir, segaSystemDir)
+            return installFromDocument(context, root, echDcSystemDir, segaSystemDir)
         }
         val size = runCatching {
             context.contentResolver.openFileDescriptor(uri, "r")?.use { it.statSize }
         }.getOrNull() ?: -1L
         val counts = Counts()
-        installFile(context, uri, size, flycastSystemDir, segaSystemDir, counts)
+        installFile(context, uri, size, echDcSystemDir, segaSystemDir, counts)
         return counts.result()
     }
 
     internal fun installFromDocument(
         context: Context,
         root: DocumentFile,
-        flycastSystemDir: String,
+        echDcSystemDir: String,
         segaSystemDir: String
     ): BiosInstallResult {
         val counts = Counts()
-        walk(context, root, flycastSystemDir, segaSystemDir, counts, Budget())
+        walk(context, root, echDcSystemDir, segaSystemDir, counts, Budget())
         return counts.result()
     }
 
     private fun walk(
         context: Context,
         source: DocumentFile,
-        flycastSystemDir: String,
+        echDcSystemDir: String,
         segaSystemDir: String,
         counts: Counts,
         budget: Budget
@@ -130,12 +130,12 @@ object BiosImport {
         if (!budget.enterDirectory()) return
         for (child in runCatching { source.listFiles() }.getOrDefault(emptyArray())) {
             if (child.isDirectory || child.type == DocumentsContract.Document.MIME_TYPE_DIR) {
-                walk(context, child, flycastSystemDir, segaSystemDir, counts, budget)
+                walk(context, child, echDcSystemDir, segaSystemDir, counts, budget)
                 continue
             }
             if (!budget.checkFile()) continue
             val size = runCatching { child.length() }.getOrDefault(-1L)
-            installFile(context, child.uri, size, flycastSystemDir, segaSystemDir, counts)
+            installFile(context, child.uri, size, echDcSystemDir, segaSystemDir, counts)
         }
     }
 
@@ -143,12 +143,12 @@ object BiosImport {
         context: Context,
         uri: Uri,
         size: Long,
-        flycastSystemDir: String,
+        echDcSystemDir: String,
         segaSystemDir: String,
         counts: Counts
     ) {
         if (size > FirmwareContent.MAX_INPUT) return
-        FirmwareInstaller.install(context, uri, flycastSystemDir, File(segaSystemDir)).forEach { installed ->
+        FirmwareInstaller.install(context, uri, echDcSystemDir, File(segaSystemDir)).forEach { installed ->
             when (installed.family) {
                 FirmwareContent.Family.DREAMCAST -> counts.dreamcast++
                 FirmwareContent.Family.ARCADE -> counts.arcade++
@@ -159,8 +159,8 @@ object BiosImport {
         }
     }
 
-    private fun flycastSystemDir(context: Context): String =
-        EmulatorStorage.flycastSystemDir(context).absolutePath
+    private fun echDcSystemDir(context: Context): String =
+        EmulatorStorage.echDcSystemDir(context).absolutePath
 
     private class Counts {
         var dreamcast = 0

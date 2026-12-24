@@ -183,7 +183,7 @@ object PadKeys {
     }
 
     /**
-     * Dreamcast/arcade (Flycast) and Model 3 pads have analog sticks and analog triggers; the
+     * Dreamcast/arcade (ECH-DC) and Model 3 pads have analog sticks and analog triggers; the
      * Mega Drive family, the 8-bit consoles and the Saturn pad are digital only.
      */
     fun hasAnalog(platform: EmulationPlatform): Boolean = !(platform.isSega || platform.isSaturn)

@@ -32,10 +32,10 @@
 
 #include <algorithm>	// std::min()
 #include <cstring>	// memset()
-#include "Supermodel.h"
+#include "EchM3.h"
 #include "CPU/Bus.h"
 
-// Typedefs that Supermodel no longer provides
+// Typedefs that ECH-M3 no longer provides
 typedef unsigned int	UINT;
 
 // Model 3 context provides read/write handlers
@@ -965,7 +965,7 @@ int ppc_get_timer_ratio()
 }
 
 /******************************************************************************
- Supermodel Interface
+ ECH-M3 Interface
 ******************************************************************************/
 
 void ppc_attach_bus(IBus *BusPtr)

@@ -65,7 +65,7 @@ class HostPlaybackRuntimeInstrumentedTest {
 
                     CoreRuntime.shutdown()
                     assertTrue(CoreRuntime.bridge.nativeSelectCore(0))
-                    assertTrue(CoreRuntime.bridge.getSystemInfo().contains("Flycast", ignoreCase = true))
+                    assertTrue(CoreRuntime.bridge.getSystemInfo().contains("ECH-DC", ignoreCase = true))
                     // Switching cores/shutting down must not reset the host visibility flag.
                     assertTrue(CoreRuntime.start(rom.absolutePath, false))
                     assertQuiescent(directory, "background-next-session")

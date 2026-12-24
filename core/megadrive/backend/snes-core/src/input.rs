@@ -1,6 +1,6 @@
 use bincode::{Decode, Encode};
-use jgenesis_common::frontend::{DisplayInfo, FiniteF64, MappableInputs, Modal};
-use jgenesis_common::input::Player;
+use ech_md_common::frontend::{DisplayInfo, FiniteF64, MappableInputs, Modal};
+use ech_md_common::input::Player;
 use snes_config::{SnesButton, SnesJoypadState, SuperScopeButton};
 
 pub(crate) trait SnesJoypadStateExt: Sized + Copy {
@@ -160,7 +160,7 @@ impl MappableInputs<SnesButton> for SnesInputs {
                 }
                 SnesController::SuperScope(super_scope_state) => {
                     super_scope_state.position =
-                        jgenesis_common::input::viewport_position_to_frame_position(
+                        ech_md_common::input::viewport_position_to_frame_position(
                             x,
                             y,
                             display_info,

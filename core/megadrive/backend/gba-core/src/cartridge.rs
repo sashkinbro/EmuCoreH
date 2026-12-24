@@ -16,10 +16,10 @@ use crate::interrupts::InterruptRegisters;
 use bincode::{Decode, Encode};
 use crc::Crc;
 use gba_config::GbaSaveMemory;
-use jgenesis_common::boxedarray::BoxedByteArray;
-use jgenesis_common::debug::{DebugBytesView, DebugMemoryView};
-use jgenesis_common::num::GetBit;
-use jgenesis_proc_macros::{FakeDecode, FakeEncode, PartialClone};
+use ech_md_common::boxedarray::BoxedByteArray;
+use ech_md_common::debug::{DebugBytesView, DebugMemoryView};
+use ech_md_common::num::GetBit;
+use ech_md_proc_macros::{FakeDecode, FakeEncode, PartialClone};
 use std::mem;
 use std::ops::Deref;
 
@@ -218,7 +218,7 @@ impl Cartridge {
         initial_rtc: Option<SeikoRealTimeClock>,
         forced_save_memory_type: Option<GbaSaveMemory>,
     ) -> Self {
-        jgenesis_common::rom::mirror_to_next_power_of_two(&mut rom);
+        ech_md_common::rom::mirror_to_next_power_of_two(&mut rom);
 
         // Record ROM length before possibly mirroring; Classic NES Series games depend on this to
         // map EEPROM correctly

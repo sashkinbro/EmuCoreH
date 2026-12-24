@@ -8,7 +8,7 @@ import java.io.InputStream
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
-/** User-supplied Sega CD firmware, isolated from Flycast and backup roots. */
+/** User-supplied Sega CD firmware, isolated from ECH-DC and backup roots. */
 object SegaCdBios {
     const val SIZE = 128 * 1024
 
@@ -27,7 +27,7 @@ object SegaCdBios {
         )
     }
 
-    fun directory(context: Context) = File(context.filesDir, "jgenesis/system")
+    fun directory(context: Context) = File(context.filesDir, "ech_md/system")
 
     fun regionForFileName(name: String?): Region? {
         val fileName = name?.trim()?.substringAfterLast('/')?.substringAfterLast('\\')

@@ -9,8 +9,8 @@
 use crate::api::NesEmulatorConfig;
 use crate::bus::CpuBus;
 use bincode::{Decode, Encode};
-use jgenesis_common::frontend::TimingMode;
-use jgenesis_common::num::GetBit;
+use ech_md_common::frontend::TimingMode;
+use ech_md_common::num::GetBit;
 
 // From https://www.nesdev.org/wiki/APU_DMC
 const NTSC_PERIOD_LOOKUP_TABLE: [u16; 16] =

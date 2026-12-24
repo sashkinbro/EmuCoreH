@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Package the separate debuggable Vulkan QA NativeActivity, without adb.
 Usage: python build_validation_apk.py SDK NATIVE_BUILD OFFICIAL_LAYER OUT JAVA_HOME
-NATIVE_BUILD must contain libmodel3_vulkan_validation.so and libsupermodel_libretro.so.
+NATIVE_BUILD must contain libmodel3_vulkan_validation.so and libech_m3_libretro.so.
 The caller supplies the official Khronos Android layer; nothing is downloaded.
 """
 import os
@@ -29,7 +29,7 @@ manifest.write_text('''<manifest xmlns:android="http://schemas.android.com/apk/r
 unsigned = output / 'unsigned.apk'
 run(tools / 'aapt.exe', 'package', '-f', '-M', manifest, '-I', platform / 'android.jar', '-F', unsigned)
 with zipfile.ZipFile(unsigned, 'a') as apk:
-    for path in [native / 'libmodel3_vulkan_validation.so', native / 'libsupermodel_libretro.so', layer]:
+    for path in [native / 'libmodel3_vulkan_validation.so', native / 'libech_m3_libretro.so', layer]:
         apk.write(path, 'lib/arm64-v8a/' + path.name, compress_type=zipfile.ZIP_STORED)
 aligned = output / 'aligned.apk'
 run(tools / 'zipalign.exe', '-P', '16', '-f', '4', unsigned, aligned)

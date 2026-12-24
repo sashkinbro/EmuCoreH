@@ -4,7 +4,7 @@ use crate::sa1::Iram;
 use crate::sa1::mmc::Sa1Mmc;
 use crate::sa1::timer::Sa1Timer;
 use bincode::{Decode, Encode};
-use jgenesis_common::num::{GetBit, SignBit, U16Ext, U24Ext};
+use ech_md_common::num::{GetBit, SignBit, U16Ext, U24Ext};
 use std::ops::Range;
 use std::{array, cmp};
 

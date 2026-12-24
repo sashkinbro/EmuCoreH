@@ -11,7 +11,7 @@ use crate::reader::cuebin::CdBinFiles;
 use crate::reader::seekvec::SeekableVec;
 use crate::{CdRomError, CdRomResult};
 use bincode::{Decode, Encode};
-use jgenesis_proc_macros::{FakeDecode, FakeEncode};
+use ech_md_proc_macros::{FakeDecode, FakeEncode};
 use std::ffi::OsStr;
 use std::fs;
 use std::fs::File;

@@ -42,10 +42,10 @@ use genesis_components::cartridge::Cartridge;
 use genesis_components::vdp::Vdp;
 use genesis_components::vdp::debug::VdpDebugState;
 use genesis_components::ym2612::Ym2612;
-use jgenesis_common::debug::{
+use ech_md_common::debug::{
     DebugBytesView, DebugMemoryView, DebugWordsView, EmptyDebugView, Endian,
 };
-use jgenesis_common::sync::SharedVarSender;
+use ech_md_common::sync::SharedVarSender;
 use m68000_emu::M68000;
 use s32x_core::WhichCpu;
 use s32x_core::api::Sega32X;
@@ -282,8 +282,8 @@ macro_rules! genesis_components {
 }
 
 pub(crate) use genesis_components;
-use jgenesis_common::num::GetBit;
-use jgenesis_proc_macros::EnumAll;
+use ech_md_common::num::GetBit;
+use ech_md_proc_macros::EnumAll;
 use s32x_core::api::debug::{S32XMemoryArea, Sega32XDebugState, Sega32XDebugView};
 
 #[derive(Debug, Clone)]

@@ -8,8 +8,8 @@
 
 namespace emucoreh {
 
-// Kernel name of the worker threads a core starts without naming them (Beetle
-// Saturn's VDP2 line renderer and CD reader, for example). The frame loop's
+// Kernel name of the worker threads a core starts without naming them (the
+// Saturn VDP2 line renderer and CD reader, for example). The frame loop's
 // ADPF hint session looks threads up by this name under /proc/self/task;
 // keep in sync with FRAME_HINT_CORE_THREAD_NAME in FramePerformanceHint.kt.
 inline constexpr char kCoreWorkerThreadName[] = "EmuCoreH-Core";

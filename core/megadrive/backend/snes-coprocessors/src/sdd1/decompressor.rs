@@ -6,7 +6,7 @@
 
 use crate::sdd1::Sdd1Mmc;
 use bincode::{Decode, Encode};
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 
 // Golomb decoder codeword size, indexed by state
 // Higher states use longer codewords because runs are theoretically more likely to end with the MPS

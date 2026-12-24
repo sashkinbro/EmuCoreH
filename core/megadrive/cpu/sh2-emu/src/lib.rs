@@ -42,8 +42,8 @@ pub use predecode::set_predecode_enabled;
 pub use jit::{JitStats, jit_stats, release_jit_code, reset_jit_stats, set_jit_enabled, set_jit_native};
 #[cfg(feature = "jit-verify")]
 pub use jit::{set_jit_verify, set_jit_verify_deep_every};
-use jgenesis_common::debug::DebugMemoryView;
-use jgenesis_common::hostcache::HostCache;
+use ech_md_common::debug::DebugMemoryView;
+use ech_md_common::hostcache::HostCache;
 #[cfg(debug_assertions)]
 use std::env;
 use std::fmt::Debug;
@@ -176,18 +176,18 @@ impl Sh2 {
         #[cfg(feature = "jit-runtime")]
         {
             let cpu = if self.name == "Slave" {
-                jgenesis_common::jit::Cpu::SlaveSh2
+                ech_md_common::jit::Cpu::SlaveSh2
             } else {
-                jgenesis_common::jit::Cpu::MasterSh2
+                ech_md_common::jit::Cpu::MasterSh2
             };
-            jgenesis_common::jit::with_cpu(cpu, || {
-                if !jgenesis_common::jit::enabled() {
+            ech_md_common::jit::with_cpu(cpu, || {
+                if !ech_md_common::jit::enabled() {
                     return self.execute_with_body(ticks, bus, &mut Interpreter);
                 }
                 #[cfg(feature = "jit-preview")]
-                jgenesis_common::jit::record_dispatch(jgenesis_common::jit::DispatchKind::Slice, 1);
+                ech_md_common::jit::record_dispatch(ech_md_common::jit::DispatchKind::Slice, 1);
                 let key = std::ptr::from_mut(self) as usize;
-                let epoch = jgenesis_common::jit::epoch();
+                let epoch = ech_md_common::jit::epoch();
                 // Remove before entering guest bus calls: a nested other-CPU execution
                 // can borrow the registry without borrowing an active executor.
                 // Move only a Box: a hot synchronization slice must not copy the
@@ -401,7 +401,7 @@ impl Sh2 {
         let opcode = self.prepare_instruction(bus);
         let native = body.opcode(self, bus, opcode);
         #[cfg(feature = "jit-preview")]
-        jgenesis_common::jit::record_opcode(opcode, native);
+        ech_md_common::jit::record_opcode(opcode, native);
         if !native {
             self.execute_interpreter_opcode(opcode, bus, opcode_table);
         }

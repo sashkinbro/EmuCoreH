@@ -423,8 +423,8 @@ void fix_texture_bleeding(const std::vector<PolyParam>& polys, int first, int en
 void makeIndex(std::vector<PolyParam>& polys, int first, int end, bool merge, rend_context& ctx);
 void makePrimRestartIndex(std::vector<PolyParam>& polys, int first, int end, bool merge, rend_context& ctx);
 
-class TAParserException : public FlycastException
+class TAParserException : public EchDcException
 {
 public:
-	TAParserException() : FlycastException("") {}
+	TAParserException() : EchDcException("") {}
 };

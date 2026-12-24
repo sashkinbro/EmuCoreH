@@ -143,7 +143,7 @@ internal fun readSaveStateImportHeader(input: InputStream): SaveStateImportHeade
     return SaveStateImportHeader(2, 1, suffix[8].toInt() and 0xff).takeIf { it.platform != null }
 }
 
-/** Mednafen container: "MDFNSVST", core version at 16 and total state size at 20 (little endian). */
+/** ECH-SS container: "MDFNSVST", core version at 16 and total state size at 20 (little endian). */
 private fun validSaturnStatePayload(input: InputStream): Boolean {
     fun readExactly(size: Int): ByteArray? {
         val bytes = ByteArray(size)

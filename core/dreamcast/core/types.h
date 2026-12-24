@@ -210,17 +210,17 @@ struct OnLoad
 	OnLoad(OnLoadFP* fp) { fp(); }
 };
 
-class FlycastException : public std::runtime_error
+class EchDcException : public std::runtime_error
 {
 public:
-	FlycastException(const std::string& reason) : std::runtime_error(reason) {}
-	FlycastException(const char *reason) : std::runtime_error(reason) {}
+	EchDcException(const std::string& reason) : std::runtime_error(reason) {}
+	EchDcException(const char *reason) : std::runtime_error(reason) {}
 };
 
-class LoadCancelledException : public FlycastException
+class LoadCancelledException : public EchDcException
 {
 public:
-	LoadCancelledException() : FlycastException("") {}
+	LoadCancelledException() : EchDcException("") {}
 };
 
 class Serializer;

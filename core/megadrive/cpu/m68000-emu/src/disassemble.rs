@@ -5,7 +5,7 @@ use crate::core::instructions::{
 use crate::core::{
     AddressRegister, AddressingMode, DataRegister, IndexRegister, IndexSize, OpSize,
 };
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 use std::borrow::Cow;
 use std::mem;
 

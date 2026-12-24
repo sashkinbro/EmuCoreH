@@ -1,9 +1,9 @@
 pub mod cheats;
 
 use bincode::{Decode, Encode};
-use jgenesis_common::define_controller_inputs;
-use jgenesis_common::frontend::FiniteF64;
-use jgenesis_proc_macros::{EnumAll, EnumDisplay, EnumFromStr};
+use ech_md_common::define_controller_inputs;
+use ech_md_common::frontend::FiniteF64;
+use ech_md_proc_macros::{EnumAll, EnumDisplay, EnumFromStr};
 
 pub const NATIVE_Z80_DIVIDER: u32 = 15;
 
@@ -18,7 +18,7 @@ pub const GAME_GEAR_LCD_ASPECT_RATIO: f64 = 1.2;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Encode, Decode, EnumDisplay, EnumAll)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[cfg_attr(feature = "clap", derive(jgenesis_proc_macros::CustomValueEnum))]
+#[cfg_attr(feature = "clap", derive(ech_md_proc_macros::CustomValueEnum))]
 pub enum SmsModel {
     Sms1,
     #[default]
@@ -29,7 +29,7 @@ pub enum SmsModel {
     Debug, Clone, Copy, PartialEq, Eq, Default, Encode, Decode, EnumDisplay, EnumFromStr, EnumAll,
 )]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[cfg_attr(feature = "clap", derive(jgenesis_proc_macros::CustomValueEnum))]
+#[cfg_attr(feature = "clap", derive(ech_md_proc_macros::CustomValueEnum))]
 pub enum SmsGgRegion {
     #[default]
     International,
@@ -40,7 +40,7 @@ pub enum SmsGgRegion {
     Debug, Clone, Copy, PartialEq, Eq, Default, Encode, Decode, EnumDisplay, EnumFromStr, EnumAll,
 )]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[cfg_attr(feature = "clap", derive(jgenesis_proc_macros::CustomValueEnum))]
+#[cfg_attr(feature = "clap", derive(ech_md_proc_macros::CustomValueEnum))]
 pub enum SmsAspectRatio {
     #[default]
     Ntsc,
@@ -73,7 +73,7 @@ impl SmsAspectRatio {
     Debug, Clone, Copy, PartialEq, Eq, Default, Encode, Decode, EnumDisplay, EnumFromStr, EnumAll,
 )]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[cfg_attr(feature = "clap", derive(jgenesis_proc_macros::CustomValueEnum))]
+#[cfg_attr(feature = "clap", derive(ech_md_proc_macros::CustomValueEnum))]
 pub enum GgAspectRatio {
     #[default]
     GgLcd,

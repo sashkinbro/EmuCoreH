@@ -49,7 +49,7 @@ class DriveBackupArchive(private val context: Context) {
             throw DriveBackupException("storage")
         }
         return linkedMapOf(
-            "memory-cards" to File(EmulatorStorage.flycastSystemDir(context), "dc").apply { mkdirs() },
+            "memory-cards" to File(EmulatorStorage.echDcSystemDir(context), "dc").apply { mkdirs() },
             "save-states" to EmulatorStorage.saveStatesDir(context, path),
             "battery-saves" to com.sbro.emucoreh.core.SegaSaveFiles.directory(context, path),
             "saturn-saves" to com.sbro.emucoreh.core.SaturnSaveFiles.directory(context, path),

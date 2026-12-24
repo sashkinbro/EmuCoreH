@@ -277,7 +277,7 @@ void libGDR_term();
 void libGDR_serialize(Serializer& ser);
 void libGDR_deserialize(Deserializer& deser);
 
-namespace flycast
+namespace ech_dc
 {
 
 inline static size_t fsize(FILE *f)

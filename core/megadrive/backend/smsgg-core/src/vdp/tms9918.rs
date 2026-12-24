@@ -1,7 +1,7 @@
 use crate::vdp::{Mode, Vdp};
 use crate::{SmsGgHardware, vdp};
-use jgenesis_common::frontend::Color;
-use jgenesis_common::num::GetBit;
+use ech_md_common::frontend::Color;
+use ech_md_common::num::GetBit;
 use tinyvec::ArrayVec;
 
 const MAX_SPRITES_PER_LINE: usize = 4;

@@ -5,7 +5,7 @@
 use crate::Sh2;
 use crate::bus::{AccessContext, BusInterface};
 use bincode::{Decode, Encode};
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 use std::array;
 
 const EXTERNAL_ADDRESS_MASK: u32 = super::EXTERNAL_ADDRESS_MASK;

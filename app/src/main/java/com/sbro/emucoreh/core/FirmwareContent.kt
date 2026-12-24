@@ -37,7 +37,7 @@ internal object FirmwareContent {
 
     fun isDreamcastBoot(bytes: ByteArray): Boolean {
         if (bytes.size != DreamcastBios.BOOT_ROM_SIZE.toInt()) return false
-        // Official Flycast reference dump plus known console revisions. Header
+        // Official ECH-DC reference dump plus known console revisions. Header
         // recognition also permits legitimate regional/custom console firmware.
         val md5 = MessageDigest.getInstance("MD5").digest(bytes).joinToString("") { "%02x".format(it) }
         if (md5 in setOf("e10c53c2f8b90bab96ead2d368858623", "a5c6a00818f97c5e3e91569ee22416dc",

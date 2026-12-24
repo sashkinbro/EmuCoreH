@@ -2,7 +2,7 @@
 
 use crate::ym2612::phase::PhaseGenerator;
 use bincode::{Decode, Encode};
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 use std::cmp;
 
 // Envelope updates every third cycle at 53627 Hz

@@ -6,7 +6,7 @@ object RendererDefaults {
     const val SOFTWARE = 13
     const val VULKAN = 14
 
-    // Vulkan is the faster path of Flycast and jgenesis. A device that cannot create
+    // Vulkan is the faster path of ECH-DC and ECH-MD. A device that cannot create
     // its context goes on with OpenGL ES, and OpenGL ES stays selectable per game.
     const val DEFAULT = VULKAN
 

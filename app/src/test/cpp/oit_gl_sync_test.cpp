@@ -21,7 +21,7 @@ static void glMemoryBarrier(GLbitfield barriers)
     if (resolveIssued) barrierAfterResolve = true;
 }
 
-#include "../../../../core/core/rend/gl4/abuffer_sync.h"
+#include "../../../../core/dreamcast/core/rend/gl4/abuffer_sync.h"
 
 int main()
 {

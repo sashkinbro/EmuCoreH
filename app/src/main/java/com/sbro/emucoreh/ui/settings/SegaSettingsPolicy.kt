@@ -26,7 +26,7 @@ internal fun settingsSearchEntryAvailable(platform: EmulationPlatform, tab: Stri
     if (title == R.string.model3_cpu_jit) return platform.isModel3
     if (platform.coreId == 0) return true
     if (title == R.string.settings_upscale) return segaSettingsTabAvailable(tab) && platform.supportsInternalResolution
-    if (!segaSettingsTabAvailable(tab) || title in flycastOnlySearchSettings) return false
+    if (!segaSettingsTabAvailable(tab) || title in echDcOnlySearchSettings) return false
     if (title == R.string.settings_renderer && platform.isSaturn) return false
     if (title == R.string.settings_renderer && platform.isModel3) return false
     if (title == R.string.controls_hold_start && platform.isModel3) return false
@@ -47,7 +47,7 @@ private val analogSearchSettings = setOf(
     R.string.settings_mouse_aim_mode, R.string.settings_mouse_sensitivity
 )
 
-private val flycastOnlySearchSettings = setOf(
+private val echDcOnlySearchSettings = setOf(
     R.string.settings_gpu_driver_manager_title,
     R.string.settings_racing_mode,
     R.string.settings_gyro_mode, R.string.settings_gyro_mode_light_gun, R.string.settings_gyro_stick,

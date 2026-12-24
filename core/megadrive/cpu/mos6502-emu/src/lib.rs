@@ -4,7 +4,7 @@ mod instructions;
 use crate::bus::BusInterface;
 use crate::instructions::InstructionState;
 use bincode::{Decode, Encode};
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Encode, Decode)]
 pub enum StatusReadContext {

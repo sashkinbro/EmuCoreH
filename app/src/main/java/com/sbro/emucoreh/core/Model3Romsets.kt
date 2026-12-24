@@ -1,6 +1,6 @@
 package com.sbro.emucoreh.core
 
-/** Set definitions from the pinned Supermodel Games.xml, without game payloads. */
+/** Set definitions from the pinned ECH-M3 Games.xml, without game payloads. */
 internal data class Model3Game(val name: String, val parent: String, val title: String, val version: String, val inputs: Set<String>)
 
 internal object Model3Romsets {

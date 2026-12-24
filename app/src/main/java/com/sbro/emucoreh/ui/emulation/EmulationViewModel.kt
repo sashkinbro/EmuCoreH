@@ -25,7 +25,7 @@ import com.sbro.emucoreh.core.GpuHardwareProfiles
 import com.sbro.emucoreh.core.MobileSocNameMapper
 import com.sbro.emucoreh.core.NativeApp
 import com.sbro.emucoreh.core.RuntimeFailure
-import com.sbro.emucoreh.core.FlycastCoreOptions
+import com.sbro.emucoreh.core.EchDcCoreOptions
 import com.sbro.emucoreh.core.EmulationPlatform
 import com.sbro.emucoreh.data.SegaTouchLayoutPreferences
 import com.sbro.emucoreh.data.SegaTouchLayoutProfile
@@ -1285,7 +1285,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
                         com.sbro.emucoreh.core.BiosImport.restoreSelections(
                             getApplication(), savedBiosPaths,
                             force = if (currentTouchPlatform == EmulationPlatform.DREAMCAST)
-                                !DreamcastBios.hasUsableBootRom(EmulatorStorage.flycastSystemDir(getApplication()).absolutePath)
+                                !DreamcastBios.hasUsableBootRom(EmulatorStorage.echDcSystemDir(getApplication()).absolutePath)
                             else if (currentTouchPlatform.isSaturn) !com.sbro.emucoreh.core.SaturnBios.isInstalled(getApplication())
                             else if (currentTouchPlatform == EmulationPlatform.SEGA_32X)
                                 com.sbro.emucoreh.core.Sega32XBios.Part.entries.any {
@@ -1362,7 +1362,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
                         // The previous session (including a failed one) has been unloaded above.
                         // Copy SAF content before taking CoreRuntime's lifecycle lock, so a
                         // background/surface-destroy callback cannot block on a large disc copy.
-                        runCatching { com.sbro.emucoreh.core.JGenesisContentPreparer.prepare(getApplication(), path) }
+                        runCatching { com.sbro.emucoreh.core.EchMdContentPreparer.prepare(getApplication(), path) }
                             .onFailure { if (com.sbro.emucoreh.BuildConfig.DEBUG) Log.e(TAG, "Unable to prepare Sega launch content", it) }.getOrNull()
                     }
                     else -> DocumentPathResolver.prepareGameLaunchPath(getApplication(), path)
@@ -1437,7 +1437,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
                         existingProfile
                             ?: safePath.takeIf { it.isNotBlank() }?.let(perGameSettingsRepository::get)
                         )?.coreOptions.orEmpty()
-                        .filterKeys { FlycastCoreOptions.supportsGameOverride(it) }
+                        .filterKeys { EchDcCoreOptions.supportsGameOverride(it) }
                     refreshCurrentGameCheats(metadata)
                     _uiState.update { it.copy(
                         currentGameTitle = currentGameTitle,
@@ -1585,7 +1585,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
 
             if (cancelPendingStart) {
                 if (!com.sbro.emucoreh.core.CoreRuntime.hasSession()) {
-                    com.sbro.emucoreh.core.JGenesisContentPreparer.releasePreparedContent(getApplication())
+                    com.sbro.emucoreh.core.EchMdContentPreparer.releasePreparedContent(getApplication())
                 }
                 _uiState.update { it.copy(
                     isRunning = false,
@@ -1656,7 +1656,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
                         bootToBios -> pathToLaunch
                         File(pathToLaunch).isFile -> pathToLaunch
                         !path.isNullOrBlank() -> runCatching {
-                            com.sbro.emucoreh.core.JGenesisContentPreparer.prepare(getApplication(), path)
+                            com.sbro.emucoreh.core.EchMdContentPreparer.prepare(getApplication(), path)
                         }.getOrNull()
                         else -> null
                     }
@@ -1716,7 +1716,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
                 // what has to be installed.
                 val arcadeWithoutBios = isArcadeContentPath(pathToLaunch) &&
                     !DreamcastBios.hasArcadeBios(
-                        EmulatorStorage.flycastSystemDir(getApplication()).absolutePath
+                        EmulatorStorage.echDcSystemDir(getApplication()).absolutePath
                     )
                 val lastBootError = com.sbro.emucoreh.core.CoreRuntime.bridge.nativeLastBootError()
                 val hasAnySegaCdBios = com.sbro.emucoreh.core.SegaCdBios.Region.entries.any {
@@ -1732,7 +1732,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
                             (!hasAnySegaCdBios || lastBootError?.contains("BIOS", ignoreCase = true) == true) ->
                             segaCdMissingBiosToastKey(lastBootError, hasOtherRegionBios = hasAnySegaCdBios)
                         currentTouchPlatform == EmulationPlatform.DREAMCAST && !isArcadeContentPath(pathToLaunch) &&
-                            !DreamcastBios.hasUsableBootRom(EmulatorStorage.flycastSystemDir(getApplication()).absolutePath) -> "bios_missing"
+                            !DreamcastBios.hasUsableBootRom(EmulatorStorage.echDcSystemDir(getApplication()).absolutePath) -> "bios_missing"
                         arcadeWithoutBios -> "bios_missing"
                         else -> "launch_failed"
                 }
@@ -1844,7 +1844,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
                 }
             }
 
-            // The Flycast disc-control adapter restores the old image on failure.
+            // The ECH-DC disc-control adapter restores the old image on failure.
             // Either way the tray cycle must continue, so close the menu and resume.
             val _ = runCatching { EmulatorBridge.resume() }
             pausedForBackground = false
@@ -1899,7 +1899,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     /**
-     * Applies a Flycast core option while a game session is running.
+     * Applies an ECH-DC core option while a game session is running.
      *
      * Core options edited in-game belong to the running game, so they are stored
      * in that game's profile instead of the global core-option store. A change
@@ -1931,7 +1931,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
             }
             if (activePerGameKey() != gameKey) return@launch
             pendingPerGameCoreOptions =
-                coreOptions.filterKeys { FlycastCoreOptions.supportsGameOverride(it) }
+                coreOptions.filterKeys { EchDcCoreOptions.supportsGameOverride(it) }
             com.sbro.emucoreh.core.CoreRuntime.launchCoreOptions = pendingPerGameCoreOptions
             _uiState.update { it.copy(
                 gameSettingsProfileActive = true,
@@ -2442,7 +2442,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
 
     /**
      * Reboots the running session on [targetRenderer] after the runtime could
-     * not create the requested hardware context (Flycast-style fallback). The
+     * not create the requested hardware context (ECH-DC-style fallback). The
      * switch is silent for the player: the choice is persisted so the next
      * launch does not hit the same wall, and only the crash log records it.
      */
@@ -3018,21 +3018,21 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
      * platform the cheat manager uses.
      */
     private fun currentCheatCatalogPlatform(): String {
-        val path = currentGamePath?.takeIf(String::isNotBlank) ?: return "FLYCAST"
+        val path = currentGamePath?.takeIf(String::isNotBlank) ?: return "ECH_DC"
         val platform = runCatching {
             com.sbro.emucoreh.core.SegaPlatformDetector.detect(getApplication(), path)
         }.getOrNull()
-        return platform?.takeIf { it.isSega }?.name ?: "FLYCAST"
+        return platform?.takeIf { it.isSega }?.name ?: "ECH_DC"
     }
 
     /**
-     * Title used for catalog matching. Flycast matches on the clean display
+     * Title used for catalog matching. ECH-DC matches on the clean display
      * title, while Sega revisions are only distinguishable in the file name
      * (region/revision markers), which is what the cheat manager matches too.
      */
     private fun currentCheatCatalogGameTitle(catalogPlatform: String): String {
         val displayTitle = currentGameTitle.trim()
-        if (catalogPlatform == "FLYCAST") return displayTitle
+        if (catalogPlatform == "ECH_DC") return displayTitle
         val path = currentGamePath?.takeIf(String::isNotBlank) ?: return displayTitle
         val fileName = if (path.startsWith("content://")) {
             DocumentPathResolver.getDisplayName(getApplication(), path)

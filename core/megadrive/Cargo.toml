@@ -6,7 +6,7 @@ members = [
     "backend/*",
     "frontend/*",
 ]
-default-members = ["frontend/jgenesis-libretro"]
+default-members = ["frontend/ech-md-libretro"]
 resolver = "3"
 
 [workspace.package]
@@ -61,8 +61,8 @@ naga = "29"
 # Workspace common libraries
 cdrom = { path = "common/cdrom" }
 dsp = { path = "common/dsp" }
-jgenesis-common = { path = "common/jgenesis-common" }
-jgenesis-proc-macros = { path = "common/jgenesis-proc-macros" }
+ech-md-common = { path = "common/ech-md-common" }
+ech-md-proc-macros = { path = "common/ech-md-proc-macros" }
 
 # Workspace CPU libraries
 arm7tdmi-emu = { path = "cpu/arm7tdmi-emu" }
@@ -99,7 +99,7 @@ ti-sn76489 = { path = "backend/ti-sn76489" }
 ym-opll = { path = "backend/ym-opll" }
 
 # Workspace frontend libraries
-jgenesis-renderer = { path = "frontend/jgenesis-renderer" }
+ech-md-renderer = { path = "frontend/ech-md-renderer" }
 
 [profile.dev.build-override]
 opt-level = 1

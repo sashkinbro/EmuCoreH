@@ -1,6 +1,6 @@
 use bincode::{Decode, Encode};
-use jgenesis_common::define_controller_inputs;
-use jgenesis_proc_macros::{EnumAll, EnumDisplay, EnumFromStr};
+use ech_md_common::define_controller_inputs;
+use ech_md_proc_macros::{EnumAll, EnumDisplay, EnumFromStr};
 
 pub const NATIVE_FAST_CPU_DIVIDER: u64 = 3;
 
@@ -33,7 +33,7 @@ define_controller_inputs! {
     Debug, Clone, Copy, PartialEq, Eq, Default, Encode, Decode, EnumDisplay, EnumFromStr, EnumAll,
 )]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[cfg_attr(feature = "clap", derive(jgenesis_proc_macros::CustomValueEnum))]
+#[cfg_attr(feature = "clap", derive(ech_md_proc_macros::CustomValueEnum))]
 pub enum PceRegion {
     #[default]
     TurboGrafx16,
@@ -44,7 +44,7 @@ pub enum PceRegion {
     Debug, Clone, Copy, PartialEq, Eq, Default, Encode, Decode, EnumDisplay, EnumFromStr, EnumAll,
 )]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[cfg_attr(feature = "clap", derive(jgenesis_proc_macros::CustomValueEnum))]
+#[cfg_attr(feature = "clap", derive(ech_md_proc_macros::CustomValueEnum))]
 pub enum PceAspectRatio {
     #[default]
     Ntsc,
@@ -56,7 +56,7 @@ pub enum PceAspectRatio {
     Debug, Clone, Copy, PartialEq, Eq, Default, Encode, Decode, EnumDisplay, EnumFromStr, EnumAll,
 )]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[cfg_attr(feature = "clap", derive(jgenesis_proc_macros::CustomValueEnum))]
+#[cfg_attr(feature = "clap", derive(ech_md_proc_macros::CustomValueEnum))]
 pub enum PcePaletteType {
     #[default]
     PceComposite,
@@ -67,7 +67,7 @@ pub enum PcePaletteType {
     Debug, Clone, Copy, PartialEq, Eq, Default, Encode, Decode, EnumDisplay, EnumFromStr, EnumAll,
 )]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[cfg_attr(feature = "clap", derive(jgenesis_proc_macros::CustomValueEnum))]
+#[cfg_attr(feature = "clap", derive(ech_md_proc_macros::CustomValueEnum))]
 pub enum PceAudioResampler {
     #[default]
     WindowedSinc,
@@ -78,7 +78,7 @@ pub enum PceAudioResampler {
     Debug, Clone, Copy, PartialEq, Eq, Default, Encode, Decode, EnumDisplay, EnumFromStr, EnumAll,
 )]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[cfg_attr(feature = "clap", derive(jgenesis_proc_macros::CustomValueEnum))]
+#[cfg_attr(feature = "clap", derive(ech_md_proc_macros::CustomValueEnum))]
 pub enum PceInputDevice {
     #[default]
     TwoButtonGamepad,

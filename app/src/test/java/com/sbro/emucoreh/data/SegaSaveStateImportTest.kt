@@ -47,10 +47,10 @@ class SegaSaveStateImportTest {
         assertFalse(isSaveStateImportCompatible(genesis, name(EmulationPlatform.GENESIS), EmulationPlatform.GAME_GEAR))
         assertFalse(isSaveStateImportCompatible(genesis, "MK-51000.01.rstate", null))
         assertTrue(isSaveStateImportCompatible(genesis, "renamed.rstate", EmulationPlatform.GENESIS))
-        val flycast = readSaveStateImportHeader(CoreSaveState.wrap(byteArrayOf(42), 0).inputStream())!!
-        assertTrue(isSaveStateImportCompatible(flycast, "MK-51000.01.rstate", null))
-        assertFalse(isSaveStateImportCompatible(flycast, name(EmulationPlatform.GENESIS), null))
-        assertFalse(isSaveStateImportCompatible(flycast, "MK-51000.01.rstate", EmulationPlatform.GENESIS))
+        val ech_dc = readSaveStateImportHeader(CoreSaveState.wrap(byteArrayOf(42), 0).inputStream())!!
+        assertTrue(isSaveStateImportCompatible(ech_dc, "MK-51000.01.rstate", null))
+        assertFalse(isSaveStateImportCompatible(ech_dc, name(EmulationPlatform.GENESIS), null))
+        assertFalse(isSaveStateImportCompatible(ech_dc, "MK-51000.01.rstate", EmulationPlatform.GENESIS))
     }
 
     @Test fun preservesNamespacedHashesThatResembleLegacyProductCodes() {

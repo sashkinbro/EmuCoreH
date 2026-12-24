@@ -3,7 +3,7 @@
 //! Used by Daikaijuu Monogatari II
 
 use bincode::{Decode, Encode};
-use jgenesis_common::timeutils;
+use ech_md_common::timeutils;
 use time::Weekday;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Encode, Decode)]

@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 SBRO
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Libretro lifecycle for Super3/Supermodel. Emulation code retains upstream notices.
+// Libretro lifecycle for ECH-M3. Emulation code retains upstream notices.
 #include "libretro.h"
 #include "adapter_helpers.h"
 #include "input_mapping.h"
@@ -8,7 +8,7 @@
 extern bool g_model3FixedRtc;
 #include "resolution.h"
 #include "state_safety.h"
-#include "Supermodel.h"
+#include "EchM3.h"
 #include "Model3/Model3.h"
 #include "GameLoader.h"
 #include "BlockFile.h"
@@ -39,7 +39,7 @@ namespace fs=std::filesystem;
 using namespace model3retro;
 namespace {
 constexpr unsigned width=Resolution::native_width,height=Resolution::native_height;
-constexpr const char* resolution_key="supermodel_internal_resolution";
+constexpr const char* resolution_key="ech_m3_internal_resolution";
 const retro_variable core_variables[]={{resolution_key,"Internal resolution; 1x|2x|3x|4x|5x|6x|7x|8x|9x|10x"},{nullptr,nullptr}};
 retro_environment_t environment=nullptr;
 retro_video_refresh_t video=nullptr;
@@ -345,7 +345,7 @@ bool model3_audio(unsigned n,INT16* lf,INT16* rf,INT16* lr,INT16* rr,bool flip){
   if(batch){size_t consumed=0;while(consumed<n){size_t accepted=batch(pcm.data()+consumed*2,n-consumed);if(accepted==0||accepted>n-consumed)break;consumed+=accepted;}}
   else if(sample)for(unsigned i=0;i<n;i++)sample(pcm[i*2],pcm[i*2+1]);return true;
 }
-unsigned SupermodelFrontendFramebuffer(){return hw.get_current_framebuffer?static_cast<unsigned>(hw.get_current_framebuffer()):0;}
+unsigned EchM3FrontendFramebuffer(){return hw.get_current_framebuffer?static_cast<unsigned>(hw.get_current_framebuffer()):0;}
 extern "C" {
 RETRO_API unsigned retro_api_version(){return RETRO_API_VERSION;}
 RETRO_API void retro_set_environment(retro_environment_t cb){environment=cb;bool no_game=false;if(cb){cb(RETRO_ENVIRONMENT_SET_SUPPORT_NO_GAME,&no_game);cb(RETRO_ENVIRONMENT_SET_VARIABLES,const_cast<retro_variable*>(core_variables));}}
@@ -357,7 +357,7 @@ RETRO_API void retro_set_input_state(retro_input_state_t cb){input_state=cb;}
 RETRO_API void retro_set_controller_port_device(unsigned p,unsigned device){if(p<2)controller_types[p]=device;}
 RETRO_API void retro_init(){ResetFatalLog();error.clear();if(environment){retro_log_callback cb{};if(environment(RETRO_ENVIRONMENT_GET_LOG_INTERFACE,&cb))logger=cb.log;}}
 RETRO_API void retro_deinit(){unload();runtime_guard.Reset();logger=nullptr;context_alive=false;hw={};}
-RETRO_API void retro_get_system_info(retro_system_info* info){if(info)*info={"Super3","0.3a","zip",true,true};}
+RETRO_API void retro_get_system_info(retro_system_info* info){if(info)*info={"ECH-M3","0.3a","zip",true,true};}
 RETRO_API void retro_get_system_av_info(retro_system_av_info* info){if(info)*info={host?host->resolution.Geometry():Resolution().Geometry(),{60.0,44100.0}};}
 RETRO_API bool retro_load_game(const retro_game_info* game_info){
   unload();ResetFatalLog();runtime_guard.Reset();error.clear();
@@ -366,21 +366,21 @@ RETRO_API bool retro_load_game(const retro_game_info* game_info){
     if(!fs::is_regular_file(game_info->path))return fail("Model 3 ZIP file is missing");
     const char *system=nullptr,*save=nullptr;environment(RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY,&system);environment(RETRO_ENVIRONMENT_GET_SAVE_DIRECTORY,&save);
     if(!system||!save)return fail("Frontend system and save directories are required");
-    const fs::path xml=fs::path(system)/"supermodel"/"Games.xml";
-    if(!fs::is_regular_file(xml))return fail("Missing system/supermodel/Games.xml ROM definitions");
+    const fs::path xml=fs::path(system)/"ech_m3"/"Games.xml";
+    if(!fs::is_regular_file(xml))return fail("Missing system/ech_m3/Games.xml ROM definitions");
     host=std::make_unique<Host>();host->resolution=Resolution(resolution_variable());GameLoader loader(xml.string());ROMSet roms;
     if(loader.Load(&host->game,&roms,game_info->path,"")){host.reset();return fail("ROM set is unsupported, incomplete, or has incorrect CRCs");}
     if(host->game.driveboard_type==Game::DRIVE_BOARD_SKI)host->config.Set("EmulateSkiBoard",true);
-    host->directory=fs::path(save)/"supermodel"/host->game.name;fs::create_directories(host->directory);
+    host->directory=fs::path(save)/"ech_m3"/host->game.name;fs::create_directories(host->directory);
     if(host->game.name.rfind("von2",0)==0)host->config.Set("AndroidSimpleShader",true);
-    // Scud Race mixes its music too low next to the engines (value from Super3; it does not clip).
+    // Scud Race mixes its music too low next to the engines (value from the Android port; it does not clip).
     if(host->game.name.rfind("scud",0)==0)host->config.Set("MusicVolume","200");
-    {retro_variable accurate{"supermodel_emucoreh_accurate",nullptr};if(environment(RETRO_ENVIRONMENT_GET_VARIABLE,&accurate)&&accurate.value&&std::string(accurate.value)=="enabled")host->config.Set("New3DAccurate",true);}
-    {retro_variable idle{"supermodel_emucoreh_idle_skip",nullptr};if(environment(RETRO_ENVIRONMENT_GET_VARIABLE,&idle)&&idle.value&&std::string(idle.value)=="disabled")host->config.Set("IdleSkip",false);}
-    {retro_variable jit{"supermodel_emucoreh_ppc_jit",nullptr};if(environment(RETRO_ENVIRONMENT_GET_VARIABLE,&jit)&&jit.value&&std::string(jit.value)=="enabled")host->config.Set("PowerPCJIT",true);}
-    {retro_variable fixed{"supermodel_emucoreh_fixed_rtc",nullptr};g_model3FixedRtc=environment(RETRO_ENVIRONMENT_GET_VARIABLE,&fixed)&&fixed.value&&std::string(fixed.value)=="enabled";}
+    {retro_variable accurate{"ech_m3_emucoreh_accurate",nullptr};if(environment(RETRO_ENVIRONMENT_GET_VARIABLE,&accurate)&&accurate.value&&std::string(accurate.value)=="enabled")host->config.Set("New3DAccurate",true);}
+    {retro_variable idle{"ech_m3_emucoreh_idle_skip",nullptr};if(environment(RETRO_ENVIRONMENT_GET_VARIABLE,&idle)&&idle.value&&std::string(idle.value)=="disabled")host->config.Set("IdleSkip",false);}
+    {retro_variable jit{"ech_m3_emucoreh_ppc_jit",nullptr};if(environment(RETRO_ENVIRONMENT_GET_VARIABLE,&jit)&&jit.value&&std::string(jit.value)=="enabled")host->config.Set("PowerPCJIT",true);}
+    {retro_variable fixed{"ech_m3_emucoreh_fixed_rtc",nullptr};g_model3FixedRtc=environment(RETRO_ENVIRONMENT_GET_VARIABLE,&fixed)&&fixed.value&&std::string(fixed.value)=="enabled";}
     // Clock of the PowerPC: a number of MHz, or "real" for that of the game's board.
-    {retro_variable clock{"supermodel_emucoreh_ppc_mhz",nullptr};if(environment(RETRO_ENVIRONMENT_GET_VARIABLE,&clock)&&clock.value){
+    {retro_variable clock{"ech_m3_emucoreh_ppc_mhz",nullptr};if(environment(RETRO_ENVIRONMENT_GET_VARIABLE,&clock)&&clock.value){
       const std::string value(clock.value),&stepping=host->game.stepping;
       if(value=="real")host->config.Set("PowerPCFrequency",stepping=="1.0"?"66":stepping=="1.5"?"100":"166");
       else if(value=="66"||value=="100"||value=="166")host->config.Set("PowerPCFrequency",value);}}
@@ -433,7 +433,7 @@ RETRO_API void retro_run(){
     bool fast=false;host->skipped_frame=environment(RETRO_ENVIRONMENT_GET_FASTFORWARDING,&fast)&&fast&&!host->skipped_frame;
     host->model->SetDrawFrames(!host->skipped_frame);
     if(host->skipped_frame){poll_inputs();host->model->RunFrame();if(video)video(nullptr,geometry.base_width,geometry.base_height,0);return;}
-    poll_inputs();glBindFramebuffer(GL_FRAMEBUFFER,SupermodelFrontendFramebuffer());glViewport(0,0,geometry.base_width,geometry.base_height);
+    poll_inputs();glBindFramebuffer(GL_FRAMEBUFFER,EchM3FrontendFramebuffer());glViewport(0,0,geometry.base_width,geometry.base_height);
     // Clear only the part in use, and everything once after a change, because scaling reads the
     // texels next to the picture.
     glScissor(0,0,geometry.base_width,geometry.base_height);
@@ -445,7 +445,7 @@ RETRO_API void retro_run(){
     host->model->RunFrame();
     if(host->render2d.HasTopSurface()){host->presenter.UpdateFrameARGB(host->render2d.GetTopSurfaceARGB(),host->render2d.GetFrameWidth(),host->render2d.GetFrameHeight(),true);host->presenter.Render(true);}
     // Depth and stencil start every frame cleared: a tiled GPU need not write them to memory.
-    glDisable(GL_SCISSOR_TEST);glBindFramebuffer(GL_FRAMEBUFFER,SupermodelFrontendFramebuffer());
+    glDisable(GL_SCISSOR_TEST);glBindFramebuffer(GL_FRAMEBUFFER,EchM3FrontendFramebuffer());
     {const GLenum unused=GL_DEPTH_STENCIL_ATTACHMENT;glInvalidateFramebuffer(GL_FRAMEBUFFER,1,&unused);}
     if(video)video(RETRO_HW_FRAME_BUFFER_VALID,geometry.base_width,geometry.base_height,0);
   },fatal_runtime);
@@ -479,11 +479,11 @@ RETRO_API bool retro_load_game_special(unsigned,const retro_game_info*,size_t){r
 RETRO_API unsigned retro_get_region(){return RETRO_REGION_NTSC;}
 RETRO_API void* retro_get_memory_data(unsigned){return nullptr;}
 RETRO_API size_t retro_get_memory_size(unsigned){return 0;}
-__attribute__((visibility("default"))) const char* supermodel_boot_error(){return error.c_str();}
-__attribute__((visibility("default"))) unsigned supermodel_input_flags(){return host&&host->loaded?host->game.inputs:0;}
-__attribute__((visibility("default"))) const char* supermodel_game_name(){return host&&host->loaded?host->game.name.c_str():"";}
+__attribute__((visibility("default"))) const char* ech_m3_boot_error(){return error.c_str();}
+__attribute__((visibility("default"))) unsigned ech_m3_input_flags(){return host&&host->loaded?host->game.inputs:0;}
+__attribute__((visibility("default"))) const char* ech_m3_game_name(){return host&&host->loaded?host->game.name.c_str():"";}
 #if !defined(MODEL3_RELEASE_SILENT_LOGS)
-__attribute__((visibility("default"))) void supermodel_reset_audio_fingerprint(){if(host){host->fingerprint_audio=true;host->audio_fingerprint=14695981039346656037ULL;}}
-__attribute__((visibility("default"))) uint64_t supermodel_audio_fingerprint(){return host&&host->fingerprint_audio?host->audio_fingerprint:0;}
+__attribute__((visibility("default"))) void ech_m3_reset_audio_fingerprint(){if(host){host->fingerprint_audio=true;host->audio_fingerprint=14695981039346656037ULL;}}
+__attribute__((visibility("default"))) uint64_t ech_m3_audio_fingerprint(){return host&&host->fingerprint_audio?host->audio_fingerprint:0;}
 #endif
 }

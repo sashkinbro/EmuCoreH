@@ -1,7 +1,7 @@
 use crate::api::GameBoyAdvanceEmulator;
-use jgenesis_common::debug::DebugMemoryView;
-use jgenesis_common::frontend::Color;
-use jgenesis_proc_macros::EnumAll;
+use ech_md_common::debug::DebugMemoryView;
+use ech_md_common::frontend::Color;
+use ech_md_proc_macros::EnumAll;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, EnumAll)]
 pub enum GbaMemoryArea {

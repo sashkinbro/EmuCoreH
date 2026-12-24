@@ -187,8 +187,8 @@ impl<Code> HostCodeCache<Code> {
                 let slices: Vec<&[u32]> = bodies.iter().map(Vec::as_slice).collect();
                 let Some(codes) = publish(&slices) else {
                     #[cfg(feature = "jit-runtime")]
-                    jgenesis_common::jit::record_cache_event(
-                        jgenesis_common::jit::CacheEvent::Failure,
+                    ech_md_common::jit::record_cache_event(
+                        ech_md_common::jit::CacheEvent::Failure,
                     );
                     return Err(());
                 };
@@ -198,8 +198,8 @@ impl<Code> HostCodeCache<Code> {
                 for (index, code) in indices.into_iter().zip(codes) {
                     entries[index] = Some(code);
                     #[cfg(feature = "jit-runtime")]
-                    jgenesis_common::jit::record_cache_event(
-                        jgenesis_common::jit::CacheEvent::Compile,
+                    ech_md_common::jit::record_cache_event(
+                        ech_md_common::jit::CacheEvent::Compile,
                     );
                 }
             }
@@ -210,7 +210,7 @@ impl<Code> HostCodeCache<Code> {
             }
         } else {
             #[cfg(feature = "jit-runtime")]
-            jgenesis_common::jit::record_cache_event(jgenesis_common::jit::CacheEvent::Hit);
+            ech_md_common::jit::record_cache_event(ech_md_common::jit::CacheEvent::Hit);
         }
         Ok(self.banks[bank_index].as_ref().expect("resident opcode bank")[entry_index].as_ref())
     }
@@ -221,16 +221,16 @@ impl<Code> HostCodeCache<Code> {
     target_endian = "little",
     any(target_os = "android", target_os = "linux")
 ))]
-impl HostCodeCache<jgenesis_common::native_code::PublishedCode> {
+impl HostCodeCache<ech_md_common::native_code::PublishedCode> {
     fn lookup(
         &mut self,
         opcode: u16,
         emit: fn(u16) -> Option<Vec<u32>>,
-    ) -> Result<Option<&jgenesis_common::native_code::PublishedCode>, ()> {
+    ) -> Result<Option<&ech_md_common::native_code::PublishedCode>, ()> {
         self.lookup_with(
             opcode,
             emit,
-            &mut jgenesis_common::native_code::PublishedCode::publish_batch,
+            &mut ech_md_common::native_code::PublishedCode::publish_batch,
         )
     }
 }
@@ -330,15 +330,15 @@ impl<Code> LearnedBlockCache<Code> {
             } else {
                 let evicted = self.entries.remove(&victim).expect("resident block");
                 self.mapped_bytes -= evicted.mapped_bytes;
-                jgenesis_common::jit::record_cache_event(jgenesis_common::jit::CacheEvent::Evict);
+                ech_md_common::jit::record_cache_event(ech_md_common::jit::CacheEvent::Evict);
             }
         }
         let code = words.as_ref().and_then(|words| publish(words));
         let mapped_bytes = if code.is_some() { bytes } else { 0 };
         if code.is_some() {
-            jgenesis_common::jit::record_cache_event(jgenesis_common::jit::CacheEvent::Compile);
+            ech_md_common::jit::record_cache_event(ech_md_common::jit::CacheEvent::Compile);
         } else if words.is_some() {
-            jgenesis_common::jit::record_cache_event(jgenesis_common::jit::CacheEvent::Failure);
+            ech_md_common::jit::record_cache_event(ech_md_common::jit::CacheEvent::Failure);
         }
         let negative_trace = if code.is_none() { trace.to_vec() } else { Vec::new() };
         self.entries
@@ -357,13 +357,13 @@ pub struct NativeExecutor {
         target_endian = "little",
         any(target_os = "android", target_os = "linux")
     ))]
-    cache: HostCodeCache<jgenesis_common::native_code::PublishedCode>,
+    cache: HostCodeCache<ech_md_common::native_code::PublishedCode>,
     #[cfg(all(
         target_arch = "aarch64",
         target_endian = "little",
         any(target_os = "android", target_os = "linux")
     ))]
-    memory_cache: HostCodeCache<jgenesis_common::native_code::PublishedCode>,
+    memory_cache: HostCodeCache<ech_md_common::native_code::PublishedCode>,
     disabled: bool,
     #[cfg(any(test, feature = "jit-preview"))]
     native_instructions: u64,
@@ -377,7 +377,7 @@ pub struct NativeExecutor {
         target_endian = "little",
         any(target_os = "android", target_os = "linux")
     ))]
-    blocks: LearnedBlockCache<jgenesis_common::native_code::PublishedCode>,
+    blocks: LearnedBlockCache<ech_md_common::native_code::PublishedCode>,
 }
 
 impl NativeExecutor {
@@ -405,7 +405,7 @@ impl NativeExecutor {
                 pc,
                 &self.trace,
                 block::emit,
-                &mut jgenesis_common::native_code::PublishedCode::publish,
+                &mut ech_md_common::native_code::PublishedCode::publish,
             );
         }
         self.trace.clear();

@@ -112,7 +112,7 @@ mod execution {
                 r.native += 1;
             }
             #[cfg(feature = "jit-preview")]
-            jgenesis_common::jit::record_opcode(r.pending_opcode, true);
+            ech_md_common::jit::record_opcode(r.pending_opcode, true);
             if r.complete() != 0 {
                 return std::ptr::null_mut();
             }
@@ -143,7 +143,7 @@ mod execution {
             r.native += 1;
         }
         #[cfg(feature = "jit-preview")]
-        jgenesis_common::jit::record_opcode(r.pending_opcode, true);
+        ech_md_common::jit::record_opcode(r.pending_opcode, true);
         r.complete()
     }
 
@@ -203,7 +203,7 @@ mod execution {
                 changed_native = u64::from(native);
             }
             #[cfg(feature = "jit-preview")]
-            jgenesis_common::jit::record_opcode(opcode, native);
+            ech_md_common::jit::record_opcode(opcode, native);
             if !native {
                 Bus::opcode_table().decode(opcode)(runtime.cpu, opcode, runtime.bus);
             }
@@ -221,8 +221,8 @@ mod execution {
         }
         #[cfg(feature = "jit-preview")]
         {
-            use jgenesis_common::jit::{ExitKind, record_exit};
-            jgenesis_common::jit::record_dispatch(jgenesis_common::jit::DispatchKind::Guarded, runtime.native);
+            use ech_md_common::jit::{ExitKind, record_exit};
+            ech_md_common::jit::record_dispatch(ech_md_common::jit::DispatchKind::Guarded, runtime.native);
             if runtime.guards != 0 {
                 record_exit(ExitKind::Guard);
             }

@@ -30,10 +30,10 @@
 class NullModemPipe : public SerialPort::Pipe
 {
 public:
-	class Exception : public FlycastException
+	class Exception : public EchDcException
 	{
 	public:
-		Exception(const std::string& reason) : FlycastException(reason) {}
+		Exception(const std::string& reason) : EchDcException(reason) {}
 	};
 
 	// Serial TX

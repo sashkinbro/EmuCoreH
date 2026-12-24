@@ -12,9 +12,9 @@ use bincode::{Decode, Encode};
 use genesis_components::cartridge::Cartridge;
 use genesis_components::vdp::BorderSize;
 use genesis_config::GenesisEmulatorConfig;
-use jgenesis_common::frontend::{FrameSize, Renderer, TimingMode};
-use jgenesis_common::num::{GetBit, U16Ext};
-use jgenesis_proc_macros::PartialClone;
+use ech_md_common::frontend::{FrameSize, Renderer, TimingMode};
+use ech_md_common::num::{GetBit, U16Ext};
+use ech_md_proc_macros::PartialClone;
 use sh2_emu::Sh2;
 #[cfg(feature = "test-apis")]
 use sh2_emu::bus::{AccessContext, BusInterface, OpSize};

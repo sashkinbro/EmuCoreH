@@ -39,7 +39,7 @@ EGLGraphicsContext::EGLGraphicsContext(void *window, void *display)
 	: GLGraphicsContext(window, display)
 {
 	if (!init())
-		throw FlycastException("OpenGL initialization failed");
+		throw EchDcException("OpenGL initialization failed");
 }
 
 bool EGLGraphicsContext::makeCurrent()

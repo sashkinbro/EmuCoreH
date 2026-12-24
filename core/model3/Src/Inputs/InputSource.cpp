@@ -29,7 +29,7 @@
 
 #include "InputSource.h"
 
-#include "Supermodel.h"
+#include "EchM3.h"
 #include "Input.h"
 #include "InputSystem.h"
 

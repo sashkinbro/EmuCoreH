@@ -240,7 +240,7 @@ import com.sbro.emucoreh.ui.settings.lightGunAimSourceOptions
 import com.sbro.emucoreh.ui.settings.ControlsEditorScreen
 import com.sbro.emucoreh.ui.settings.KeyboardMouseSettingsDialog
 import com.sbro.emucoreh.ui.settings.toControlsEditorState
-import com.sbro.emucoreh.core.FlycastCoreOptions
+import com.sbro.emucoreh.core.EchDcCoreOptions
 import com.sbro.emucoreh.core.EmulationPlatform
 import com.sbro.emucoreh.ui.settings.supportsAnalogControlSettings
 import com.sbro.emucoreh.ui.settings.rememberGamePlatform
@@ -1153,7 +1153,7 @@ fun EmulationScreen(
 
     // The core latches pad rumble every frame; forward it to the
     // connected gamepad or the device vibrator while emulation runs. Only
-    // Flycast drives rumble, and a silent motor needs no repeated stop calls.
+    // ECH-DC drives rumble, and a silent motor needs no repeated stop calls.
     LaunchedEffect(uiState.isRunning, uiState.isPaused) {
         if (!uiState.isRunning || uiState.isPaused || !EmulatorBridge.supportsPadRumble()) return@LaunchedEffect
         try {
@@ -2379,7 +2379,7 @@ fun EmulationScreen(
     if (showGamepadMappingDialog && uiState.runtimeFailure == null) {
         val connectedControllerName = GamepadManager.connectedControllerName(selectedGamepadPadIndex)
         // The game's own buttons go over those of its console; arcade content
-        // has the arcade mapping, like Flycast does.
+        // has the arcade mapping, like ECH-DC does.
         val consoleGamepadBindingsByPad =
             if (platform.usesPlatformTouchLayouts) {
                 com.sbro.emucoreh.core.SegaControlProfiles.load(context, platform)
@@ -4330,7 +4330,7 @@ private fun EmulationSidebarMenu(
                         }
 
                         CoreOptionRows(
-                            options = if (platform.coreId != 0) emptyList() else FlycastCoreOptions.gameMenuControlsOptions(),
+                            options = if (platform.coreId != 0) emptyList() else EchDcCoreOptions.gameMenuControlsOptions(),
                             version = coreOptionsVersion,
                             perGameOverrides = uiState.perGameCoreOptions,
                             onValueChange = onCoreOptionChange
@@ -4668,7 +4668,7 @@ private fun EmulationSidebarMenu(
                                 horizontalInset = sectionLabelInset
                             )
                             CoreOptionRows(
-                                options = if (platform.coreId == 0) FlycastCoreOptions.gameMenuEmulationOptions()
+                                options = if (platform.coreId == 0) EchDcCoreOptions.gameMenuEmulationOptions()
                                     else ConsoleCoreOptions.options(platform, "system"),
                                 version = coreOptionsVersion,
                                 perGameOverrides = uiState.perGameCoreOptions,
@@ -4812,7 +4812,7 @@ private fun EmulationSidebarMenu(
 
                         // Internal resolution belongs to the app-level per-game
                         // upscale setting (uiState.upscale). Binding this row to
-                        // the raw core option (reicast_internal_resolution)
+                        // the raw core option (ech_dc_internal_resolution)
                         // persisted changes to the global core-option store, so
                         // they leaked into every game and never appeared in the
                         // game manager.
@@ -4861,7 +4861,7 @@ private fun EmulationSidebarMenu(
                         )
 
                         CoreOptionRows(
-                            options = if (platform.coreId == 0) FlycastCoreOptions.gameMenuGraphicsOptions() else ConsoleCoreOptions.options(platform, "video", liveOnly = true),
+                            options = if (platform.coreId == 0) EchDcCoreOptions.gameMenuGraphicsOptions() else ConsoleCoreOptions.options(platform, "video", liveOnly = true),
                             version = coreOptionsVersion,
                             perGameOverrides = uiState.perGameCoreOptions,
                             onValueChange = onCoreOptionChange
@@ -6021,7 +6021,7 @@ private fun RaAchievementCard(item: AchievementItem) {
 @Suppress("UNUSED_EXPRESSION")
 @Composable
 private fun CoreOptionRows(
-    options: List<FlycastCoreOptions.Option>,
+    options: List<EchDcCoreOptions.Option>,
     version: Int,
     perGameOverrides: Map<String, String>,
     onValueChange: (String, String) -> Unit

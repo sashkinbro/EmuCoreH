@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 SBRO
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Host-side Model 3 (Supermodel) regression oracle and benchmark.
+// Host-side Model 3 (ECH-M3) regression oracle and benchmark.
 //
 // Builds the Android core sources (with __ANDROID__ so the same code paths run) and drives
 // CModel3 directly, headless: no GL context, no Vulkan. The Real3D scene is still built on the
 // CPU by New3D through a SceneConsumer (exactly like the device Vulkan path), and that scene is
-// hashed instead of drawn. Every K frames the full Supermodel savestate (PPC registers, RAM,
+// hashed instead of drawn. Every K frames the full ECH-M3 savestate (PPC registers, RAM,
 // sound board, Real3D, ...) is hashed together with the scene, the 2D tile layers and audio.
 //
 // Usage: m3-host-oracle --rom <zip> --games-xml <Games.xml> --frames N [--every K]
@@ -16,7 +16,7 @@
 #include "adapter_helpers.h"
 #include "input_mapping.h"
 #include "resolution.h"
-#include "Supermodel.h"
+#include "EchM3.h"
 #include "Model3/Model3.h"
 #include "GameLoader.h"
 #include "BlockFile.h"
@@ -317,7 +317,7 @@ bool model3_audio(unsigned n, INT16* lf, INT16* rf, INT16* lr, INT16* rr, bool f
   g_audio.bytes(g_pcm.data(), g_pcm.size() * 2);
   return true;
 }
-unsigned SupermodelFrontendFramebuffer() { return 0; }
+unsigned EchM3FrontendFramebuffer() { return 0; }
 
 int main(int argc, char** argv) {
   std::string rom, xml, label = "m3", json, input, dump, profile;

@@ -164,11 +164,11 @@ void saveScreenshot(const std::string& name, const std::vector<u8>& data)
 	path += "/" + name;
 	FILE *f = nowide::fopen(path.c_str(), "wb");
 	if (f == nullptr)
-		throw FlycastException(path);
+		throw EchDcException(path);
 	if (std::fwrite(&data[0], data.size(), 1, f) != 1) {
 		std::fclose(f);
 		nowide::remove(path.c_str());
-		throw FlycastException(path);
+		throw EchDcException(path);
 	}
 	std::fclose(f);
 }

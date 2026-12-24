@@ -67,7 +67,7 @@ public:
 		asio::error_code ec;
 		socket.connect(endpoint, ec);
 		if (ec)
-			throw FlycastException(ec.message());
+			throw EchDcException(ec.message());
 		os_notify(i18n::T("Connected to DCNet with modem"), 5000, endpointName.c_str());
 		receive();
 	}
@@ -243,7 +243,7 @@ public:
 		asio::error_code ec;
 		socket.connect(endpoint, ec);
 		if (ec)
-			throw FlycastException(ec.message());
+			throw EchDcException(ec.message());
 		os_notify(i18n::T("Connected to DCNet with Ethernet"), 5000, endpointName.c_str());
 		receive();
 		u8 prolog[] = { 'D', 'C', 'N', 'E', 'T', 1 };
@@ -760,9 +760,9 @@ void DCNetThread::connect(const asio::ip::address& address, const std::string& a
 		asio::error_code ec;
 		auto it = resolver.resolve(hostname, port, ec);
 		if (ec)
-			throw FlycastException(ec.message());
+			throw EchDcException(ec.message());
 		if (it.empty())
-			throw FlycastException(i18n::Ts("Host not found"));
+			throw EchDcException(i18n::Ts("Host not found"));
 		endpoint = *it.begin();
 	}
 	else
@@ -804,7 +804,7 @@ void DCNetThread::run()
 				});
 
 		io_context->run();
-	} catch (const FlycastException& e) {
+	} catch (const EchDcException& e) {
 		ERROR_LOG(NETWORK, "DCNet connection error: %s", e.what());
 		os_notify(i18n::T("Can't connect to DCNet"), 8000, e.what());
 	} catch (const std::runtime_error& e) {

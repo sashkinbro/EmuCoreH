@@ -12,6 +12,7 @@ import com.sbro.emucoreh.core.AppIconManager
 import com.sbro.emucoreh.core.BackupSessionGate
 import com.sbro.emucoreh.core.CrashLogger
 import com.sbro.emucoreh.core.EmulatorBridge
+import com.sbro.emucoreh.core.FormerCoreNames
 import com.sbro.emucoreh.data.AppPreferences
 import com.sbro.emucoreh.data.PlayTimeRepository
 import com.sbro.emucoreh.data.PlayTimeWrites
@@ -43,6 +44,8 @@ class EmuCoreHApp : Application() {
         // subsequent init steps. Release builds keep it too: a tester build has
         // to leave the reason a game failed to start in files/logs/crash.log.
         startupStep("crash_logger") { CrashLogger.init(this) }
+        // Before anything opens a folder or a setting of a core.
+        startupStep("former_core_names") { FormerCoreNames.migrateApp(this) }
         // Close play sessions a killed process left open, at their last heartbeat. Queued on the
         // play-time writer ahead of any new session; sessions of this process are never touched.
         val processStartedAtMs = System.currentTimeMillis()

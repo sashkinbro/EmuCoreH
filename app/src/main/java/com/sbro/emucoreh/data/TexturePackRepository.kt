@@ -36,9 +36,9 @@ data class TextureImportResult(
 )
 
 /**
- * Installs and manages Flycast replacement texture packs.
+ * Installs and manages ECH-DC replacement texture packs.
  *
- * Packs live under `<system>/dc/textures/<GAME_ID>/`, the directory Flycast
+ * Packs live under `<system>/dc/textures/<GAME_ID>/`, the directory ECH-DC
  * itself resolves custom textures from. The game id is the disc product code
  * from the IP.BIN (for example `MK-51035`), so the emulator picks the pack up
  * without any extra configuration.
@@ -339,7 +339,7 @@ class TexturePackRepository(
             .firstOrNull()
     }
 
-    /** Flycast trims the product code and turns spaces into underscores. */
+    /** ECH-DC trims the product code and turns spaces into underscores. */
     private fun gameDirectoryName(serial: String): String = serial.trim().replace(' ', '_')
 
     private fun textureFiles(root: File): List<File> {
@@ -386,7 +386,7 @@ class TexturePackRepository(
     }
 
     /**
-     * Raw game id found in a text, exactly as Flycast derives it from the disc
+     * Raw game id found in a text, exactly as ECH-DC derives it from the disc
      * or ROM name. Normalising here would file revision-suffixed product codes
      * and arcade ROM names under a folder the core never looks at.
      */
@@ -396,7 +396,7 @@ class TexturePackRepository(
     }
 
     /**
-     * Canonical Dreamcast product code. Flycast uses the raw IP.BIN value with
+     * Canonical Dreamcast product code. ECH-DC uses the raw IP.BIN value with
      * trailing whitespace removed and spaces replaced by underscores, so the
      * separator is preserved instead of being reformatted.
      */
@@ -442,7 +442,7 @@ private fun InputStream.copyToWithLimit(output: java.io.OutputStream, limit: Lon
 }
 
 /**
- * Pack folder name Flycast resolves for a game id: the raw product code with
+ * Pack folder name ECH-DC resolves for a game id: the raw product code with
  * trailing whitespace trimmed and spaces replaced by underscores. The spelling
  * must survive `DiscSerial.normalize`, otherwise revision-suffixed product
  * codes and arcade ROM names end up in a folder the core never scans.

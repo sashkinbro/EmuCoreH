@@ -1,11 +1,11 @@
 #include <stdarg.h>
-#include "mednafen/git.h"
-#include "mednafen/mempatcher.h"
-#include "mednafen/git.h"
-#include "mednafen/general.h"
+#include "ech_ss/git.h"
+#include "ech_ss/mempatcher.h"
+#include "ech_ss/git.h"
+#include "ech_ss/general.h"
 #include <compat/msvc.h>
 #ifdef NEED_DEINTERLACER
-#include "mednafen/video/Deinterlacer.h"
+#include "ech_ss/video/Deinterlacer.h"
 #endif
 #include "libretro.h"
 #include <rthreads/rthreads.h>
@@ -17,17 +17,17 @@
 #include "disc.h"
 #include "save_writer.h"
 
-#include "mednafen/settings.h"
-#include "mednafen/cdrom/cdromif.h"
-#include "mednafen/FileStream.h"
-#include "mednafen/MemoryStream.h"
-#include "mednafen/hash/sha256.h"
-#include "mednafen/hash/md5.h"
-#include "mednafen/ss/ss.h"
+#include "ech_ss/settings.h"
+#include "ech_ss/cdrom/cdromif.h"
+#include "ech_ss/FileStream.h"
+#include "ech_ss/MemoryStream.h"
+#include "ech_ss/hash/sha256.h"
+#include "ech_ss/hash/md5.h"
+#include "ech_ss/ss/ss.h"
 
 /* Forward declarations */
-void MDFN_LoadGameCheats(void *override_ptr);
-void MDFN_FlushGameCheats(int nosave);
+void ECH_LoadGameCheats(void *override_ptr);
+void ECH_FlushGameCheats(int nosave);
 
 static INLINE bool DBG_NeedCPUHooks(void) { return false; } // <-- replaces debug.inc
 
@@ -49,7 +49,7 @@ static retro_input_state_t input_state_cb;
 static retro_environment_t environ_cb;
 
 
-void MDFN_DispMessage(const char *format, ...)
+void ECH_DispMessage(const char *format, ...)
 {
    va_list ap;
    struct retro_message msg;
@@ -69,17 +69,17 @@ void MDFN_DispMessage(const char *format, ...)
    free(str);
 }
 
-#define MEDNAFEN_CORE_NAME                   "Beetle Saturn"
-#define MEDNAFEN_CORE_VERSION                "v1.22.2"
-#define MEDNAFEN_CORE_VERSION_NUMERIC        0x00102202
-#define MEDNAFEN_CORE_EXTENSIONS             "cue|ccd|chd|toc|m3u"
-#define MEDNAFEN_CORE_TIMING_FPS             59.82
-#define MEDNAFEN_CORE_GEOMETRY_BASE_W        320
-#define MEDNAFEN_CORE_GEOMETRY_BASE_H        240
-#define MEDNAFEN_CORE_GEOMETRY_MAX_W         704
-#define MEDNAFEN_CORE_GEOMETRY_MAX_H         576
-#define MEDNAFEN_CORE_GEOMETRY_ASPECT_RATIO  (4.0 / 3.0)
-#define FB_WIDTH                             MEDNAFEN_CORE_GEOMETRY_MAX_W
+#define ECH_SS_CORE_NAME                   "ECH-SS"
+#define ECH_SS_CORE_VERSION                "v1.22.2"
+#define ECH_SS_CORE_VERSION_NUMERIC        0x00102202
+#define ECH_SS_CORE_EXTENSIONS             "cue|ccd|chd|toc|m3u"
+#define ECH_SS_CORE_TIMING_FPS             59.82
+#define ECH_SS_CORE_GEOMETRY_BASE_W        320
+#define ECH_SS_CORE_GEOMETRY_BASE_H        240
+#define ECH_SS_CORE_GEOMETRY_MAX_W         704
+#define ECH_SS_CORE_GEOMETRY_MAX_H         576
+#define ECH_SS_CORE_GEOMETRY_ASPECT_RATIO  (4.0 / 3.0)
+#define FB_WIDTH                             ECH_SS_CORE_GEOMETRY_MAX_W
 
 static unsigned frame_count = 0;
 static unsigned internal_frame_count = 0;
@@ -125,21 +125,21 @@ static char retro_slash = '/';
 static bool libretro_supports_option_categories = false;
 static bool libretro_supports_bitmasks = false;
 
-extern MDFNGI EmulatedSS;
-MDFNGI *MDFNGameInfo = NULL;
+extern ECHGI EmulatedSS;
+ECHGI *ECHGameInfo = NULL;
 
 #include "../MemoryStream.h"
 
-#include "mednafen/ss/ss.h"
-#include "mednafen/ss/sound.h"
-#include "mednafen/ss/scsp.h"
-#include "mednafen/ss/smpc.h"
-#include "mednafen/ss/cdb.h"
-#include "mednafen/ss/vdp1.h"
-#include "mednafen/ss/vdp2.h"
-#include "mednafen/ss/scu.h"
-#include "mednafen/ss/cart.h"
-#include "mednafen/ss/db.h"
+#include "ech_ss/ss/ss.h"
+#include "ech_ss/ss/sound.h"
+#include "ech_ss/ss/scsp.h"
+#include "ech_ss/ss/smpc.h"
+#include "ech_ss/ss/cdb.h"
+#include "ech_ss/ss/vdp1.h"
+#include "ech_ss/ss/vdp2.h"
+#include "ech_ss/ss/scu.h"
+#include "ech_ss/ss/cart.h"
+#include "ech_ss/ss/db.h"
 
 
 static sscpu_timestamp_t MidSync(const sscpu_timestamp_t timestamp);
@@ -154,11 +154,11 @@ static void LoadCartNV(void);
 static void SaveRTC(void);
 static void LoadRTC(void);
 
-static MDFN_COLD void BackupBackupRAM(void);
-static MDFN_COLD void BackupCartNV(void);
+static ECH_COLD void BackupBackupRAM(void);
+static ECH_COLD void BackupCartNV(void);
 
 
-#include "mednafen/ss/sh7095.h"
+#include "ech_ss/ss/sh7095.h"
 
 static uint8 SCU_MSH2VectorFetch(void);
 static uint8 SCU_SSH2VectorFetch(void);
@@ -178,7 +178,7 @@ class SH7095;
 static SH7095* IdleWatchOwner = NULL;
 static uint32 IdleWatchLo = ~0U, IdleWatchLen = 0;
 static void IdleWatchHit(void);
-#define IDLE_WATCH_WRAMH(offs) { if(MDFN_UNLIKELY((uint32)((offs) - IdleWatchLo + 4) < IdleWatchLen + 4)) IdleWatchHit(); }
+#define IDLE_WATCH_WRAMH(offs) { if(ECH_UNLIKELY((uint32)((offs) - IdleWatchLo + 4) < IdleWatchLen + 4)) IdleWatchHit(); }
 static uint8 BackupRAM[32768];
 static bool BackupRAM_Dirty;
 static int64 BackupRAM_SaveDelay;
@@ -192,7 +192,7 @@ int32 SH7095_mem_timestamp;
 uint32 SH7095_BusLock;
 static uint32 SH7095_DB;
 
-#include "mednafen/ss/scu.inc"
+#include "ech_ss/ss/scu.inc"
 
 static sha256_digest BIOS_SHA256;   // SHA-256 hash of the currently-loaded BIOS; used for save state sanity checks.
 static std::bitset<1U << (27 - SH7095_EXT_MAP_GRAN_BITS)> FMIsWriteable;
@@ -497,14 +497,14 @@ static T INLINE SH7095_BusRead(uint32 A, const bool BurstHax, int32* SH2DMAHax)
 //
 //
 //
-static MDFN_COLD uint8 CheatMemRead(uint32 A)
+static ECH_COLD uint8 CheatMemRead(uint32 A)
 {
  A &= (1U << 27) - 1;
 
  return ne16_rbo_be<uint8>(SH7095_FastMap[A >> SH7095_EXT_MAP_GRAN_BITS], A);
 }
 
-static MDFN_COLD void CheatMemWrite(uint32 A, uint8 V)
+static ECH_COLD void CheatMemWrite(uint32 A, uint8 V)
 {
  A &= (1U << 27) - 1;
 
@@ -552,7 +552,7 @@ static void SetFastMemMap(uint32 Astart, uint32 Aend, uint16* ptr, uint32 length
 
 static uint16 fmap_dummy[(1U << SH7095_EXT_MAP_GRAN_BITS) / sizeof(uint16)];
 
-static MDFN_COLD void InitFastMemMap(void)
+static ECH_COLD void InitFastMemMap(void)
 {
  for(unsigned i = 0; i < sizeof(fmap_dummy) / sizeof(fmap_dummy[0]); i++)
  {
@@ -560,7 +560,7 @@ static MDFN_COLD void InitFastMemMap(void)
  }
 
  FMIsWriteable.reset();
- MDFNMP_Init(1ULL << SH7095_EXT_MAP_GRAN_BITS, (1ULL << 27) / (1ULL << SH7095_EXT_MAP_GRAN_BITS));
+ ECHMP_Init(1ULL << SH7095_EXT_MAP_GRAN_BITS, (1ULL << 27) / (1ULL << SH7095_EXT_MAP_GRAN_BITS));
 
  for(uint64 A = 0; A < 1ULL << 32; A += (1U << SH7095_EXT_MAP_GRAN_BITS))
  {
@@ -583,7 +583,7 @@ void SS_SetPhysMemMap(uint32 Astart, uint32 Aend, uint16* ptr, uint32 length, bo
   SetFastMemMap(Astart + Abase, Aend + Abase, ptr, length, is_writeable);
 }
 
-#include "mednafen/ss/sh7095.inc"
+#include "ech_ss/ss/sh7095.inc"
 
 static bool Running;
 event_list_entry events[SS_EVENT__COUNT];
@@ -597,7 +597,7 @@ static sscpu_timestamp_t SH_DMA_EventHandler(sscpu_timestamp_t et)
   return SH7095_mem_timestamp;
 
  // Must come after the (et < SH7095_mem_timestamp) check.
- if(MDFN_UNLIKELY(SH7095_BusLock))
+ if(ECH_UNLIKELY(SH7095_BusLock))
   return et + 1;
 
  return CPU[c].DMA_Update(et);
@@ -607,7 +607,7 @@ static sscpu_timestamp_t SH_DMA_EventHandler(sscpu_timestamp_t et)
 //
 //
 
-static MDFN_COLD void InitEvents(void)
+static ECH_COLD void InitEvents(void)
 {
  for(unsigned i = 0; i < SS_EVENT__COUNT; i++)
  {
@@ -746,7 +746,7 @@ static void CheckEventsByMemTS_Sub(void)
 
 static void CheckEventsByMemTS(void)
 {
- if(MDFN_UNLIKELY(SH7095_mem_timestamp >= next_event_ts))
+ if(ECH_UNLIKELY(SH7095_mem_timestamp >= next_event_ts))
   CheckEventsByMemTS_Sub();
 }
 
@@ -778,16 +778,16 @@ static int32 NO_INLINE RunLoop(EmulateSpecStruct* espec)
    CPU[0].DMA_BusTimingKludge();
 
    // Slave idle-loop virtualization (see SH7095::IdleHit()); not used with instruction cache emulation.
-   if(!EmulateICache && !DebugMode && MDFN_UNLIKELY(CPU[1].IdleVirtual))
+   if(!EmulateICache && !DebugMode && ECH_UNLIKELY(CPU[1].IdleVirtual))
     CPU[1].IdleVirtualSync(CPU[0].timestamp);
 
-   if(EmulateICache || DebugMode || MDFN_LIKELY(!CPU[1].IdleVirtual))
+   if(EmulateICache || DebugMode || ECH_LIKELY(!CPU[1].IdleVirtual))
    {
-    while(MDFN_LIKELY(CPU[0].timestamp > CPU[1].timestamp))
+    while(ECH_LIKELY(CPU[0].timestamp > CPU[1].timestamp))
     {
      CPU[1].Step<1, EmulateICache, DebugMode>();
 
-     if(!EmulateICache && !DebugMode && MDFN_UNLIKELY((CPU[1].PC == CPU[1].IdlePC) | CPU[1].IdleRecording))
+     if(!EmulateICache && !DebugMode && ECH_UNLIKELY((CPU[1].PC == CPU[1].IdlePC) | CPU[1].IdleRecording))
      {
       if(!CPU[1].IdleRecording)
        CPU[1].IdleHit();
@@ -815,8 +815,8 @@ static int32 NO_INLINE RunLoop(EmulateSpecStruct* espec)
     eff_ts = SH7095_mem_timestamp;
    else
     SH7095_mem_timestamp = eff_ts;
-  } while(MDFN_LIKELY(eff_ts < next_event_ts));
- } while(MDFN_LIKELY(EventHandler(eff_ts)));
+  } while(ECH_LIKELY(eff_ts < next_event_ts));
+ } while(ECH_LIKELY(EventHandler(eff_ts)));
 
  return eff_ts;
 }
@@ -862,9 +862,9 @@ static INLINE void UpdateSMPCInput(const sscpu_timestamp_t timestamp)
 {
  SMPC_TransformInput();
 	
- int32 elapsed_time = (((int64)timestamp * cur_clock_div * 1000 * 1000) - UpdateInputLastBigTS) / (EmulatedSS.MasterClock / MDFN_MASTERCLOCK_FIXED(1));
+ int32 elapsed_time = (((int64)timestamp * cur_clock_div * 1000 * 1000) - UpdateInputLastBigTS) / (EmulatedSS.MasterClock / ECH_MASTERCLOCK_FIXED(1));
 
- UpdateInputLastBigTS += (int64)elapsed_time * (EmulatedSS.MasterClock / MDFN_MASTERCLOCK_FIXED(1));
+ UpdateInputLastBigTS += (int64)elapsed_time * (EmulatedSS.MasterClock / ECH_MASTERCLOCK_FIXED(1));
 
  SMPC_UpdateInput(elapsed_time);
 }
@@ -900,7 +900,7 @@ static sscpu_timestamp_t MidSync(const sscpu_timestamp_t timestamp)
 
 static int64 SaveDelayCycles(const unsigned seconds)
 {
- return (int64)seconds * (EmulatedSS.MasterClock / MDFN_MASTERCLOCK_FIXED(1));
+ return (int64)seconds * (EmulatedSS.MasterClock / ECH_MASTERCLOCK_FIXED(1));
 }
 
 // The background writer reports a failed write here; try again in 60 seconds.
@@ -909,7 +909,7 @@ static void RetryFailedSave(const SaveWriter::Slot slot, int64& delay)
  if(!save_writer.TakeFailure(slot))
   return;
 
- MDFN_DispMessage("Unable to write the Saturn save memory; retrying in 60 seconds");
+ ECH_DispMessage("Unable to write the Saturn save memory; retrying in 60 seconds");
  if(delay <= 0)
   delay = SaveDelayCycles(60);
 }
@@ -924,7 +924,7 @@ static void Emulate(EmulateSpecStruct* espec_arg)
  cur_clock_div = SMPC_StartFrame(espec);
  UpdateSMPCInput(0);
  VDP2::StartFrame(espec, cur_clock_div == 61);
- CART_SetCPUClock(EmulatedSS.MasterClock / MDFN_MASTERCLOCK_FIXED(1), cur_clock_div);
+ CART_SetCPUClock(EmulatedSS.MasterClock / ECH_MASTERCLOCK_FIXED(1), cur_clock_div);
  espec->SoundBufSize = 0;
  espec->MasterCycles = 0;
  espec->soundmultiplier = 1;
@@ -1011,7 +1011,7 @@ static void Emulate(EmulateSpecStruct* espec_arg)
 //
 //
 
-static MDFN_COLD void Cleanup(void)
+static ECH_COLD void Cleanup(void)
 {
  CART_Kill();
 
@@ -1058,11 +1058,11 @@ static bool InitCommon(const unsigned cpucache_emumode, const unsigned cart_type
     break;
    }
   }
-  log_cb(RETRO_LOG_INFO, "[Mednafen]: CPU Cache Emulation Mode: %s\n", cem);
+  log_cb(RETRO_LOG_INFO, "[ECH-SS]: CPU Cache Emulation Mode: %s\n", cem);
  }
  //
    {
-      log_cb(RETRO_LOG_INFO, "[Mednafen]: Region: 0x%01x.\n", smpc_area);
+      log_cb(RETRO_LOG_INFO, "[ECH-SS]: Region: 0x%01x.\n", smpc_area);
       const CartName CartNames[] =
       {
          { CART_NONE, "None" },
@@ -1073,7 +1073,7 @@ static bool InitCommon(const unsigned cpucache_emumode, const unsigned cart_type
          { CART_ULTRAMAN, "Ultraman ROM" },
          { CART_CS1RAM_16M, "16MiB CS1 RAM" },
          { CART_NLMODEM, "Netlink Modem" },
-         { CART_MDFN_DEBUG, "Mednafen Debug" }
+         { CART_ECH_DEBUG, "ECH-SS Debug" }
       };
       const char* cn = nullptr;
 
@@ -1086,9 +1086,9 @@ static bool InitCommon(const unsigned cpucache_emumode, const unsigned cart_type
          break;
       }
       if ( cn ) {
-         log_cb(RETRO_LOG_INFO, "[Mednafen]: Cart: %s.\n", cn);
+         log_cb(RETRO_LOG_INFO, "[ECH-SS]: Cart: %s.\n", cn);
      } else {
-         log_cb(RETRO_LOG_INFO, "[Mednafen]: Cart: Unknown (%d).\n", cart_type );
+         log_cb(RETRO_LOG_INFO, "[ECH-SS]: Cart: Unknown (%d).\n", cart_type );
      }
    }
    //
@@ -1114,8 +1114,8 @@ static bool InitCommon(const unsigned cpucache_emumode, const unsigned cart_type
    SS_SetPhysMemMap(0x00000000, 0x000FFFFF, BIOSROM, sizeof(BIOSROM), false);
    SS_SetPhysMemMap(0x00200000, 0x003FFFFF, WorkRAML, WORKRAM_BANK_SIZE_BYTES, true);
    SS_SetPhysMemMap(0x06000000, 0x07FFFFFF, WorkRAMH, WORKRAM_BANK_SIZE_BYTES, true);
-   MDFNMP_RegSearchable(0x00200000, WORKRAM_BANK_SIZE_BYTES);
-   MDFNMP_RegSearchable(0x06000000, WORKRAM_BANK_SIZE_BYTES);
+   ECHMP_RegSearchable(0x00200000, WORKRAM_BANK_SIZE_BYTES);
+   ECHMP_RegSearchable(0x06000000, WORKRAM_BANK_SIZE_BYTES);
 
    CART_Init(cart_type);
 
@@ -1126,8 +1126,8 @@ static bool InitCommon(const unsigned cpucache_emumode, const unsigned cart_type
    is_pal = PAL;
    const int32 MasterClock = PAL ? 1734687500 : 1746818182; // NTSC: 1746818181.8181818181, PAL: 1734687500-ish
    const char* bios_filename;
-   int sls = MDFN_GetSettingI(PAL ? "ss.slstartp" : "ss.slstart");
-   int sle = MDFN_GetSettingI(PAL ? "ss.slendp" : "ss.slend");
+   int sls = ECH_GetSettingI(PAL ? "ss.slstartp" : "ss.slstart");
+   int sle = ECH_GetSettingI(PAL ? "ss.slendp" : "ss.slend");
 
    if(sls > sle)
       std::swap(sls, sle);
@@ -1176,10 +1176,10 @@ static bool InitCommon(const unsigned cpucache_emumode, const unsigned cart_type
 
       // swap endian-ness
       for(unsigned i = 0; i < 262144; i++)
-         BIOSROM[i] = MDFN_de16msb((const uint8_t*)&BIOSROM[i]);
+         BIOSROM[i] = ECH_de16msb((const uint8_t*)&BIOSROM[i]);
    }
 
-   EmulatedSS.MasterClock = MDFN_MASTERCLOCK_FIXED(MasterClock);
+   EmulatedSS.MasterClock = ECH_MASTERCLOCK_FIXED(MasterClock);
 
    SCU_Init();
    SMPC_Init(smpc_area, MasterClock);
@@ -1203,7 +1203,7 @@ static bool InitCommon(const unsigned cpucache_emumode, const unsigned cart_type
       uint32 sv;
 
       snprintf(buf, sizeof(buf), "ss.input.port%u.gun_chairs", vp + 1);
-      sv = MDFN_GetSettingUI(buf);
+      sv = ECH_GetSettingUI(buf);
       SMPC_SetCrosshairsColor(vp, sv);
    }*/
    //
@@ -1223,7 +1223,7 @@ static bool InitCommon(const unsigned cpucache_emumode, const unsigned cart_type
    CART_GetClearNVDirty();
    CartNV_SaveDelay = 0;
    //
-   if(MDFN_GetSettingB("ss.smpc.autortc"))
+   if(ECH_GetSettingB("ss.smpc.autortc"))
    {
       time_t ut;
       struct tm* ht;
@@ -1242,7 +1242,7 @@ static bool InitCommon(const unsigned cpucache_emumode, const unsigned cart_type
          return false;
       }
 
-      SMPC_SetRTC(ht, MDFN_GetSettingUI("ss.smpc.autortc.lang"));
+      SMPC_SetRTC(ht, ECH_GetSettingUI("ss.smpc.autortc.lang"));
    }
    //
    SS_Reset(true);
@@ -1250,7 +1250,7 @@ static bool InitCommon(const unsigned cpucache_emumode, const unsigned cart_type
    return true;
 }
 
-static MDFN_COLD void CloseGame(void)
+static ECH_COLD void CloseGame(void)
 {
  // Unchanged memory is skipped; the rest must be on disk before the disc is gone.
  SaveBackupRAM();
@@ -1262,12 +1262,12 @@ static MDFN_COLD void CloseGame(void)
  Cleanup();
 }
 
-void MDFN_BackupSavFile(const uint8 max_backup_count, const char* sav_ext)
+void ECH_BackupSavFile(const uint8 max_backup_count, const char* sav_ext)
 {
    // stub for libretro port
 }
 
-static MDFN_COLD std::vector<uint8_t> ReadSaveFile(const std::string& path)
+static ECH_COLD std::vector<uint8_t> ReadSaveFile(const std::string& path)
 {
  std::vector<uint8_t> data;
  RFILE* file = filestream_open(path.c_str(), RETRO_VFS_FILE_ACCESS_READ, RETRO_VFS_FILE_ACCESS_HINT_NONE);
@@ -1290,26 +1290,26 @@ static MDFN_COLD std::vector<uint8_t> ReadSaveFile(const std::string& path)
  return data;
 }
 
-static MDFN_COLD void SaveBackupRAM(void)
+static ECH_COLD void SaveBackupRAM(void)
 {
- save_writer.Post(SaveWriter::INTERNAL_MEMORY, MDFN_MakeFName(MDFNMKF_SAV, 0, "bkr"),
+ save_writer.Post(SaveWriter::INTERNAL_MEMORY, ECH_MakeFName(ECHMKF_SAV, 0, "bkr"),
   std::vector<uint8_t>(BackupRAM, BackupRAM + sizeof(BackupRAM)));
 }
 
-static MDFN_COLD void LoadBackupRAM(void)
+static ECH_COLD void LoadBackupRAM(void)
 {
- std::vector<uint8_t> data = ReadSaveFile(MDFN_MakeFName(MDFNMKF_SAV, 0, "bkr"));
+ std::vector<uint8_t> data = ReadSaveFile(ECH_MakeFName(ECHMKF_SAV, 0, "bkr"));
 
  memcpy(BackupRAM, data.data(), std::min<size_t>(data.size(), sizeof(BackupRAM)));
  save_writer.SetStored(SaveWriter::INTERNAL_MEMORY, std::move(data));
 }
 
-static MDFN_COLD void BackupBackupRAM(void)
+static ECH_COLD void BackupBackupRAM(void)
 {
- MDFN_BackupSavFile(10, "bkr");
+ ECH_BackupSavFile(10, "bkr");
 }
 
-static MDFN_COLD void BackupCartNV(void)
+static ECH_COLD void BackupCartNV(void)
 {
  const char* ext = nullptr;
  void* nv_ptr = nullptr;
@@ -1319,10 +1319,10 @@ static MDFN_COLD void BackupCartNV(void)
  CART_GetNVInfo(&ext, &nv_ptr, &nv16, &nv_size);
 
  if(ext)
-  MDFN_BackupSavFile(10, ext);
+  ECH_BackupSavFile(10, ext);
 }
 
-static MDFN_COLD void LoadCartNV(void)
+static ECH_COLD void LoadCartNV(void)
 {
    const char* ext = nullptr;
    void* nv_ptr    = nullptr;
@@ -1334,7 +1334,7 @@ static MDFN_COLD void LoadCartNV(void)
    if (!ext)
       return;
 
-   std::vector<uint8_t> data = ReadSaveFile(MDFN_MakeFName(MDFNMKF_CART, 0, ext));
+   std::vector<uint8_t> data = ReadSaveFile(ECH_MakeFName(ECHMKF_CART, 0, ext));
 
    const bool loaded = !data.empty();
 
@@ -1348,11 +1348,11 @@ static MDFN_COLD void LoadCartNV(void)
    {
       void* p = (uint8*)nv_ptr + i;
 
-      MDFN_ennsb<uint16>(p, MDFN_de16msb(p));
+      ECH_ennsb<uint16>(p, ECH_de16msb(p));
    }
 }
 
-static MDFN_COLD void SaveCartNV(void)
+static ECH_COLD void SaveCartNV(void)
 {
    const char* ext = nullptr;
    void* nv_ptr = nullptr;
@@ -1369,24 +1369,24 @@ static MDFN_COLD void SaveCartNV(void)
    if (nv16)
    {
       for(uint64 i = 0; i < nv_size; i += 2)
-         MDFN_en16msb(&data[i], MDFN_densb<uint16>((uint8*)nv_ptr + i));
+         ECH_en16msb(&data[i], ECH_densb<uint16>((uint8*)nv_ptr + i));
    }
 
-   save_writer.Post(SaveWriter::CARTRIDGE, MDFN_MakeFName(MDFNMKF_CART, 0, ext), std::move(data));
+   save_writer.Post(SaveWriter::CARTRIDGE, ECH_MakeFName(ECHMKF_CART, 0, ext), std::move(data));
 }
 
-static MDFN_COLD void SaveRTC(void)
+static ECH_COLD void SaveRTC(void)
 {
    MemoryStream clock;
 
    SMPC_SaveNV(&clock);
-   save_writer.Post(SaveWriter::CLOCK, MDFN_MakeFName(MDFNMKF_SAV, 0, "smpc"),
+   save_writer.Post(SaveWriter::CLOCK, ECH_MakeFName(ECHMKF_SAV, 0, "smpc"),
       std::vector<uint8_t>(clock.map(), clock.map() + clock.size()));
 }
 
-static MDFN_COLD void LoadRTC(void)
+static ECH_COLD void LoadRTC(void)
 {
-   FileStream sds(MDFN_MakeFName(MDFNMKF_SAV, 0, "smpc"), MODE_READ);
+   FileStream sds(ECH_MakeFName(ECHMKF_SAV, 0, "smpc"), MODE_READ);
 
    SMPC_LoadNV(&sds);
 }
@@ -1395,7 +1395,7 @@ static MDFN_COLD void LoadRTC(void)
 // process without closing the game. Hands pending save memory to the writer right away.
 extern "C" RETRO_API void emucoreh_flush_saves(void)
 {
-   if (!MDFNGameInfo)
+   if (!ECHGameInfo)
       return;
 
    if (BackupRAM_Dirty || BackupRAM_SaveDelay > 0)
@@ -1500,7 +1500,7 @@ INLINE bool EventsPacker::Restore(void)
  return true;
 }
 
-MDFN_COLD int LibRetro_StateAction( StateMem* sm, const unsigned load, const bool data_only )
+ECH_COLD int LibRetro_StateAction( StateMem* sm, const unsigned load, const bool data_only )
 {
    int success;
 
@@ -1514,7 +1514,7 @@ MDFN_COLD int LibRetro_StateAction( StateMem* sm, const unsigned load, const boo
          SFEND
       };
 
-      success = MDFNSS_StateAction( sm, load, data_only, SRDStateRegs, "BIOS_HASH", true );
+      success = ECHSS_StateAction( sm, load, data_only, SRDStateRegs, "BIOS_HASH", true );
       if ( success == 0 ) {
          return 0;
       }
@@ -1560,7 +1560,7 @@ MDFN_COLD int LibRetro_StateAction( StateMem* sm, const unsigned load, const boo
  SOUND_StateAction(sm, load, data_only);
  CART_StateAction(sm, load, data_only);
  //
-   success = MDFNSS_StateAction(sm, load, data_only, StateRegs, "MAIN", false);
+   success = ECHSS_StateAction(sm, load, data_only, StateRegs, "MAIN", false);
    if ( success == 0 ) {
       log_cb( RETRO_LOG_ERROR, "Failed to load MAIN state objects.\n" );
       return 0;
@@ -1599,7 +1599,7 @@ static const CheatInfoStruct CheatInfo =
  true
 };
 
-MDFNGI EmulatedSS =
+ECHGI EmulatedSS =
 {
    0,
    0,
@@ -1635,17 +1635,17 @@ static bool PrevInterlaced;
 static Deinterlacer deint;
 #endif
 
-static MDFN_Surface *surf = NULL;
+static ECH_Surface *surf = NULL;
 
 static void alloc_surface() {
-  MDFN_PixelFormat pix_fmt(MDFN_COLORSPACE_RGB, 16, 8, 0, 24);
-  uint32_t width  = MEDNAFEN_CORE_GEOMETRY_MAX_W;
-  uint32_t height = MEDNAFEN_CORE_GEOMETRY_MAX_H;
+  ECH_PixelFormat pix_fmt(ECH_COLORSPACE_RGB, 16, 8, 0, 24);
+  uint32_t width  = ECH_SS_CORE_GEOMETRY_MAX_W;
+  uint32_t height = ECH_SS_CORE_GEOMETRY_MAX_H;
 
   if (surf != NULL)
     delete surf;
 
-  surf = new MDFN_Surface(NULL, width, height, width, pix_fmt);
+  surf = new ECH_Surface(NULL, width, height, width, pix_fmt);
 }
 
 static void check_system_specs(void)
@@ -1784,14 +1784,14 @@ static void check_variables(bool startup)
 
    if (startup)
    {
-      var.key = "beetle_saturn_cdimagecache";
+      var.key = "ech_ss_cdimagecache";
       cdimagecache = false;
 
       if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
          if (!strcmp(var.value, "enabled"))
             cdimagecache = true;
 
-      var.key = "beetle_saturn_shared_int";
+      var.key = "ech_ss_shared_int";
 
       if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
       {
@@ -1801,7 +1801,7 @@ static void check_variables(bool startup)
             shared_intmemory_toggle = false;
       }
 
-      var.key = "beetle_saturn_shared_ext";
+      var.key = "ech_ss_shared_ext";
 
       if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
       {
@@ -1812,7 +1812,7 @@ static void check_variables(bool startup)
       }
    }
 
-   var.key = "beetle_saturn_region";
+   var.key = "ech_ss_region";
 
    if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
    {
@@ -1836,7 +1836,7 @@ static void check_variables(bool startup)
          setting_region = SMPC_AREA_CSA_PAL;
    }
 
-   var.key = "beetle_saturn_cart";
+   var.key = "ech_ss_cart";
 
    if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
    {
@@ -1856,7 +1856,7 @@ static void check_variables(bool startup)
          setting_cart = CART_ULTRAMAN;
    }
 
-   var.key = "beetle_saturn_multitap_port1";
+   var.key = "ech_ss_multitap_port1";
 
    if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
    {
@@ -1870,7 +1870,7 @@ static void check_variables(bool startup)
    }
 
 
-   var.key = "beetle_saturn_multitap_port2";
+   var.key = "ech_ss_multitap_port2";
 
    if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
    {
@@ -1883,7 +1883,7 @@ static void check_variables(bool startup)
       input_multitap( 2, connected );
    }
 
-   var.key = "beetle_saturn_opposite_directions";
+   var.key = "ech_ss_opposite_directions";
 
    if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
    {
@@ -1893,7 +1893,7 @@ static void check_variables(bool startup)
          opposite_directions = false;
    }
    
-   var.key = "beetle_saturn_midsync";
+   var.key = "ech_ss_midsync";
 
    if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
    {
@@ -1903,7 +1903,7 @@ static void check_variables(bool startup)
          setting_midsync = false;
    }
 
-   var.key = "beetle_saturn_autortc";
+   var.key = "ech_ss_autortc";
 
    if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
    {
@@ -1913,7 +1913,7 @@ static void check_variables(bool startup)
          setting_smpc_autortc = 0;
    }
 
-   var.key = "beetle_saturn_autortc_lang";
+   var.key = "ech_ss_autortc_lang";
 
    if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
    {
@@ -1931,42 +1931,42 @@ static void check_variables(bool startup)
           setting_smpc_autortc_lang = 5;
    }
 
-   var.key = "beetle_saturn_horizontal_overscan";
+   var.key = "ech_ss_horizontal_overscan";
 
    if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
    {
       h_mask = atoi(var.value);
    }
 
-   var.key = "beetle_saturn_initial_scanline";
+   var.key = "ech_ss_initial_scanline";
 
    if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
    {
       first_sl = atoi(var.value);
    }
 
-   var.key = "beetle_saturn_last_scanline";
+   var.key = "ech_ss_last_scanline";
 
    if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
    {
       last_sl = atoi(var.value);
    }
 
-   var.key = "beetle_saturn_initial_scanline_pal";
+   var.key = "ech_ss_initial_scanline_pal";
 
    if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
    {
       first_sl_pal = atoi(var.value);
    }
 
-   var.key = "beetle_saturn_last_scanline_pal";
+   var.key = "ech_ss_last_scanline_pal";
 
    if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
    {
       last_sl_pal = atoi(var.value);
    }
 
-   var.key = "beetle_saturn_horizontal_blend";
+   var.key = "ech_ss_horizontal_blend";
 
    if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
    {
@@ -1974,25 +1974,25 @@ static void check_variables(bool startup)
       DoHBlend = newval;
    }
 
-   var.key = "beetle_saturn_analog_stick_deadzone";
+   var.key = "ech_ss_analog_stick_deadzone";
    var.value = NULL;
 
    if ( environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value )
       input_set_deadzone_stick( atoi( var.value ) );
 
-   var.key = "beetle_saturn_trigger_deadzone";
+   var.key = "ech_ss_trigger_deadzone";
    var.value = NULL;
 
    if ( environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value )
       input_set_deadzone_trigger( atoi( var.value ) );
 
-   var.key = "beetle_saturn_mouse_sensitivity";
+   var.key = "ech_ss_mouse_sensitivity";
    var.value = NULL;
 
    if ( environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value )
       input_set_mouse_sensitivity( atoi( var.value ) );
 
-   var.key = "beetle_saturn_virtuagun_crosshair";
+   var.key = "ech_ss_virtuagun_crosshair";
    var.value = NULL;
 
    if ( environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value )
@@ -2006,7 +2006,7 @@ static void check_variables(bool startup)
       }
    }
 
-   var.key = "beetle_saturn_virtuagun_input";
+   var.key = "ech_ss_virtuagun_input";
    var.value = NULL;
 
    if ( environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value )
@@ -2020,7 +2020,7 @@ static void check_variables(bool startup)
 
 }
 
-static bool MDFNI_LoadGame( const char *name )
+static bool ECHI_LoadGame( const char *name )
 {
    unsigned cpucache_emumode;
    int cart_type;
@@ -2033,7 +2033,7 @@ static bool MDFNI_LoadGame( const char *name )
    cpucache_emumode = CPUCACHE_EMUMODE_DATA;
 
    // always set this.
-   MDFNGameInfo = &EmulatedSS;
+   ECHGameInfo = &EmulatedSS;
 
    size_t name_len = strlen( name );
 
@@ -2052,7 +2052,7 @@ static bool MDFNI_LoadGame( const char *name )
          uint8 fd_id[16];
          char sgid[16 + 1] = { 0 };
 
-         if ( disc_load_content( MDFNGameInfo, name, fd_id, sgid, cdimagecache ) )
+         if ( disc_load_content( ECHGameInfo, name, fd_id, sgid, cdimagecache ) )
          {
             log_cb(RETRO_LOG_INFO, "Game ID is: %s\n", sgid );
 
@@ -2083,8 +2083,8 @@ static bool MDFNI_LoadGame( const char *name )
                // GO!
                if ( InitCommon( cpucache_emumode, cart_type, region, horrible_hacks ) )
                {
-                  MDFN_LoadGameCheats(NULL);
-                  MDFNMP_InstallReadPatches();
+                  ECH_LoadGameCheats(NULL);
+                  ECHMP_InstallReadPatches();
 
                   return true;
                }
@@ -2095,7 +2095,7 @@ static bool MDFNI_LoadGame( const char *name )
                   // screen.
 
                   disc_cleanup();
-                  MDFNGameInfo = NULL;
+                  ECHGameInfo = NULL;
 
                   return false;
                }
@@ -2108,7 +2108,7 @@ static bool MDFNI_LoadGame( const char *name )
             // Not the BIOS screen with an empty drive: the player asked for a game.
             SetBootError("Failed to open the Saturn disc image. The file is damaged or not supported.");
             disc_cleanup();
-            MDFNGameInfo = NULL;
+            ECHGameInfo = NULL;
             return false;
          }
 
@@ -2136,12 +2136,12 @@ static bool MDFNI_LoadGame( const char *name )
    {
       if (!boot_error_message[0])
          SetBootError("Failed to boot the Saturn disc. Check the BIOS and disc image.");
-      MDFNGameInfo = NULL;
+      ECHGameInfo = NULL;
       return false;
    }
 
-   MDFN_LoadGameCheats(NULL);
-   MDFNMP_InstallReadPatches();
+   ECH_LoadGameCheats(NULL);
+   ECHMP_InstallReadPatches();
 
    return true;
 }
@@ -2179,16 +2179,16 @@ bool retro_load_game(const struct retro_game_info *info)
    shared_backup = shared_backup_toggle;
    
    // Let's try to load the game. If this fails then things are very wrong.
-   if (MDFNI_LoadGame(retro_cd_path) == false)
+   if (ECHI_LoadGame(retro_cd_path) == false)
    {
       if (!boot_error_message[0])
          SetBootError("Failed to boot the Saturn disc. Check the BIOS and disc image.");
-      MDFNGameInfo = NULL;
+      ECHGameInfo = NULL;
       return false;
    }
 
-   MDFN_LoadGameCheats(NULL);
-   MDFNMP_InstallReadPatches();
+   ECH_LoadGameCheats(NULL);
+   ECHMP_InstallReadPatches();
 
    alloc_surface();
 
@@ -2210,16 +2210,16 @@ bool retro_load_game(const struct retro_game_info *info)
    option_display.visible = false;
    if (is_pal)
    {
-      option_display.key = "beetle_saturn_initial_scanline";
+      option_display.key = "ech_ss_initial_scanline";
       environ_cb(RETRO_ENVIRONMENT_SET_CORE_OPTIONS_DISPLAY, &option_display);
-      option_display.key = "beetle_saturn_last_scanline";
+      option_display.key = "ech_ss_last_scanline";
       environ_cb(RETRO_ENVIRONMENT_SET_CORE_OPTIONS_DISPLAY, &option_display);
    }
    else
    {
-      option_display.key = "beetle_saturn_initial_scanline_pal";
+      option_display.key = "ech_ss_initial_scanline_pal";
       environ_cb(RETRO_ENVIRONMENT_SET_CORE_OPTIONS_DISPLAY, &option_display);
-      option_display.key = "beetle_saturn_last_scanline_pal";
+      option_display.key = "ech_ss_last_scanline_pal";
       environ_cb(RETRO_ENVIRONMENT_SET_CORE_OPTIONS_DISPLAY, &option_display);
    }
 
@@ -2235,22 +2235,22 @@ void retro_unload_game(void)
 #ifdef EMUCORE_PGO_GENERATE
    emucore_pgo_flush();
 #endif
-   if(!MDFNGameInfo)
+   if(!ECHGameInfo)
       return;
 
-   MDFN_FlushGameCheats(0);
+   ECH_FlushGameCheats(0);
 
    CloseGame();
 
-   if (MDFNGameInfo->RMD)
+   if (ECHGameInfo->RMD)
    {
-      delete MDFNGameInfo->RMD;
-      MDFNGameInfo->RMD = NULL;
+      delete ECHGameInfo->RMD;
+      ECHGameInfo->RMD = NULL;
    }
 
-   MDFNMP_Kill();
+   ECHMP_Kill();
 
-   MDFNGameInfo = NULL;
+   ECHGameInfo = NULL;
 
    disc_cleanup();
 
@@ -2286,7 +2286,7 @@ void retro_run(void)
 
    input_update(libretro_supports_bitmasks, input_state_cb );
 
-   static int32 rects[MEDNAFEN_CORE_GEOMETRY_MAX_H];
+   static int32 rects[ECH_SS_CORE_GEOMETRY_MAX_H];
    rects[0] = ~0;
 
    EmulateSpecStruct spec = {0};
@@ -2347,9 +2347,9 @@ void retro_run(void)
       // This avoids inconsistent frame scales when game switches between interlaced and non-interlaced modes.
       av_info.geometry.base_width   = 352 - h_mask;
       av_info.geometry.base_height  = linevislast + 1 - linevisfirst;
-      av_info.geometry.max_width    = MEDNAFEN_CORE_GEOMETRY_MAX_W;
-      av_info.geometry.max_height   = MEDNAFEN_CORE_GEOMETRY_MAX_H;
-      av_info.geometry.aspect_ratio = MEDNAFEN_CORE_GEOMETRY_ASPECT_RATIO;
+      av_info.geometry.max_width    = ECH_SS_CORE_GEOMETRY_MAX_W;
+      av_info.geometry.max_height   = ECH_SS_CORE_GEOMETRY_MAX_H;
+      av_info.geometry.aspect_ratio = ECH_SS_CORE_GEOMETRY_ASPECT_RATIO;
       environ_cb(RETRO_ENVIRONMENT_SET_GEOMETRY, &av_info);
 
       log_cb(RETRO_LOG_INFO, "Target framebuffer size : %dx%d\n", width, height);
@@ -2384,10 +2384,10 @@ void retro_get_system_info(struct retro_system_info *info)
 #define GIT_VERSION ""
 #endif
    memset(info, 0, sizeof(*info));
-   info->library_name     = MEDNAFEN_CORE_NAME;
-   info->library_version  = MEDNAFEN_CORE_VERSION GIT_VERSION;
+   info->library_name     = ECH_SS_CORE_NAME;
+   info->library_version  = ECH_SS_CORE_VERSION GIT_VERSION;
    info->need_fullpath    = true;
-   info->valid_extensions = MEDNAFEN_CORE_EXTENSIONS;
+   info->valid_extensions = ECH_SS_CORE_EXTENSIONS;
    info->block_extract    = false;
 }
 
@@ -2395,11 +2395,11 @@ void retro_get_system_av_info(struct retro_system_av_info *info)
 {
    memset(info, 0, sizeof(*info));
    info->timing.sample_rate    = 44100;
-   info->geometry.base_width   = MEDNAFEN_CORE_GEOMETRY_BASE_W;
-   info->geometry.base_height  = MEDNAFEN_CORE_GEOMETRY_BASE_H;
-   info->geometry.max_width    = MEDNAFEN_CORE_GEOMETRY_MAX_W;
-   info->geometry.max_height   = MEDNAFEN_CORE_GEOMETRY_MAX_H;
-   info->geometry.aspect_ratio = MEDNAFEN_CORE_GEOMETRY_ASPECT_RATIO;
+   info->geometry.base_width   = ECH_SS_CORE_GEOMETRY_BASE_W;
+   info->geometry.base_height  = ECH_SS_CORE_GEOMETRY_BASE_H;
+   info->geometry.max_width    = ECH_SS_CORE_GEOMETRY_MAX_W;
+   info->geometry.max_height   = ECH_SS_CORE_GEOMETRY_MAX_H;
+   info->geometry.aspect_ratio = ECH_SS_CORE_GEOMETRY_ASPECT_RATIO;
 
    if (retro_get_region() == RETRO_REGION_PAL)
       info->timing.fps            = 49.92012779552716; // master clock / (divider * line clocks * 313 lines)
@@ -2414,9 +2414,9 @@ void retro_deinit(void)
    serialize_size = 0;
 
    log_cb(RETRO_LOG_INFO, "[%s]: Samples / Frame: %.5f\n",
-         MEDNAFEN_CORE_NAME, (double)audio_frames / video_frames);
+         ECH_SS_CORE_NAME, (double)audio_frames / video_frames);
    log_cb(RETRO_LOG_INFO, "[%s]: Estimated FPS: %.5f\n",
-         MEDNAFEN_CORE_NAME, (double)video_frames * 44100 / audio_frames);
+         ECH_SS_CORE_NAME, (double)video_frames * 44100 / audio_frames);
 
    libretro_supports_option_categories = false;
    libretro_supports_bitmasks = false;
@@ -2483,7 +2483,7 @@ void retro_set_video_refresh(retro_video_refresh_t cb)
 
 size_t retro_serialize_size(void)
 {
-   if (!MDFNGameInfo)
+   if (!ECHGameInfo)
       return 0;
 
    // Don't know yet?
@@ -2498,7 +2498,7 @@ size_t retro_serialize_size(void)
       st.malloced       = 0;
       st.initial_malloc = 0;
 
-      if ( MDFNSS_SaveSM( &st, MEDNAFEN_CORE_VERSION_NUMERIC, NULL, NULL, NULL ) )
+      if ( ECHSS_SaveSM( &st, ECH_SS_CORE_VERSION_NUMERIC, NULL, NULL, NULL ) )
       {
          // Cache and tidy up.
          serialize_size = st.len;
@@ -2513,10 +2513,10 @@ size_t retro_serialize_size(void)
 
 bool retro_serialize(void *data, size_t size)
 {
-   if (!MDFNGameInfo || !data || size == 0)
+   if (!ECHGameInfo || !data || size == 0)
       return false;
 
-   /* it seems that mednafen can realloc pointers sent to it?
+   /* it seems that ECH-SS can realloc pointers sent to it?
       since we don't know the disposition of void* data (is it safe to realloc?) we have to manage a new buffer here */
    StateMem st;
    bool ret          = false;
@@ -2530,7 +2530,7 @@ bool retro_serialize(void *data, size_t size)
    st.malloced       = size;
    st.initial_malloc = 0;
 
-   ret               = MDFNSS_SaveSM(&st, MEDNAFEN_CORE_VERSION_NUMERIC, NULL, NULL, NULL);
+   ret               = ECHSS_SaveSM(&st, ECH_SS_CORE_VERSION_NUMERIC, NULL, NULL, NULL);
 
    /* EmuCoreH: never hand the frontend uninitialised heap bytes or a truncated
       state. SaveSM may grow (realloc) the buffer or fail part way through. */
@@ -2548,7 +2548,7 @@ bool retro_serialize(void *data, size_t size)
 
 bool retro_unserialize(const void *data, size_t size)
 {
-   if (!MDFNGameInfo || !data || size < 32)
+   if (!ECHGameInfo || !data || size < 32)
       return false;
 
    StateMem st;
@@ -2559,7 +2559,7 @@ bool retro_unserialize(const void *data, size_t size)
    st.malloced       = 0;
    st.initial_malloc = 0;
 
-   return MDFNSS_LoadSM(&st, MEDNAFEN_CORE_VERSION_NUMERIC);
+   return ECHSS_LoadSM(&st, ECH_SS_CORE_VERSION_NUMERIC);
 }
 
 void *retro_get_memory_data(unsigned type)
@@ -2597,7 +2597,7 @@ void retro_cheat_set(unsigned, bool, const char *)
 {}
 
 // Use a simpler approach to make sure that things go right for libretro.
-const char *MDFN_MakeFName(MakeFName_Type type, int id1, const char *cd1)
+const char *ECH_MakeFName(MakeFName_Type type, int id1, const char *cd1)
 {
    static char fullpath[4096];
 
@@ -2605,23 +2605,23 @@ const char *MDFN_MakeFName(MakeFName_Type type, int id1, const char *cd1)
 
    switch (type)
    {
-      case MDFNMKF_SAV:
+      case ECHMKF_SAV:
          snprintf(fullpath, sizeof(fullpath), "%s%c%s.%s",
                retro_save_directory,
                retro_slash,
-               (!shared_intmemory) ? retro_cd_base_name : "mednafen_saturn_libretro_shared",
+               (!shared_intmemory) ? retro_cd_base_name : "ech_ss_saturn_libretro_shared",
                cd1);
          break;
-      case MDFNMKF_CART:
+      case ECHMKF_CART:
          snprintf(fullpath, sizeof(fullpath), "%s%c%s.%s",
                retro_save_directory,
                retro_slash,
-               (!shared_backup) ? retro_cd_base_name : "mednafen_saturn_libretro_shared",
+               (!shared_backup) ? retro_cd_base_name : "ech_ss_saturn_libretro_shared",
                cd1);
          break;
       default:
          break;
-      case MDFNMKF_FIRMWARE:
+      case ECHMKF_FIRMWARE:
          snprintf(fullpath, sizeof(fullpath), "%s%c%s", retro_base_directory,
                retro_slash, cd1);
          break;
@@ -2630,7 +2630,7 @@ const char *MDFN_MakeFName(MakeFName_Type type, int id1, const char *cd1)
    return fullpath;
 }
 
-void MDFND_DispMessage(unsigned char *str)
+void ECHD_DispMessage(unsigned char *str)
 {
    const char *strc = (const char*)str;
    struct retro_message msg =

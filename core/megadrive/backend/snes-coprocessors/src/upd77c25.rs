@@ -10,8 +10,8 @@ mod instructions;
 
 use crate::common;
 use bincode::{Decode, Encode};
-use jgenesis_common::frontend::TimingMode;
-use jgenesis_common::num::{GetBit, U16Ext};
+use ech_md_common::frontend::TimingMode;
+use ech_md_common::num::{GetBit, U16Ext};
 
 pub const ST01X_RAM_LEN_BYTES: usize = Upd77c25Variant::St011.ram_len_words() << 1;
 

@@ -316,7 +316,7 @@ static void createWindow()
 	if (!wndClass.hInstance)
 		return;
 	wndClass.lpfnWndProc = rawWindowProc;
-	wndClass.lpszClassName = "flycastRawInput";
+	wndClass.lpszClassName = "echDcRawInput";
 	if (RegisterClassA(&wndClass) == 0 && GetLastError() != ERROR_CLASS_ALREADY_EXISTS)
 		return;
 
@@ -332,7 +332,7 @@ static void destroyWindow()
 
 	DestroyWindow(hWnd);
 	hWnd = nullptr;
-	UnregisterClassA("flycastRawInput", nullptr);
+	UnregisterClassA("echDcRawInput", nullptr);
 }
 
 #ifndef _MSC_VER

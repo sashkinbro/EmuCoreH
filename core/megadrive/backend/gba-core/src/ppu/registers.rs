@@ -1,7 +1,7 @@
 use crate::ppu::{BgAffineLatch, State};
 use bincode::{Decode, Encode};
-use jgenesis_common::define_bit_enum;
-use jgenesis_common::num::{GetBit, U16Ext};
+use ech_md_common::define_bit_enum;
+use ech_md_common::num::{GetBit, U16Ext};
 use std::{array, iter};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Encode, Decode)]

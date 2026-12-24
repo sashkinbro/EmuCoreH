@@ -6,8 +6,8 @@
 mod ssp1601;
 
 use bincode::{Decode, Encode};
-use jgenesis_common::boxedarray::BoxedWordArray;
-use jgenesis_common::num::{GetBit, U16Ext};
+use ech_md_common::boxedarray::BoxedWordArray;
+use ech_md_common::num::{GetBit, U16Ext};
 use std::array;
 
 const SVP_ENTRY_POINT: u16 = 0x400;

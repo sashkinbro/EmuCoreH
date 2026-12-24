@@ -5,9 +5,9 @@ mod serialization;
 
 use crate::palettes::PaletteGenerationArgs;
 use bincode::{Decode, Encode};
-use jgenesis_common::define_controller_inputs;
-use jgenesis_common::frontend::FiniteF64;
-use jgenesis_proc_macros::{EnumAll, EnumDisplay};
+use ech_md_common::define_controller_inputs;
+use ech_md_common::frontend::FiniteF64;
+use ech_md_proc_macros::{EnumAll, EnumDisplay};
 use std::error::Error;
 use std::fmt::{Display, Formatter};
 use std::fs::File;
@@ -19,7 +19,7 @@ use std::{array, io};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Encode, Decode, EnumDisplay, EnumAll)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[cfg_attr(feature = "clap", derive(jgenesis_proc_macros::CustomValueEnum))]
+#[cfg_attr(feature = "clap", derive(ech_md_proc_macros::CustomValueEnum))]
 pub enum NesAspectRatio {
     #[default]
     Ntsc,
@@ -176,7 +176,7 @@ impl Display for Overscan {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Encode, Decode, EnumDisplay, EnumAll)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[cfg_attr(feature = "clap", derive(jgenesis_proc_macros::CustomValueEnum))]
+#[cfg_attr(feature = "clap", derive(ech_md_proc_macros::CustomValueEnum))]
 pub enum NesAudioResampler {
     LowPassNearestNeighbor,
     #[default]

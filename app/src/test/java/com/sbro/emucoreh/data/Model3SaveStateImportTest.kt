@@ -77,8 +77,8 @@ class Model3SaveStateImportTest {
         assertEquals("M3-ABCD123456789012", parseExternalSaveStateName("M3-ABCD123456789012.01.rstate")!!.serial)
         state[state.lastIndex] = (state.last().toInt() xor 1).toByte()
         assertNull(readSaveStateImportHeader(state.inputStream()))
-        val flycast = SaveStateImportHeader(1, 0)
-        assertFalse(isSaveStateImportCompatible(flycast, "M3-ABCD123456789012.01.rstate", null))
+        val ech_dc = SaveStateImportHeader(1, 0)
+        assertFalse(isSaveStateImportCompatible(ech_dc, "M3-ABCD123456789012.01.rstate", null))
     }
 
     @Test fun fallbackMatchesPayloadSetWhenPathIdentityDiffersFromGameSerial() {

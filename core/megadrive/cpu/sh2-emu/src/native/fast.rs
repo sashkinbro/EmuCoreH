@@ -7,7 +7,7 @@
     any(target_os = "android", target_os = "linux")
 ))]
 pub(super) struct Compiled {
-    pub code: jgenesis_common::native_code::PublishedCode,
+    pub code: ech_md_common::native_code::PublishedCode,
     #[cfg(any(test, feature = "jit-preview"))]
     pub opcodes: Vec<u16>,
 }
@@ -320,11 +320,11 @@ pub(super) fn run<B: crate::bus::BusInterface>(
     #[cfg(feature = "jit-preview")]
     {
         let length = code.opcodes.len();
-        jgenesis_common::jit::record_dispatch(jgenesis_common::jit::DispatchKind::Fast, state.executed);
+        ech_md_common::jit::record_dispatch(ech_md_common::jit::DispatchKind::Fast, state.executed);
         for _ in 0..state.executed as usize / length {
-            jgenesis_common::jit::record_native_run(&code.opcodes);
+            ech_md_common::jit::record_native_run(&code.opcodes);
         }
-        jgenesis_common::jit::record_native_run(&code.opcodes[..state.executed as usize % length]);
+        ech_md_common::jit::record_native_run(&code.opcodes[..state.executed as usize % length]);
     }
     let stopped = state.exit_reason == 2;
     #[cfg(any(test, feature = "jit-preview"))]
@@ -338,7 +338,7 @@ pub(super) fn run<B: crate::bus::BusInterface>(
     }
     #[cfg(feature = "jit-preview")]
     {
-        use jgenesis_common::jit::{ExitKind, record_exit};
+        use ech_md_common::jit::{ExitKind, record_exit};
         if stopped {
             record_exit(ExitKind::Stop);
         }
@@ -353,7 +353,7 @@ pub(super) fn run<B: crate::bus::BusInterface>(
         }
         executor.remove_block(entry_pc);
         #[cfg(feature = "jit-preview")]
-        jgenesis_common::jit::record_exit(jgenesis_common::jit::ExitKind::Guard);
+        ech_md_common::jit::record_exit(ech_md_common::jit::ExitKind::Guard);
     }
     Some((state.executed, stopped))
 }

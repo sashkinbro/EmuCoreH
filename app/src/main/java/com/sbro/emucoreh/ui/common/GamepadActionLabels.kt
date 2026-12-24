@@ -49,7 +49,7 @@ fun gamepadActionLabelRes(actionId: String): Int = when (actionId) {
 }
 
 /**
- * Flycast numbers arcade buttons 1..8 while the action ids keep their legacy
+ * ECH-DC numbers arcade buttons 1..8 while the action ids keep their legacy
  * PlayStation values. The core maps these ids to Naomi/Atomiswave buttons, so
  * the number is also the order in which the controls should be listed.
  */

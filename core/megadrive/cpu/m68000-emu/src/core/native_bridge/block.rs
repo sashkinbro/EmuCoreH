@@ -50,7 +50,7 @@ where
 {
     let r = unsafe { &mut *p };
     if r.bridge.executor.cpu.pc() != pc || r.bridge.executor.cpu.next_opcode() != expected {
-        jgenesis_common::jit::record_exit(jgenesis_common::jit::ExitKind::Guard);
+        ech_md_common::jit::record_exit(ech_md_common::jit::ExitKind::Guard);
         return std::ptr::null_mut();
     }
     r.pc = pc;
@@ -106,7 +106,7 @@ where
         r.native += 1;
     }
     #[cfg(feature = "jit-preview")]
-    jgenesis_common::jit::record_opcode(r.opcode, true);
+    ech_md_common::jit::record_opcode(r.opcode, true);
     let exception = r.bridge.exception.take();
     let exceptional = exception.is_some();
     let cycles = match exception {
@@ -116,7 +116,7 @@ where
     let stop = r.complete(cycles) || exceptional;
     if stop {
         r.stopped = true;
-        jgenesis_common::jit::record_exit(jgenesis_common::jit::ExitKind::Stop);
+        ech_md_common::jit::record_exit(ech_md_common::jit::ExitKind::Stop);
     }
     u32::from(stop)
 }
@@ -161,7 +161,7 @@ where
     #[cfg(any(test, feature = "jit-preview"))]
     native.count_block(batch.native);
     if batch.steps != 0 && !batch.stopped {
-        jgenesis_common::jit::record_exit(jgenesis_common::jit::ExitKind::Budget);
+        ech_md_common::jit::record_exit(ech_md_common::jit::ExitKind::Budget);
     }
     batch.steps
 }

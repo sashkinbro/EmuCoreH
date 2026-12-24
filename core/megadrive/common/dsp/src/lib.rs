@@ -14,6 +14,6 @@ macro_rules! option_env_is_none_or_empty {
 
 // Compile-time env vars to disable AVX2 and AVX512 code paths for testing
 #[cfg(target_arch = "x86_64")]
-const AVX2_ENABLED: bool = option_env_is_none_or_empty!("JGENESIS_NO_AVX2");
+const AVX2_ENABLED: bool = option_env_is_none_or_empty!("ECH_MD_NO_AVX2");
 #[cfg(target_arch = "x86_64")]
-const AVX512_ENABLED: bool = option_env_is_none_or_empty!("JGENESIS_NO_AVX512");
+const AVX512_ENABLED: bool = option_env_is_none_or_empty!("ECH_MD_NO_AVX512");

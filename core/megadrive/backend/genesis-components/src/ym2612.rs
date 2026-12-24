@@ -15,7 +15,7 @@ use crate::ym2612::phase::PhaseGenerator;
 use crate::ym2612::timer::{TimerA, TimerB, TimerControl, TimerTickEffect};
 use bincode::{Decode, Encode};
 use genesis_config::{GenesisEmulatorConfig, Opn2BusyBehavior};
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 use std::{array, mem};
 
 pub use debug::{

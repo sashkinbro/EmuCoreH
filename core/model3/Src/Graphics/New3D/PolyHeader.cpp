@@ -1,4 +1,4 @@
-#include "Supermodel.h"
+#include "EchM3.h"
 #include "PolyHeader.h"
 
 namespace New3D {

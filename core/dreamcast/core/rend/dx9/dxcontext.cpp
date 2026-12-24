@@ -35,7 +35,7 @@ DXContext::DXContext(void *window, void *display)
 	: GraphicsContext(window, display)
 {
 	if (!init())
-		throw FlycastException("DX9 initialization failed");
+		throw EchDcException("DX9 initialization failed");
 }
 
 DXContext::~DXContext() {

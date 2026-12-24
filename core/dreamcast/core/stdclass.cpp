@@ -27,7 +27,7 @@ const std::string defaultWs(" \0", 2);
 
 bool file_exists(const std::string& filename)
 {
-	return (flycast::access(filename.c_str(), R_OK) == 0);
+	return (ech_dc::access(filename.c_str(), R_OK) == 0);
 }
 
 static void appendPathSep(std::string& str)
@@ -118,7 +118,7 @@ std::string get_readonly_data_path(const std::string& filename)
 		std::string filepath = hostfs::storage().getSubPath(parent, filename);
 		if (hostfs::storage().exists(filepath))
 			return filepath;
-	} catch (const FlycastException&) { }
+	} catch (const EchDcException&) { }
 
 	// Not found, so we return the user variant
 	return user_filepath;
@@ -144,7 +144,7 @@ std::string get_game_save_prefix()
 
 bool make_directory(const std::string& path)
 {
-	return flycast::mkdir(path.c_str(), 0755) == 0;
+	return ech_dc::mkdir(path.c_str(), 0755) == 0;
 }
 
 void cThread::Start()

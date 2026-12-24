@@ -7,8 +7,8 @@ mod functions;
 use crate::common;
 use crate::common::{Rom, impl_take_set_rom};
 use bincode::{Decode, Encode};
-use jgenesis_common::num::{U16Ext, U24Ext};
-use jgenesis_proc_macros::PartialClone;
+use ech_md_common::num::{U16Ext, U24Ext};
+use ech_md_proc_macros::PartialClone;
 use std::cmp;
 
 const RAM_LEN: usize = 3 * 1024;

@@ -2,7 +2,7 @@
 //! each board.
 
 use bincode::{Decode, Encode};
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 
 const PRESCALER_SEQUENCE: [u8; 3] = [114, 114, 113];
 

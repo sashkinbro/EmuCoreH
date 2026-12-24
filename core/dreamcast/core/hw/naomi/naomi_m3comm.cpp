@@ -296,7 +296,7 @@ void NaomiM3Comm::vblank()
 		if (!received)
 			INFO_LOG(NETWORK, "No data received");
 		sendNetwork();
-	} catch (const FlycastException& e) {
+	} catch (const EchDcException& e) {
 		comm_status1 = 0;
 		comm_status2 = 0;
 	}

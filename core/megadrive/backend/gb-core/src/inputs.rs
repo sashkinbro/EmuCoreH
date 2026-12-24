@@ -5,7 +5,7 @@ use crate::interrupts::InterruptRegisters;
 use crate::sm83::InterruptType;
 use bincode::{Decode, Encode};
 use gb_config::GameBoyInputs;
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 
 #[derive(Debug, Clone, Encode, Decode)]
 pub(crate) struct InputState {

@@ -5,7 +5,7 @@
 #include <cstdio>
 #include <cstdlib>
 static void check(bool ok,const char* reason){if(!ok){std::fprintf(stderr,"FAIL: %s\n",reason);std::exit(1);}}
-unsigned SupermodelFrontendFramebuffer(){return 0;}
+unsigned EchM3FrontendFramebuffer(){return 0;}
 int main(){
   EGLDisplay display=eglGetDisplay(EGL_DEFAULT_DISPLAY);check(eglInitialize(display,nullptr,nullptr),"EGL initialize");
   const EGLint attributes[]={EGL_SURFACE_TYPE,EGL_PBUFFER_BIT,EGL_RENDERABLE_TYPE,0x40,EGL_RED_SIZE,8,EGL_GREEN_SIZE,8,EGL_BLUE_SIZE,8,EGL_NONE};

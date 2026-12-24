@@ -3,8 +3,8 @@ use crate::ppu::PpuFrameBuffer;
 use crate::{HardwareMode, ppu};
 use bincode::{Decode, Encode};
 use gb_config::GbPalette;
-use jgenesis_common::boxedarray::BoxedColorArray;
-use jgenesis_common::frontend::Color;
+use ech_md_common::boxedarray::BoxedColorArray;
+use ech_md_common::frontend::Color;
 use std::iter;
 use std::ops::{Deref, DerefMut};
 

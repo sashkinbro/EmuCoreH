@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.asStateFlow
 /**
  * Process-wide owner of the native libretro session.
  *
- * The bundled Flycast core is a libretro singleton; [sessionLock] serialises
+ * The bundled ECH-DC core is a libretro singleton; [sessionLock] serialises
  * every call that touches it. The Kotlin layer keeps the same per-frame PCM and
  * pad contract as before, so the rest of the app is unchanged.
  */
@@ -46,7 +46,7 @@ internal object CoreRuntime {
     private val _failure = MutableStateFlow<RuntimeFailure?>(null)
     val failure = _failure.asStateFlow()
 
-    // Flycast-style renderer fallback: when the requested hardware renderer
+    // ECH-DC-style renderer fallback: when the requested hardware renderer
     // cannot initialize, the ViewModel relaunches the session on the fallback
     // renderer instead of ending emulation with an error.
     private val _rendererFallbackRequested = MutableStateFlow<Int?>(null)
@@ -71,7 +71,7 @@ internal object CoreRuntime {
     @Volatile var launchIdentityPath: String? = null
 
     /** Directory holding the shared VMU images (`<system>/dc`). */
-    val vmuDirPath: String get() = File(context?.filesDir, "flycast/system/dc").apply { mkdirs() }.absolutePath
+    val vmuDirPath: String get() = File(context?.filesDir, "ech_dc/system/dc").apply { mkdirs() }.absolutePath
 
     @Volatile private var running = false
     @Volatile private var paused = false
@@ -163,10 +163,10 @@ internal object CoreRuntime {
 
     fun initialize(context: Context) {
         this.context = context.applicationContext
-        if (!hasSession()) JGenesisContentPreparer.cleanupAbandonedContent(context)
+        if (!hasSession()) EchMdContentPreparer.cleanupAbandonedContent(context)
         if (!hasSession()) SaturnContentPreparer.cleanupAbandonedContent(context)
         if (!hasSession()) Model3ContentPreparer.cleanupAbandonedContent(context)
-        val root = File(context.filesDir, "flycast")
+        val root = File(context.filesDir, "ech_dc")
         systemDirectory = File(root, "system").apply { mkdirs() }.absolutePath
         saveDirectory = File(root, "save").apply { mkdirs() }.absolutePath
         coreAssetsDirectory = File(root, "assets").apply { mkdirs() }.absolutePath
@@ -318,9 +318,9 @@ internal object CoreRuntime {
                 SegaPlatformDetector.platformSource(gamePath, launchIdentityPath, app.cacheDir.absolutePath))
         val requestedCore = when {
             detectedPlatform.isSaturn -> RendererDefaults.CORE_OPENGL
-            // jgenesis has no core-side GPU rasterizer, but both of our GPU
+            // ECH-MD has no core-side GPU rasterizer, but both of our GPU
             // output backends can present its software frames. Legacy
-            // "Software" preferences from Flycast map to the OpenGL output.
+            // "Software" preferences from ECH-DC map to the OpenGL output.
             detectedPlatform.isSega || detectedPlatform.isModel3 -> RendererDefaults.toCoreRenderer(requestedRenderer)
                 .takeIf { it != RendererDefaults.CORE_SOFTWARE } ?: RendererDefaults.CORE_OPENGL
             else -> RendererDefaults.toCoreRenderer(requestedRenderer)
@@ -336,7 +336,7 @@ internal object CoreRuntime {
             GpuDriverManager(app).resolveUsableDriverPath(selectedGpuDriverPath) else null
         bridge.configureVulkanDriver(driverPath, adrenoToolsHookDirectory(app), app.cacheDir.absolutePath)
         platform = detectedPlatform
-        val root = File(app.filesDir, when (platform.coreId) { 1 -> "jgenesis"; 2 -> "supermodel"; 3 -> "saturn"; else -> "flycast" })
+        val root = File(app.filesDir, when (platform.coreId) { 1 -> "ech_md"; 2 -> "ech_m3"; 3 -> "saturn"; else -> "ech_dc" })
         systemDirectory = File(root, "system").apply { mkdirs() }.absolutePath
         if (platform == EmulationPlatform.DREAMCAST) {
             val contentName = if (gamePath.startsWith("content://"))
@@ -351,14 +351,14 @@ internal object CoreRuntime {
             DreamcastBios.migrateLegacyFlash(systemDirectory)
         }
         if (platform.isModel3) {
-            val definitions = File(systemDirectory, "supermodel/Games.xml")
+            val definitions = File(systemDirectory, "ech_m3/Games.xml")
             definitions.parentFile?.mkdirs()
-            app.assets.open("supermodel/Games.xml").use { source ->
+            app.assets.open("ech_m3/Games.xml").use { source ->
                 definitions.outputStream().use { source.copyTo(it) }
             }
         }
         saveDirectory = (if (platform.isSega) {
-            File(EmulatorStorage.runtimeDirectories(app, dataRootOverride).root, "saves/jgenesis/${platform.name.lowercase(Locale.ROOT)}")
+            File(EmulatorStorage.runtimeDirectories(app, dataRootOverride).root, "saves/ech_md/${platform.name.lowercase(Locale.ROOT)}")
         } else if (platform.isSaturn) {
             File(EmulatorStorage.runtimeDirectories(app, dataRootOverride).root, "saves/saturn")
         } else if (platform.isModel3) {
@@ -409,7 +409,7 @@ internal object CoreRuntime {
         }
         if (!created) {
             if (platform.isSaturn) SaturnContentPreparer.releasePreparedContent(app)
-            else if (platform.isSega) JGenesisContentPreparer.releasePreparedContent(app)
+            else if (platform.isSega) EchMdContentPreparer.releasePreparedContent(app)
             if (platform.isModel3) Model3ContentPreparer.releasePreparedContent(app, failed = true)
             CrashLogger.logError(TAG, "Unable to start $platform: all renderer candidates failed (last: ${lastFailure.detail})")
             return false
@@ -498,7 +498,7 @@ internal object CoreRuntime {
                 val identity = launchIdentityPath ?: gamePath
                 val displayName = if (identity.startsWith("content://"))
                     DocumentPathResolver.getDisplayName(app, identity) else File(identity).name
-                bridge.nativeSetOption("jgenesis_save_id", SegaContentIdentity.batteryKey(identity, displayName))
+                bridge.nativeSetOption("ech_md_save_id", SegaContentIdentity.batteryKey(identity, displayName))
             }
             pushConsoleOptions()
         } else if (platform.isSaturn) {
@@ -555,18 +555,18 @@ internal object CoreRuntime {
         pushShaderPreset()
         val upscale = startUpscalePreference()
         pushInternalResolution(upscale)
-        // These frontend defaults intentionally differ from standalone Flycast.
+        // These frontend defaults intentionally differ from standalone ECH-DC.
         // Publish them too, so a fresh gun profile displays the configured cursor.
-        listOf("reicast_lightgun1_crosshair", "reicast_lightgun2_crosshair").forEach { key ->
+        listOf("ech_dc_lightgun1_crosshair", "ech_dc_lightgun2_crosshair").forEach { key ->
             bridge.nativeSetOption(key, coreOptionValue(key) ?: "disabled")
         }
         // Explicit user choices from the settings / game manager / in-game menu
         // win over every derived default.
-        FlycastCoreOptions.startupOptions(CoreOptionStore.persistedEntries(), launchCoreOptions).forEach { (key, value) ->
+        EchDcCoreOptions.startupOptions(CoreOptionStore.persistedEntries(), launchCoreOptions).forEach { (key, value) ->
             bridge.nativeSetOption(key, value)
         }
         // Ignore legacy global and per-game HLE preferences, including restored backups.
-        bridge.nativeSetOption(FlycastCoreOptions.HLE_BIOS_KEY, "disabled")
+        bridge.nativeSetOption(EchDcCoreOptions.HLE_BIOS_KEY, "disabled")
         if (platform == EmulationPlatform.DREAMCAST) {
             val bootRom = DreamcastBios.findBootRom(systemDirectory)
             CrashLogger.logStep(
@@ -591,7 +591,7 @@ internal object CoreRuntime {
         }
     }
 
-    /** Persists and forwards a Flycast core option. */
+    /** Persists and forwards an ECH-DC core option. */
     fun setCoreOption(key: String, value: String) {
         val owner = ConsoleCoreOptions.ownerOf(key, platform)
         if (owner != null) context?.let { ConsoleCoreOptions.set(it, key, value, owner) }
@@ -613,14 +613,14 @@ internal object CoreRuntime {
             return context?.let { ConsoleCoreOptions.value(it, key, owner) }
                 ?: ConsoleCoreOptions.options(owner).firstOrNull { it.key == key }?.defaultValue
         }
-        return if (key == FlycastCoreOptions.HLE_BIOS_KEY) "disabled"
+        return if (key == EchDcCoreOptions.HLE_BIOS_KEY) "disabled"
         else CoreOptionStore.value(key) ?: when (key) {
-            "reicast_custom_textures" -> settings["EmuCoreH/Runtime:LoadTextureReplacements"]
-            "reicast_preload_custom_textures" -> settings["EmuCoreH/Runtime:PrecacheTextureReplacements"]
-            "reicast_dump_textures" -> settings["EmuCoreH/Runtime:DumpReplaceableTextures"]
+            "ech_dc_custom_textures" -> settings["EmuCoreH/Runtime:LoadTextureReplacements"]
+            "ech_dc_preload_custom_textures" -> settings["EmuCoreH/Runtime:PrecacheTextureReplacements"]
+            "ech_dc_dump_textures" -> settings["EmuCoreH/Runtime:DumpReplaceableTextures"]
             else -> null
         }?.toBooleanStrictOrNull()?.let { if (it) "enabled" else "disabled" }
-            ?: FlycastCoreOptions.option(key)?.defaultValue
+            ?: EchDcCoreOptions.option(key)?.defaultValue
     }
 
     /**
@@ -628,16 +628,16 @@ internal object CoreRuntime {
      * that must not pollute the global option store.
      */
     fun applyCoreOption(key: String, value: String) {
-        if (key == FlycastCoreOptions.HLE_BIOS_KEY) {
+        if (key == EchDcCoreOptions.HLE_BIOS_KEY) {
             if (platform.coreId == 0) bridge.nativeSetOption(key, "disabled")
             return
         }
         if (platform.isModel3) return // read when the game is loaded
         if (platform.isSaturn) {
-            if (key.startsWith("beetle_saturn_") && !SaturnCoreOptions.requiresRestart(key)) bridge.nativeSetOption(key, value)
+            if (key.startsWith("ech_ss_") && !SaturnCoreOptions.requiresRestart(key)) bridge.nativeSetOption(key, value)
             return
         }
-        if (platform.isSega != key.startsWith("jgenesis_")) return
+        if (platform.isSega != key.startsWith("ech_md_")) return
         bridge.nativeSetOption(key, value)
     }
 
@@ -768,7 +768,7 @@ internal object CoreRuntime {
             }
             if (releaseSegaContent) context?.let {
                 if (platform.isSaturn) SaturnContentPreparer.releasePreparedContent(it)
-                else JGenesisContentPreparer.releasePreparedContent(it)
+                else EchMdContentPreparer.releasePreparedContent(it)
             }
             if (releaseModel3Content) context?.let(Model3ContentPreparer::releasePreparedContent)
             paused = false
@@ -788,7 +788,7 @@ internal object CoreRuntime {
         val preparedPath = if (platform.isSaturn) {
             runCatching { SaturnContentPreparer.prepare(app, path) }.getOrNull() ?: return false
         } else if (platform.isSega) {
-            runCatching { JGenesisContentPreparer.prepare(app, path) }.getOrNull() ?: return false
+            runCatching { EchMdContentPreparer.prepare(app, path) }.getOrNull() ?: return false
         } else if (path.startsWith("content://")) {
             SafStorageBridge.prepare(app, path) ?: return false
         } else path
@@ -876,7 +876,7 @@ internal object CoreRuntime {
         dataRootOverride = path?.takeIf(String::isNotBlank)
         if (platform.coreId != 0) return
         runCatching { bridge.setDataRootOverride(dataRootOverride) }
-            .onFailure { if (com.sbro.emucoreh.BuildConfig.DEBUG) Log.w(TAG, "Unable to set the Flycast data root", it) }
+            .onFailure { if (com.sbro.emucoreh.BuildConfig.DEBUG) Log.w(TAG, "Unable to set the ECH-DC data root", it) }
     }
 
     fun setPadButtons(port: Int, buttons: Int): Boolean {
@@ -1047,7 +1047,7 @@ internal object CoreRuntime {
     }
 
     /**
-     * Translates the app's existing settings into Flycast libretro option keys
+     * Translates the app's existing settings into ECH-DC libretro option keys
      * and forwards them to the core at runtime. Options the core does not
      * understand are simply ignored.
      */
@@ -1065,11 +1065,11 @@ internal object CoreRuntime {
         val bool = value.toBooleanStrictOrNull()
         val target: Pair<String, String>? = when ("$section:$key") {
             "EmuCoreH/Runtime:LoadTextureReplacements" ->
-                bool?.let { "reicast_custom_textures" to if (it) "enabled" else "disabled" }
+                bool?.let { "ech_dc_custom_textures" to if (it) "enabled" else "disabled" }
             "EmuCoreH/Runtime:PrecacheTextureReplacements" ->
-                bool?.let { "reicast_preload_custom_textures" to if (it) "enabled" else "disabled" }
+                bool?.let { "ech_dc_preload_custom_textures" to if (it) "enabled" else "disabled" }
             "EmuCoreH/Runtime:DumpReplaceableTextures" ->
-                bool?.let { "reicast_dump_textures" to if (it) "enabled" else "disabled" }
+                bool?.let { "ech_dc_dump_textures" to if (it) "enabled" else "disabled" }
             "EmuCoreH/Display:AspectRatio" -> value.toIntOrNull()?.let { type ->
                 setDisplayAspectRatio(type)
                 null
@@ -1088,11 +1088,11 @@ internal object CoreRuntime {
         val displayFps = timing?.fps ?: fps
         val speed = timing?.speedPercent ?: (fps / targetFps * 100.0)
         val renderer = if (platform.isSega) {
-            "jgenesis ${RendererDefaults.coreRendererName(activeCoreRenderer)}"
+            "ECH ${RendererDefaults.coreRendererName(activeCoreRenderer)}"
         } else if (platform.isSaturn) {
-            "Beetle Saturn"
+            "ECH"
         } else if (platform.isModel3) {
-            "Supermodel"
+            "ECH"
         } else {
             RendererDefaults.coreRendererName(activeCoreRenderer)
         }
@@ -1173,7 +1173,7 @@ internal object CoreRuntime {
                 // side having written the reason to the crash log.
                 val hardwareReady = bridge.ensureHardwareContext()
                 if (!hardwareReady && bridge.hardwareContextFailed()) {
-                    // Flycast-style fallback: a Vulkan context that cannot be
+                    // ECH-DC-style fallback: a Vulkan context that cannot be
                     // created reboots the game on OpenGL instead of ending
                     // the session with an error. The ViewModel performs the
                     // relaunch so the renderer preference and UI stay in
@@ -1482,7 +1482,7 @@ internal object CoreRuntime {
                 SaturnContentPreparer.prepare(app, gamePath)
             }.onFailure { reportFailure(it.message ?: "Unable to prepare Saturn content", it) }.getOrNull() ?: return -1
         } else if (platform.isSega) {
-            runCatching { JGenesisContentPreparer.prepare(app, gamePath) }
+            runCatching { EchMdContentPreparer.prepare(app, gamePath) }
                 .onFailure { if (com.sbro.emucoreh.BuildConfig.DEBUG) Log.e(TAG, "Unable to prepare Sega content", it) }.getOrNull() ?: return -1
         } else if (gamePath.startsWith("content://")) {
             SafStorageBridge.prepare(app, gamePath) ?: return -1

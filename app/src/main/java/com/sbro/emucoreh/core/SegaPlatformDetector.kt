@@ -8,7 +8,7 @@ import java.util.Locale
 import java.util.zip.ZipInputStream
 import java.security.MessageDigest
 
-/** Unknown or unreadable content deliberately keeps the legacy Flycast route. */
+/** Unknown or unreadable content deliberately keeps the legacy ECH-DC route. */
 object SegaPlatformDetector {
     private const val HEADER_BYTES = 65536
     private const val MAX_DESCRIPTOR_BYTES = 1024 * 1024

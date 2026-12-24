@@ -201,7 +201,7 @@ void Do_Exception(u32 epc, Sh4ExceptionCode expEvn)
 	assert((expEvn >= Sh4Ex_TlbMissRead && expEvn <= Sh4Ex_SlotIllegalInstr)
 			|| expEvn == Sh4Ex_FpuDisabled || expEvn == Sh4Ex_SlotFpuDisabled || expEvn == Sh4Ex_UserBreak);
 	if (Sh4cntx.sr.BL != 0)
-		throw FlycastException("Fatal: SH4 exception when blocked");
+		throw EchDcException("Fatal: SH4 exception when blocked");
 	CCN_EXPEVT = expEvn;
 
 	Sh4cntx.ssr = Sh4cntx.sr.getFull();

@@ -33,8 +33,8 @@
 void loadGameSpecificSettings();
 void SaveSettings();
 
-int flycast_init(int argc, char* argv[]);
-void flycast_term();
+int ech_dc_init(int argc, char* argv[]);
+void ech_dc_term();
 void dc_exit();
 void dc_savestate(int index = 0, const u8 *pngData = nullptr, u32 pngSize = 0);
 void dc_loadstate(int index = 0);

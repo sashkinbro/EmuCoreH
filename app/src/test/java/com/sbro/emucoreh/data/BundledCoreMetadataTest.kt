@@ -7,24 +7,24 @@ import org.junit.Test
 class BundledCoreMetadataTest {
     private val root by lazy {
         listOf(File("."), File("..")).first {
-            File(it, "core/megadrive/frontend/jgenesis-libretro/src/lib.rs").isFile
+            File(it, "core/megadrive/frontend/ech-md-libretro/src/lib.rs").isFile
         }
     }
 
-    @Test fun profileDisplayNamesAllBundledLibrariesWithoutAdvertisingPlaceholderFlycastVersion() {
-        val flycast = File(root, "core/shell/libretro/libretro.cpp").readText()
-        val flycastName = Regex("info->library_name\\s*=\\s*\"([^\"]+)\"")
-            .find(flycast)?.groupValues?.get(1) ?: error("Missing Flycast library name")
-        val jgenesis = File(root, "core/megadrive/frontend/jgenesis-libretro/src/lib.rs").readText()
-        val jgenesisName = Regex("LIBRARY_NAME:.*?b\"([^\"\\\\]+)")
-            .find(jgenesis)?.groupValues?.get(1) ?: error("Missing jgenesis library name")
-        val supermodel = File(root, "core/model3/libretro/libretro.cpp").readText()
-        val supermodelName = Regex("\\*info=\\{\"([^\"]+)\",\"[^\"]+\"")
-            .find(supermodel)?.groupValues?.get(1) ?: error("Missing Supermodel library name")
+    @Test fun profileDisplayNamesAllBundledLibrariesWithoutAdvertisingPlaceholderEchDcVersion() {
+        val ech_dc = File(root, "core/dreamcast/shell/libretro/libretro.cpp").readText()
+        val echDcName = Regex("info->library_name\\s*=\\s*\"([^\"]+)\"")
+            .find(ech_dc)?.groupValues?.get(1) ?: error("Missing ECH-DC library name")
+        val ech_md = File(root, "core/megadrive/frontend/ech-md-libretro/src/lib.rs").readText()
+        val echMdName = Regex("LIBRARY_NAME:.*?b\"([^\"\\\\]+)")
+            .find(ech_md)?.groupValues?.get(1) ?: error("Missing ECH-MD library name")
+        val ech_m3 = File(root, "core/model3/libretro/libretro.cpp").readText()
+        val echM3Name = Regex("\\*info=\\{\"([^\"]+)\",\"[^\"]+\"")
+            .find(ech_m3)?.groupValues?.get(1) ?: error("Missing ECH-M3 library name")
         val saturn = File(root, "core/saturn/libretro.cpp").readText()
-        val saturnName = Regex("#define MEDNAFEN_CORE_NAME\\s+\"([^\"]+)\"")
+        val saturnName = Regex("#define ECH_SS_CORE_NAME\\s+\"([^\"]+)\"")
             .find(saturn)?.groupValues?.get(1) ?: error("Missing Saturn library name")
-        assertEquals(listOf(flycastName, jgenesisName, supermodelName, saturnName).joinToString("/"),
+        assertEquals(listOf(echDcName, echMdName, echM3Name, saturnName).joinToString("/"),
             BundledCoreMetadata.DISPLAY_VERSION)
         assertTrue(BundledCoreMetadata.DISPLAY_VERSION.length <= 40)
         assertFalse(BundledCoreMetadata.DISPLAY_VERSION.contains("v0.0.0-0-g000000000"))

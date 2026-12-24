@@ -151,19 +151,19 @@ void uploadCustomGpuDriver(const std::string& zipPath)
 {
 	hostfs::File *zipf = hostfs::storage().openFile(zipPath, "r");
 	if (zipf == nullptr)
-		throw FlycastException(i18n::Ts("Can't open zip file"));
+		throw EchDcException(i18n::Ts("Can't open zip file"));
 	ZipArchive archive;
 	if (!archive.Open(zipf))
-		throw FlycastException(i18n::Ts("Invalid zip file"));
+		throw EchDcException(i18n::Ts("Invalid zip file"));
 	std::string fullPath = getFilesPath() + DRIVER_PATH;
-	flycast::mkdir(fullPath.c_str(), 0755);
+	ech_dc::mkdir(fullPath.c_str(), 0755);
 	// Clean driver directory
-	DIR *dir = flycast::opendir(fullPath.c_str());
+	DIR *dir = ech_dc::opendir(fullPath.c_str());
 	if (dir != nullptr)
 	{
 		while (true)
 		{
-			dirent *direntry = flycast::readdir(dir);
+			dirent *direntry = ech_dc::readdir(dir);
 			if (direntry == nullptr)
 				break;
 			std::string name = direntry->d_name;
@@ -182,7 +182,7 @@ void uploadCustomGpuDriver(const std::string& zipPath)
 		FILE *f = fopen((fullPath + afile->getName()).c_str(), "wb");
 		if (f == nullptr) {
 			delete afile;
-			throw FlycastException(i18n::Ts("Can't save files"));
+			throw EchDcException(i18n::Ts("Can't save files"));
 		}
 		u8 buf[8_KB];
 		while (true)
@@ -192,7 +192,7 @@ void uploadCustomGpuDriver(const std::string& zipPath)
 			{
 				fclose(f);
 				delete afile;
-				throw FlycastException(i18n::Ts("Can't read zip"));
+				throw EchDcException(i18n::Ts("Can't read zip"));
 			}
 			if (len == 0)
 				break;
@@ -200,7 +200,7 @@ void uploadCustomGpuDriver(const std::string& zipPath)
 			{
 				fclose(f);
 				delete afile;
-				throw FlycastException(i18n::Ts("Can't save files"));
+				throw EchDcException(i18n::Ts("Can't save files"));
 			}
 		}
 		fclose(f);

@@ -6,7 +6,7 @@ use crate::graphics::fixedpoint::FixedPointDecimal;
 use crate::wordram;
 use crate::wordram::{Nibble, WordRam};
 use bincode::{Decode, Encode};
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 use std::array;
 
 const SUB_CPU_DIVIDER: u32 = crate::api::DEFAULT_SUB_CPU_DIVIDER as u32;

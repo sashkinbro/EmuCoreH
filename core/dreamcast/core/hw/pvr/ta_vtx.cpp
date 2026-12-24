@@ -1447,7 +1447,7 @@ u32 ta_add_ta_data(u32 *data, u32 size)
 	Ta_Dma *ta_data_end = (Ta_Dma *)(data + size / 4);
 	try {
 		ta_data = BaseTAParser::TaCmd(ta_data, ta_data_end);
-	} catch (const FlycastException& e) {
+	} catch (const EchDcException& e) {
 		vd_ctx = nullptr;
 		BaseTAParser::fetchTextures = true;
 		throw;

@@ -90,7 +90,7 @@ Disc* OpenDisc(const std::string& path, std::vector<u8> *digest)
 			return disc;
 	}
 
-	throw FlycastException(i18n::Ts("Unknown disk format"));
+	throw EchDcException(i18n::Ts("Unknown disk format"));
 }
 
 namespace gdr {
@@ -365,7 +365,7 @@ namespace gdr
 void insertDisk(const std::string& path)
 {
 	if (!doDiscSwap(path))
-		throw FlycastException(i18n::Ts("This media cannot be loaded"));
+		throw EchDcException(i18n::Ts("This media cannot be loaded"));
 	settings.content.path = path;
 	// Drive is busy after the lid was closed
 	sns_asc = 4;

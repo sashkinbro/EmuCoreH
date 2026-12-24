@@ -2,8 +2,8 @@
 
 use bincode::{Decode, Encode};
 use genesis_config::{PcmInterpolation, SegaCdEmulatorConfig};
-use jgenesis_common::debug::{DebugBytesView, DebugMemoryView};
-use jgenesis_common::num::{GetBit, U16Ext};
+use ech_md_common::debug::{DebugBytesView, DebugMemoryView};
+use ech_md_common::num::{GetBit, U16Ext};
 use std::array;
 
 // Divider of sub CPU cycles
@@ -70,12 +70,12 @@ const MIN_SAMPLE: f64 = -127.0;
 const MAX_SAMPLE: f64 = 126.0;
 
 fn interpolate_cubic_4p(samples: [i8; 4], x: f64) -> f64 {
-    let result = jgenesis_common::audio::interpolate_cubic_hermite_4p(samples.map(f64::from), x);
+    let result = ech_md_common::audio::interpolate_cubic_hermite_4p(samples.map(f64::from), x);
     result.clamp(MIN_SAMPLE, MAX_SAMPLE)
 }
 
 fn interpolate_cubic_6p(samples: [i8; 6], x: f64) -> f64 {
-    let result = jgenesis_common::audio::interpolate_cubic_hermite_6p(samples.map(f64::from), x);
+    let result = ech_md_common::audio::interpolate_cubic_hermite_6p(samples.map(f64::from), x);
     result.clamp(MIN_SAMPLE, MAX_SAMPLE)
 }
 

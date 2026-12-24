@@ -3,7 +3,7 @@
 use crate::bus::Bus;
 use crate::memory::{DmaDirection, DmaIncrementMode, HdmaAddressingMode};
 use bincode::{Decode, Encode};
-use jgenesis_common::num::GetBit;
+use ech_md_common::num::GetBit;
 use wdc65816_emu::traits::BusInterface;
 
 const CHANNELS: usize = 8;

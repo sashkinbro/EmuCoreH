@@ -12,9 +12,9 @@ use crate::ppu::fifo::PixelFifo;
 use crate::ppu::registers::{CgbPaletteRam, Registers};
 use crate::sm83::InterruptType;
 use bincode::{Decode, Encode};
-use jgenesis_common::boxedarray::BoxedWordArray;
-use jgenesis_common::frontend::FrameSize;
-use jgenesis_common::num::GetBit;
+use ech_md_common::boxedarray::BoxedWordArray;
+use ech_md_common::frontend::FrameSize;
+use ech_md_common::num::GetBit;
 use std::ops::Range;
 
 const SCREEN_WIDTH: usize = 160;

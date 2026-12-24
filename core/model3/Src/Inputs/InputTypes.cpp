@@ -28,7 +28,7 @@
 
 #include "InputTypes.h"
 
-#include "Supermodel.h"
+#include "EchM3.h"
 
 /*
  * CSwitchInput

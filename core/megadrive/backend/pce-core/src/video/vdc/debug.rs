@@ -1,7 +1,7 @@
 use crate::video::palette::PcePalette;
 use crate::video::vce::Vce;
 use crate::video::vdc::Vdc;
-use jgenesis_common::frontend::Color;
+use ech_md_common::frontend::Color;
 
 impl Vdc {
     pub fn dump_vram(

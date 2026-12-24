@@ -48,7 +48,7 @@ import com.sbro.emucoreh.core.upscaleKeyToMultiplier
 import com.sbro.emucoreh.core.upscaleMultiplierKey
 import com.sbro.emucoreh.core.CoreOptionStore
 import com.sbro.emucoreh.core.ConsoleCoreOptions
-import com.sbro.emucoreh.core.FlycastCoreOptions
+import com.sbro.emucoreh.core.EchDcCoreOptions
 import com.sbro.emucoreh.core.EmulationPlatform
 import com.sbro.emucoreh.core.GamepadManager
 import androidx.compose.material.icons.rounded.Tune
@@ -906,7 +906,7 @@ internal fun GameSettingsTabContent(
                     // Internal resolution is the app-level per-game setting
                     // (draft.upscaleMultiplier) - the same value the in-game
                     // resolution selector edits. Exposing the raw core option
-                    // (reicast_internal_resolution) here duplicated the
+                    // (ech_dc_internal_resolution) here duplicated the
                     // setting: the manager showed the catalogue default (1x)
                     // while the game ran the in-game value, and a single edit
                     // here pinned a core-option override that shadowed the
@@ -956,7 +956,7 @@ internal fun GameSettingsTabContent(
                         onResetToDefault = { onDraftChange(draft.copy(displayCrop = defaultProfile.displayCrop)) }
                     )
                     CoreOptionManagerRows(
-                        options = if (platform.coreId == 0) FlycastCoreOptions.videoOptions() else ConsoleCoreOptions.options(platform, "video"),
+                        options = if (platform.coreId == 0) EchDcCoreOptions.videoOptions() else ConsoleCoreOptions.options(platform, "video"),
                         draft = draft,
                         onDraftChange = onDraftChange
                     )
@@ -1070,8 +1070,8 @@ internal fun GameSettingsTabContent(
                     if (platform.coreId != 0) SegaCoreOptionRows(platform, overrides = draft.coreOptions, category = "system",
                         onChange = { key, value -> onDraftChange(draft.copy(coreOptions = draft.coreOptions + (key to value))) })
                     else CoreOptionManagerRows(
-                        options = FlycastCoreOptions.systemOptions() + FlycastCoreOptions.performanceOptions() +
-                            FlycastCoreOptions.hacksOptions() + FlycastCoreOptions.vmuOptions(),
+                        options = EchDcCoreOptions.systemOptions() + EchDcCoreOptions.performanceOptions() +
+                            EchDcCoreOptions.hacksOptions() + EchDcCoreOptions.vmuOptions(),
                         draft = draft,
                         onDraftChange = onDraftChange
                     )
@@ -1081,7 +1081,7 @@ internal fun GameSettingsTabContent(
             GameSettingsManagerTab.Network -> {
                 EditorSection(title = stringResource(R.string.settings_network_tab)) {
                     CoreOptionManagerRows(
-                        options = FlycastCoreOptions.networkOptions(),
+                        options = EchDcCoreOptions.networkOptions(),
                         draft = draft,
                         onDraftChange = onDraftChange
                     )
@@ -1504,7 +1504,7 @@ internal fun GameSettingsTabContent(
 
                 if (platform.coreId == 0) EditorSection(title = stringResource(R.string.settings_core_input)) {
                     CoreOptionManagerRows(
-                        options = FlycastCoreOptions.inputOptions() + FlycastCoreOptions.expansionsOptions(),
+                        options = EchDcCoreOptions.inputOptions() + EchDcCoreOptions.expansionsOptions(),
                         draft = draft,
                         onDraftChange = onDraftChange
                     )
@@ -1734,7 +1734,7 @@ private fun EditorSection(
 
 @Composable
 private fun CoreOptionManagerRows(
-    options: List<FlycastCoreOptions.Option>,
+    options: List<EchDcCoreOptions.Option>,
     draft: PerGameSettings,
     onDraftChange: (PerGameSettings) -> Unit
 ) {
@@ -1749,9 +1749,9 @@ private fun CoreOptionManagerRows(
         val current = draft.coreOptions[option.key]
             ?: (if (platform.coreId != 0) ConsoleCoreOptions.value(context, option.key, platform)
                 else CoreOptionStore.value(option.key) ?: when (option.key) {
-                    "reicast_custom_textures" -> if (customTextures) "enabled" else "disabled"
-                    "reicast_preload_custom_textures" -> if (preloadTextures) "enabled" else "disabled"
-                    "reicast_dump_textures" -> if (dumpTextures) "enabled" else "disabled"
+                    "ech_dc_custom_textures" -> if (customTextures) "enabled" else "disabled"
+                    "ech_dc_preload_custom_textures" -> if (preloadTextures) "enabled" else "disabled"
+                    "ech_dc_dump_textures" -> if (dumpTextures) "enabled" else "disabled"
                     else -> null
                 })
             ?: option.defaultValue

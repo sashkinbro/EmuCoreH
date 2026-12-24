@@ -11,8 +11,8 @@ use crate::apu::dsp::AudioDsp;
 use crate::apu::timer::{FastTimer, SlowTimer};
 use crate::constants;
 use bincode::{Decode, Encode};
-use jgenesis_common::frontend::TimingMode;
-use jgenesis_common::num::GetBit;
+use ech_md_common::frontend::TimingMode;
+use ech_md_common::num::GetBit;
 use spc700_emu::Spc700;
 use spc700_emu::traits::BusInterface;
 

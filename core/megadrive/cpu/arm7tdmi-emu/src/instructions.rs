@@ -2,9 +2,9 @@ mod disassemble;
 
 use crate::bus::{BusInterface, MemoryCycle};
 use crate::{Arm7Tdmi, CpuMode, CpuState, Exception, Registers, StatusRegister};
-use jgenesis_common::define_bit_enum;
-use jgenesis_common::num::GetBit;
-use jgenesis_proc_macros::{FakeDecode, FakeEncode};
+use ech_md_common::define_bit_enum;
+use ech_md_common::num::GetBit;
+use ech_md_proc_macros::{FakeDecode, FakeEncode};
 use std::array;
 use std::cmp::Ordering;
 use std::ops::Deref;

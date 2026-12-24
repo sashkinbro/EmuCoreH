@@ -3,9 +3,9 @@
 use crate::video::WordByte;
 use crate::video::palette::PcePalette;
 use bincode::{Decode, Encode};
-use jgenesis_common::boxedarray::BoxedWordArray;
-use jgenesis_common::frontend::Color;
-use jgenesis_common::num::{GetBit, U16Ext};
+use ech_md_common::boxedarray::BoxedWordArray;
+use ech_md_common::frontend::Color;
+use ech_md_common::num::{GetBit, U16Ext};
 use std::iter;
 
 pub const MAX_LINES_PER_FRAME: usize = 263;

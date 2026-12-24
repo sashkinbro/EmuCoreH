@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 SBRO
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#include "../../../../core/core/rend/vulkan/vk_device_retry_policy.h"
+#include "../../../../core/dreamcast/core/rend/vulkan/vk_device_retry_policy.h"
 
 #include <cassert>
 
@@ -14,7 +14,7 @@ int main() {
 
     // The initial attempt asks for everything the driver reported.
     assert(ProfileForAttempt(0) == FeatureProfile::Full);
-    // The first retry matches the classic Flycast feature profile.
+    // The first retry matches the classic ECH-DC feature profile.
     assert(ProfileForAttempt(1) == FeatureProfile::Core);
     // The last retry requests no feature at all.
     assert(ProfileForAttempt(2) == FeatureProfile::None);
