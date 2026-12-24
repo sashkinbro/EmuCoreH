@@ -124,7 +124,7 @@ struct Host {
     config.Set("New3DAccurate",true);
 #endif
     config.Set("AndroidForceNew3D",true);config.Set("AndroidTileBlit",true);config.Set("AndroidSimpleShader",false);
-    config.Set("AndroidClampRamVerts",true);config.Set("QuadRendering",false);config.Set("FlipStereo",false);
+    config.Set("QuadRendering",false);config.Set("FlipStereo",false);
     config.Set("PowerPCFrequency","50");config.Set("InputSystem","libretro");
     // The standalone Model 3 netboard is a one-cabinet simulation; enable it
     // so games that require a network board pass their boot self-test.

@@ -294,7 +294,15 @@ private:
 	std::vector<FVertex> m_polyBufferRom;		// rom polys
 	std::unordered_map<UINT32, std::shared_ptr<std::vector<Mesh>>> m_romMap;	// a hash table for all the ROM models. The meshes don't have model matrices or tex offsets yet
 
-	VBO m_vbo;								// large VBO to hold our poly data, start of VBO is ROM data, ram polys follow
+	VBO m_vbo;								// large VBO to hold our ROM poly data
+	static const int RAM_FRAMES = 3;		// every frame has its own buffer for the ram polys: the GPU still reads the ones before
+	VBO m_ramVbos[RAM_FRAMES];
+	int m_ramFrame = 0;
+	GLsync m_ramFences[RAM_FRAMES] = {};
+	bool m_ramBound = false;				// which vertices the attributes point to
+	void BindVertices(bool ram);
+	bool m_romRestarted = false;			// the ROM part is filled from the start again
+	void UploadGeometry();
 	R3DShader m_r3dShader;
 	std::unique_ptr<R3DScrollFog> m_r3dScrollFog;
 	std::unique_ptr<R3DFrameBuffers> m_r3dFrameBuffers;

@@ -12,6 +12,7 @@ public:
 
 	void Create			(GLenum target, GLenum usage, GLsizeiptr size, const void* data=nullptr);
 	void BufferSubData	(GLintptr offset, GLsizeiptr size, const GLvoid* data);
+	void Write			(GLintptr offset, GLsizeiptr size, const GLvoid* data);	// into a part no draw in flight reads
 	bool AppendData		(GLsizeiptr size, const GLvoid* data);
 	void Reset			();		// don't delete data, just go back to start
 	void Destroy		();

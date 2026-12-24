@@ -1,4 +1,5 @@
 #include "VBO.h"
+#include <cstring>
 
 namespace New3D {
 
@@ -28,6 +29,24 @@ void VBO::BufferSubData(GLintptr offset, GLsizeiptr size, const GLvoid* data)
 	glBufferSubData(m_target, offset, size, data);
 }
 
+// The driver copies a whole buffer that is in use when a part of it is replaced with glBufferSubData. It does not have to know
+// about data in a part that no unfinished draw reads.
+void VBO::Write(GLintptr offset, GLsizeiptr size, const GLvoid* data)
+{
+	if (size <= 0) {
+		return;
+	}
+
+	void* p = glMapBufferRange(m_target, offset, size, GL_MAP_WRITE_BIT | GL_MAP_INVALIDATE_RANGE_BIT | GL_MAP_UNSYNCHRONIZED_BIT);
+	if (p) {
+		memcpy(p, data, size);
+		if (glUnmapBuffer(m_target)) {
+			return;
+		}
+	}
+	BufferSubData(offset, size, data);
+}
+
 bool VBO::AppendData(GLsizeiptr size, const GLvoid* data)
 {
 	if (size == 0 || !data) {
@@ -38,7 +57,7 @@ bool VBO::AppendData(GLsizeiptr size, const GLvoid* data)
 		return false;
 	}
 
-	BufferSubData(m_size, size, data);
+	Write(m_size, size, data);
 
 	m_size += size;
 

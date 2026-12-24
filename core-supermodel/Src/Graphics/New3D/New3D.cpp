@@ -58,7 +58,13 @@ CNew3D::CNew3D(const Util::Config::Node &config, const std::string& gameName, Sc
 
 CNew3D::~CNew3D()
 {
+	for (GLsync fence : m_ramFences) {
+		if (fence) glDeleteSync(fence);
+	}
 	m_vbo.Destroy();
+	for (VBO& vbo : m_ramVbos) {
+		vbo.Destroy();
+	}
 }
 
 void CNew3D::AttachMemory(const UINT32 *cullingRAMLoPtr, const UINT32 *cullingRAMHiPtr, const UINT32 *polyRAMPtr, const UINT32 *vromPtr, const UINT16 *textureRAMPtr)
@@ -88,7 +94,12 @@ void CNew3D::SetStepping(int stepping)
 	}
 
 	if (!m_sceneConsumer)
-		m_vbo.Create(GL_ARRAY_BUFFER, GL_DYNAMIC_DRAW, sizeof(FVertex) * (MAX_RAM_VERTS + MAX_ROM_VERTS));
+	{
+		m_vbo.Create(GL_ARRAY_BUFFER, GL_DYNAMIC_DRAW, sizeof(FVertex) * MAX_ROM_VERTS);
+		for (VBO& vbo : m_ramVbos) {
+			vbo.Create(GL_ARRAY_BUFFER, GL_DYNAMIC_DRAW, sizeof(FVertex) * MAX_RAM_VERTS);
+		}
+	}
 }
 
 bool CNew3D::Init(unsigned xOffset, unsigned yOffset, unsigned xRes, unsigned yRes, unsigned totalXResParam, unsigned totalYResParam)
@@ -271,7 +282,11 @@ bool CNew3D::RenderScene(int priority, bool renderOverlay, Layer layer)
 				}
 				
 				m_r3dShader.SetMeshUniforms(&mesh);
-				glDrawArrays(m_primType, mesh.vboOffset, mesh.vertexCount);
+				const bool ram = mesh.vboOffset >= MAX_ROM_VERTS;
+				if (ram != m_ramBound) {
+					BindVertices(ram);
+				}
+				glDrawArrays(m_primType, ram ? mesh.vboOffset - MAX_ROM_VERTS : mesh.vboOffset, mesh.vertexCount);
 			}
 		}
 	}
@@ -326,17 +341,10 @@ static const FVertexOffsets& GetFVertexOffsets()
 }
 } // namespace
 
-void CNew3D::SetRenderStates()
+void CNew3D::BindVertices(bool ram)
 {
-	m_vbo.Bind(true);
-	m_r3dShader.SetShader(true);
-
-	glEnableVertexAttribArray(0);
-	glEnableVertexAttribArray(1);
-	glEnableVertexAttribArray(2);
-	glEnableVertexAttribArray(3);
-	glEnableVertexAttribArray(4);
-	glEnableVertexAttribArray(5);
+	(ram ? m_ramVbos[m_ramFrame] : m_vbo).Bind(true);
+	m_ramBound = ram;
 
 	// before draw, specify vertex and index arrays with their offsets, offsetof is maybe evil ..
 	const auto& offsets = GetFVertexOffsets();
@@ -346,6 +354,20 @@ void CNew3D::SetRenderStates()
 	glVertexAttribPointer(m_r3dShader.GetVertexAttribPos("inColour"), 4, GL_UNSIGNED_BYTE, GL_TRUE, sizeof(FVertex), VboOffset(offsets.faceColour));
 	glVertexAttribPointer(m_r3dShader.GetVertexAttribPos("inFaceNormal"), 3, GL_FLOAT, GL_FALSE, sizeof(FVertex), VboOffset(offsets.faceNormal));
 	glVertexAttribPointer(m_r3dShader.GetVertexAttribPos("inFixedShade"), 1, GL_FLOAT, GL_FALSE, sizeof(FVertex), VboOffset(offsets.fixedShade));
+}
+
+void CNew3D::SetRenderStates()
+{
+	m_r3dShader.SetShader(true);
+
+	glEnableVertexAttribArray(0);
+	glEnableVertexAttribArray(1);
+	glEnableVertexAttribArray(2);
+	glEnableVertexAttribArray(3);
+	glEnableVertexAttribArray(4);
+	glEnableVertexAttribArray(5);
+
+	BindVertices(false);
 
 	glDepthFunc		(GL_LEQUAL);
 	glEnable		(GL_DEPTH_TEST);
@@ -396,6 +418,58 @@ std::shared_ptr<std::vector<Mesh>> CNew3D::NewMeshes()
 	auto meshes = std::move(m_spareMeshes.back());
 	m_spareMeshes.pop_back();
 	return meshes;
+}
+
+// Hands the vertices of this frame to the GPU without disturbing the frames it still draws
+void CNew3D::UploadGeometry()
+{
+	// Everything that reads the last buffer has been submitted by now
+	if (m_ramFences[m_ramFrame]) glDeleteSync(m_ramFences[m_ramFrame]);
+	m_ramFences[m_ramFrame] = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
+
+	m_ramFrame = (m_ramFrame + 1) % RAM_FRAMES;
+	if (m_ramFences[m_ramFrame]) {
+		glClientWaitSync(m_ramFences[m_ramFrame], GL_SYNC_FLUSH_COMMANDS_BIT, 1000000000);
+		glDeleteSync(m_ramFences[m_ramFrame]);
+		m_ramFences[m_ramFrame] = nullptr;
+	}
+
+	if (m_polyBufferRam.size() > MAX_RAM_VERTS) {
+		if (!m_warnedRamOverflow) {
+			ErrorLog("New3D: RAM vertex buffer overflow (size=%zu, max=%d). Clamping.", m_polyBufferRam.size(), MAX_RAM_VERTS);
+			m_warnedRamOverflow = true;
+		}
+		m_polyBufferRam.resize(MAX_RAM_VERTS);
+	}
+	m_ramVbos[m_ramFrame].Bind(true);
+	m_ramVbos[m_ramFrame].BufferSubData(0, m_polyBufferRam.size() * sizeof(FVertex), m_polyBufferRam.data());
+	m_vbo.Bind(true);
+
+	if (!m_polyBufferRom.empty()) {
+
+		// sync rom memory with vbo
+		int romBytes	= (int)(m_polyBufferRom.size() * sizeof(FVertex));
+		int vboBytes	= m_vbo.GetSize();
+		int size		= romBytes - vboBytes;
+
+		if (size) {
+			//check we haven't blown up the memory buffers
+			//we will lose rom models for 1 frame is this happens, not the end of the world, as probably won't ever happen anyway
+			if (m_polyBufferRom.size() >= MAX_ROM_VERTS) {
+				m_polyBufferRom.clear();
+				m_romMap.clear();
+				m_vbo.Reset();
+				m_romRestarted = true;
+			}
+			else {
+				if (m_romRestarted) {
+					glFinish();		// the frame before still reads the vertices this replaces
+					m_romRestarted = false;
+				}
+				m_vbo.AppendData(size, &m_polyBufferRom[vboBytes / sizeof(FVertex)]);
+			}
+		}
+	}
 }
 
 void CNew3D::RenderFrame(void)
@@ -465,33 +539,7 @@ void CNew3D::RenderFrame(void)
 	RenderViewport(0x800000);
 	DrawScrollFog();		// over the bottom 2D layer, behind everything in 3D
 
-	m_vbo.Bind(true);
-	const bool clampRamVerts = m_config["AndroidClampRamVerts"].ValueAsDefault<bool>(true);
-	if (clampRamVerts && m_polyBufferRam.size() > MAX_RAM_VERTS) {
-		if (!m_warnedRamOverflow) {
-			ErrorLog("New3D: RAM vertex buffer overflow (size=%zu, max=%d). Clamping.", m_polyBufferRam.size(), MAX_RAM_VERTS);
-			m_warnedRamOverflow = true;
-		}
-		m_polyBufferRam.resize(MAX_RAM_VERTS);
-	}
-	m_vbo.BufferSubData(MAX_ROM_VERTS*sizeof(FVertex), m_polyBufferRam.size()*sizeof(FVertex), m_polyBufferRam.data());
-
-	if (!m_polyBufferRom.empty()) {
-		int romBytes	= (int)m_polyBufferRom.size() * sizeof(FVertex);
-		int vboBytes	= m_vbo.GetSize();
-		int size		= romBytes - vboBytes;
-
-		if (size) {
-			if (m_polyBufferRom.size() >= MAX_ROM_VERTS) {
-				m_polyBufferRom.clear();
-				m_romMap.clear();
-				m_vbo.Reset();
-			}
-			else {
-				m_vbo.AppendData(size, &m_polyBufferRom[vboBytes / sizeof(FVertex)]);
-			}
-		}
-	}
+	UploadGeometry();
 
  	// Draw to default framebuffer.
  	glDisable(GL_STENCIL_TEST);
@@ -558,39 +606,7 @@ void CNew3D::RenderFrame(void)
 	RenderViewport(0x800000);						// build model structure
 	DrawScrollFog();								// fog layer if applicable must be drawn here
 	
-	m_vbo.Bind(true);
-	{
-		const bool clampRamVerts = m_config["AndroidClampRamVerts"].ValueAsDefault<bool>(true);
-		if (clampRamVerts && m_polyBufferRam.size() > MAX_RAM_VERTS) {
-			if (!m_warnedRamOverflow) {
-				ErrorLog("New3D: RAM vertex buffer overflow (size=%zu, max=%d). Clamping.", m_polyBufferRam.size(), MAX_RAM_VERTS);
-				m_warnedRamOverflow = true;
-			}
-			m_polyBufferRam.resize(MAX_RAM_VERTS);
-		}
-	}
-	m_vbo.BufferSubData(MAX_ROM_VERTS*sizeof(FVertex), m_polyBufferRam.size()*sizeof(FVertex), m_polyBufferRam.data());	// upload all the dynamic data to GPU in one go
-
-	if (!m_polyBufferRom.empty()) {
-
-		// sync rom memory with vbo
-		int romBytes	= (int)m_polyBufferRom.size() * sizeof(FVertex);
-		int vboBytes	= m_vbo.GetSize();
-		int size		= romBytes - vboBytes;
-
-		if (size) {
-			//check we haven't blown up the memory buffers
-			//we will lose rom models for 1 frame is this happens, not the end of the world, as probably won't ever happen anyway
-			if (m_polyBufferRom.size() >= MAX_ROM_VERTS) {
-				m_polyBufferRom.clear();
-				m_romMap.clear();
-				m_vbo.Reset();
-			}
-			else {
-				m_vbo.AppendData(size, &m_polyBufferRom[vboBytes / sizeof(FVertex)]);
-			}
-		}
-	}
+	UploadGeometry();
 
 	if (!m_r3dFrameBuffers) return;
 	m_r3dFrameBuffers->SetFBO(Layer::trans12);
