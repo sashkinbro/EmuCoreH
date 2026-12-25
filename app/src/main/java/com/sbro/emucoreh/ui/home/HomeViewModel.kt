@@ -993,7 +993,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             val coverSettings = coverRepository.displayCoverSettings()
             var removedStalePaths = false
             synchronized(this@HomeViewModel) {
-                allGames = allGames.map { game ->
+                val checked = allGames.map { game ->
                     val hasSerial = !game.serial.isNullOrBlank()
                     val resolvedCoverPath = game.serial
                         ?.takeIf { it.isNotBlank() }
@@ -1020,6 +1020,8 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                         else -> game
                     }
                 }
+                // A library being made ready to show is dropped if the list is another one by then.
+                if (removedStalePaths) allGames = checked
             }
             if (removedStalePaths) publishVisibleGames()
             val gamesToProcess = allGames.filter {
