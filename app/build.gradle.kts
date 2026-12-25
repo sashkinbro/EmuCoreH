@@ -102,6 +102,7 @@ android {
             cmake {
                 cppFlags += "-std=c++23"
                 arguments += "-DANDROID_STL=c++_shared"
+                arguments += "-DEMUCORE_LTO=${providers.gradleProperty("emucore.lto").getOrElse("thin")}"
                 discordSdkDirectory?.let { arguments += "-DDISCORD_SDK_DIR=${it.absolutePath}" }
             }
         }
@@ -142,10 +143,6 @@ android {
             // given through cFlags/cppFlags, so that -O2 would win. Replace the
             // RelWithDebInfo flags outright to keep symbols but compile the
             // emulator core at the same -O3 as the debug build.
-            //
-            // Overriding -DCMAKE_BUILD_TYPE=Release would also enable the
-            // core's LTO block, but full LTO across the whole vendored machine
-            // is a large build-time cost and stays a separate step.
             externalNativeBuild {
                 cmake {
                     arguments += listOf(

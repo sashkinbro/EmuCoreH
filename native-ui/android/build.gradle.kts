@@ -20,7 +20,7 @@ android {
         externalNativeBuild {
             cmake {
                 cppFlags += "-std=c++17"
-                arguments += listOf("-DANDROID_STL=c++_shared", "-DDCUI_ENABLE_LTO=ON")
+                arguments += listOf("-DANDROID_STL=c++_shared", "-DEMUCORE_LTO=${providers.gradleProperty("emucore.lto").getOrElse("thin")}")
             }
         }
     }

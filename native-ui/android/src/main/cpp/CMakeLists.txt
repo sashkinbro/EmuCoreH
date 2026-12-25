@@ -4,7 +4,7 @@ project(emucoreh_dcui CXX)
 # Google Play 16 KiB page alignment support.
 add_link_options("-Wl,-z,max-page-size=16384" "-Wl,-z,common-page-size=16384")
 
-option(DCUI_ENABLE_LTO "Enable ThinLTO for the native Dreamcast BIOS UI renderer" ON)
+include("${CMAKE_CURRENT_SOURCE_DIR}/../../../../../core/pgo/EmuCoreLto.cmake")
 
 add_library(emucoreh_dcui SHARED
     dc_jni.cpp
@@ -21,10 +21,7 @@ target_compile_options(emucoreh_dcui PRIVATE
     -fno-exceptions -fno-rtti
 )
 
-if(DCUI_ENABLE_LTO AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-    target_compile_options(emucoreh_dcui PRIVATE "-flto=thin")
-    target_link_options(emucoreh_dcui PRIVATE "-flto=thin" "-Wl,--gc-sections" "-Wl,--icf=safe")
-endif()
+emucore_enable_lto(emucoreh_dcui)
 
 set_target_properties(emucoreh_dcui PROPERTIES
     CXX_VISIBILITY_PRESET hidden

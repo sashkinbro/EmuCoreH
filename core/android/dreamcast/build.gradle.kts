@@ -32,7 +32,8 @@ android {
                     "-DUSE_HOST_SDL=OFF",
                     "-DUSE_HOST_LIBZIP=OFF",
                     "-DUSE_HOST_GLSLANG=OFF",
-                    "-DEMUCORE_PGO_MODE=${providers.gradleProperty("emucore.pgo").getOrElse("use")}"
+                    "-DEMUCORE_PGO_MODE=${providers.gradleProperty("emucore.pgo").getOrElse("use")}",
+                    "-DEMUCORE_LTO=${providers.gradleProperty("emucore.lto").getOrElse("thin")}"
                 )
                 targets += "ech_dc_libretro"
             }

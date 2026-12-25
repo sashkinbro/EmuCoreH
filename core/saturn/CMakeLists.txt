@@ -32,16 +32,18 @@ target_compile_definitions(saturn_libretro PRIVATE
 # cores use different out-of-order pipelines and the scheduling hint only
 # pessimizes them.
 target_compile_options(saturn_libretro PRIVATE
-  -O3 -flto=thin
+  -O3
   -fomit-frame-pointer -fno-stack-protector
   -fno-unwind-tables -fno-asynchronous-unwind-tables
   -fno-semantic-interposition -fno-math-errno -fno-trapping-math
   -fvisibility=hidden -fno-strict-aliasing -fwrapv
   -Wno-sign-compare -Wno-unused-variable -Wno-unused-function -Wno-uninitialized
   -Wno-strict-aliasing)
-target_link_options(saturn_libretro PRIVATE -flto=thin -Wl,--icf=safe
+target_link_options(saturn_libretro PRIVATE
   "-Wl,-z,max-page-size=16384" "-Wl,-z,common-page-size=16384"
   "-Wl,--no-undefined" "-Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/link.T")
 target_link_libraries(saturn_libretro PRIVATE log android m)
+include(${CMAKE_CURRENT_SOURCE_DIR}/../pgo/EmuCoreLto.cmake)
+emucore_enable_lto(saturn_libretro)
 include(${CMAKE_CURRENT_SOURCE_DIR}/../pgo/EmuCorePgo.cmake)
 emucore_enable_pgo(saturn_libretro saturn "${CMAKE_CURRENT_SOURCE_DIR}/../android/saturn/pgo/saturn.profdata")

@@ -10,7 +10,7 @@ android {
         minSdk = 26
         ndk { abiFilters += "arm64-v8a" }
         externalNativeBuild {
-            cmake { arguments += listOf("-DANDROID_STL=c++_static", "-DEMUCORE_PGO_MODE=${providers.gradleProperty("emucore.pgo").getOrElse("use")}") }
+            cmake { arguments += listOf("-DANDROID_STL=c++_static", "-DEMUCORE_PGO_MODE=${providers.gradleProperty("emucore.pgo").getOrElse("use")}", "-DEMUCORE_LTO=${providers.gradleProperty("emucore.lto").getOrElse("thin")}") }
         }
     }
     buildTypes {

@@ -11,6 +11,8 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+include("${CMAKE_CURRENT_SOURCE_DIR}/../../../../core/pgo/EmuCoreLto.cmake")
+
 # The emulator core (ECH-DC, in /core/dreamcast) is built by the :core:android:dreamcast
 # Gradle module and shipped as libemucore_dreamcast.so. This target is the
 # EmuCoreH frontend bridge; it loads the core at runtime through dlopen and
@@ -58,8 +60,8 @@ target_include_directories(rcheevos_frontend PRIVATE "${LIBRETRO_COMMON_DIR}")
 target_compile_definitions(rcheevos_frontend PUBLIC RC_CLIENT_SUPPORTS_HASH)
 target_compile_options(rcheevos_frontend PRIVATE
     $<$<NOT:$<CONFIG:Debug>>:-O3>
-    $<$<NOT:$<CONFIG:Debug>>:-flto=thin>
 )
+emucore_enable_lto(rcheevos_frontend)
 
 # The Discord Social SDK is optional and runs in the isolated :discord process.
 if(DISCORD_SDK_DIR)
@@ -73,12 +75,8 @@ if(DISCORD_SDK_DIR)
         target_link_libraries(emucoreh_discord PRIVATE discord_partner_sdk log)
         target_compile_options(emucoreh_discord PRIVATE
             $<$<NOT:$<CONFIG:Debug>>:-O3>
-            $<$<NOT:$<CONFIG:Debug>>:-flto=thin>
         )
-        target_link_options(emucoreh_discord PRIVATE
-            $<$<NOT:$<CONFIG:Debug>>:-flto=thin>
-            $<$<NOT:$<CONFIG:Debug>>:-Wl,--icf=safe>
-        )
+        emucore_enable_lto(emucoreh_discord)
         set_target_properties(emucoreh_discord PROPERTIES
             CXX_VISIBILITY_PRESET hidden
             VISIBILITY_INLINES_HIDDEN ON
@@ -136,12 +134,8 @@ target_link_libraries(emucoreh_jni PRIVATE
 target_compile_options(emucoreh_jni PRIVATE
     -Wall -Wextra
     $<$<NOT:$<CONFIG:Debug>>:-O3>
-    $<$<NOT:$<CONFIG:Debug>>:-flto=thin>
 )
-target_link_options(emucoreh_jni PRIVATE
-    $<$<NOT:$<CONFIG:Debug>>:-flto=thin>
-    $<$<NOT:$<CONFIG:Debug>>:-Wl,--icf=safe>
-)
+emucore_enable_lto(emucoreh_jni)
 
 set_target_properties(emucoreh_jni PROPERTIES
     CXX_VISIBILITY_PRESET hidden

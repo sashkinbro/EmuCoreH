@@ -26,6 +26,17 @@ else()
 	project(ech_dc)
 endif()
 
+# LTO for the core and for every library linked into it: the memory handlers, PVR and TA paths call
+# across files, and the libraries unpack the discs. Generated dynarec code only reaches C++ through
+# function pointers, so no symbol is lost.
+if(LIBRETRO AND ANDROID)
+	set(CMAKE_C_VISIBILITY_PRESET hidden)
+	set(CMAKE_CXX_VISIBILITY_PRESET hidden)
+	set(CMAKE_VISIBILITY_INLINES_HIDDEN ON)
+	include(${CMAKE_CURRENT_SOURCE_DIR}/../pgo/EmuCoreLto.cmake)
+	emucore_enable_lto_here()
+endif()
+
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 if(CMAKE_SYSTEM_NAME MATCHES "NetBSD|Haiku" OR NINTENDO_SWITCH)
@@ -162,14 +173,6 @@ elseif(LIBRETRO)
 		target_compile_definitions(${PROJECT_NAME} PRIVATE GLES GLES3 HAVE_OPENGLES HAVE_OPENGLES3 HAVE_OIT)
 		if(ANDROID)
 			target_link_libraries(${PROJECT_NAME} PRIVATE android)
-			# ThinLTO across the emulator sources: cross-TU inlining of the SH4/ARM7
-			# interpreters, memory handlers and PVR/TA paths. Generated dynarec code
-			# only reaches C++ through function pointers, so no symbol is lost.
-			option(EMUCORE_ENABLE_LTO "Build the Android libretro core with ThinLTO" ON)
-			if(EMUCORE_ENABLE_LTO)
-				target_compile_options(${PROJECT_NAME} PRIVATE -flto=thin)
-				target_link_options(${PROJECT_NAME} PRIVATE -flto=thin -Wl,--icf=safe)
-			endif()
 			# The host calls only the libretro API and a few functions of this port.
 			set(EMUCORE_EXPORTS "${CMAKE_CURRENT_SOURCE_DIR}/shell/libretro/link.T")
 			target_link_options(${PROJECT_NAME} PRIVATE "-Wl,--version-script=${EMUCORE_EXPORTS}")
@@ -279,7 +282,7 @@ if(USE_OPENMP)
 			target_compile_options(${PROJECT_NAME} PRIVATE -fopenmp)
 		elseif(ANDROID)
 			# Reference: https://android.googlesource.com/platform/ndk/+/refs/heads/master/tests/device/openmp/CMakeLists.txt
-			# EmuCoreH: append, do not replace, so earlier target options (ThinLTO) survive.
+			# EmuCoreH: append, do not replace, so earlier target options survive.
 			target_compile_options(${PROJECT_NAME} PRIVATE -fopenmp)
 			target_link_libraries(${PROJECT_NAME} PRIVATE -fopenmp -static-openmp)
 		else()
