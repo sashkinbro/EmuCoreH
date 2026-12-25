@@ -1,5 +1,6 @@
 package com.sbro.emucoreh.ui.settings
 
+import com.sbro.emucoreh.ui.common.tvFocusOnShow
 import com.sbro.emucoreh.ui.common.tvChosen
 import com.sbro.emucoreh.ui.common.tvFocusFrame
 import com.sbro.emucoreh.ui.common.sliderHelp
@@ -1045,7 +1046,8 @@ private fun SettingsCompactTopBar(
                         onValueChange = onSearchQueryChange,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .skipGamepadTextFieldFocus(),
+                            .skipGamepadTextFieldFocus()
+                            .tvFocusOnShow(),
                         singleLine = true,
                         shape = neonShape(18.dp),
                         placeholder = { Text(stringResource(R.string.settings_search_placeholder)) }

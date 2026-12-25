@@ -480,3 +480,12 @@ private fun GamepadUiDirection.toFocusDirection(): FocusDirection {
         GamepadUiDirection.Right -> FocusDirection.Right
     }
 }
+
+/** On TV a field that has just been opened takes the focus by itself. */
+@Composable
+internal fun Modifier.tvFocusOnShow(): Modifier {
+    if (!LocalTvUiEnvironment.current.enabled) return this
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    return focusRequester(focus)
+}
