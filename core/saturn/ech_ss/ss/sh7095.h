@@ -542,6 +542,24 @@ class SH7095 final
  void IdleMiss(void);
  sscpu_timestamp_t IdleSkip(sscpu_timestamp_t eff_ts);
 
+ //
+ // The slave does not stop where the master stands (not saved in states). It goes on with instructions
+ // that only work on its registers and its cache, which nobody can see from outside, and waits before the
+ // first one that does more until its turn comes. The two then change places far less often. Whoever looks
+ // at its state or changes it meanwhile (IdleExtGuard) first gets it back to where it would have been:
+ // the state at the start is restored, and the instructions up to that time are executed again.
+ //
+ enum { AHEAD_MAX_CYCLES = 128 };
+
+ bool AheadOn;
+ uint8 AheadLRUCount;
+ uint32 AheadState[31];		// R ... IBuffer
+ struct { uint8 set, LRU; } AheadLRU[AHEAD_MAX_CYCLES + 8];	// what the cache had there before
+
+ void AheadStart(void);
+ void AheadBack(void);
+ bool AheadIntUnchanged(void);
+
  // Called after every event: takes the current PC as the head of a possible loop now and then.
  INLINE void IdleArm(void)
  {
@@ -582,7 +600,7 @@ class SH7095 final
  template<unsigned which>
  INLINE void StepSync(sscpu_timestamp_t ts);
 
- template<typename T>
+ template<typename T, bool ahead = false>
  INLINE bool CacheRead(uint32 A, T* V);
 
  template<typename T>
@@ -605,6 +623,8 @@ class SH7095 final
   {
    if(ECH_UNLIKELY(was_virtual))
     cpu->IdleMaterialize();
+   else if(cpu->AheadOn)
+    cpu->AheadBack();
   }
 
   INLINE ~IdleExtGuard()

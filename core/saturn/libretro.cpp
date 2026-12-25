@@ -842,6 +842,7 @@ static int32 NO_INLINE RunLoop(EmulateSpecStruct* espec)
 
    CPU[0].Step<0, EmulateICache, DebugMode>();	// Without instruction cache emulation: as many instructions as StepNext() allows.
    CPU[0].DMA_BusTimingKludge();
+   CPU[1].IdleSyncTS = CPU[0].timestamp;
 
    // Slave idle-loop virtualization (see SH7095::IdleHit()); not used with instruction cache emulation.
    if(!EmulateICache && !DebugMode && ECH_UNLIKELY(CPU[1].IdleVirtual))

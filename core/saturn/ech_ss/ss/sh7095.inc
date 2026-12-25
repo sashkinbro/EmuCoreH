@@ -162,6 +162,8 @@ void SH7095::AdjustTS(int32 delta, bool force_set)
 {
  if(IdleVirtual)
   IdleMaterialize();
+ if(AheadOn)
+  AheadBack();
  IdleReset();
 
  if(force_set)
@@ -453,7 +455,9 @@ sscpu_timestamp_t SH7095::DMA_Update(sscpu_timestamp_t et)
  // Virtualized idle loop and no transfer to do: the update below only advances the DMA
  // counters and would leave the pending-interrupt state as it is, so do just that.
  //
- if(ECH_UNLIKELY(IdleVirtual) && (ExtHalt || (!DMA_RunCond(0) && !DMA_RunCond(1) && IdleIntUnchanged())))
+ // The same for a slave that is ahead of its time.
+ //
+ if((IdleVirtual | AheadOn) && (ExtHalt || (!DMA_RunCond(0) && !DMA_RunCond(1) && (IdleVirtual ? IdleIntUnchanged() : AheadIntUnchanged()))))
  {
   if(ExtHalt)
   {
@@ -2039,7 +2043,7 @@ INLINE void SH7095::Write_UpdateCache(uint32 A, T V)
 // The usual case of MemReadRT() for data: the address is in the cache. The bus is not involved and nobody
 // but this processor can tell that it happened. False: nothing was done.
 //
-template<typename T>
+template<typename T, bool ahead>
 INLINE bool SH7095::CacheRead(const uint32 A, T* const V)
 {
  if(ECH_UNLIKELY(A >= CacheReadEnd) || ECH_UNLIKELY(A & (sizeof(T) - 1)))
@@ -2058,6 +2062,12 @@ INLINE bool SH7095::CacheRead(const uint32 A, T* const V)
   return false;
 
  MA_until = std::max<sscpu_timestamp_t>(MA_until, timestamp + 1);
+
+ if(ahead && AheadOn)
+ {
+  AheadLRU[AheadLRUCount].set = (A >> 4) & 0x3F;
+  AheadLRU[AheadLRUCount++].LRU = cent->LRU;
+ }
  cent->LRU = (cent->LRU & LRU_Update_Tab[way_match].AND) | LRU_Update_Tab[way_match].OR;
  *V = ECH_densb<T, true>(&cent->Data[way_match][NE32ASU8_IDX_ADJ(T, A & 0x0F)]);
 
@@ -2262,6 +2272,8 @@ void NO_INLINE SH7095::Reset(bool power_on_reset, bool from_internal_wdt)
 {
  if(IdleVirtual)
   IdleMaterialize();
+ if(AheadOn)
+  AheadBack();
  IdleReset();
 
  VBR = 0;
@@ -2356,13 +2368,13 @@ void SH7095::SetMD5(bool level)
 
 void SH7095::SetIRL(unsigned level)
 {
- if(ECH_UNLIKELY(IdleVirtual))
+ if(IdleVirtual | AheadOn)
  {
   const uint8 old_IRL = IRL;
 
   IRL = level;
 
-  if(IdleIntUnchanged())
+  if(IdleVirtual ? IdleIntUnchanged() : AheadIntUnchanged())
    return;
 
   IRL = old_IRL;
@@ -2380,6 +2392,8 @@ void SH7095::ForceInternalEventUpdates(void)
 {
  if(IdleVirtual)
   IdleMaterialize();
+ if(AheadOn)
+  AheadBack();
  IdleReset();
 
  FRT_WDT_Update();
@@ -2736,7 +2750,18 @@ INLINE sscpu_timestamp_t SH7095::StepNext(const sscpu_timestamp_t ts)
  {
   const sscpu_timestamp_t until = CPU[0].timestamp - 1;
 
-  return (ts <= until && !((PC == IdlePC) | IdleRecording)) ? until : STEP_LEAVE;
+  if((PC == IdlePC) | IdleRecording | AheadOn)
+   return STEP_LEAVE;
+
+  if(ts <= until)
+   return until;
+
+  if(ECH_UNLIKELY(ts >= FRT_WDT_NextTS) || ECH_UNLIKELY((int32)PC < 0))
+   return STEP_LEAVE;
+
+  AheadStart();
+
+  return ts + AHEAD_MAX_CYCLES;
  }
 
  if(ECH_UNLIKELY(DMA_PenaltyKludgeAccum) || ECH_UNLIKELY((PC == IdlePC) | IdleRecording))
@@ -2783,7 +2808,7 @@ INLINE void SH7095::StepSync(const sscpu_timestamp_t ts)
   return;
 
  SH7095_mem_timestamp = std::max<sscpu_timestamp_t>(ts, SH7095_mem_timestamp);
- CPU[1].IdleSyncTS = ts;	// Only has a meaning while it is virtual.
+ CPU[1].IdleSyncTS = ts;	// Only has a meaning while it is virtual or ahead.
 }
 
 // Each processor advances one instruction at a time in the scheduler loop.
@@ -2803,6 +2828,10 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
  uint32 cur_pc = PC;
  // Up to this time, an instruction that only works on registers goes to the next one without StepNext().
  sscpu_timestamp_t light_until = STEP_LEAVE;
+ bool ahead = false;	// The slave is past the time of the master: only light instructions, see AheadStart().
+
+ if(which)
+  AheadOn = false;
 
  SPEPRecover:;
 
@@ -2828,6 +2857,7 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
  timestamp = cur_ts;
  PC = cur_pc;
 
+ const uint32 prev_pipe[3] = { Pipe_ID, Pipe_IF, IBuffer };
  const uint32 instr = (uint16)Pipe_ID;
  const unsigned instr_nyb1 = (instr >> 4) & 0xF;
  const unsigned instr_nyb2 = (instr >> 8) & 0xF;
@@ -2838,8 +2868,11 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 
  #define PART_OP_NORMIDIF DoIDIF<which, EmulateICache, DebugMode, false, false, false>();
 
- #define BEGIN_OP(x) 	     OP_##x { StepSync<which>(cur_ts); PART_OP_NORMIDIF
- #define BEGIN_OP_DLYIDIF(x) OP_##x { StepSync<which>(cur_ts);
+ // Too early for the slave: it stays before this instruction, as Step() has stored it.
+ #define AHEAD_WAIT if(which && ahead) return;
+
+ #define BEGIN_OP(x) 	     OP_##x { AHEAD_WAIT StepSync<which>(cur_ts); PART_OP_NORMIDIF
+ #define BEGIN_OP_DLYIDIF(x) OP_##x { AHEAD_WAIT StepSync<which>(cur_ts);
 
  // The same for instructions that only work on the registers of this processor and, if they jump, go to a
  // place near their own address.
@@ -2847,16 +2880,39 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
  #define BEGIN_LIGHT_OP_DLYIDIF(x) OP_##x {
 
  // Reading memory is as light as that if the cache has the data.
- #define LIGHT_READ(type, v, ea) type v; if(ECH_UNLIKELY(!CacheRead<type>(ea, &v))) { StepSync<which>(cur_ts); light_until = STEP_LEAVE; v = MemRead<type>(ea); }
+ // Otherwise a slave that is ahead has to wait here as well, with everything as it was before the instruction.
+ #define LIGHT_READ_UNDO(type, v, ea, undo) type v;	\
+	if(ECH_UNLIKELY((!CacheRead<type, which>(ea, &v))))	\
+	{	\
+	 if(which && ahead)	\
+	 {	\
+	  undo;	\
+	  Pipe_ID = prev_pipe[0];	\
+	  Pipe_IF = prev_pipe[1];	\
+	  IBuffer = prev_pipe[2];	\
+	  timestamp = cur_ts;	\
+	  return;	\
+	 }	\
+	 StepSync<which>(cur_ts);	\
+	 light_until = STEP_LEAVE;	\
+	 v = MemRead<type>(ea);	\
+	}
+ #define LIGHT_READ(type, v, ea) LIGHT_READ_UNDO(type, v, ea, (void)0)
+
+ // For the second read of an instruction: takes back what the first one, a hit, did to the cache.
+ #define LIGHT_UNREAD { const auto& l = AheadLRU[--AheadLRUCount]; Cache[l.set].LRU = l.LRU; MA_until = prev_MA_until; }
+
+ // A jump to an address in a register is light as long as the code there is not fetched through the bus.
+ #define LIGHT_JUMP(target) { if(ECH_UNLIKELY((int32)(target) < 0)) { AHEAD_WAIT StepSync<which>(cur_ts); light_until = STEP_LEAVE; } }
 
  // "Interrupt-disabled" instruction(blocks interrupt from being taken for next instruction).
  // Use with BEGIN_OP_DLYIDIF()
  #define PART_OP_INTDIS DoIDIF<which, EmulateICache, DebugMode, false, true, false>();
 
  // The number keeps the compiler from merging the copies of StepNext(), one for each instruction.
- #define END_OP if(!EmulateICache && !DebugMode) { PC += 2; cur_ts = timestamp; cur_pc = PC; sscpu_timestamp_t ts = cur_ts; asm("" : "+r"(ts) : "i"(__COUNTER__)); light_until = StepNext<which>(ts); if(ECH_LIKELY(light_until != STEP_LEAVE)) goto SPEPRecover; return; } } break;
+ #define END_OP if(!EmulateICache && !DebugMode) { PC += 2; cur_ts = timestamp; cur_pc = PC; sscpu_timestamp_t ts = cur_ts; asm("" : "+r"(ts) : "i"(__COUNTER__)); light_until = StepNext<which>(ts); if(which) ahead = AheadOn; if(ECH_LIKELY(light_until != STEP_LEAVE)) goto SPEPRecover; return; } } break;
 
- #define END_LIGHT_OP if(!EmulateICache && !DebugMode) { PC += 2; cur_ts = timestamp; cur_pc = PC; if(ECH_LIKELY(cur_ts <= light_until) && ECH_LIKELY(cur_pc != IdlePC)) goto LightNext; light_until = StepNext<which>(cur_ts); if(ECH_LIKELY(light_until != STEP_LEAVE)) goto SPEPRecover; return; } } break;
+ #define END_LIGHT_OP if(!EmulateICache && !DebugMode) { PC += 2; cur_ts = timestamp; cur_pc = PC; if(ECH_LIKELY(cur_ts <= light_until) && ECH_LIKELY(cur_pc != IdlePC)) goto LightNext; light_until = StepNext<which>(cur_ts); if(which) ahead = AheadOn; if(ECH_LIKELY(light_until != STEP_LEAVE)) goto SPEPRecover; return; } } break;
 
  #define WB_EX_CHECK(r) { }
  #define WB_WRITE(r, v) { R[(r)] = (v); }
@@ -3053,7 +3109,7 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	ea = R[m];
 	R[m] += 1;
 
-	LIGHT_READ(uint8, v, ea)
+	LIGHT_READ_UNDO(uint8, v, ea, R[m] = ea)
 	WB_WRITE(n, (int8)v);
  END_LIGHT_OP
 
@@ -3069,7 +3125,7 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	ea = R[m];
 	R[m] += 2;
 
-	LIGHT_READ(uint16, v, ea)
+	LIGHT_READ_UNDO(uint16, v, ea, R[m] = ea)
 	WB_WRITE(n, (int16)v);
  END_LIGHT_OP
 
@@ -3085,7 +3141,7 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	ea = R[m];
 	R[m] += 4;
 
-	LIGHT_READ(uint32, v, ea)
+	LIGHT_READ_UNDO(uint32, v, ea, R[m] = ea)
 	WB_WRITE(n, v);
  END_LIGHT_OP
 
@@ -3700,16 +3756,19 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
  // MAC.L @Rm+,@Rn+
  //
  //  Pipeline: page 188(not implemented right here)
- BEGIN_OP(MAC_L)
+ BEGIN_LIGHT_OP(MAC_L)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 	uint64 a, b, sum;
 	int32 m0, m1;
 
 	// Order confirmed.
-	m0 = (int32)MemRead<uint32>(R[m]);
+	const sscpu_timestamp_t prev_MA_until = MA_until;
+	LIGHT_READ(uint32, v0, R[m])
+	m0 = (int32)v0;
 	R[m] += 4;
-        m1 = (int32)MemRead<uint32>(R[n]);
+	LIGHT_READ_UNDO(uint32, v1, R[n], R[m] -= 4; LIGHT_UNREAD)
+	m1 = (int32)v1;
 	R[n] += 4;
 
 	a = GetMAC64();
@@ -3727,22 +3786,25 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	SetMAC64(sum);
 
 	timestamp++;
- END_OP
+ END_LIGHT_OP
 
 
  //
  // MAC.W @Rm+,@Rn+
  //
  //  Pipeline: page 180(not implemented right here)
- BEGIN_OP(MAC_W)
+ BEGIN_LIGHT_OP(MAC_W)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 	int16 m0, m1;
 
 	// Order confirmed.
-	m0 = (int16)MemRead<uint16>(R[m]);
+	const sscpu_timestamp_t prev_MA_until = MA_until;
+	LIGHT_READ(uint16, v0, R[m])
+	m0 = (int16)v0;
 	R[m] += 2;
-        m1 = (int16)MemRead<uint16>(R[n]);
+	LIGHT_READ_UNDO(uint16, v1, R[n], R[m] -= 2; LIGHT_UNREAD)
+	m1 = (int16)v1;
 	R[n] += 2;
 
 	if(GetS())
@@ -3766,7 +3828,7 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	 SetMAC64(GetMAC64() + (int64)m0 * m1);
 
 	timestamp++;
- END_OP
+ END_LIGHT_OP
 
 
  //
@@ -4350,11 +4412,12 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
  //
  // BRAF Rm
  //
- BEGIN_OP_DLYIDIF(BRAF_REG)
+ BEGIN_LIGHT_OP_DLYIDIF(BRAF_REG)
 	const unsigned m = instr_nyb2;
 
+	LIGHT_JUMP(PC + R[m])
 	UCRelDelayBranch<which, EmulateICache, DebugMode>(R[m]);
- END_OP
+ END_LIGHT_OP
 
 
  //
@@ -4370,43 +4433,47 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
  //
  // BSRF Rm
  //
- BEGIN_OP_DLYIDIF(BSRF_REG)
+ BEGIN_LIGHT_OP_DLYIDIF(BSRF_REG)
 	const unsigned m = instr_nyb2;
 
+	LIGHT_JUMP(PC + R[m])
 	PR = PC;
 
 	UCRelDelayBranch<which, EmulateICache, DebugMode>(R[m]);
- END_OP
+ END_LIGHT_OP
 
 
  //
  // JMP @Rm
  //
- BEGIN_OP_DLYIDIF(JMP_REGINDIR)
+ BEGIN_LIGHT_OP_DLYIDIF(JMP_REGINDIR)
 	const unsigned m = instr_nyb2;
 
+	LIGHT_JUMP(R[m])
 	UCDelayBranch<which, EmulateICache, DebugMode>(R[m]);
- END_OP
+ END_LIGHT_OP
 
 
  //
  // JSR @Rm
  //
- BEGIN_OP_DLYIDIF(JSR_REGINDIR)
+ BEGIN_LIGHT_OP_DLYIDIF(JSR_REGINDIR)
 	const unsigned m = instr_nyb2;
 
+	LIGHT_JUMP(R[m])
 	PR = PC;
 
 	UCDelayBranch<which, EmulateICache, DebugMode>(R[m]);
- END_OP
+ END_LIGHT_OP
 
 
  //
  // RTS 
  //
- BEGIN_OP_DLYIDIF(RTS)
+ BEGIN_LIGHT_OP_DLYIDIF(RTS)
+	LIGHT_JUMP(PR)
 	UCDelayBranch<which, EmulateICache, DebugMode>(PR);
- END_OP
+ END_LIGHT_OP
 
 
  //
@@ -4483,7 +4550,7 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
  //
  // LDS.L 
  //
- BEGIN_OP_DLYIDIF(LDS_L)	// Pipeline same as ordinary load instruction
+ BEGIN_LIGHT_OP_DLYIDIF(LDS_L)	// Pipeline same as ordinary load instruction
 	const unsigned m = instr_nyb2;
 	const unsigned sri = (instr >> 4) & 0x3;
 	uint32 ea;
@@ -4493,8 +4560,9 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 
 	PART_OP_INTDIS
 
-	SysRegs[sri] = MemRead<uint32>(ea);
- END_OP
+	LIGHT_READ_UNDO(uint32, v, ea, R[m] = ea)
+	SysRegs[sri] = v;
+ END_LIGHT_OP
 
 
  //
@@ -4855,6 +4923,10 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
  #undef BEGIN_LIGHT_OP_DLYIDIF
  #undef END_LIGHT_OP
  #undef LIGHT_READ
+ #undef LIGHT_READ_UNDO
+ #undef LIGHT_UNREAD
+ #undef LIGHT_JUMP
+ #undef AHEAD_WAIT
  }
 
  PC += 2;
@@ -4974,6 +5046,7 @@ void SH7095::IdleReset(void)
   IdleWatchLen = 0;
  }
 
+ AheadOn = false;
  IdleTaint = true;
  IdleRecording = false;
  IdleVirtual = false;
@@ -5017,6 +5090,48 @@ sscpu_timestamp_t SH7095::IdleEventLimit(void) const
  }
 
  return ret;
+}
+
+//
+// The slave ahead of its time; see the comment in sh7095.h.
+//
+INLINE void SH7095::AheadStart(void)
+{
+ static_assert(offsetof(SH7095, IBuffer) + sizeof(IBuffer) - offsetof(SH7095, R) == sizeof(AheadState), "registers are not in a row");
+
+ memcpy(AheadState, R, sizeof(AheadState));
+ AheadLRUCount = 0;
+ AheadOn = true;
+}
+
+// Would RecalcPendingIntPEX() leave EPending as it is? Light instructions change neither that bit nor the mask in SR.
+bool SH7095::AheadIntUnchanged(void)
+{
+ return (GetPendingInt(NULL) > ((SR >> 4) & 0xF)) == (bool)(EPending & (1U << (PEX_INT + EPENDING_PEXBITS_SHIFT)));
+}
+
+// The first step boundary at or after IdleSyncTS is where the slave would be without this.
+void NO_INLINE SH7095::AheadBack(void)
+{
+ AheadOn = false;
+
+ if(timestamp <= IdleSyncTS)
+  return;
+
+ while(AheadLRUCount)
+ {
+  AheadLRUCount--;
+  Cache[AheadLRU[AheadLRUCount].set].LRU = AheadLRU[AheadLRUCount].LRU;
+ }
+ memcpy(R, AheadState, sizeof(AheadState));
+
+ // Step() returns after every instruction while recording.
+ const bool recording = IdleRecording;
+
+ IdleRecording = true;
+ while(timestamp < IdleSyncTS)
+  Step<1, false, false>();
+ IdleRecording = recording;
 }
 
 //
@@ -5480,9 +5595,9 @@ bool SH7095::IdlePollEmpty(void)
   return false;
 
  if(this == &CPU[0])
-  return !ExtHalt && (GetPendingInt(NULL) > ((SR >> 4) & 0xF)) == (bool)(EPending & (1U << (PEX_INT + EPENDING_PEXBITS_SHIFT)));
+  return !ExtHalt && AheadIntUnchanged();
 
- return !IdleVirtual || ExtHalt || IdleIntUnchanged();
+ return ExtHalt || (IdleVirtual ? IdleIntUnchanged() : (!AheadOn || AheadIntUnchanged()));
 }
 
 // The first step boundary at or after ts, with the loop at its head at eff_ts.
@@ -5677,8 +5792,7 @@ sscpu_timestamp_t NO_INLINE SH7095::IdleSkip(sscpu_timestamp_t eff_ts)
   SH7095_mem_timestamp = at;
   IdlePlace(head, period, step);
 
-  if(slave_virtual)
-   CPU[1].IdleSyncTS = timestamp;
+  CPU[1].IdleSyncTS = timestamp;
 
   if(!IdleRunEvents(at) || SH7095_mem_timestamp != at)
   {
@@ -5697,8 +5811,7 @@ sscpu_timestamp_t NO_INLINE SH7095::IdleSkip(sscpu_timestamp_t eff_ts)
 
  IdleLastHit = timestamp;
 
- if(CPU[1].IdleVirtual)
-  CPU[1].IdleSyncTS = timestamp;
+ CPU[1].IdleSyncTS = timestamp;
 
  return at;
 }
@@ -5710,6 +5823,8 @@ void NO_INLINE SH7095::IdleCodeWritten(void)
 {
  if(IdleVirtual)
   IdleMaterialize();
+ if(AheadOn)
+  AheadBack();
 
  IdleReset();
 }
@@ -5723,6 +5838,8 @@ void SH7095::StateAction(StateMem* sm, const unsigned load, const bool data_only
 {
  if(IdleVirtual)
   IdleMaterialize();
+ if(AheadOn)
+  AheadBack();
  IdleReset();
 
  SFORMAT StateRegs[] =
