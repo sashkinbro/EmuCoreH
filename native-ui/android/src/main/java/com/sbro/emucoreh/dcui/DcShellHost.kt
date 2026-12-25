@@ -6,6 +6,7 @@ import android.os.SystemClock
 import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
+import android.view.ViewConfiguration
 import kotlin.math.abs
 import kotlin.math.max
 
@@ -25,6 +26,7 @@ object DcShellHost {
     const val KEY_PREV_TAB = 8
     const val KEY_NEXT_TAB = 9
     const val KEY_START = 10
+    private const val KEY_HOLD_CONFIRM = 11
 
     const val VMU_ACTION_SELECT_CARD = 0
     const val VMU_ACTION_CREATE_DEFAULTS = 1
@@ -68,6 +70,18 @@ object DcShellHost {
 
     @Volatile
     var swapConfirmButton: Boolean = false
+
+    /** On a TV: told whether the keys come from a remote, which has the arrows, OK and Back only. */
+    @Volatile
+    private var remoteListener: ((Boolean) -> Unit)? = null
+    private var lastFromRemote: Boolean? = null
+    private var okHeld = false
+    private val okHoldReached = Runnable {
+        if (okHeld) {
+            okHeld = false
+            keyListener?.invoke(KEY_HOLD_CONFIRM)
+        }
+    }
 
     private var lastKeyRepeatTimeMs = 0L
     private var lastRepeatedKeyCode = -1
@@ -127,6 +141,38 @@ object DcShellHost {
         }
     }
 
+    /** Set on a TV only. A remote's OK then acts when it is let go, or as the options key when it is held. */
+    fun setRemoteListener(listener: ((Boolean) -> Unit)?) {
+        remoteListener = listener
+        lastFromRemote = null
+        okHeld = false
+        mainHandler.removeCallbacks(okHoldReached)
+    }
+
+    private fun isRemote(event: KeyEvent): Boolean {
+        val sources = event.device?.sources ?: return true
+        return (sources and InputDevice.SOURCE_GAMEPAD) != InputDevice.SOURCE_GAMEPAD &&
+            (sources and InputDevice.SOURCE_JOYSTICK) != InputDevice.SOURCE_JOYSTICK
+    }
+
+    /** The OK of a remote. False for every other key. */
+    private fun handleRemoteOk(event: KeyEvent, listener: (Int) -> Unit): Boolean {
+        val ok = event.keyCode == KeyEvent.KEYCODE_DPAD_CENTER || event.keyCode == KeyEvent.KEYCODE_ENTER ||
+            event.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER
+        if (!ok) return false
+        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+            okHeld = true
+            mainHandler.removeCallbacks(okHoldReached)
+            mainHandler.postDelayed(okHoldReached, ViewConfiguration.getLongPressTimeout().toLong())
+        } else if (event.action == KeyEvent.ACTION_UP) {
+            mainHandler.removeCallbacks(okHoldReached)
+            // The OK that opened the menu is let go here, but was not pressed here.
+            if (okHeld && !event.isCanceled) listener(KEY_CONFIRM)
+            okHeld = false
+        }
+        return true
+    }
+
     fun setRequestRenderListener(listener: (() -> Unit)?) {
         requestRenderListener = listener
     }
@@ -174,6 +220,14 @@ object DcShellHost {
 
     fun handleKeyEvent(event: KeyEvent): Boolean {
         val listener = keyListener ?: return false
+        remoteListener?.let { onSource ->
+            val fromRemote = isRemote(event)
+            if (event.action == KeyEvent.ACTION_DOWN && lastFromRemote != fromRemote) {
+                lastFromRemote = fromRemote
+                onSource(fromRemote)
+            }
+            if (fromRemote && handleRemoteOk(event, listener)) return true
+        }
         val mappedCode = mapKeyCode(event.keyCode) ?: return false
         if (event.action == KeyEvent.ACTION_UP) {
             if (event.keyCode == lastRepeatedKeyCode) {

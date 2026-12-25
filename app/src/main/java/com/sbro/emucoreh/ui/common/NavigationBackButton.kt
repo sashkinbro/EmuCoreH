@@ -5,7 +5,6 @@ import com.sbro.emucoreh.data.theme.UiStyle
 import com.sbro.emucoreh.ui.theme.LocalThemeExtras
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
@@ -75,23 +74,19 @@ fun NavigationBackButton(
     tonalElevation: Dp = 0.dp,
     shadowElevation: Dp = 0.dp
 ) {
-    val tvUiEnabled = LocalTvUiEnvironment.current.enabled
+    // Every remote has a Back button, and this one would take the first focus of each page.
+    if (LocalTvUiEnvironment.current.enabled) return Spacer(modifier.size(height = 52.dp, width = 0.dp))
     val interactionSource = remember { MutableInteractionSource() }
-    val isFocused by interactionSource.collectIsFocusedAsState()
     Surface(
-        modifier = modifier.size(if (tvUiEnabled) 52.dp else 44.dp),
+        modifier = modifier.size(44.dp),
         shape = neonShape(14.dp),
         color = containerColor,
         tonalElevation = tonalElevation,
         shadowElevation = shadowElevation,
-        border = if (tvUiEnabled && isFocused) {
-            BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
-        } else {
-            BorderStroke(
-                1.dp,
-                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.50f)
-            )
-        },
+        border = BorderStroke(
+            1.dp,
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.50f)
+        ),
         interactionSource = interactionSource,
         onClick = rememberDebouncedClick(onClick = onClick)
     ) {
@@ -103,7 +98,7 @@ fun NavigationBackButton(
                 imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                 contentDescription = stringResource(R.string.back),
                 tint = contentColor,
-                modifier = Modifier.size(if (tvUiEnabled) 22.dp else 19.dp)
+                modifier = Modifier.size(19.dp)
             )
         }
     }

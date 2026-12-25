@@ -33,7 +33,7 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Star
 import com.sbro.emucoreh.ui.theme.style.Button
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.sbro.emucoreh.ui.theme.style.IconButton
 import androidx.compose.material3.MaterialTheme
 import com.sbro.emucoreh.ui.theme.style.Surface
 import androidx.compose.material3.Text

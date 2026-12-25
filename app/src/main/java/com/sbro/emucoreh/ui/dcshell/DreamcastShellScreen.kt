@@ -42,6 +42,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
@@ -57,6 +58,7 @@ import com.sbro.emucoreh.R
 import com.sbro.emucoreh.TvActivity
 import com.sbro.emucoreh.core.DreamcastBios
 import com.sbro.emucoreh.core.EmulatorStorage
+import com.sbro.emucoreh.core.LocalTvUiEnvironment
 import com.sbro.emucoreh.core.SaturnBios
 import com.sbro.emucoreh.core.Sega32XBios
 import com.sbro.emucoreh.core.ScreenOrientation
@@ -134,6 +136,7 @@ private data class DcResolvedSave(
 
 private data class DcSystemSnapshot(
     val batteryLevel: Int = 100,
+    val batteryPresent: Boolean = true,
     val batteryCharging: Boolean = false,
     val wifiConnected: Boolean = false,
     val bluetoothConnected: Boolean = false,
@@ -146,6 +149,8 @@ private data class DcSystemSnapshot(
     val biosTotalCount: Int = 5,
 )
 
+private const val TV_EDGE_X_DP = 20f
+private const val TV_EDGE_Y_DP = 12f
 private const val TRANSITION_FIRST = 0
 private const val TRANSITION_FROM_GAME = 1
 private const val TRANSITION_FROM_SCREEN = 2
@@ -224,6 +229,7 @@ private val DC_STRING_BINDINGS: List<Pair<String, Int>> = listOf(
     "dcui_hint_select" to R.string.dcui_hint_select,
     "dcui_hint_back" to R.string.dcui_hint_back,
     "dcui_hint_exit" to R.string.dcui_hint_exit,
+    "dcui_hint_hold_ok" to R.string.dcui_hint_hold_ok,
     "dcui_hint_tab" to R.string.dcui_hint_tab,
     "dcui_hint_change" to R.string.dcui_hint_change,
     "dcui_mc_tab_all" to R.string.dcui_mc_tab_all,
@@ -455,6 +461,7 @@ private fun readSystemSnapshot(context: Context): DcSystemSnapshot {
 
     return DcSystemSnapshot(
         batteryLevel = pct,
+        batteryPresent = batteryIntent?.getBooleanExtra(BatteryManager.EXTRA_PRESENT, true) ?: false,
         batteryCharging = charging,
         wifiConnected = wifiConnected,
         bluetoothConnected = btEnabled && btAudio,
@@ -468,10 +475,13 @@ private fun readSystemSnapshot(context: Context): DcSystemSnapshot {
     )
 }
 
-private fun pushStringsToNative(context: Context) {
+private fun pushStringsToNative(context: Context, tv: Boolean) {
     val keys = Array(DC_STRING_BINDINGS.size) { i -> DC_STRING_BINDINGS[i].first }
     val values = Array(DC_STRING_BINDINGS.size) { i ->
-        runCatching { context.getString(DC_STRING_BINDINGS[i].second) }.getOrDefault("")
+        val (key, text) = DC_STRING_BINDINGS[i]
+        // A remote does not tap.
+        val shown = if (tv && key == "dcui_vmu_empty_hint") R.string.dcui_vmu_empty_hint_tv else text
+        runCatching { context.getString(shown) }.getOrDefault("")
     }
     DcShellNative.nativeSetStrings(keys, values)
 }
@@ -552,9 +562,9 @@ private fun pushVmuFilesToNative(cardIndex: Int, cards: List<VmuCardSummary>) {
     )
 }
 
-private fun pushSystemSnapshotToNative(snap: DcSystemSnapshot) {
+private fun pushSystemSnapshotToNative(snap: DcSystemSnapshot, tv: Boolean) {
     DcShellNative.nativeSetSystemStatus(
-        batteryLevel = snap.batteryLevel,
+        batteryLevel = if (tv && !snap.batteryPresent) -1 else snap.batteryLevel,
         batteryCharging = snap.batteryCharging,
         wifiConnected = snap.wifiConnected,
         bluetoothConnected = snap.bluetoothConnected,
@@ -678,10 +688,16 @@ private fun DreamcastShellContent(
     val density = LocalDensity.current
     val layoutDir = LocalLayoutDirection.current
     val safeInsets = WindowInsets.safeDrawing
-    val insetLeftPx = safeInsets.getLeft(density, layoutDir).toFloat()
-    val insetTopPx = safeInsets.getTop(density).toFloat()
-    val insetRightPx = safeInsets.getRight(density, layoutDir).toFloat()
-    val insetBottomPx = safeInsets.getBottom(density).toFloat()
+    val tv = LocalTvUiEnvironment.current.enabled
+    // Until a key is pressed: a remote, unless a gamepad is connected.
+    val remoteInUse = remember { booleanArrayOf(tv && !hasPhysicalGamepadConnected()) }
+    // A TV may cut the edges of the picture off.
+    val edgeX = if (tv) TV_EDGE_X_DP * density.density else 0f
+    val edgeY = if (tv) TV_EDGE_Y_DP * density.density else 0f
+    val insetLeftPx = maxOf(safeInsets.getLeft(density, layoutDir).toFloat(), edgeX)
+    val insetTopPx = maxOf(safeInsets.getTop(density).toFloat(), edgeY)
+    val insetRightPx = maxOf(safeInsets.getRight(density, layoutDir).toFloat(), edgeX)
+    val insetBottomPx = maxOf(safeInsets.getBottom(density).toFloat(), edgeY)
 
     val currentGames = rememberUpdatedState(games)
     val currentLoadingGames = rememberUpdatedState(isLoadingGames)
@@ -969,10 +985,11 @@ private fun DreamcastShellContent(
                 }
             },
             onReady = {
-                pushStringsToNative(context)
+                if (tv) DcShellNative.nativeSetTvMode(true, remoteInUse[0])
+                pushStringsToNative(context, tv)
                 pushConsoleTabsToNative(context)
                 pushSettingsToNativeOnGlThread()
-                pushSystemSnapshotToNative(DcShellSessionCache.lastSystemSnapshot)
+                pushSystemSnapshotToNative(DcShellSessionCache.lastSystemSnapshot, tv)
                 syncTouchModeOnGlThread()
 
                 val gamesSnap = currentResolvedGames.value
@@ -1118,7 +1135,7 @@ private fun DreamcastShellContent(
             val snap = withContext(Dispatchers.IO) { readSystemSnapshot(context) }
             if (snap == DcShellSessionCache.lastSystemSnapshot) return@launch
             DcShellSessionCache.lastSystemSnapshot = snap
-            dispatchGl { pushSystemSnapshotToNative(snap) }
+            dispatchGl { pushSystemSnapshotToNative(snap, tv) }
         }
     }
 
@@ -1292,6 +1309,12 @@ private fun DreamcastShellContent(
             currentExit.value()
         }
 
+        if (tv) {
+            DcShellHost.setRemoteListener { remote ->
+                remoteInUse[0] = remote
+                dispatchGl { DcShellNative.nativeSetTvMode(true, remote) }
+            }
+        }
         DcShellHost.setKeyListener { code ->
             dispatchGl {
                 DcShellNative.nativeKey(code)
@@ -1345,6 +1368,7 @@ private fun DreamcastShellContent(
             DcShellHost.setSettingsListener(null)
             DcShellHost.setExitListener(null)
             DcShellHost.setKeyListener(null)
+            DcShellHost.setRemoteListener(null)
             DcShellHost.setRequestRenderListener(null)
         }
     }
@@ -1353,7 +1377,7 @@ private fun DreamcastShellContent(
         val saves = currentSaves.value
         refreshSystemStatusAsync()
         dispatchGl {
-            pushStringsToNative(context)
+            pushStringsToNative(context, tv)
             pushConsoleTabsToNative(context)
             pushSavesToNative(context, saves)
         }
@@ -1395,6 +1419,19 @@ private fun DreamcastShellContent(
             )
             pushVmuCardsToNative(cards)
             pushVmuFilesToNative(safeIdx, cards)
+        }
+    }
+
+    // Opened with a remote nothing else may move on the screen: the surface needs one more frame to appear, and one
+    // after the page has come in, or it stays as small as it was on the way.
+    if (tv) {
+        LaunchedEffect(surface) {
+            repeat(12) {
+                withFrameNanos { }
+                surface.requestLayout()
+                surface.invalidate()
+                delay(60)
+            }
         }
     }
 

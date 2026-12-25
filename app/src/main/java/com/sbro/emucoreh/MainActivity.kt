@@ -72,6 +72,7 @@ open class MainActivity : ComponentActivity() {
     private var reviewRequestInFlight = false
     private var reviewRetryAfterResumeScheduled = false
     private var appliedDarkTheme = true
+    private var tvUiEnabled = false
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLocaleManager.wrap(newBase))
@@ -182,6 +183,7 @@ open class MainActivity : ComponentActivity() {
             SideEffect {
                 appliedDarkTheme = darkTheme
                 applySystemBarTheme(darkTheme)
+                tvUiEnabled = tvUiEnvironment.enabled
             }
 
             var previousEffectiveDarkTheme by remember { mutableStateOf<Boolean?>(null) }
@@ -210,6 +212,7 @@ open class MainActivity : ComponentActivity() {
                     enableCrtOverlay = !isEmulationActive
                 ) {
                     com.sbro.emucoreh.navigation.UniformInAppBack(this@MainActivity) {
+                        com.sbro.emucoreh.tv.TvSupport {
                         AppNavigation(
                             launchIntentVersion = launchIntentVersion,
                             restoredFromSavedState = restoredFromSavedState,
@@ -224,6 +227,7 @@ open class MainActivity : ComponentActivity() {
                                 recordCompletedEmulationSession(preferences, activePlayTimeMs)
                             }
                         )
+                        }
                     }
                 }
             }
@@ -398,7 +402,8 @@ open class MainActivity : ComponentActivity() {
             }
             decorView.isFocusable = false
             decorView.isFocusableInTouchMode = false
-            decorView.clearFocus()
+            // A remote has to find the focus where it was when a dialog or another app closes.
+            if (!tvUiEnabled || decorView.isFocused) decorView.clearFocus()
         }
     }
 

@@ -1,6 +1,17 @@
 package com.sbro.emucoreh.ui.settings
 
+import com.sbro.emucoreh.ui.common.sliderHelp
+import com.sbro.emucoreh.ui.common.focusFrame
+import com.sbro.emucoreh.ui.common.SliderFocus
+import com.sbro.emucoreh.ui.common.tvReadable
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
+import com.sbro.emucoreh.ui.common.tvDialogContent
 import com.sbro.emucoreh.ui.common.dialogCutoutPadding
+import com.sbro.emucoreh.ui.common.NameAndChoices
+import com.sbro.emucoreh.ui.common.nameFocus
+import com.sbro.emucoreh.ui.common.sliderCardFocus
 import com.sbro.emucoreh.ui.common.showNoDocumentPickerMessage
 import com.sbro.emucoreh.ui.common.safeLaunch
 import com.sbro.emucoreh.ui.common.FadingLazyRow
@@ -122,12 +133,12 @@ import com.sbro.emucoreh.ui.store.StoreEntryButton
 import com.sbro.emucoreh.ui.theme.style.Button
 import androidx.compose.material3.CircularProgressIndicator
 import com.sbro.emucoreh.ui.theme.style.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import com.sbro.emucoreh.ui.theme.style.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.sbro.emucoreh.ui.theme.style.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.sbro.emucoreh.ui.theme.style.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import com.sbro.emucoreh.ui.theme.style.OutlinedButton
@@ -494,7 +505,7 @@ fun SettingsScreen(
     }
 
     LaunchedEffect(selectedTab, shouldRequestGamepadFocus) {
-        if (shouldRequestGamepadFocus) {
+        if (shouldRequestGamepadFocus && !tvUiEnabled) {
             selectedTabFocusRequester.requestFocus()
         }
     }
@@ -689,8 +700,12 @@ fun SettingsScreen(
                 }
             }
         }
+        // Back from another page a TV shows the tab where it was left, the remote stands there.
+        var shownTab by rememberSaveable { mutableStateOf("") }
         LaunchedEffect(selectedTab) {
-            settingsListState.scrollToItem(0)
+            val returned = tvUiEnabled && shownTab == selectedTab.name
+            shownTab = selectedTab.name
+            if (!returned) settingsListState.scrollToItem(0)
             // A shader pack can be downloaded from the in-game Shaders tab;
             // re-read presets when the Graphics tab opens so both stay in sync.
             if (selectedTab == SettingsTab.Graphics) {
@@ -1148,6 +1163,10 @@ private fun SettingsContent(
     val touchscreenLeftStickSensitivity by settingsPreferences.touchscreenLeftStickSensitivity.collectAsState(
         initial = AppPreferences.DEFAULT_TOUCHSCREEN_LEFT_STICK_SENSITIVITY
     )
+    val touch = touchSettingsShown()
+    val gyroscope = gyroSettingsShown()
+    val screenTurns = !LocalTvUiEnvironment.current.launchedFromTv
+    val absentTitles = absentSettingTitles()
     val searchEntries = rememberSettingsSearchEntries(secondaryDisplay != null)
     val orientationLock by viewModel.orientationLock.collectAsState()
     val emulationAllowsBothOrientations by viewModel.emulationAllowsBothOrientations.collectAsState()
@@ -1175,7 +1194,7 @@ private fun SettingsContent(
                 SettingsSearchResults(
                     query = searchQuery,
                     entries = searchEntries.filter { entry ->
-                        settingsSearchEntryAvailable(platform, entry.tab.name, entry.titleRes)
+                        entry.titleRes !in absentTitles && settingsSearchEntryAvailable(platform, entry.tab.name, entry.titleRes)
                     },
                     onOpen = onSearchResultSelected
                 )
@@ -1215,7 +1234,7 @@ private fun SettingsContent(
                                 }
                             )
                         )
-                        ChoiceSection(
+                        if (screenTurns) ChoiceSection(
                             title = stringResource(R.string.settings_orientation_lock),
                             options = listOf(
                                 AppPreferences.ORIENTATION_LOCK_AUTO to
@@ -1290,7 +1309,7 @@ private fun SettingsContent(
                             helpText = stringResource(R.string.settings_help_keep_screen_on),
                             onResetToDefault = { viewModel.setKeepScreenOn(defaults.keepScreenOn) }
                         )
-                        ToggleItem(
+                        if (screenTurns) ToggleItem(
                             icon = Icons.Rounded.ScreenRotation,
                             title = stringResource(R.string.settings_emulation_both_orientations),
                             subtitle = stringResource(R.string.settings_emulation_both_orientations_desc),
@@ -1299,7 +1318,7 @@ private fun SettingsContent(
                             helpText = stringResource(R.string.settings_help_emulation_both_orientations),
                             onResetToDefault = { viewModel.setEmulationAllowsBothOrientations(false) }
                         )
-                        ToggleItem(
+                        if (screenTurns) ToggleItem(
                             icon = Icons.Rounded.PhoneAndroid,
                             title = stringResource(R.string.settings_respect_display_cutout),
                             subtitle = stringResource(R.string.settings_respect_display_cutout_desc),
@@ -1317,7 +1336,7 @@ private fun SettingsContent(
                             helpText = stringResource(R.string.settings_help_confirm_save_load_actions),
                             onResetToDefault = { viewModel.setConfirmSaveLoadActions(defaults.confirmSaveLoadActions) }
                         )
-                        ToggleItem(
+                        if (touch) ToggleItem(
                             icon = Icons.Rounded.Save,
                             title = stringResource(R.string.settings_floating_quick_actions),
                             subtitle = stringResource(R.string.settings_floating_quick_actions_desc),
@@ -1440,8 +1459,8 @@ private fun SettingsContent(
                         modifier = Modifier.padding(horizontal = ScreenHorizontalPadding),
                         onLearnMore = onOpenProTab
                     )
-                    SettingsSection(title = stringResource(R.string.settings_touch_controls)) {
-                        ActionItem(
+                    SettingsSection(title = stringResource(if (touch) R.string.settings_touch_controls else R.string.settings_general_tab)) {
+                        if (touch) ActionItem(
                             icon = Icons.Rounded.Tune,
                             title = stringResource(R.string.settings_edit_global_controls),
                             subtitle = stringResource(R.string.settings_edit_global_controls_desc),
@@ -1450,7 +1469,7 @@ private fun SettingsContent(
                             onClick = { onOpenControlsLayoutEditor?.invoke(platform) },
                             enabled = onOpenControlsLayoutEditor != null
                         )
-                        SliderItem(
+                        if (touch) SliderItem(
                             icon = Icons.Rounded.TouchApp,
                             title = stringResource(R.string.settings_overlay_scale),
                             subtitle = "${uiState.overlayScale}%",
@@ -1461,7 +1480,7 @@ private fun SettingsContent(
                             helpText = stringResource(R.string.settings_help_overlay_scale),
                             onResetToDefault = { viewModel.setOverlayScale(overlayDefaults.overlayScale) }
                         )
-                        SliderItem(
+                        if (touch) SliderItem(
                             icon = Icons.Rounded.Visibility,
                             title = stringResource(R.string.settings_overlay_opacity),
                             subtitle = "${uiState.overlayOpacity}%",
@@ -1475,7 +1494,7 @@ private fun SettingsContent(
                             onResetToDefault = { viewModel.setOverlayOpacity(overlayDefaults.overlayOpacity) }
                         )
                         if ((!platform.isSega && !platform.isSaturn)) {
-                        ToggleItem(
+                        if (touch) ToggleItem(
                             icon = Icons.Rounded.TouchApp,
                             title = stringResource(R.string.settings_touchscreen_left_stick),
                             subtitle = stringResource(R.string.settings_touchscreen_left_stick_desc),
@@ -1490,7 +1509,7 @@ private fun SettingsContent(
                         )
                         }
                         if (platform.supportsAnalogControlSettings() && touchscreenLeftStick) {
-                            SliderItem(
+                            if (touch) SliderItem(
                                 icon = Icons.Rounded.TouchApp,
                                 title = stringResource(R.string.settings_touchscreen_left_stick_sensitivity),
                                 subtitle = "${touchscreenLeftStickSensitivity}%",
@@ -1513,7 +1532,7 @@ private fun SettingsContent(
                             )
                         }
                         if ((!platform.isSega && !platform.isSaturn)) {
-                        ToggleItem(
+                        if (touch) ToggleItem(
                             icon = Icons.Rounded.TouchApp,
                             title = stringResource(R.string.settings_touchscreen_right_stick),
                             subtitle = stringResource(R.string.settings_touchscreen_right_stick_desc),
@@ -1528,7 +1547,7 @@ private fun SettingsContent(
                         )
                         }
                         if (platform.supportsAnalogControlSettings() && uiState.touchscreenRightStick) {
-                            SliderItem(
+                            if (touch) SliderItem(
                                 icon = Icons.Rounded.TouchApp,
                                 title = stringResource(R.string.settings_touchscreen_right_stick_sensitivity),
                                 subtitle = "${uiState.touchscreenRightStickSensitivity}%",
@@ -1551,7 +1570,7 @@ private fun SettingsContent(
                             )
                         }
                         if (platform.coreId == 0) {
-                        ToggleItem(
+                        if (touch) ToggleItem(
                             icon = Icons.Rounded.TouchApp,
                             title = stringResource(R.string.settings_racing_mode),
                             subtitle = stringResource(R.string.settings_racing_mode_desc),
@@ -1561,14 +1580,14 @@ private fun SettingsContent(
                             onResetToDefault = { viewModel.setRacingMode(defaults.racingMode) }
                         )
                         }
-                        StickyButtonsSelector(
+                        if (touch) StickyButtonsSelector(
                             platform = platform,
                             selected = uiState.stickyButtons,
                             onSelectionChange = viewModel::setStickyButtons,
                             helpText = stringResource(R.string.settings_help_sticky_buttons),
                             onResetToDefault = { viewModel.setStickyButtons(defaults.stickyButtons) }
                         )
-                        ToggleItem(
+                        if (touch) ToggleItem(
                             icon = Icons.Rounded.Vibration,
                             title = stringResource(R.string.settings_touch_haptics),
                             subtitle = stringResource(R.string.settings_touch_haptics_desc),
@@ -1578,7 +1597,7 @@ private fun SettingsContent(
                             onResetToDefault = { viewModel.setTouchHaptics(defaults.touchHaptics) }
                         )
                         // Preset, strength and test only matter while touch haptics are on.
-                        if (uiState.touchHaptics) {
+                        if (touch && uiState.touchHaptics) {
                             ChoiceSection(
                                 title = stringResource(R.string.settings_touch_haptics_preset),
                                 options = touchHapticsPresetOptions(),
@@ -1616,7 +1635,7 @@ private fun SettingsContent(
                             )
                         }
                         if (platform.coreId == 0) {
-                        ChoiceSection(
+                        if (gyroscope) ChoiceSection(
                             title = stringResource(R.string.settings_gyro_mode),
                             options = gyroModeOptions(uiState.gyroStickTarget),
                             selectedValue = uiState.gyroMode,
@@ -1625,7 +1644,7 @@ private fun SettingsContent(
                             onResetToDefault = { viewModel.setGyroMode(defaults.gyroMode) }
                         )
                         }
-                        if (platform.coreId == 0 && uiState.gyroMode == AppPreferences.GYRO_MODE_AIM) {
+                        if (gyroscope && platform.coreId == 0 && uiState.gyroMode == AppPreferences.GYRO_MODE_AIM) {
                             ChoiceSection(
                                 title = stringResource(R.string.settings_gyro_stick),
                                 helpText = stringResource(R.string.settings_help_gyro_stick),
@@ -1677,9 +1696,9 @@ private fun SettingsContent(
                         )
                         }
                         val gunUsesGyro = uiState.lightGunAimSource == AppPreferences.LIGHT_GUN_AIM_GYRO
-                        val sensorControlsVisible = gunUsesGyro ||
+                        val sensorControlsVisible = gyroscope && (gunUsesGyro ||
                             uiState.gyroMode == AppPreferences.GYRO_MODE_AIM ||
-                            uiState.gyroMode == AppPreferences.GYRO_MODE_STEERING
+                            uiState.gyroMode == AppPreferences.GYRO_MODE_STEERING)
                         val sensorMode = if (uiState.gyroMode == AppPreferences.GYRO_MODE_OFF && gunUsesGyro) {
                             AppPreferences.GYRO_MODE_LIGHT_GUN
                         } else uiState.gyroMode
@@ -1735,7 +1754,7 @@ private fun SettingsContent(
                             }
                         }
                         if ((!platform.isSega && !platform.isSaturn)) {
-                        SliderItem(
+                        if (touch) SliderItem(
                             icon = Icons.Rounded.Gamepad,
                             title = stringResource(R.string.settings_left_stick_sensitivity),
                             subtitle = "${uiState.leftStickSensitivity}%",
@@ -1748,7 +1767,7 @@ private fun SettingsContent(
                         )
                         }
                         if ((!platform.isSega && !platform.isSaturn)) {
-                        SliderItem(
+                        if (touch) SliderItem(
                             icon = Icons.Rounded.Gamepad,
                             title = stringResource(R.string.settings_right_stick_sensitivity),
                             subtitle = "${uiState.rightStickSensitivity}%",
@@ -1802,7 +1821,7 @@ private fun SettingsContent(
                         }
                     }
                     SettingsSection(title = stringResource(R.string.settings_gamepad_section)) {
-                        ChoiceSection(
+                        if (touch) ChoiceSection(
                             title = stringResource(R.string.settings_gamepad_mode),
                             options = listOf(
                                 1 to stringResource(R.string.settings_gamepad_mode_replace_touch),
@@ -1813,7 +1832,7 @@ private fun SettingsContent(
                             helpText = stringResource(R.string.settings_help_gamepad_mode),
                             onResetToDefault = { viewModel.setEnableAutoGamepad(defaults.enableAutoGamepad) }
                         )
-                        SettingsInlineNote(text = stringResource(R.string.settings_gamepad_mode_desc))
+                        if (touch) SettingsInlineNote(text = stringResource(R.string.settings_gamepad_mode_desc))
                         ToggleItem(
                             icon = Icons.Rounded.SwapHoriz,
                             title = stringResource(R.string.settings_gamepad_external_player_one),
@@ -1839,7 +1858,7 @@ private fun SettingsContent(
                             onClick = onOpenGamepadAssignment,
                             helpText = stringResource(R.string.settings_help_gamepad_assignment)
                         )
-                        ToggleItem(
+                        if (touch) ToggleItem(
                             icon = Icons.Rounded.Visibility,
                             title = stringResource(R.string.settings_gamepad_hide_overlay),
                             subtitle = stringResource(R.string.settings_gamepad_hide_overlay_desc),
@@ -1967,11 +1986,6 @@ private fun SettingsContent(
                             items(listOf(0, 1)) { padIndex ->
                                 val interactionSource = remember { MutableInteractionSource() }
                                 FilterChip(
-                                    modifier = Modifier.tvGamepadFocusableCard(
-                                        shape = neonShape(16.dp),
-                                        interactionSource = interactionSource,
-                                        addFocusTarget = false
-                                    ),
                                     shape = neonChipShape(),
                                     selected = selectedGamepadPadIndex == padIndex,
                                     onClick = { selectedGamepadPadIndex = padIndex },
@@ -1992,11 +2006,6 @@ private fun SettingsContent(
                             items(listOf(0, 1)) { profile ->
                                 val interactionSource = remember { MutableInteractionSource() }
                                 FilterChip(
-                                    modifier = Modifier.tvGamepadFocusableCard(
-                                        shape = neonShape(16.dp),
-                                        interactionSource = interactionSource,
-                                        addFocusTarget = false
-                                    ),
                                     shape = neonChipShape(),
                                     selected = selectedGamepadProfile == profile,
                                     onClick = { onGamepadProfileChange(profile) },
@@ -3044,7 +3053,7 @@ private fun CustomizationSettingsTab(
         SettingsInlineNote(stringResource(R.string.settings_customization_drawer_required_note))
     }
 
-    SettingsSection(title = stringResource(R.string.settings_customization_touch_controls_section)) {
+    if (touchSettingsShown()) SettingsSection(title = stringResource(R.string.settings_customization_touch_controls_section)) {
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
@@ -3326,7 +3335,7 @@ private fun GameMenuSettingsTab(
             onSelect = viewModel::setGameMenuLayoutStyle
         )
         GameMenuMotionPicker()
-        GameMenuEdgeHandleToggle()
+        if (touchSettingsShown()) GameMenuEdgeHandleToggle()
     }
 
     SettingsSection(title = stringResource(R.string.settings_game_menu_tabs_section)) {
@@ -3711,15 +3720,31 @@ private fun DrawerItemEditorRow(
     required: Boolean,
     onVisibleChange: (Boolean) -> Unit
 ) {
+    // With a remote the whole row is the switch.
+    val rowSwitch = LocalTvUiEnvironment.current.enabled && !required
+    val shape = neonShape(18.dp)
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
-        shape = neonShape(18.dp),
+            .padding(horizontal = 16.dp)
+            .then(
+                if (rowSwitch) {
+                    Modifier.focusFrame(shape).toggleable(
+                        value = visible,
+                        interactionSource = null,
+                        indication = null,
+                        role = Role.Switch,
+                        onValueChange = onVisibleChange
+                    )
+                } else {
+                    Modifier
+                }
+            ),
+        shape = shape,
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.32f)
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = if (rowSwitch) 13.dp else 9.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
@@ -3745,7 +3770,7 @@ private fun DrawerItemEditorRow(
                         .size(20.dp)
                 )
             } else {
-                Switch(checked = visible, onCheckedChange = onVisibleChange)
+                Switch(checked = visible, onCheckedChange = onVisibleChange.takeUnless { rowSwitch })
             }
         }
     }
@@ -4198,7 +4223,8 @@ private fun ProFeatureRow(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 16.dp)
+            .tvReadable(neonShape(18.dp)),
         shape = neonShape(18.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.24f),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.62f))
@@ -4249,11 +4275,22 @@ private fun AboutNote(
     linkUrl: String? = null
 ) {
     val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
+    // With a remote the whole card is the link.
+    val tv = LocalTvUiEnvironment.current.enabled
+    val shape = neonShape(18.dp)
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = ScreenHorizontalPadding, vertical = 4.dp),
-        shape = neonShape(18.dp),
+            .padding(horizontal = ScreenHorizontalPadding, vertical = 4.dp)
+            .then(
+                if (tv && linkUrl != null) {
+                    Modifier.focusFrame(shape).clickable(interactionSource = null, indication = null) { uriHandler.openUri(linkUrl) }
+                } else {
+                    Modifier.tvReadable(shape)
+                }
+            ),
+        shape = shape,
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.24f),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.62f))
     ) {
@@ -4277,7 +4314,7 @@ private fun AboutNote(
                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
                     color = MaterialTheme.colorScheme.primary,
                     textDecoration = TextDecoration.Underline,
-                    modifier = Modifier.clickable { openUriInChrome(context, linkUrl) }
+                    modifier = if (tv) Modifier else Modifier.clickable { openUriInChrome(context, linkUrl) }
                 )
             }
         }
@@ -4423,11 +4460,6 @@ private fun CustomControlsQuickSelector(
             ) { control ->
                 val interactionSource = remember { MutableInteractionSource() }
                 FilterChip(
-                    modifier = Modifier.tvGamepadFocusableCard(
-                        shape = neonShape(16.dp),
-                        interactionSource = interactionSource,
-                        addFocusTarget = false
-                    ),
                     shape = neonChipShape(),
                     selected = control.enabled,
                     onClick = { onEnabledChange(control.id, !control.enabled) },
@@ -4986,6 +5018,7 @@ internal fun ToggleItem(
                         helpText = helpText,
                         focusRequester = helpFocusRequester,
                         returnFocusRequester = itemFocusRequester,
+                        onResetToDefault = onResetToDefault,
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f)
@@ -5131,11 +5164,9 @@ internal fun SliderItem(
     onResetToDefault: (() -> Unit)? = null
 ) {
     var sliderValue by remember { mutableFloatStateOf(value) }
+    val sliderFocus = remember { SliderFocus() }
     val interactionSource = remember { MutableInteractionSource() }
     val context = LocalContext.current
-    val tvUiEnabled = LocalTvUiEnvironment.current.enabled
-    val itemFocusRequester = remember { FocusRequester() }
-    val helpFocusRequester = remember { FocusRequester() }
     val resetToast = stringResource(R.string.settings_reset_to_default_toast)
 
     LaunchedEffect(value) {
@@ -5146,15 +5177,7 @@ internal fun SliderItem(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = com.sbro.emucoreh.ui.common.LocalSettingItemInset.current)
-            .then(
-                if (tvUiEnabled && helpText != null) {
-                    Modifier
-                        .focusRequester(itemFocusRequester)
-                        .focusProperties { right = helpFocusRequester }
-                } else {
-                    Modifier
-                }
-            )
+            .sliderCardFocus(sliderFocus)
             .combinedClickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -5197,11 +5220,10 @@ internal fun SliderItem(
                         TitleWithHelp(
                             text = title,
                             helpText = helpText,
-                            focusRequester = helpFocusRequester,
-                            returnFocusRequester = itemFocusRequester,
+                            onResetToDefault = onResetToDefault,
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f).sliderHelp(sliderFocus)
                         )
                     }
                     Text(
@@ -5363,7 +5385,7 @@ internal fun ShaderPresetSelector(
                         MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f)
                     )
                 ) {
-                    Column(modifier = Modifier.fillMaxSize()) {
+                    Column(modifier = Modifier.fillMaxSize().tvDialogContent()) {
                         Row(
                             modifier = Modifier.padding(horizontal = 22.dp, vertical = 18.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -5863,7 +5885,7 @@ private fun SideArtworkPicker(
     onSelect: (Int) -> Unit,
     helpText: String
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    NameAndChoices(8.dp) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -5951,23 +5973,12 @@ internal fun ChoiceSection(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val context = LocalContext.current
-    val tvUiEnabled = LocalTvUiEnvironment.current.enabled
-    val titleFocusRequester = remember { FocusRequester() }
-    val helpFocusRequester = remember { FocusRequester() }
     val resetToast = stringResource(R.string.settings_reset_to_default_toast)
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    NameAndChoices(8.dp) {
         Row(
             modifier = Modifier
                 .padding(horizontal = 16.dp)
-                .then(
-                    if (tvUiEnabled && helpText != null) {
-                        Modifier
-                            .focusRequester(titleFocusRequester)
-                            .focusProperties { right = helpFocusRequester }
-                    } else {
-                        Modifier
-                    }
-                )
+                .nameFocus(helpText)
                 .combinedClickable(
                     interactionSource = interactionSource,
                     indication = null,
@@ -5985,8 +5996,6 @@ internal fun ChoiceSection(
             TitleWithHelp(
                 text = title,
                 helpText = helpText,
-                focusRequester = helpFocusRequester,
-                returnFocusRequester = titleFocusRequester,
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f)
@@ -6002,11 +6011,6 @@ internal fun ChoiceSection(
             items(options) { (value, label) ->
                 val optionInteractionSource = remember { MutableInteractionSource() }
                 FilterChip(
-                    modifier = Modifier.tvGamepadFocusableCard(
-                        shape = neonShape(16.dp),
-                        interactionSource = optionInteractionSource,
-                        addFocusTarget = false
-                    ),
                     shape = neonChipShape(),
                     selected = selectedValue == value,
                     onClick = { onSelect(value) },
@@ -6069,19 +6073,11 @@ internal fun CoreStringChoiceSection(
     val titleFocusRequester = remember { FocusRequester() }
     val helpFocusRequester = remember { FocusRequester() }
     val resetToast = stringResource(R.string.settings_reset_to_default_toast)
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    NameAndChoices(8.dp) {
         Row(
             modifier = Modifier
                 .padding(horizontal = 16.dp)
-                .then(
-                    if (tvUiEnabled && helpText != null) {
-                        Modifier
-                            .focusRequester(titleFocusRequester)
-                            .focusProperties { right = helpFocusRequester }
-                    } else {
-                        Modifier
-                    }
-                )
+                .nameFocus(helpText)
                 .combinedClickable(
                     interactionSource = interactionSource,
                     indication = null,
@@ -6099,8 +6095,7 @@ internal fun CoreStringChoiceSection(
             TitleWithHelp(
                 text = title,
                 helpText = helpText,
-                focusRequester = helpFocusRequester,
-                returnFocusRequester = titleFocusRequester,
+                onResetToDefault = onResetToDefault,
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f)
@@ -6116,11 +6111,6 @@ internal fun CoreStringChoiceSection(
             items(options) { (value, label) ->
                 val optionInteractionSource = remember { MutableInteractionSource() }
                 FilterChip(
-                    modifier = Modifier.tvGamepadFocusableCard(
-                        shape = neonShape(16.dp),
-                        interactionSource = optionInteractionSource,
-                        addFocusTarget = false
-                    ),
                     shape = neonChipShape(),
                     selected = selectedValue == value,
                     onClick = { onSelect(value) },
@@ -6144,23 +6134,12 @@ private fun BitmaskChoiceSection(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val context = LocalContext.current
-    val tvUiEnabled = LocalTvUiEnvironment.current.enabled
-    val titleFocusRequester = remember { FocusRequester() }
-    val helpFocusRequester = remember { FocusRequester() }
     val resetToast = stringResource(R.string.settings_reset_to_default_toast)
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    NameAndChoices(8.dp) {
         Row(
             modifier = Modifier
                 .padding(horizontal = 16.dp)
-                .then(
-                    if (tvUiEnabled && helpText != null) {
-                        Modifier
-                            .focusRequester(titleFocusRequester)
-                            .focusProperties { right = helpFocusRequester }
-                    } else {
-                        Modifier
-                    }
-                )
+                .nameFocus(helpText)
                 .combinedClickable(
                     interactionSource = interactionSource,
                     indication = null,
@@ -6178,8 +6157,7 @@ private fun BitmaskChoiceSection(
             TitleWithHelp(
                 text = title,
                 helpText = helpText,
-                focusRequester = helpFocusRequester,
-                returnFocusRequester = titleFocusRequester,
+                onResetToDefault = onResetToDefault,
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f)
@@ -6195,11 +6173,6 @@ private fun BitmaskChoiceSection(
             items(options) { (metric, label) ->
                 val optionInteractionSource = remember { MutableInteractionSource() }
                 FilterChip(
-                    modifier = Modifier.tvGamepadFocusableCard(
-                        shape = neonShape(16.dp),
-                        interactionSource = optionInteractionSource,
-                        addFocusTarget = false
-                    ),
                     shape = neonChipShape(),
                     selected = PerformanceOverlayMetrics.isEnabled(selectedMask, metric),
                     onClick = { onToggle(metric) },
@@ -6426,11 +6399,6 @@ private fun GamepadAssignmentChip(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     FilterChip(
-        modifier = Modifier.tvGamepadFocusableCard(
-            shape = neonShape(16.dp),
-            interactionSource = interactionSource,
-            addFocusTarget = false
-        ),
         shape = neonChipShape(),
         selected = selected,
         onClick = onClick,

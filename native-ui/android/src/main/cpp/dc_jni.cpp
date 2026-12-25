@@ -728,6 +728,12 @@ Java_com_sbro_emucoreh_dcui_DcShellNative_nativeSetTouchMode(
 }
 
 JNIEXPORT void JNICALL
+Java_com_sbro_emucoreh_dcui_DcShellNative_nativeSetTvMode(
+    JNIEnv* /*env*/, jobject /*thiz*/, jboolean tv, jboolean remote) {
+    if (g_renderer) g_renderer->SetTvMode(tv == JNI_TRUE, remote == JNI_TRUE);
+}
+
+JNIEXPORT void JNICALL
 Java_com_sbro_emucoreh_dcui_DcShellNative_nativeSetLoading(
     JNIEnv* /*env*/, jobject /*thiz*/, jboolean gamesLoading, jboolean savesLoading, jboolean vmuLoading) {
     if (g_renderer) g_renderer->SetLoading(gamesLoading == JNI_TRUE, savesLoading == JNI_TRUE, vmuLoading == JNI_TRUE);

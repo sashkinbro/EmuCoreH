@@ -28,10 +28,11 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SportsEsports
+import com.sbro.emucoreh.tv.tvSafeArea
 import com.sbro.emucoreh.ui.theme.style.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.sbro.emucoreh.ui.theme.style.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -160,7 +161,7 @@ private fun GamePickerSheetContent(
         color = MaterialTheme.colorScheme.background
     ) {
         FadingLazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().tvSafeArea().tvDialogContent(),
             state = listState,
             contentPadding = PaddingValues(
                 top = topInset,
@@ -278,6 +279,7 @@ private fun GamePickerSheetContent(
             } else {
                 items(filteredGames, key = GameItem::path) { game ->
                     val isSelected = game.path == selectedPath
+                    val opensHere = isSelected || selectedPath == null && game === filteredGames.first()
                     val extraBadgeText = extraBadge?.invoke(game)
                     GamePickerItem(
                         game = game,
@@ -287,7 +289,7 @@ private fun GamePickerSheetContent(
                             keyboardController?.hide()
                             onSelected(game)
                         },
-                        modifier = Modifier.animateItem(
+                        modifier = Modifier.tvChosen(opensHere).animateItem(
                             fadeInSpec = tween(180),
                             placementSpec = tween(180),
                             fadeOutSpec = tween(140)

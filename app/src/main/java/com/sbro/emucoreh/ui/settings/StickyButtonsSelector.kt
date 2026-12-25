@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
+import com.sbro.emucoreh.ui.common.NameAndChoices
+import com.sbro.emucoreh.ui.common.nameFocus
 import com.sbro.emucoreh.ui.theme.style.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -35,7 +37,6 @@ import com.sbro.emucoreh.core.SegaControlProfiles
 import com.sbro.emucoreh.ui.common.gamepadActionLabel
 import com.sbro.emucoreh.ui.common.premiumFilterChipColors
 import com.sbro.emucoreh.ui.common.tvFocusGroup
-import com.sbro.emucoreh.ui.common.tvGamepadFocusableCard
 import com.sbro.emucoreh.ui.theme.neon.neonChipShape
 
 /**
@@ -79,26 +80,12 @@ internal fun StickyButtonsSelector(
     platform: EmulationPlatform = EmulationPlatform.DREAMCAST
 ) {
     val context = LocalContext.current
-    val tvUiEnabled = LocalTvUiEnvironment.current.enabled
-    val titleFocusRequester = remember { FocusRequester() }
-    val helpFocusRequester = remember { FocusRequester() }
     val resetToast = stringResource(R.string.settings_reset_to_default_toast)
-    Column(
-        modifier = modifier.stickyButtonsFullBleed(fullBleedPadding),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
+    NameAndChoices(8.dp, modifier.stickyButtonsFullBleed(fullBleedPadding)) {
         Row(
             modifier = Modifier
                 .padding(horizontal = horizontalPadding)
-                .then(
-                    if (tvUiEnabled && helpText != null) {
-                        Modifier
-                            .focusRequester(titleFocusRequester)
-                            .focusProperties { right = helpFocusRequester }
-                    } else {
-                        Modifier
-                    }
-                )
+                .nameFocus(helpText)
                 .combinedClickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
@@ -120,8 +107,7 @@ internal fun StickyButtonsSelector(
                 TitleWithHelp(
                     text = stringResource(R.string.settings_sticky_buttons),
                     helpText = helpText,
-                    focusRequester = helpFocusRequester,
-                    returnFocusRequester = titleFocusRequester,
+                    onResetToDefault = onResetToDefault,
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -142,11 +128,6 @@ internal fun StickyButtonsSelector(
             items(STICKY_BUTTON_IDS.filter { SegaControlProfiles.supports(platform, it) }) { id ->
                 val chipInteractionSource = remember { MutableInteractionSource() }
                 FilterChip(
-                    modifier = Modifier.tvGamepadFocusableCard(
-                        shape = neonChipShape(),
-                        interactionSource = chipInteractionSource,
-                        addFocusTarget = false
-                    ),
                     shape = neonChipShape(),
                     selected = id in selected,
                     onClick = {

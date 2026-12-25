@@ -1,6 +1,15 @@
 
 package com.sbro.emucoreh.ui.emulation
 
+import com.sbro.emucoreh.ui.common.tvChosen
+import com.sbro.emucoreh.ui.common.sliderGroup
+import com.sbro.emucoreh.ui.common.sliderHelp
+import com.sbro.emucoreh.ui.common.SliderFocus
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
+import com.sbro.emucoreh.tv.TvBringIntoView
+import com.sbro.emucoreh.ui.common.tvPane
+import com.sbro.emucoreh.ui.settings.gyroSettingsShown
+import com.sbro.emucoreh.ui.settings.touchSettingsShown
 import com.sbro.emucoreh.core.ScreenOrientation
 import com.sbro.emucoreh.ui.common.showNoDocumentPickerMessage
 import com.sbro.emucoreh.ui.common.safeLaunch
@@ -89,6 +98,8 @@ import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import com.sbro.emucoreh.ui.common.AppAlertDialog as AlertDialog
+import com.sbro.emucoreh.ui.common.NameAndChoices
+import com.sbro.emucoreh.ui.common.nameFocus
 import com.sbro.emucoreh.ui.theme.style.Button
 import com.sbro.emucoreh.ui.theme.style.FilterChip
 import androidx.compose.material3.CircularProgressIndicator
@@ -1796,7 +1807,9 @@ fun EmulationScreen(
             animationSpec = tween(durationMillis = if (overlayIdle) 600 else 120),
             label = "overlay_auto_dim"
         )
-        val gameMenuEdgeHandle by controlPreferences.gameMenuEdgeHandle.collectAsState(initial = true)
+        val gameMenuEdgeHandleOn by controlPreferences.gameMenuEdgeHandle.collectAsState(initial = true)
+        // The handle is for a finger: on a TV without a touchscreen it would only cover the game.
+        val gameMenuEdgeHandle = gameMenuEdgeHandleOn && touchSettingsShown()
         val gameMenuHandleStyle by controlPreferences.gameMenuHandleStyle.collectAsState(initial = AppPreferences.GAME_MENU_HANDLE_STYLE_PILL)
         val gameMenuHandleSize by controlPreferences.gameMenuHandleSize.collectAsState(initial = AppPreferences.DEFAULT_GAME_MENU_HANDLE_SIZE)
         val gameMenuHandleOpacity by controlPreferences.gameMenuHandleOpacity.collectAsState(initial = AppPreferences.DEFAULT_GAME_MENU_HANDLE_OPACITY)
@@ -3627,6 +3640,7 @@ private fun EmulationSidebarMenu(
     modifier: Modifier = Modifier
 ) {
     val platform = rememberGamePlatform(currentGamePath)
+    val touchSettings = touchSettingsShown()
     val sectionTitleColor = MaterialTheme.colorScheme.primary
     16.dp
     val sectionSpacing = 16.dp
@@ -4071,7 +4085,8 @@ private fun EmulationSidebarMenu(
                                     onClick = onQuickSave,
                                     enabled = !uiState.isActionInProgress,
                                     showProgress = uiState.actionLabel == "saving",
-                                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.42f)
+                                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.42f),
+                                    label = stringResource(R.string.emulation_quick_save)
                                 )
                             }
                             Box(modifier = Modifier.weight(1f)) {
@@ -4081,7 +4096,8 @@ private fun EmulationSidebarMenu(
                                     onClick = onQuickLoad,
                                     enabled = !uiState.isActionInProgress,
                                     showProgress = uiState.actionLabel == "loading",
-                                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.42f)
+                                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.42f),
+                                    label = stringResource(R.string.emulation_quick_load)
                                 )
                             }
                         }
@@ -4188,6 +4204,7 @@ private fun EmulationSidebarMenu(
                             horizontalInset = sectionLabelInset
                         )
 
+                        if (touchSettings) {
                         MenuButton(
                             icon = Icons.Rounded.TouchApp,
                             text = stringResource(R.string.settings_edit_controls),
@@ -4209,6 +4226,7 @@ private fun EmulationSidebarMenu(
                             helpText = stringResource(R.string.settings_help_hide_overlay_on_gamepad),
                             onResetToDefault = { onSetHideOverlayOnGamepad(overlayDefaults.hideOverlayOnGamepad) }
                         )
+                        }
 
                         SettingsToggle(
                             title = stringResource(R.string.settings_keep_screen_on),
@@ -4238,7 +4256,8 @@ private fun EmulationSidebarMenu(
                             onResetToDefault = { onSetArcadeDevice2(globalDefaults.arcadeDevice2) }
                         )
                         }
-                        if (platform.coreId == 0) {
+                        val gyroscope = gyroSettingsShown()
+                        if (gyroscope && platform.coreId == 0) {
                         LiveSelectionRow(
                             title = stringResource(R.string.settings_gyro_mode),
                             options = listOf(
@@ -4255,7 +4274,7 @@ private fun EmulationSidebarMenu(
                             onResetToDefault = { onSetGyroMode(globalDefaults.gyroMode) }
                         )
                         }
-                        if (platform.coreId == 0 && uiState.gyroMode == AppPreferences.GYRO_MODE_AIM) {
+                        if (gyroscope && platform.coreId == 0 && uiState.gyroMode == AppPreferences.GYRO_MODE_AIM) {
                             LiveSelectionRow(
                                 title = stringResource(R.string.settings_gyro_stick),
                                 helpText = stringResource(R.string.settings_help_gyro_stick),
@@ -4291,7 +4310,7 @@ private fun EmulationSidebarMenu(
                         } else uiState.gyroMode
                         val sensorControlsVisible = sensorMode != AppPreferences.GYRO_MODE_OFF &&
                             (sensorMode != AppPreferences.GYRO_MODE_LIGHT_GUN || uiState.lightGunAimSource == 0)
-                        if (platform.coreId == 0 && sensorControlsVisible) {
+                        if (gyroscope && platform.coreId == 0 && sensorControlsVisible) {
                             if (!AndroidGyroscopeInput.isModeAvailable(LocalContext.current, sensorMode)) {
                                 Text(stringResource(R.string.settings_gyro_unavailable),
                                     style = MaterialTheme.typography.bodySmall,
@@ -4340,6 +4359,7 @@ private fun EmulationSidebarMenu(
 
                                     GameMenuSectionId.CONTROLS_TOUCH -> {
 
+                        if (touchSettings) {
                         OverlaySubsectionLabel(text = stringResource(R.string.settings_touch_controls_section))
 
                         LiveSliderRow(
@@ -4405,6 +4425,7 @@ private fun EmulationSidebarMenu(
                             helpText = stringResource(R.string.settings_help_right_stick_sensitivity),
                             onResetToDefault = { onSetRightStickSensitivity(AppPreferences.DEFAULT_STICK_SENSITIVITY) }
                         )
+                        }
                         }
 
                         SettingsToggle(
@@ -4495,6 +4516,7 @@ private fun EmulationSidebarMenu(
                         )
                         }
 
+                        if (touchSettings) {
                         if ((!platform.isSega && !platform.isSaturn)) {
                         SettingsToggle(
                             title = stringResource(R.string.settings_touchscreen_left_stick),
@@ -4551,6 +4573,7 @@ private fun EmulationSidebarMenu(
                                     )
                                 }
                             )
+                        }
                         }
 
                         MenuButton(
@@ -4937,14 +4960,17 @@ private fun GameMenuLayoutHost(
                     content = content
                 )
                 Spacer(modifier = Modifier.width(12.dp))
+                // From a sofa an icon alone does not tell what a tab holds.
+                val named = LocalTvUiEnvironment.current.enabled
                 GameMenuVerticalNavigation(
                     modifier = Modifier
                         .fillMaxHeight()
-                        .width(74.dp),
+                        .width(if (named) TV_RAIL_WIDTH else 74.dp),
                     menuTabs = menuTabs,
                     selectedMenuTab = selectedMenuTab,
                     railFocusRequesters = railFocusRequesters,
-                    showLabels = false,
+                    showLabels = named,
+                    inPanel = false,
                     onSelectTab = onSelectTab,
                     onClose = onClose
                 )
@@ -5114,9 +5140,11 @@ private fun GameMenuContentColumn(
     verticalPadding: Dp = 18.dp,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Column(
+    val scrolling = if (LocalTvUiEnvironment.current.enabled) TvBringIntoView else LocalBringIntoViewSpec.current
+    CompositionLocalProvider(LocalBringIntoViewSpec provides scrolling) { Column(
         modifier = modifier
             .fillMaxSize()
+            .tvPane(scrollState)
             .verticalScroll(scrollState)
             .padding(horizontal = horizontalPadding, vertical = verticalPadding)
             .padding(bottom = bottomPadding),
@@ -5125,7 +5153,7 @@ private fun GameMenuContentColumn(
         CompositionLocalProvider(LocalGameMenuContentInset provides horizontalPadding) {
             content()
         }
-    }
+    } }
 }
 
 @Composable
@@ -5135,15 +5163,16 @@ private fun GameMenuVerticalNavigation(
     selectedMenuTab: EmulationMenuTab,
     railFocusRequesters: Map<EmulationMenuTab, FocusRequester>,
     showLabels: Boolean,
+    inPanel: Boolean = showLabels,
     onSelectTab: (EmulationMenuTab) -> Unit,
     onClose: () -> Unit
 ) {
-    val railShape = if (showLabels) neonShapeCorners(topStart = 24.dp, bottomStart = 24.dp) else neonShape(24.dp)
+    val railShape = if (inPanel) neonShapeCorners(topStart = 24.dp, bottomStart = 24.dp) else neonShape(24.dp)
     Surface(
         // Inside the dashboard panel (with labels) the panel's own pattern already covers the rail.
-        modifier = if (showLabels) modifier else modifier.themePattern(railShape),
+        modifier = if (inPanel) modifier else modifier.themePattern(railShape),
         shape = railShape,
-        color = if (showLabels) {
+        color = if (inPanel) {
             MaterialTheme.colorScheme.surfaceContainerLow
         } else {
             MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)
@@ -5154,15 +5183,16 @@ private fun GameMenuVerticalNavigation(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .tvFocusGroup(side = true)
                 .verticalScroll(railScrollState)
                 .padding(vertical = 16.dp, horizontal = if (showLabels) 12.dp else 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(if (LocalTvUiEnvironment.current.enabled) 5.dp else 10.dp)
         ) {
             menuTabs.forEach { tab ->
                 if (showLabels) {
                     GameMenuNavigationTile(
-                        modifier = Modifier.focusRequester(railFocusRequesters.getValue(tab)),
+                        modifier = Modifier.focusRequester(railFocusRequesters.getValue(tab)).tvChosen(selectedMenuTab == tab),
                         tab = tab,
                         selected = selectedMenuTab == tab,
                         iconOnly = false,
@@ -5170,7 +5200,7 @@ private fun GameMenuVerticalNavigation(
                     )
                 } else {
                     EmulationMenuRailButton(
-                        modifier = Modifier.focusRequester(railFocusRequesters.getValue(tab)),
+                        modifier = Modifier.focusRequester(railFocusRequesters.getValue(tab)).tvChosen(selectedMenuTab == tab),
                         icon = gameMenuTabIcon(tab),
                         contentDescription = gameMenuTabLabel(tab),
                         selected = selectedMenuTab == tab,
@@ -5227,14 +5257,13 @@ private fun GameMenuHorizontalNavigation(
         }
     }
     if (pinClose) {
+        val tv = LocalTvUiEnvironment.current.enabled
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().tvFocusGroup(),
             verticalAlignment = Alignment.CenterVertically
         ) {
             FadingLazyRow(
-                modifier = Modifier
-                    .weight(1f)
-                    .tvFocusGroup(),
+                modifier = Modifier.weight(1f),
                 state = tabsState,
                 contentPadding = PaddingValues(start = 12.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -5242,10 +5271,11 @@ private fun GameMenuHorizontalNavigation(
             ) {
                 items(menuTabs, key = { it.name }) { tab ->
                     GameMenuNavigationTile(
-                        modifier = Modifier.focusRequester(railFocusRequesters.getValue(tab)),
+                        modifier = Modifier.focusRequester(railFocusRequesters.getValue(tab)).tvChosen(selectedMenuTab == tab),
                         tab = tab,
                         selected = selectedMenuTab == tab,
-                        iconOnly = iconOnly,
+                        // From a sofa an icon alone does not tell which tab is open.
+                        iconOnly = iconOnly && !(tv && selectedMenuTab == tab),
                         fillWidth = false,
                         onClick = { onSelectTab(tab) }
                     )
@@ -5276,7 +5306,7 @@ private fun GameMenuHorizontalNavigation(
     ) {
         items(menuTabs, key = { it.name }) { tab ->
             GameMenuNavigationTile(
-                modifier = Modifier.focusRequester(railFocusRequesters.getValue(tab)),
+                modifier = Modifier.focusRequester(railFocusRequesters.getValue(tab)).tvChosen(selectedMenuTab == tab),
                 tab = tab,
                 selected = selectedMenuTab == tab,
                 iconOnly = iconOnly,
@@ -5339,7 +5369,12 @@ private fun GameMenuNavigationTile(
         Row(
             modifier = Modifier.padding(
                 horizontal = if (iconOnly) 13.dp else 14.dp,
-                vertical = if (iconOnly) 12.dp else 13.dp
+                vertical = when {
+                    iconOnly -> 12.dp
+                    // All the tabs fit the height of a TV, in the languages with tall letters too.
+                    LocalTvUiEnvironment.current.enabled -> 9.dp
+                    else -> 13.dp
+                }
             ),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -5610,6 +5645,7 @@ private fun SettingsToggle(
                 TitleWithHelp(
                     text = title,
                     helpText = helpText,
+                    onResetToDefault = onResetToDefault.takeIf { enabled },
                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
                     modifier = Modifier.weight(1f),
                     color = if (enabled) {
@@ -5664,10 +5700,11 @@ private fun LiveSelectionRow(
     val interactionSource = remember { MutableInteractionSource() }
     val context = LocalContext.current
     val resetToast = stringResource(R.string.settings_reset_to_default_toast)
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    NameAndChoices(10.dp) {
         Row(
             modifier = Modifier
                 .padding(horizontal = 4.dp)
+                .nameFocus(helpText)
                 .combinedClickable(
                     interactionSource = interactionSource,
                     indication = null,
@@ -5685,6 +5722,7 @@ private fun LiveSelectionRow(
             TitleWithHelp(
                 text = title,
                 helpText = helpText,
+                onResetToDefault = onResetToDefault,
                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f)
@@ -6349,10 +6387,11 @@ private fun LiveBitmaskChoiceRow(
     val interactionSource = remember { MutableInteractionSource() }
     val context = LocalContext.current
     val resetToast = stringResource(R.string.settings_reset_to_default_toast)
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    NameAndChoices(10.dp) {
         Row(
             modifier = Modifier
                 .padding(horizontal = 4.dp)
+                .nameFocus(helpText)
                 .combinedClickable(
                     interactionSource = interactionSource,
                     indication = null,
@@ -6370,6 +6409,7 @@ private fun LiveBitmaskChoiceRow(
             TitleWithHelp(
                 text = title,
                 helpText = helpText,
+                onResetToDefault = onResetToDefault,
                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f)
@@ -6423,6 +6463,7 @@ private fun LiveSliderRow(
     onResetToDefault: (() -> Unit)? = null
 ) {
     var sliderValue by remember { mutableFloatStateOf(value) }
+    val sliderFocus = remember { SliderFocus() }
     val interactionSource = remember { MutableInteractionSource() }
     val context = LocalContext.current
     val resetToast = stringResource(R.string.settings_reset_to_default_toast)
@@ -6435,7 +6476,7 @@ private fun LiveSliderRow(
     // Long-pressing the row or the slider itself restores the default value, so the
     // reset gesture also works on the controls users actually drag.
     val resetModifier = if (enabled && onResetToDefault != null) {
-        Modifier.combinedClickable(
+        Modifier.nameFocus(helpText).combinedClickable(
             interactionSource = interactionSource,
             indication = null,
             onClick = {},
@@ -6448,7 +6489,7 @@ private fun LiveSliderRow(
         Modifier
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.sliderGroup(sliderFocus), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -6464,13 +6505,14 @@ private fun LiveSliderRow(
                 TitleWithHelp(
                     text = title,
                     helpText = helpText,
+                    onResetToDefault = onResetToDefault.takeIf { enabled },
                     style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                     color = if (enabled) {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     } else {
                         MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = UNAVAILABLE_CONTENT_ALPHA)
                     },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f).sliderHelp(sliderFocus, enabled)
                 )
             }
             Text(
@@ -6758,7 +6800,8 @@ private fun QuickIconActionButton(
     onClick: () -> Unit,
     enabled: Boolean,
     showProgress: Boolean,
-    containerColor: Color
+    containerColor: Color,
+    label: String
 ) {
     val shape = neonShape(18.dp)
     val interactionSource = remember { MutableInteractionSource() }
@@ -6793,19 +6836,31 @@ private fun QuickIconActionButton(
                     strokeWidth = 2.dp,
                     color = MaterialTheme.colorScheme.primary
                 )
-            } else {
+            } else Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = icon,
                     contentDescription = contentDescription,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(22.dp)
                 )
+                if (LocalTvUiEnvironment.current.enabled) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.38f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
         }
     }
 }
 
 private const val FLOATING_QUICK_ACTION_SIZE_DP = 54
+
+/** The tabs of the game menu with their names, on a TV. */
+private val TV_RAIL_WIDTH = 196.dp
 
 @Composable
 private fun FloatingQuickActionsLayer(

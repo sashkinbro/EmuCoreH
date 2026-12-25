@@ -1,5 +1,11 @@
 package com.sbro.emucoreh.ui.playtime
 
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import com.sbro.emucoreh.tv.TvPageStart
+import com.sbro.emucoreh.ui.common.tvChosen
+import com.sbro.emucoreh.ui.common.tvFocusGroup
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.wrapContentWidth
@@ -35,7 +41,7 @@ import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.sbro.emucoreh.ui.theme.style.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -252,6 +258,13 @@ private fun GameSelector(
     onSelect: (String?) -> Unit
 ) {
     val listState = rememberLazyListState()
+    // A TV starts at the game the page was opened for.
+    val selectedFocus = remember { FocusRequester() }
+    val selectedShown by remember(selectedGameKey) {
+        derivedStateOf { selectedGameKey == null || listState.layoutInfo.visibleItemsInfo.any { it.key == selectedGameKey } }
+    }
+    TvPageStart(loading = !selectedShown && games.any { it.gameKey == selectedGameKey }) { selectedFocus.requestFocus() }
+    fun Modifier.chosen(chosen: Boolean) = if (chosen) tvChosen(true).focusRequester(selectedFocus) else this
     LaunchedEffect(selectedGameKey, games.size) {
         val index = games.indexOfFirst { it.gameKey == selectedGameKey }
         if (index >= 0) listState.animateScrollToItem(index + 1) else listState.scrollToItem(0)
@@ -262,6 +275,7 @@ private fun GameSelector(
             modifier = Modifier.padding(horizontal = ScreenHorizontalPadding)
         )
         FadingLazyRow(
+            modifier = Modifier.tvFocusGroup(),
             state = listState,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -269,6 +283,7 @@ private fun GameSelector(
         ) {
             item(key = "all") {
                 FilterChip(
+                    modifier = Modifier.chosen(selectedGameKey == null),
                     shape = neonChipShape(),
                     selected = selectedGameKey == null,
                     onClick = { onSelect(null) },
@@ -285,7 +300,8 @@ private fun GameSelector(
                 GameSelectorCard(
                     game = game,
                     selected = game.gameKey == selectedGameKey,
-                    onClick = { onSelect(game.gameKey) }
+                    onClick = { onSelect(game.gameKey) },
+                    modifier = Modifier.chosen(game.gameKey == selectedGameKey)
                 )
             }
         }
@@ -296,12 +312,13 @@ private fun GameSelector(
 private fun GameSelectorCard(
     game: PlayTimeGameEntry,
     selected: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val shape = neonShape(18.dp)
     Surface(
         onClick = onClick,
-        modifier = Modifier.gamepadFocusableCard(shape = shape, addFocusTarget = false),
+        modifier = modifier.gamepadFocusableCard(shape = shape, addFocusTarget = false),
         shape = shape,
         color = if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f) else MaterialTheme.colorScheme.surface,
         border = BorderStroke(

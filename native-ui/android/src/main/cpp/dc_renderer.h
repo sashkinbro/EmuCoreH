@@ -171,7 +171,8 @@ enum KeyCode {
     KEY_SECONDARY = 7,
     KEY_PREV_TAB = 8,
     KEY_NEXT_TAB = 9,
-    KEY_START = 10
+    KEY_START = 10,
+    KEY_HOLD_CONFIRM = 11 // a held OK of a TV remote
 };
 
 enum SfxKind {
@@ -240,6 +241,8 @@ public:
     void SetSettings(const ShellSettings& settings);
     void SetSystemStatus(const SystemStatus& status);
     void SetTouchMode(bool active, bool showTutorial);
+    // On a TV: no touch rows, and the keys of a remote (arrows, OK, Back) are shown when one is in use.
+    void SetTvMode(bool tv, bool remote);
     void SetLoading(bool gamesLoading, bool savesLoading, bool vmuLoading);
     void TriggerTransition(int kind);
 
@@ -619,7 +622,7 @@ private:
     int file_tab_ = 0;        // 0=All Quick Saves, 1=Game Saves, 2=VMU Cards
     int save_page_ = 0;
     int save_slot_index_ = 0; // index within page
-    int file_focus_pane_ = 0; // 0=Grid/List, 1=Action Buttons
+    int file_focus_pane_ = 0; // 0=Grid/List, 1=Action Buttons, 2=Tabs (on a TV)
     int file_action_idx_ = 0; // 0=Load, 1=Delete, 2=Exit (on saves), or VMU actions
     int vmu_card_index_ = 0;
     int vmu_file_index_ = 0;
@@ -646,6 +649,12 @@ private:
 
     // Touch Tracking
     bool touch_mode_active_ = false;
+    bool tv_mode_ = false;
+    bool remote_mode_ = false;
+    // The two touch rows are left out on a TV.
+    int SettingsShown() const { return tv_mode_ ? kSettingsCount - 2 : kSettingsCount; }
+    int SettingAt(int row) const { return (tv_mode_ && row >= 8) ? row + 2 : row; }
+    int KeyForHeldConfirm() const;
     bool touch_dragging_ = false;
     bool touch_moved_ = false;
     float touch_down_vx_ = 0.0f;

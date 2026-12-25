@@ -1,5 +1,6 @@
 package com.sbro.emucoreh.ui.settings
 
+import com.sbro.emucoreh.ui.common.tvReadable
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -399,6 +400,7 @@ private fun ReleaseHistoryDialog(
 
                     UpdateSectionCard(
                         title = stringResource(R.string.settings_updates_release_notes_title),
+                        modifier = Modifier.tvReadable(neonShape(24.dp)),
                         contentPadding = PaddingValues(14.dp)
                     ) {
                         Text(
@@ -527,11 +529,12 @@ private fun UpdateInfoRow(icon: ImageVector, title: String, body: String) {
 @Composable
 private fun UpdateSectionCard(
     title: String,
+    modifier: Modifier = Modifier,
     contentPadding: PaddingValues,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Surface(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = ScreenHorizontalPadding),
         shape = neonShape(24.dp),

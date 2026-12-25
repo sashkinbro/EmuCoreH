@@ -1,5 +1,6 @@
 package com.sbro.emucoreh.ui.catalog
 
+import com.sbro.emucoreh.tv.tvBackToTop
 import com.sbro.emucoreh.ui.common.fadingHorizontalScroll
 import android.annotation.SuppressLint
 import androidx.compose.animation.AnimatedVisibility
@@ -38,7 +39,7 @@ import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Search
 import com.sbro.emucoreh.ui.theme.style.FilterChip
 import com.sbro.emucoreh.ui.theme.style.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import com.sbro.emucoreh.ui.theme.style.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -117,8 +118,8 @@ fun CatalogSearchScreen(
     val hasActiveFilters = uiState.selectedPlatform != null || uiState.selectedGenre != null || uiState.selectedYear != null || uiState.minRating != null
     val backFocusRequester = remember { FocusRequester() }
     val firstResultFocusRequester = remember { FocusRequester() }
-    val shouldRequestGamepadFocus =
-        LocalTvUiEnvironment.current.enabled || remember { GamepadManager.isGamepadConnected() }
+    val tvUiEnabled = LocalTvUiEnvironment.current.enabled
+    val shouldRequestGamepadFocus = tvUiEnabled || remember { GamepadManager.isGamepadConnected() }
 
     DisposableEffect(viewModel) {
         viewModel.onScreenStart()
@@ -128,7 +129,7 @@ fun CatalogSearchScreen(
     }
 
     LaunchedEffect(uiState.isLoading, uiState.results.size, shouldRequestGamepadFocus) {
-        if (!uiState.isLoading && shouldRequestGamepadFocus) {
+        if (!uiState.isLoading && shouldRequestGamepadFocus && !tvUiEnabled) {
             if (uiState.results.isNotEmpty()) {
                 firstResultFocusRequester.requestFocus()
             } else {
@@ -410,6 +411,7 @@ private fun ScrollToTopButton(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    if (tvBackToTop(visible, onClick)) return
     AnimatedVisibility(
         visible = visible,
         enter = fadeIn(tween(180)) + scaleIn(tween(180)),

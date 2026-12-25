@@ -38,9 +38,9 @@ import androidx.compose.ui.unit.dp
 import com.sbro.emucoreh.R
 import com.sbro.emucoreh.ui.theme.neon.neonShape
 
-private data class SupportedSystem(@StringRes val label: Int, val formats: List<String>)
+internal data class SupportedSystem(@StringRes val label: Int, val formats: List<String>)
 
-private val supportedSystems = listOf(
+internal val supportedSystems = listOf(
     SupportedSystem(R.string.home_platform_dreamcast, listOf(".cdi", ".chd", ".cue", ".gdi", ".iso", ".m3u")),
     SupportedSystem(R.string.home_platform_naomi, listOf(".7z", ".bin", ".dat", ".lst", ".zip")),
     SupportedSystem(R.string.home_platform_naomi_2, listOf(".7z", ".bin", ".dat", ".lst", ".zip")),

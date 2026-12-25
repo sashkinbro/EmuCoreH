@@ -50,7 +50,7 @@ import com.sbro.emucoreh.ui.theme.style.Button
 import androidx.compose.material3.ButtonDefaults
 import com.sbro.emucoreh.ui.theme.style.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.sbro.emucoreh.ui.theme.style.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import com.sbro.emucoreh.ui.theme.style.OutlinedButton
@@ -76,6 +76,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sbro.emucoreh.R
+import com.sbro.emucoreh.core.LocalTvUiEnvironment
 import com.sbro.emucoreh.core.AdrenoFamily
 import com.sbro.emucoreh.core.DeviceGpuInfoProvider
 import com.sbro.emucoreh.core.InstalledGpuDriver
@@ -150,10 +151,11 @@ fun GpuDriverScreen(
         ?: detectedGpuName
         ?: deviceSummary.gpuName
     val isAdrenoDevice = deviceVendor == GpuDriverVendor.ADRENO
+    val tv = LocalTvUiEnvironment.current.enabled
     val deviceHintRes = if (isAdrenoDevice) {
-        R.string.settings_gpu_driver_device_hint
+        if (tv) R.string.settings_gpu_driver_device_hint_tv else R.string.settings_gpu_driver_device_hint
     } else {
-        R.string.settings_gpu_driver_device_hint_generic
+        if (tv) R.string.settings_gpu_driver_device_hint_generic_tv else R.string.settings_gpu_driver_device_hint_generic
     }
     val compatibilityTitleRes = when (deviceVendor) {
         GpuDriverVendor.ADRENO -> R.string.settings_gpu_driver_compatibility
@@ -466,11 +468,6 @@ private fun FilterChipRow(
         items(filters) { filter ->
             val interactionSource = remember { MutableInteractionSource() }
             FilterChip(
-                modifier = Modifier.tvGamepadFocusableCard(
-                    shape = neonShape(16.dp),
-                    interactionSource = interactionSource,
-                    addFocusTarget = false
-                ),
                 selected = selected == filter,
                 onClick = { onSelected(filter) },
                 interactionSource = interactionSource,

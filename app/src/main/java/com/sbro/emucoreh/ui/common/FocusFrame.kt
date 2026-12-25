@@ -4,7 +4,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -55,7 +54,7 @@ import kotlin.math.sin
  * swaps the border the control draws anyway; anything else takes [focusFrame].
  */
 
-/** Whether a control has the focus. Costs nothing until the focus comes. */
+/** Whether a control has the focus; shown in the TV interface. Costs nothing until the focus comes. */
 @Stable
 internal class ControlFocus {
     private var focused by mutableStateOf(false)
@@ -69,22 +68,13 @@ internal class ControlFocus {
      */
     @Composable
     fun border(own: BorderStroke?, container: Color, content: Color, covered: Dp = 0.dp): BorderStroke? {
-        if (!focused || !isFocusShown()) return own
+        if (!focused || !LocalTvUiEnvironment.current.enabled) return own
         return BorderStroke(focusFrameWidth() + covered, focusFrameColor(container, content, own))
     }
 }
 
 @Composable
 internal fun rememberControlFocus(): ControlFocus = remember { ControlFocus() }
-
-/** With touch alone nothing moves the focus on purpose, so it is not shown. */
-@Composable
-private fun isFocusShown(): Boolean {
-    if (LocalTvUiEnvironment.current.enabled) return true
-    val gamepads by GamepadManager.connectedGamepadCountState.collectAsState()
-    val other by KeyboardMouseManager.connection.collectAsState()
-    return gamepads > 0 || other.keyboardConnected
-}
 
 @Composable
 private fun focusFrameWidth(): Dp = if (LocalTvUiEnvironment.current.enabled) 3.dp else 2.dp
@@ -131,6 +121,11 @@ fun Modifier.focusFrame(shape: Shape, visibleSize: DpSize = DpSize.Unspecified, 
         always = LocalTvUiEnvironment.current.enabled
     )
 )
+
+/** The frame of a shared control, in the TV interface only. */
+@Composable
+internal fun Modifier.tvFocusFrame(shape: Shape, visibleSize: DpSize = DpSize.Unspecified, outlined: Boolean = false): Modifier =
+    if (LocalTvUiEnvironment.current.enabled) focusFrame(shape, visibleSize, outlined) else this
 
 /** The focus on a control that is only text: a frame would be a box around nothing, so the text lights up. */
 @Composable

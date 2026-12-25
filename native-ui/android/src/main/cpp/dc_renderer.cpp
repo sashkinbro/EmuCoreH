@@ -1429,7 +1429,7 @@ void DcRenderer::ClampSelectionIndices() {
     const int totalPages = std::max(1, (static_cast<int>(FilteredSaveIndices().size()) + perPage - 1) / perPage);
     save_page_ = std::clamp(save_page_, 0, totalPages - 1);
     save_slot_index_ = std::clamp(save_slot_index_, 0, perPage - 1);
-    settings_index_ = std::clamp(settings_index_, 0, kSettingsCount - 1);
+    settings_index_ = std::clamp(settings_index_, 0, SettingsShown() - 1);
 }
 
 void DcRenderer::UpdateCachedClockStrings() {
@@ -1573,6 +1573,13 @@ void DcRenderer::SetSystemStatus(const SystemStatus& status) {
 void DcRenderer::SetTouchMode(bool active, bool showTutorial) {
     touch_mode_active_ = active;
     if (showTutorial) touch_guide_pending_ = true; // shown once the intro is over
+    static_idle_frames_ = 0;
+}
+
+void DcRenderer::SetTvMode(bool tv, bool remote) {
+    tv_mode_ = tv;
+    remote_mode_ = tv && remote;
+    settings_index_ = std::clamp(settings_index_, 0, SettingsShown() - 1);
     static_idle_frames_ = 0;
 }
 

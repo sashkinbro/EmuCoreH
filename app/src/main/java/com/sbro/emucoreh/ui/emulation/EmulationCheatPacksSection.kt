@@ -1,5 +1,6 @@
 package com.sbro.emucoreh.ui.emulation
 
+import com.sbro.emucoreh.core.LocalTvUiEnvironment
 import com.sbro.emucoreh.ui.common.safeLaunch
 import com.sbro.emucoreh.ui.common.showNoDocumentPickerMessage
 import android.provider.OpenableColumns
@@ -40,7 +41,7 @@ import androidx.compose.material.icons.rounded.Refresh
 import com.sbro.emucoreh.ui.theme.style.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.sbro.emucoreh.ui.theme.style.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -609,7 +610,7 @@ private fun CheatPackOtherVersions(
         TextButton(
             onClick = onToggle,
             modifier = Modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(horizontal = 2.dp, vertical = 4.dp)
+            contentPadding = PaddingValues(horizontal = if (LocalTvUiEnvironment.current.enabled) 14.dp else 2.dp, vertical = 4.dp)
         ) {
             Text(
                 text = stringResource(R.string.content_other_game_versions_section),

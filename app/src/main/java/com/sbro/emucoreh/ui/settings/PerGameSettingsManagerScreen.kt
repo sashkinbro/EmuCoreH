@@ -1,5 +1,13 @@
 package com.sbro.emucoreh.ui.settings
 
+import com.sbro.emucoreh.ui.common.sliderGroup
+import com.sbro.emucoreh.ui.common.sliderHelp
+import com.sbro.emucoreh.ui.common.SliderFocus
+import androidx.activity.compose.BackHandler
+import com.sbro.emucoreh.tv.LocalPageFocused
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import com.sbro.emucoreh.ui.common.showNoDocumentPickerMessage
 import com.sbro.emucoreh.ui.common.safeLaunch
 import com.sbro.emucoreh.ui.common.FadingLazyRow
@@ -53,12 +61,14 @@ import com.sbro.emucoreh.core.EmulationPlatform
 import com.sbro.emucoreh.core.GamepadManager
 import androidx.compose.material.icons.rounded.Tune
 import com.sbro.emucoreh.ui.common.AppAlertDialog as AlertDialog
+import com.sbro.emucoreh.ui.common.NameAndChoices
+import com.sbro.emucoreh.ui.common.nameFocus
 import com.sbro.emucoreh.ui.theme.style.Button
 import com.sbro.emucoreh.ui.theme.style.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import com.sbro.emucoreh.ui.theme.style.DropdownMenuItem
 import com.sbro.emucoreh.ui.theme.style.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.sbro.emucoreh.ui.theme.style.IconButton
 import androidx.compose.material3.MaterialTheme
 import com.sbro.emucoreh.ui.theme.style.Surface
 import com.sbro.emucoreh.ui.theme.style.Switch
@@ -122,7 +132,6 @@ import com.sbro.emucoreh.ui.common.gamepadFocusableCard
 import com.sbro.emucoreh.ui.common.premiumFilterChipColors
 import com.sbro.emucoreh.ui.common.rememberStickyTabHeaderPinned
 import com.sbro.emucoreh.ui.common.stickyTabTopInset
-import com.sbro.emucoreh.ui.common.tvGamepadFocusableCard
 import com.sbro.emucoreh.ui.common.tvFocusGroup
 import com.sbro.emucoreh.ui.common.navigationBarsHorizontalPaddingValues
 import com.sbro.emucoreh.ui.theme.ScreenHorizontalPadding
@@ -523,6 +532,7 @@ fun PerGameSettingsManagerScreen(
                     modifier = Modifier.gameManagerFullBleed()
                 ) {
                     GameSettingsManagerTabRow(
+                        pinned = tabsPinned,
                         tabs = supportedTabs,
                         selectedTab = selectedTab,
                         onSelected = { selectedTab = it }
@@ -731,12 +741,18 @@ fun PerGameSettingsManagerScreen(
 
 @Composable
 private fun GameSettingsManagerTabRow(
+    pinned: Boolean,
     tabs: List<GameSettingsManagerTab>,
     selectedTab: GameSettingsManagerTab,
     onSelected: (GameSettingsManagerTab) -> Unit
 ) {
+    // On a TV, Back climbs from deep in a tab to the tabs first.
+    val selectedFocus = remember { FocusRequester() }
+    var inTabs by remember { mutableStateOf(false) }
+    BackHandler(enabled = LocalPageFocused.current && pinned && !inTabs) { selectedFocus.requestFocus() }
     FadingLazyRow(
         modifier = Modifier
+            .onFocusChanged { inTabs = it.hasFocus }
             .fillMaxWidth()
             .tvFocusGroup(),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -748,11 +764,7 @@ private fun GameSettingsManagerTabRow(
         items(tabs, key = { it.name }) { tab ->
             val interactionSource = remember { MutableInteractionSource() }
             FilterChip(
-                modifier = Modifier.tvGamepadFocusableCard(
-                    shape = neonShape(16.dp),
-                    interactionSource = interactionSource,
-                    addFocusTarget = false
-                ),
+                modifier = if (selectedTab == tab) Modifier.focusRequester(selectedFocus) else Modifier,
                 shape = neonChipShape(),
                 selected = selectedTab == tab,
                 onClick = { onSelected(tab) },
@@ -814,7 +826,7 @@ private fun GameSettingsManagerEditorPanel(
                 )
             }
         }
-        if (selectedTab == GameSettingsManagerTab.Controls) {
+        if (selectedTab == GameSettingsManagerTab.Controls && touchSettingsShown()) {
             ManagerActionButton(
                 modifier = Modifier.fillMaxWidth(),
                 icon = Icons.Rounded.Tune,
@@ -1145,7 +1157,10 @@ internal fun GameSettingsTabContent(
                 }
             }
             GameSettingsManagerTab.Controls -> {
-                EditorSection(title = stringResource(R.string.settings_customization_touch_controls_section)) {
+                // Neither the on-screen controls nor the gyroscope exist on most TVs.
+                val touch = touchSettingsShown()
+                val gyroscope = gyroSettingsShown()
+                if (touch) EditorSection(title = stringResource(R.string.settings_customization_touch_controls_section)) {
                     SelectionRow(
                         title = stringResource(R.string.settings_customization_touch_controls_style),
                         options = listOf(
@@ -1200,7 +1215,7 @@ internal fun GameSettingsTabContent(
                     )
                 }
                 EditorSection(title = stringResource(R.string.settings_controls_tab)) {
-                    if (platform.coreId == 0) {
+                    if (touch && platform.coreId == 0) {
                     ToggleRow(
                         title = stringResource(R.string.settings_racing_mode),
                         checked = draft.racingMode,
@@ -1209,7 +1224,7 @@ internal fun GameSettingsTabContent(
                         onResetToDefault = { onDraftChange(draft.copy(racingMode = defaultProfile.racingMode)) }
                     )
                     }
-                    StickyButtonsSelector(
+                    if (touch) StickyButtonsSelector(
                         platform = platform,
                         selected = draft.stickyButtons,
                         onSelectionChange = { onDraftChange(draft.copy(stickyButtons = it)) },
@@ -1220,7 +1235,7 @@ internal fun GameSettingsTabContent(
                         horizontalPadding = GameSettingsSectionContentPadding,
                         fullBleedPadding = GameSettingsSectionContentPadding
                     )
-                    if ((!platform.isSega && !platform.isSaturn)) {
+                    if (touch && (!platform.isSega && !platform.isSaturn)) {
                     ToggleRow(
                         title = stringResource(R.string.settings_touchscreen_left_stick),
                         checked = draft.touchscreenLeftStick,
@@ -1229,7 +1244,7 @@ internal fun GameSettingsTabContent(
                         onResetToDefault = { onDraftChange(draft.copy(touchscreenLeftStick = defaultProfile.touchscreenLeftStick)) }
                     )
                     }
-                    if (platform.supportsAnalogControlSettings() && draft.touchscreenLeftStick) {
+                    if (touch && platform.supportsAnalogControlSettings() && draft.touchscreenLeftStick) {
                         SliderRow(
                             title = stringResource(R.string.settings_touchscreen_left_stick_sensitivity),
                             value = draft.touchscreenLeftStickSensitivity.toFloat(),
@@ -1251,7 +1266,7 @@ internal fun GameSettingsTabContent(
                             }
                         )
                     }
-                    if ((!platform.isSega && !platform.isSaturn)) {
+                    if (touch && (!platform.isSega && !platform.isSaturn)) {
                     ToggleRow(
                         title = stringResource(R.string.settings_touchscreen_right_stick),
                         checked = draft.touchscreenRightStick,
@@ -1260,7 +1275,7 @@ internal fun GameSettingsTabContent(
                         onResetToDefault = { onDraftChange(draft.copy(touchscreenRightStick = defaultProfile.touchscreenRightStick)) }
                     )
                     }
-                    if (platform.supportsAnalogControlSettings() && draft.touchscreenRightStick) {
+                    if (touch && platform.supportsAnalogControlSettings() && draft.touchscreenRightStick) {
                         SliderRow(
                             title = stringResource(R.string.settings_touchscreen_right_stick_sensitivity),
                             value = draft.touchscreenRightStickSensitivity.toFloat(),
@@ -1282,14 +1297,14 @@ internal fun GameSettingsTabContent(
                             }
                         )
                     }
-                    ToggleRow(
+                    if (touch) ToggleRow(
                         title = stringResource(R.string.settings_touch_haptics),
                         checked = draft.touchHaptics,
                         onCheckedChange = { onDraftChange(draft.copy(touchHaptics = it)) },
                         helpText = stringResource(R.string.settings_help_touch_haptics),
                         onResetToDefault = { onDraftChange(draft.copy(touchHaptics = defaultProfile.touchHaptics)) }
                     )
-                    SelectionRow(
+                    if (touch) SelectionRow(
                         title = stringResource(R.string.settings_touch_haptics_preset),
                         options = touchHapticsPresetOptions(),
                         selectedValue = draft.touchHapticsPreset,
@@ -1297,7 +1312,7 @@ internal fun GameSettingsTabContent(
                         helpText = stringResource(R.string.settings_help_touch_haptics_preset),
                         onResetToDefault = { onDraftChange(draft.copy(touchHapticsPreset = defaultProfile.touchHapticsPreset)) }
                     )
-                    if (platform.coreId == 0) {
+                    if (gyroscope && platform.coreId == 0) {
                     SelectionRow(
                         title = stringResource(R.string.settings_gyro_mode),
                         options = gyroModeOptions(draft.gyroStickTarget),
@@ -1307,7 +1322,7 @@ internal fun GameSettingsTabContent(
                         onResetToDefault = { onDraftChange(draft.copy(gyroMode = defaultProfile.gyroMode)) }
                     )
                     }
-                    if (platform.coreId == 0 && draft.gyroMode == AppPreferences.GYRO_MODE_AIM) {
+                    if (gyroscope && platform.coreId == 0 && draft.gyroMode == AppPreferences.GYRO_MODE_AIM) {
                         SelectionRow(
                             title = stringResource(R.string.settings_gyro_stick),
                             helpText = stringResource(R.string.settings_help_gyro_stick),
@@ -1530,21 +1545,22 @@ private fun PerGameInterfaceSettingsRows(
     fun update(settings: PerGameInterfaceSettings) = onDraftChange(draft.copy(interfaceSettings = settings.sanitized()))
     when (group) {
         PerGameInterfaceGroup.Overlay -> {
-            ToggleRow(
+            val touch = touchSettingsShown()
+            if (touch) ToggleRow(
                 title = stringResource(R.string.emulation_show_controls),
                 checked = current.overlayShow,
                 onCheckedChange = { update(current.copy(overlayShow = it)) },
                 helpText = stringResource(R.string.help_app_show_controls),
                 onResetToDefault = { update(current.copy(overlayShow = base.overlayShow)) }
             )
-            ToggleRow(
+            if (touch) ToggleRow(
                 title = stringResource(R.string.settings_gamepad_hide_overlay),
                 checked = current.hideOverlayOnGamepad,
                 onCheckedChange = { update(current.copy(hideOverlayOnGamepad = it)) },
                 helpText = stringResource(R.string.settings_help_hide_overlay_on_gamepad),
                 onResetToDefault = { update(current.copy(hideOverlayOnGamepad = base.hideOverlayOnGamepad)) }
             )
-            SliderRow(
+            if (touch) SliderRow(
                 title = stringResource(R.string.settings_overlay_scale),
                 value = current.overlayScale.toFloat(),
                 valueLabel = "${current.overlayScale}%",
@@ -1555,7 +1571,7 @@ private fun PerGameInterfaceSettingsRows(
                 helpText = stringResource(R.string.settings_help_overlay_scale),
                 onResetToDefault = { update(current.copy(overlayScale = base.overlayScale)) }
             )
-            SliderRow(
+            if (touch) SliderRow(
                 title = stringResource(R.string.settings_overlay_opacity),
                 value = current.overlayOpacity.toFloat(),
                 valueLabel = "${current.overlayOpacity}%",
@@ -1568,7 +1584,7 @@ private fun PerGameInterfaceSettingsRows(
             )
             // The on-screen sticks only exist on consoles with analog pads.
             if (platform.supportsAnalogControlSettings()) {
-                SliderRow(
+                if (touch) SliderRow(
                     title = stringResource(R.string.settings_left_stick_sensitivity),
                     value = current.leftStickSensitivity.toFloat(),
                     valueLabel = "${current.leftStickSensitivity}%",
@@ -1579,7 +1595,7 @@ private fun PerGameInterfaceSettingsRows(
                     helpText = stringResource(R.string.settings_help_left_stick_sensitivity),
                     onResetToDefault = { update(current.copy(leftStickSensitivity = base.leftStickSensitivity)) }
                 )
-                SliderRow(
+                if (touch) SliderRow(
                     title = stringResource(R.string.settings_right_stick_sensitivity),
                     value = current.rightStickSensitivity.toFloat(),
                     valueLabel = "${current.rightStickSensitivity}%",
@@ -1806,9 +1822,9 @@ private fun SelectionRow(
     val interactionSource = remember { MutableInteractionSource() }
     val context = LocalContext.current
     val resetToast = stringResource(R.string.settings_reset_to_default_toast)
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    NameAndChoices(10.dp) {
         Row(
-            modifier = Modifier.combinedClickable(
+            modifier = Modifier.nameFocus(helpText).combinedClickable(
                 interactionSource = interactionSource,
                 indication = null,
                 onClick = {},
@@ -1825,6 +1841,7 @@ private fun SelectionRow(
             TitleWithHelp(
                 text = title,
                 helpText = helpText,
+                onResetToDefault = onResetToDefault,
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f)
@@ -1841,11 +1858,6 @@ private fun SelectionRow(
             items(options, key = { it.first }) { (value, label) ->
                 val optionInteractionSource = remember { MutableInteractionSource() }
                 FilterChip(
-                    modifier = Modifier.tvGamepadFocusableCard(
-                        shape = neonShape(16.dp),
-                        interactionSource = optionInteractionSource,
-                        addFocusTarget = false
-                    ),
                     shape = neonChipShape(),
                     selected = selectedValue == value,
                     onClick = { onSelected(value) },
@@ -1871,9 +1883,9 @@ private fun BitmaskSelectionRow(
     val interactionSource = remember { MutableInteractionSource() }
     val context = LocalContext.current
     val resetToast = stringResource(R.string.settings_reset_to_default_toast)
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    NameAndChoices(10.dp) {
         Row(
-            modifier = Modifier.combinedClickable(
+            modifier = Modifier.nameFocus(helpText).combinedClickable(
                 interactionSource = interactionSource,
                 indication = null,
                 onClick = {},
@@ -1890,6 +1902,7 @@ private fun BitmaskSelectionRow(
             TitleWithHelp(
                 text = title,
                 helpText = helpText,
+                onResetToDefault = onResetToDefault,
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f)
@@ -1906,11 +1919,6 @@ private fun BitmaskSelectionRow(
             items(options, key = { it.first }) { (value, label) ->
                 val optionInteractionSource = remember { MutableInteractionSource() }
                 FilterChip(
-                    modifier = Modifier.tvGamepadFocusableCard(
-                        shape = neonShape(16.dp),
-                        interactionSource = optionInteractionSource,
-                        addFocusTarget = false
-                    ),
                     shape = neonChipShape(),
                     selected = selectedMask and value != 0,
                     onClick = { onToggle(value) },
@@ -1965,6 +1973,7 @@ private fun ToggleRow(
             TitleWithHelp(
                 text = title,
                 helpText = helpText,
+                onResetToDefault = onResetToDefault,
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                 modifier = Modifier.weight(1f),
                 color = MaterialTheme.colorScheme.onSurface
@@ -1990,6 +1999,7 @@ private fun SliderRow(
     onResetToDefault: (() -> Unit)? = null
 ) {
     var sliderValue by remember { mutableFloatStateOf(value) }
+    val sliderFocus = remember { SliderFocus() }
     val interactionSource = remember { MutableInteractionSource() }
     val context = LocalContext.current
     val resetToast = stringResource(R.string.settings_reset_to_default_toast)
@@ -1998,10 +2008,11 @@ private fun SliderRow(
         sliderValue = value
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.sliderGroup(sliderFocus), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .nameFocus(helpText)
                 .combinedClickable(
                     interactionSource = interactionSource,
                     indication = null,
@@ -2023,8 +2034,9 @@ private fun SliderRow(
                 TitleWithHelp(
                     text = title,
                     helpText = helpText,
+                    onResetToDefault = onResetToDefault,
                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).sliderHelp(sliderFocus),
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }

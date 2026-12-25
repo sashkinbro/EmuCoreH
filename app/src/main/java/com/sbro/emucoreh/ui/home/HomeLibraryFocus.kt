@@ -1,5 +1,7 @@
 package com.sbro.emucoreh.ui.home
 
+import com.sbro.emucoreh.core.LocalTvUiEnvironment
+import com.sbro.emucoreh.tv.TvPageStart
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -41,12 +43,19 @@ internal fun HomeLibraryFocusOnEntryAndResume(
     registry: HomeLibraryFocusRegistry,
     gridState: LazyGridState,
     enabled: Boolean,
+    loading: Boolean,
     entryKey: Any
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
     fun visibleRequester() = registry.visibleRequester(
         gridState.layoutInfo.visibleItemsInfo.sortedBy { it.offset.y }.map { it.key }
     )
+    if (LocalTvUiEnvironment.current.enabled) {
+        TvPageStart(loading = loading || (enabled && visibleRequester() == null)) {
+            enabled && visibleRequester()?.requestFocus() == true
+        }
+        return
+    }
     LaunchedEffect(registry, gridState, enabled, entryKey) {
         if (enabled) snapshotFlow { visibleRequester() }.filterNotNull().first().requestFocus()
     }

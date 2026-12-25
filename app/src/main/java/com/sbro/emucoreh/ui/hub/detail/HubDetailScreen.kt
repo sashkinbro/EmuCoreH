@@ -1,5 +1,6 @@
 package com.sbro.emucoreh.ui.hub.detail
 
+import com.sbro.emucoreh.core.LocalTvUiEnvironment
 import com.sbro.emucoreh.ui.common.FadingLazyRow
 import android.app.Application
 import androidx.compose.foundation.background
@@ -51,7 +52,7 @@ import com.sbro.emucoreh.ui.theme.style.Button
 import com.sbro.emucoreh.ui.theme.style.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.sbro.emucoreh.ui.theme.style.IconButton
 import androidx.compose.material3.MaterialTheme
 import com.sbro.emucoreh.ui.theme.style.Surface
 import androidx.compose.material3.Text
@@ -412,7 +413,8 @@ private fun HubArticleContent(
         }
         }
 
-        HubScrollToTopButton(
+        // With a remote Back closes the article at once.
+        if (!LocalTvUiEnvironment.current.enabled) HubScrollToTopButton(
             visible = showScrollToTop,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
