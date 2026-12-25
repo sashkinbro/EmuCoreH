@@ -1,5 +1,6 @@
 package com.sbro.emucoreh.ui.settings
 
+import com.sbro.emucoreh.tv.TvPageStart
 import com.sbro.emucoreh.ui.common.tvFocusOnShow
 import com.sbro.emucoreh.ui.common.tvChosen
 import com.sbro.emucoreh.ui.common.tvFocusFrame
@@ -6427,6 +6428,9 @@ fun LanguageSettingsScreen(
     val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val horizontalSystemBarPadding = navigationBarsHorizontalPaddingValues()
     val options = rememberLanguageOptions()
+    // A TV starts at the chosen language.
+    val chosenFocus = remember { FocusRequester() }
+    TvPageStart(loading = !uiState.isLoaded) { chosenFocus.requestFocus() }
 
     Column(
         modifier = Modifier
@@ -6457,7 +6461,8 @@ fun LanguageSettingsScreen(
                     title = stringResource(option.titleRes),
                     subtitle = option.subtitleRes?.let { stringResource(it) },
                     selected = uiState.languageTag == option.tag,
-                    onClick = { viewModel.setLanguage(option.tag) }
+                    onClick = { viewModel.setLanguage(option.tag) },
+                    modifier = if (uiState.languageTag == option.tag) Modifier.focusRequester(chosenFocus) else Modifier
                 )
             }
             Spacer(modifier = Modifier.height(18.dp))
@@ -6473,12 +6478,13 @@ private fun LanguageOptionCard(
     title: String,
     subtitle: String?,
     selected: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val shape = neonShape(20.dp)
     Surface(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .gamepadFocusableCard(
                 shape = shape,
