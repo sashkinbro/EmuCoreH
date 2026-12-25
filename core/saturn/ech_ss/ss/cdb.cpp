@@ -1575,6 +1575,7 @@ static void Drive_Run(int64 clocks)
 	 else
 	 {
 	  CurPosInfo.is_cdrom = false;
+	  SOUND_CatchUp();
 	  if(!CDDABuf_Count)
 	  {
 	   for(int i = 0; i < CDDABuf_PrefillCount; i++)
@@ -1764,6 +1765,7 @@ static void ClearPendingSec(void)
 
  SecPreBuf_In = false;
 
+ SOUND_CatchUp();
  CDDABuf_WP = CDDABuf_RP = 0;
  CDDABuf_Count = 0;
 }
@@ -3298,6 +3300,7 @@ sscpu_timestamp_t CDB_Update(sscpu_timestamp_t timestamp)
     CurPosInfo.idx = 0xFF;
     CurPosInfo.tno = 0xFF;
 
+    SOUND_CatchUp();
     CDDABuf_WP = 0;
     CDDABuf_RP = 0;
     CDDABuf_Count = 0;

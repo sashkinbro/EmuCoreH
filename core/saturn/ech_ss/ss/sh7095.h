@@ -180,6 +180,7 @@ class SH7095 final
  //
  //
  uint32 IBuffer;
+ uint32 JitDummy;		// Takes what the recompiled code stores for registers that hold nothing. Has to follow the others.
 
  uint32 (ECH_FASTCALL *MRFPI[8])(uint32 A);
 
@@ -196,13 +197,56 @@ class SH7095 final
  // Cache:
  //
  //
- struct
+ // Up here for the recompiled code, which reaches the first 4 or 16 KiB of this; what they are is explained further below.
+ bool IdleTaint;		// Set by anything a replayed loop must not do (bus access, writes, exceptions, external calls, ...).
+ alignas(2) bool IdleVirtual;	// These two are looked at together.
+ bool IdleRecording;
+ uint32 IdlePC;
+ uint32 IdleCountdown;
+ sscpu_timestamp_t IdleSyncTS;	// virtual mode: caught up to the first step boundary at or after this
+ sscpu_timestamp_t IdleLimit;	// first timestamp at which a replayed step could observe an FRT/WDT event
+ sscpu_timestamp_t FRT_WDT_NextTS;
+ uint32 DMA_PenaltyKludgeAccum;
+ uint32 JitTarget;
+ // Where the recompiled code can go on in the middle of a block, or null. Cleared by everybody who changes the registers.
+ const uint32* JitResume;
+ // Interrupted in the middle of a block, with everything still as the code had it in the registers of the host: the fields above
+ // are only right again after JitSync(). where: null if it is not so.
+ struct alignas(16) JitRaw
+ {
+  uint32 regs[8];
+  int32 ts, ma;
+  const uint32* where;
+ };
+ JitRaw JitState;
+ const uint32* JitLater;	// The same place after that. Cleared together with JitResume.
+ INLINE void JitForget(void) { JitResume = nullptr; JitLater = nullptr; JitState.where = nullptr; }
+ void JitSettle(void);
+ template<unsigned which>
+ void StepOne(void);	// One instruction, by the interpreter
+ INLINE void JitSync(void)
+ {
+  if(ECH_UNLIKELY(JitState.where != nullptr))
+   JitSettle();
+ }
+
+ // The slave ahead of its time; see below. Here, because the recompiled code can only reach so far.
+ enum { AHEAD_MAX_CYCLES = 128 };
+ alignas(2) bool AheadOn;	// The bus is out of bounds.
+ uint8 JitNoStore;		// Writes have to go the slow way. (These two are looked at together, as well.)
+ uint8 AheadLRUCount;
+ alignas(8) uint32 AheadState[32];		// R ... IBuffer, and one that does not matter
+ struct { uint8 set, LRU; } AheadLRU[AHEAD_MAX_CYCLES + 8];	// what the cache had there before
+ JitRaw JitAhead;		// goes with AheadState
+
+ struct alignas(128) CacheEntry
  {
   // Rather than have separate validity bits, we're putting an INvalidity bit(invalid when =1)
   // in the upper bit of the Tag variables.
   uint32 Tag[4];
   uint8 LRU;
   alignas(4) uint8 Data[4][16];
+  uint8 Pad[128 - 84];	// The recompiled code reaches an entry with a shift.
  } Cache[64];
 
  uint8 CCR;
@@ -296,7 +340,6 @@ class SH7095 final
  void FRT_WDT_Update(void);
  void FRT_WDT_Recalc_NET(void);
  uint32 FRT_WDT_ClockDivider;
- sscpu_timestamp_t FRT_WDT_NextTS;
 
  //
  //
@@ -336,7 +379,6 @@ class SH7095 final
  bool DMA_RoundRobinRockinBoppin;
 
  uint32 DMA_PenaltyKludgeAmount;
- uint32 DMA_PenaltyKludgeAccum;
 
  struct
  {
@@ -464,24 +506,18 @@ class SH7095 final
  };
  enum { IDLE_MAX_STEPS = 48 };
 
- bool IdleTaint;		// Set by anything a replayed loop must not do (bus access, writes, exceptions, external calls, ...).
- bool IdleRecording;
- bool IdleVirtual;
  bool IdleHaveRec;
  bool IdleUniformInt;	// SR interrupt mask and EPending are the same at every recorded step
  bool IdleSnapValid;
  uint8 IdleMisses;
  uint8 IdleMoving;		// bit i set: TS[i] advances by IdleDelta every period
- uint32 IdlePC;
- uint32 IdleCountdown;
  uint32 IdleBackoff;
  sscpu_timestamp_t IdleLastHit;
  unsigned IdleSteps;		// steps recorded so far / period length in steps
  int32 IdleDelta;		// period length in cycles
  int32 IdleQ;			// materialized position: IdleQ periods + IdleR steps after IdleRecs[0]
  unsigned IdleR;
- sscpu_timestamp_t IdleSyncTS;	// virtual mode: caught up to the first step boundary at or after this
- sscpu_timestamp_t IdleLimit;	// first timestamp at which a replayed step could observe an FRT/WDT event
+
  IdleRec IdleSnap;
  IdleRec IdleRecs[IDLE_MAX_STEPS + 1];
 
@@ -525,6 +561,7 @@ class SH7095 final
  int32 IdleSnapDelta;
  bool IdleOnChip;		// The loop reads on-chip registers, which takes a different time at odd and even times.
  sscpu_timestamp_t IdleEffBase;
+ uint8 IdleStepAt[128];		// the first of them at this time or later
  int32 IdleEffOffs[IDLE_MAX_STEPS + 1];	// effective time of every step boundary of the period
 
  bool IdleSameShifted(const IdleRec& a, const IdleRec& b, int32* delta, uint8* moving) const;
@@ -532,6 +569,17 @@ class SH7095 final
  void IdleNoteRead(uint32 A);
  bool IdleRecordStep(sscpu_timestamp_t eff_ts);
  bool IdlePollEmpty(void);
+
+ // Will DMA_Update() only count, and want to be called again 128 cycles later, for as long as only simple instructions run?
+ bool DMAQuiet(void);
+ // It has, up to then.
+ INLINE void DMAPassed(sscpu_timestamp_t et)
+ {
+  if(!ExtHalt)
+   DMA_ClockCounter = std::min<int32>(DMA_ClockCounter + (uint32)(et - dma_lastts), 128);
+  dma_lastts = et;
+ }
+ bool IdleQuietPolls(sscpu_timestamp_t eff_ts, sscpu_timestamp_t until, sscpu_timestamp_t target) const;
  sscpu_timestamp_t IdleBoundary(sscpu_timestamp_t eff_ts, sscpu_timestamp_t ts, int32* period = nullptr, unsigned* step = nullptr) const;
  void IdlePlace(const IdleRec& head, int32 period, unsigned step);
  bool IdleUntouched(const IdleRec& head, int32 period, unsigned step) const;
@@ -549,16 +597,14 @@ class SH7095 final
  // at its state or changes it meanwhile (IdleExtGuard) first gets it back to where it would have been:
  // the state at the start is restored, and the instructions up to that time are executed again.
  //
- enum { AHEAD_MAX_CYCLES = 128 };
-
- bool AheadOn;
- uint8 AheadLRUCount;
- uint32 AheadState[31];		// R ... IBuffer
- struct { uint8 set, LRU; } AheadLRU[AHEAD_MAX_CYCLES + 8];	// what the cache had there before
 
  void AheadStart(void);
  void AheadBack(void);
  bool AheadIntUnchanged(void);
+
+ // Any instruction of a loop will do as its head. In the middle of a recompiled block it is the first one of that block (its
+ // address is kept in front of the place to go on), so that the block does not have to end in between.
+ uint32 IdleHead(void) const;
 
  // Called after every event: takes the current PC as the head of a possible loop now and then.
  INLINE void IdleArm(void)
@@ -571,7 +617,7 @@ class SH7095 final
   if(IdleRecording || (IdlePC != ~0U && (timestamp - IdleLastHit) < 2048))
    return;
 
-  IdlePC = PC;
+  IdlePC = IdleHead();
   IdleSnapValid = false;
   IdleHaveRec = false;
   IdleMisses = 0;
@@ -587,7 +633,7 @@ class SH7095 final
    if(IdleRecording || (IdlePC != ~0U && (timestamp - IdleLastHit) < 2048))
     return;
 
-   IdlePC = PC;
+   IdlePC = IdleHead();
    IdleSnapValid = false;
    IdleMisses = 0;
    IdleLastHit = timestamp;
@@ -599,6 +645,9 @@ class SH7095 final
 
  template<unsigned which>
  INLINE void StepSync(sscpu_timestamp_t ts);
+
+ template<unsigned which>
+ INLINE sscpu_timestamp_t StepFirst(void);
 
  template<typename T, bool ahead = false>
  INLINE bool CacheRead(uint32 A, T* V);
@@ -614,13 +663,16 @@ class SH7095 final
    IdleMaterialize();
  }
 
- struct IdleExtGuard	// Wraps external accesses to the CPU state.
+ // Wraps external accesses to the CPU state. What the recompiled code has left in JitState stays there: nobody from outside looks
+ // at the registers or at PC, only at the mask in SR, which this code never changes by itself.
+ struct IdleExtGuard
  {
   SH7095* const cpu;
   const bool was_virtual;
 
   INLINE IdleExtGuard(SH7095* c) : cpu(c), was_virtual(c->IdleVirtual)
   {
+   QuietNow();
    if(ECH_UNLIKELY(was_virtual))
     cpu->IdleMaterialize();
    else if(cpu->AheadOn)

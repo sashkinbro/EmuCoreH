@@ -40,6 +40,7 @@ static int32 next_scsp_time;
 
 static uint32 clock_ratio;
 static sscpu_timestamp_t lastts;
+SoundWait SOUND_Waiting;
 
 int16_t IBuffer[1024][2];
 static uint32 IBufferCount;
@@ -189,6 +190,7 @@ void SOUND_Init(void)
  run_until_time = 0;
  next_scsp_time = 0;
  lastts = 0;
+ SOUND_Waiting.some = false;
 
  SoundCPU.BusRead8 = SoundCPU_BusRead_uint8;
  SoundCPU.BusRead16 = SoundCPU_BusRead_uint16;
@@ -212,16 +214,19 @@ void SOUND_Init(void)
 
 uint8 SOUND_PeekRAM(uint32 A)
 {
+ SOUND_CatchUp();
  return ne16_rbo_be<uint8>(SCSP.GetRAMPtr(), A & 0x7FFFF);
 }
 
 void SOUND_PokeRAM(uint32 A, uint8 V)
 {
+ SOUND_CatchUp();
  ne16_wbo_be<uint8>(SCSP.GetRAMPtr(), A & 0x7FFFF, V);
 }
 
 void SOUND_ResetTS(void)
 {
+ SOUND_CatchUp();
  next_scsp_time -= SoundCPU.timestamp;
  run_until_time -= (int64)SoundCPU.timestamp << 32;
  SoundCPU.timestamp = 0;
@@ -231,12 +236,14 @@ void SOUND_ResetTS(void)
 
 void SOUND_Reset(bool powering_up)
 {
+ SOUND_CatchUp();
  SCSP.Reset(powering_up);
  SoundCPU.Reset(powering_up);
 }
 
 void SOUND_Reset68K(void)
 {
+ SOUND_CatchUp();
  SoundCPU.Reset(false);
 }
 
@@ -246,12 +253,15 @@ void SOUND_Kill(void)
 
 void SOUND_Set68KActive(bool active)
 {
+ SOUND_CatchUp();
  SoundCPU.SetExtHalted(!active);
 }
 
 uint16 SOUND_Read16(uint32 A)
 {
  uint16 ret;
+
+ SOUND_CatchUp();
 
  SCSP.RW<uint16, false>(A, ret);
 
@@ -260,17 +270,20 @@ uint16 SOUND_Read16(uint32 A)
 
 void SOUND_Write8(uint32 A, uint8 V)
 {
+ SOUND_CatchUp();
  SCSP.RW<uint8, true>(A, V);
 }
 
 void SOUND_Write16(uint32 A, uint16 V)
 {
+ SOUND_CatchUp();
  SCSP.RW<uint16, true>(A, V);
 }
 
 // Ratio between SH-2 clock and 68K clock (sound clock / 2)
 void SOUND_SetClockRatio(uint32 ratio)
 {
+ SOUND_CatchUp();
  clock_ratio = ratio;
 }
 
@@ -301,8 +314,22 @@ sscpu_timestamp_t SOUND_Update(sscpu_timestamp_t timestamp)
  return timestamp + 128;	// FIXME
 }
 
+sscpu_timestamp_t SOUND_Event(sscpu_timestamp_t timestamp)
+{
+ if(timestamp < SOUND_WaitEnd(timestamp))
+ {
+  SOUND_Passed(timestamp, timestamp);
+
+  return timestamp + 128;
+ }
+ SOUND_Waiting.some = false;
+
+ return SOUND_Update(timestamp);
+}
+
 int32 SOUND_FlushOutput(void)
 {
+ SOUND_CatchUp();
   int32 ret = IBufferCount;
 
   IBufferCount = 0;
@@ -312,6 +339,8 @@ int32 SOUND_FlushOutput(void)
 
 void SOUND_StateAction(StateMem* sm, const unsigned load, const bool data_only)
 {
+ SOUND_CatchUp();
+
  SFORMAT StateRegs[] =
  {
   SFVAR(next_scsp_time),
@@ -341,5 +370,6 @@ uint32 SOUND_GetSCSPRegister(const unsigned id, char* const special, const uint3
 
 void SOUND_SetSCSPRegister(const unsigned id, const uint32 value)
 {
+ SOUND_CatchUp();
  SCSP.SetRegister(id, value);
 }

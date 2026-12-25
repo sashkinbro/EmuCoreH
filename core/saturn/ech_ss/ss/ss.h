@@ -95,6 +95,16 @@
  void SS_RequestMLExit(void);
  void ForceEventUpdates(const sscpu_timestamp_t timestamp);
 
+ // The recompiled code passes the checks for transfers and the sound by itself, and the list of the events only hears of it
+ // when somebody needs it. Whoever does calls QuietNow() first.
+ extern bool QuietOpen;
+ void QuietClose(void);
+ static INLINE void QuietNow(void)
+ {
+  if(ECH_UNLIKELY(QuietOpen))
+   QuietClose();
+ }
+
  enum
  {
   SS_EVENT__SYNFIRST = 0,

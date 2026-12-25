@@ -92,6 +92,7 @@ SH7095::SH7095(const char* const name_arg, const unsigned event_id_dma_arg, uint
  Init(false);
 }
 
+
 template<unsigned which, typename T, unsigned region, bool CacheEnabled, bool TwoWayMode, bool IsInstr, bool CacheBypassHack>
 static NO_INLINE ECH_FASTCALL T C_MemReadRT(uint32 A);
 
@@ -164,6 +165,7 @@ void SH7095::AdjustTS(int32 delta, bool force_set)
   IdleMaterialize();
  if(AheadOn)
   AheadBack();
+ JitSync();
  IdleReset();
 
  if(force_set)
@@ -568,6 +570,8 @@ INLINE void SH7095::DMA_RecalcRunning(void)
 
  if(DMA_RunCond(0) || DMA_RunCond(1))
   DMA_PenaltyKludgeAmount = 18;
+
+ JitNoStore = DMA_PenaltyKludgeAmount;
 }
 
 INLINE void SH7095::DMA_BusTimingKludge(void)
@@ -2270,6 +2274,7 @@ INLINE void SH7095::SetCCR(uint8 V)
 */
 void NO_INLINE SH7095::Reset(bool power_on_reset, bool from_internal_wdt)
 {
+ JitSync();
  if(IdleVirtual)
   IdleMaterialize();
  if(AheadOn)
@@ -2801,6 +2806,14 @@ INLINE sscpu_timestamp_t SH7095::StepNext(const sscpu_timestamp_t ts)
 // Before an instruction that may reach the bus or the other processor: tell them the time. Between
 // instructions that only work on registers, nobody can see that this was not done.
 //
+// The PC oracle can turn the recompiler off to compare it with the interpreter.
+#ifdef ECH_SH2_JIT_SIM
+extern "C" { int sh2_nojit; }
+#define SH2_JIT_RUN (!sh2_nojit)
+#else
+#define SH2_JIT_RUN SH2_JIT_ON
+#endif
+
 template<unsigned which>
 INLINE void SH7095::StepSync(const sscpu_timestamp_t ts)
 {
@@ -2809,6 +2822,50 @@ INLINE void SH7095::StepSync(const sscpu_timestamp_t ts)
 
  SH7095_mem_timestamp = std::max<sscpu_timestamp_t>(ts, SH7095_mem_timestamp);
  CPU[1].IdleSyncTS = ts;	// Only has a meaning while it is virtual or ahead.
+}
+
+#if defined(__aarch64__) || defined(ECH_SH2_JIT_SIM)
+ #define SH2_JIT_ON 1
+ #include "sh7095_jit.inc"
+#else
+ #define SH2_JIT_ON 0
+#endif
+
+void NO_INLINE SH7095::JitSettle(void)
+{
+ #if SH2_JIT_ON
+ SH2_JIT::Settle(R, JitState);
+ JitLater = JitState.where;
+ JitState.where = nullptr;
+ #endif
+}
+
+uint32 SH7095::IdleHead(void) const
+{
+ #if SH2_JIT_ON
+ if(JitResume || JitLater || JitState.where)
+  return SH2_JIT::HeadOf(this);
+ #endif
+ return PC;
+}
+
+
+// The time up to which StepNext() would let the processor go on from here, without any of its effects.
+template<unsigned which>
+INLINE sscpu_timestamp_t SH7095::StepFirst(void)
+{
+ if((PC == IdlePC) | IdleRecording)
+  return STEP_LEAVE;
+
+ if(which)
+  return CPU[0].timestamp - 1;
+
+ const sscpu_timestamp_t until = CPU[1].IdleVirtual ? CPU[1].IdleLimit : CPU[1].timestamp;
+
+ if(DMA_PenaltyKludgeAccum || timestamp > until || std::max<sscpu_timestamp_t>(timestamp, SH7095_mem_timestamp) >= next_event_ts)
+  return STEP_LEAVE;
+
+ return std::min<sscpu_timestamp_t>(until, next_event_ts - 1);
 }
 
 // Each processor advances one instruction at a time in the scheduler loop.
@@ -2833,6 +2890,12 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
  if(which)
   AheadOn = false;
 
+ // Blocks of the recompiler are looked for wherever the interpreter comes from somewhere else.
+ bool jit = SH2_JIT_RUN && !EmulateICache && !DebugMode;
+
+ if(jit)
+  light_until = StepFirst<which>();
+
  SPEPRecover:;
 
  if(ECH_UNLIKELY(cur_ts >= FRT_WDT_NextTS))
@@ -2856,6 +2919,29 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 
  timestamp = cur_ts;
  PC = cur_pc;
+
+ #if SH2_JIT_ON
+ if(const unsigned went = (jit && cur_ts <= light_until) ? SH2_JIT::Run<which>(this, light_until) : 0)
+ {
+  if(went == 3)	// The other one is on now.
+   return;
+
+  cur_ts = timestamp;
+  cur_pc = PC;
+  if(which) ahead = AheadOn;
+
+  if(went == 2 || cur_ts > light_until || cur_pc == IdlePC)
+  {
+   light_until = StepNext<which>(cur_ts);
+   if(which) ahead = AheadOn;
+   if(ECH_LIKELY(light_until != STEP_LEAVE))
+    goto SPEPRecover;
+   return;
+  }
+ }
+ #endif
+
+ JitForget();
 
  const uint32 prev_pipe[3] = { Pipe_ID, Pipe_IF, IBuffer };
  const uint32 instr = (uint16)Pipe_ID;
@@ -2895,6 +2981,7 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	 }	\
 	 StepSync<which>(cur_ts);	\
 	 light_until = STEP_LEAVE;	\
+	 \
 	 v = MemRead<type>(ea);	\
 	}
  #define LIGHT_READ(type, v, ea) LIGHT_READ_UNDO(type, v, ea, (void)0)
@@ -2912,7 +2999,7 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
  // The number keeps the compiler from merging the copies of StepNext(), one for each instruction.
  #define END_OP if(!EmulateICache && !DebugMode) { PC += 2; cur_ts = timestamp; cur_pc = PC; sscpu_timestamp_t ts = cur_ts; asm("" : "+r"(ts) : "i"(__COUNTER__)); light_until = StepNext<which>(ts); if(which) ahead = AheadOn; if(ECH_LIKELY(light_until != STEP_LEAVE)) goto SPEPRecover; return; } } break;
 
- #define END_LIGHT_OP if(!EmulateICache && !DebugMode) { PC += 2; cur_ts = timestamp; cur_pc = PC; if(ECH_LIKELY(cur_ts <= light_until) && ECH_LIKELY(cur_pc != IdlePC)) goto LightNext; light_until = StepNext<which>(cur_ts); if(which) ahead = AheadOn; if(ECH_LIKELY(light_until != STEP_LEAVE)) goto SPEPRecover; return; } } break;
+ #define END_LIGHT_OP if(!EmulateICache && !DebugMode) { PC += 2; cur_ts = timestamp; jit = SH2_JIT_RUN; cur_pc = PC; if(ECH_LIKELY(cur_ts <= light_until) && ECH_LIKELY(cur_pc != IdlePC)) goto LightNext; light_until = StepNext<which>(cur_ts); if(which) ahead = AheadOn; if(ECH_LIKELY(light_until != STEP_LEAVE)) goto SPEPRecover; return; } } break;
 
  #define WB_EX_CHECK(r) { }
  #define WB_WRITE(r, v) { R[(r)] = (v); }
@@ -5097,9 +5184,10 @@ sscpu_timestamp_t SH7095::IdleEventLimit(void) const
 //
 INLINE void SH7095::AheadStart(void)
 {
- static_assert(offsetof(SH7095, IBuffer) + sizeof(IBuffer) - offsetof(SH7095, R) == sizeof(AheadState), "registers are not in a row");
+ static_assert(offsetof(SH7095, IBuffer) + sizeof(IBuffer) - offsetof(SH7095, R) == 31 * sizeof(uint32), "registers are not in a row");
 
- memcpy(AheadState, R, sizeof(AheadState));
+ memcpy(AheadState, R, 31 * sizeof(uint32));
+ JitAhead.where = nullptr;
  AheadLRUCount = 0;
  AheadOn = true;
 }
@@ -5110,10 +5198,22 @@ bool SH7095::AheadIntUnchanged(void)
  return (GetPendingInt(NULL) > ((SR >> 4) & 0xF)) == (bool)(EPending & (1U << (PEX_INT + EPENDING_PEXBITS_SHIFT)));
 }
 
+template<unsigned which>
+void NO_INLINE SH7095::StepOne(void)
+{
+ // Step() returns after every instruction while recording.
+ const bool recording = IdleRecording;
+
+ IdleRecording = true;
+ Step<which, false, false>();
+ IdleRecording = recording;
+}
+
 // The first step boundary at or after IdleSyncTS is where the slave would be without this.
 void NO_INLINE SH7095::AheadBack(void)
 {
  AheadOn = false;
+ JitSync();
 
  if(timestamp <= IdleSyncTS)
   return;
@@ -5123,15 +5223,15 @@ void NO_INLINE SH7095::AheadBack(void)
   AheadLRUCount--;
   Cache[AheadLRU[AheadLRUCount].set].LRU = AheadLRU[AheadLRUCount].LRU;
  }
- memcpy(R, AheadState, sizeof(AheadState));
+ #if SH2_JIT_ON
+ if(JitAhead.where)
+  SH2_JIT::Settle(AheadState, JitAhead);
+ #endif
+ memcpy(R, AheadState, 31 * sizeof(uint32));
+ JitForget();
 
- // Step() returns after every instruction while recording.
- const bool recording = IdleRecording;
-
- IdleRecording = true;
  while(timestamp < IdleSyncTS)
-  Step<1, false, false>();
- IdleRecording = recording;
+  StepOne<1>();
 }
 
 //
@@ -5230,6 +5330,9 @@ void NO_INLINE SH7095::IdleRecord(void)
   IdleWatchOwner = this;
   IdleWatchLo = lo & 0xFFFFF;
   IdleWatchLen = hi - lo;
+  #if SH2_JIT_ON
+  SH2_JIT::MarkWatched();
+  #endif
  }
  else if(hi > 0x00100000)
   return;
@@ -5282,6 +5385,7 @@ void NO_INLINE SH7095::IdleMaterialize(void)
  const IdleRec& r = IdleRecs[IdleR];
  const int32 shift = IdleQ * IdleDelta;
 
+ JitForget();
  memcpy(R, r.R, sizeof(R));
  PC = r.PC;
  SR = r.SR;
@@ -5515,6 +5619,12 @@ bool SH7095::IdleRecordStep(const sscpu_timestamp_t eff_ts)
  IdleHaveRec = true;
  IdleMisses = 0;
  IdleBackoff = 8;
+ for(unsigned t = 0, i = 0; t < sizeof(IdleStepAt); t++)
+ {
+  while(i < IdleSteps && IdleEffOffs[i] < (int32)t)
+   i++;
+  IdleStepAt[t] = i;
+ }
 
  return IdleReplayable(cur);
 }
@@ -5600,6 +5710,14 @@ bool SH7095::IdlePollEmpty(void)
  return ExtHalt || (IdleVirtual ? IdleIntUnchanged() : (!AheadOn || AheadIntUnchanged()));
 }
 
+bool SH7095::DMAQuiet(void)
+{
+ if(ExtHalt)
+  return this != &CPU[0];
+
+ return !DMA_RunCond(0) && !DMA_RunCond(1) && DMA_SGCounter >= 0 && (IdleVirtual ? IdleIntUnchanged() : AheadIntUnchanged());
+}
+
 // The first step boundary at or after ts, with the loop at its head at eff_ts.
 sscpu_timestamp_t SH7095::IdleBoundary(const sscpu_timestamp_t eff_ts, const sscpu_timestamp_t ts, int32* const period, unsigned* const step) const
 {
@@ -5611,8 +5729,13 @@ sscpu_timestamp_t SH7095::IdleBoundary(const sscpu_timestamp_t eff_ts, const ssc
  const int32 rem = (ts - eff_ts) - periods * IdleDelta;
  unsigned i = 0;
 
- while(IdleEffOffs[i] < rem)
-  i++;
+ if(ECH_LIKELY((uint32)rem < sizeof(IdleStepAt)))
+  i = IdleStepAt[rem];
+ else
+ {
+  while(IdleEffOffs[i] < rem)
+   i++;
+ }
 
  if(period)
  {
@@ -5697,8 +5820,36 @@ bool SH7095::IdleUntouched(const IdleRec& head, const int32 period, const unsign
 // Called by RunLoop() at the end of its turn, before it looks for events, while recording or with
 // the master at IdlePC. Returns the new effective time.
 //
+// The checks for transfers that come before "until", at the step boundaries before "target", if they only count. False: nothing has
+// been done.
+INLINE bool SH7095::IdleQuietPolls(const sscpu_timestamp_t eff_ts, const sscpu_timestamp_t until, const sscpu_timestamp_t target) const
+{
+ QuietPolls q;
+
+ QuietBegin(q);
+ if(until > q.hard)
+  return false;
+
+ for(int32 next; (next = QuietNext(q)) < until; )
+ {
+  const sscpu_timestamp_t b = IdleBoundary(eff_ts, next);
+
+  if(b >= target)
+   break;
+  SH7095_mem_timestamp = b;
+  QuietPoll(q, b);
+ }
+ // As DMA_Update() does it
+ if(q.some && !(CPU[1].IdleVirtual | CPU[1].AheadOn))
+  CPU[1].IdleTaint = true;
+ QuietEnd(q);
+
+ return true;
+}
+
 sscpu_timestamp_t NO_INLINE SH7095::IdleSkip(sscpu_timestamp_t eff_ts)
 {
+ JitForget();
  const int32 slave_room = (CPU[1].IdleVirtual ? CPU[1].IdleLimit : CPU[1].timestamp) - timestamp;
 
  IdleLastHit = timestamp;
@@ -5771,6 +5922,7 @@ sscpu_timestamp_t NO_INLINE SH7095::IdleSkip(sscpu_timestamp_t eff_ts)
    period = last / IdleDelta;
    at = eff_ts + period * IdleDelta;
 
+   IdleQuietPolls(eff_ts, at + 1, at + 1);
    while(next_event_ts <= at)
    {
     SH7095_mem_timestamp = IdleBoundary(eff_ts, next_event_ts);
@@ -5782,6 +5934,8 @@ sscpu_timestamp_t NO_INLINE SH7095::IdleSkip(sscpu_timestamp_t eff_ts)
   }
 
   // The checks for transfers on the way find nothing to do, but they do move their own counters.
+  if(next_event_ts < horizon)
+   IdleQuietPolls(eff_ts, horizon, target);
   while(next_event_ts < horizon && IdleBoundary(eff_ts, next_event_ts) < target)
   {
    SH7095_mem_timestamp = IdleBoundary(eff_ts, next_event_ts);
@@ -5836,6 +5990,7 @@ static NO_INLINE void IdleWatchHit(void)
 
 void SH7095::StateAction(StateMem* sm, const unsigned load, const bool data_only, const char* sname)
 {
+ JitForget();
  if(IdleVirtual)
   IdleMaterialize();
  if(AheadOn)
@@ -5985,6 +6140,7 @@ void SH7095::StateAction(StateMem* sm, const unsigned load, const bool data_only
 INLINE uint32 SH7095::GetRegister(const unsigned id)
 {
  IdleExtGuard ig(this);
+ JitSync();
 
  uint32 ret = 0xDEADBEEF;
 
@@ -6235,6 +6391,7 @@ INLINE uint32 SH7095::GetRegister(const unsigned id)
 
 void SH7095::SetRegister(const unsigned id, const uint32 value)
 {
+ JitForget();
  IdleExtGuard ig(this);
 
  switch(id)

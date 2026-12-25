@@ -49,6 +49,7 @@ enum
 void SCU_Reset(bool powering_up) ECH_COLD;
 
 void SCU_SetInt(unsigned which, bool active);
+bool SCU_SoundUnheard(void);	// An interrupt of the sound would do nothing but be remembered.
 int32 SCU_SetHBVB(int32 pclocks, bool hblank_in, bool vblank_in);
 
 bool SCU_CheckVDP1HaltKludge(void);

@@ -183,7 +183,7 @@ If you want to support ongoing development:
 
 ## What we started from
 
-The ECH cores are not written from scratch. Each one started from an open source emulator, and everything after that is our own work: processor recompilers for the 32X and Model 3, speed, Android rendering, saves, discs, controls and fixes. The authors keep the credit for their code; every file keeps its original notices.
+The ECH cores are not written from scratch. Each one started from an open source emulator, and everything after that is our own work: processor recompilers for the 32X, Saturn and Model 3, speed, Android rendering, saves, discs, controls and fixes. The authors keep the credit for their code; every file keeps its original notices.
 
 | Our core | Started from | License |
 |---|---|---|

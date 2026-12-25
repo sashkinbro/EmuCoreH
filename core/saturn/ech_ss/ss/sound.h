@@ -25,6 +25,8 @@
 #include <stdint.h>
 
 #include "../state.h"
+#include "ss.h"
+#include "scu.h"
 
 extern int16_t IBuffer[1024][2];
 
@@ -37,6 +39,42 @@ void SOUND_Reset68K(void);
 
 void SOUND_SetClockRatio(uint32 ratio); // Ratio between SH-2 clock and 68K clock (sound clock / 2)
 sscpu_timestamp_t SOUND_Update(sscpu_timestamp_t timestamp);
+
+// The sound does not have to be made every 128 cycles as long as nobody can tell the difference: it waits, and everything that
+// looks at it, changes it or gives it something calls SOUND_CatchUp() first.
+enum : sscpu_timestamp_t { SOUND_WAIT = 32 * 128 };
+struct SoundWait
+{
+ sscpu_timestamp_t from, to;	// the first and the last time SOUND_Update() has not been called
+ bool some;
+};
+extern SoundWait SOUND_Waiting;
+
+sscpu_timestamp_t SOUND_Event(sscpu_timestamp_t timestamp);
+
+static INLINE void SOUND_CatchUp(void)
+{
+ QuietNow();
+ if(ECH_UNLIKELY(SOUND_Waiting.some))
+ {
+  SOUND_Waiting.some = false;
+  SOUND_Update(SOUND_Waiting.to);
+ }
+}
+
+// From this time on, it may not wait any longer. next: when it is due
+static INLINE sscpu_timestamp_t SOUND_WaitEnd(const sscpu_timestamp_t next)
+{
+ return SCU_SoundUnheard() ? (SOUND_Waiting.some ? SOUND_Waiting.from : next) + SOUND_WAIT : next;
+}
+
+static INLINE void SOUND_Passed(const sscpu_timestamp_t first, const sscpu_timestamp_t last)
+{
+ if(!SOUND_Waiting.some)
+  SOUND_Waiting.from = first;
+ SOUND_Waiting.some = true;
+ SOUND_Waiting.to = last;
+}
 void SOUND_ResetTS(void);
 int32 SOUND_FlushOutput(void);
 void SOUND_StateAction(StateMem *sm, const unsigned load, const bool data_only);

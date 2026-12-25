@@ -176,9 +176,17 @@ static uint16* WorkRAMH = (uint16*)(WorkRAM + (WORKRAM_BANK_SIZE_BYTES*1));
 // High work RAM byte range holding the instructions of a virtualized SH-2 idle loop (see SH7095::IdleRecord()).
 class SH7095;
 static SH7095* IdleWatchOwner = NULL;
-static uint32 IdleWatchLo = ~0U, IdleWatchLen = 0;
+static uint32 IdleWatch[2] = { ~0U, 0 };		// in one place for the recompiled code
+#define IdleWatchLo IdleWatch[0]
+#define IdleWatchLen IdleWatch[1]
 static void IdleWatchHit(void);
-#define IDLE_WATCH_WRAMH(offs) { if(ECH_UNLIKELY((uint32)((offs) - IdleWatchLo + 4) < IdleWatchLen + 4)) IdleWatchHit(); }
+// Which 16 bytes of the low and the high work RAM the recompiler has made code from. Whoever writes there has to tell it.
+static uint8 CodeMark[2][WORKRAM_BANK_SIZE_BYTES >> 4];
+static void SH2_CodeWritten(void);
+static bool MemoryReplaced = true;	// by a saved state, or by the start of a game
+static void SH2_CodeWritten(unsigned bank, uint32 offs);
+#define CODE_WRITTEN(bank, offs) { if(ECH_UNLIKELY(CodeMark[bank][(offs) >> 4])) SH2_CodeWritten(bank, offs); }
+#define IDLE_WATCH_WRAMH(offs) { CODE_WRITTEN(1, offs) if(ECH_UNLIKELY((uint32)((offs) - IdleWatchLo + 4) < IdleWatchLen + 4)) IdleWatchHit(); }
 static uint8 BackupRAM[32768];
 static bool BackupRAM_Dirty;
 static int64 BackupRAM_SaveDelay;
@@ -247,6 +255,9 @@ static INLINE void BusRW_DB_CS0(const uint32 A, uint32& DB, const bool BurstHax,
  //
  if(A >= 0x00200000 && A <= 0x003FFFFF)
  {
+  if(IsWrite)
+   CODE_WRITTEN(0, A & 0xFFFFF);
+
   if(IsWrite)
    ne16_wbo_be<T>(WorkRAML, A & 0xFFFFF, DB >> (((A & 1) ^ (2 - sizeof(T))) << 3));
   else
@@ -512,6 +523,7 @@ static ECH_COLD void CheatMemWrite(uint32 A, uint8 V)
  {
   ne16_wbo_be<uint8>(SH7095_FastMap[A >> SH7095_EXT_MAP_GRAN_BITS], A, V);
 
+  SH2_CodeWritten();
   if(IdleWatchOwner)
    IdleWatchHit();
 
@@ -568,8 +580,12 @@ static ECH_COLD void InitFastMemMap(void)
  }
 }
 
+static void SH2_ForgetCode(void);
+
 void SS_SetPhysMemMap(uint32 Astart, uint32 Aend, uint16* ptr, uint32 length, bool is_writeable)
 {
+ SH2_ForgetCode();
+
  assert(Astart < 0x20000000);
  assert(Aend < 0x20000000);
 
@@ -587,8 +603,66 @@ static sscpu_timestamp_t next_event_ts;
 static sscpu_timestamp_t IdleHorizon(void);
 static void IdleRunPoll(void);
 static bool RunEmptyPolls(sscpu_timestamp_t timestamp);
+static bool RunEvents(sscpu_timestamp_t timestamp);
+// The checks for transfers, as the recompiled code makes them while they would find nothing to do.
+struct QuietPolls
+{
+ int32 at[4];		// when they come next: main processor, second processor, SCU, and the sound while it may wait
+ int32 hard;		// the next event of another kind; nothing may be done from there on. INT32_MIN: they are not quiet.
+ int32 until, counter;	// SCU_DMA_RunUntil and SCU_DMA_TimeCounter
+ int32 some;		// Was there any? Then the real ones know nothing of it yet.
+ int32 second;		// If those of the two processors come at the same time: is the one of the second first?
+};
+static void QuietBegin(QuietPolls& q);
+static void QuietEnd(QuietPolls& q);
+static INLINE int32 QuietNext(const QuietPolls& q) { return std::min<int32>(std::min<int32>(q.at[0], q.at[1]), std::min<int32>(q.at[2], q.at[3])); }
+// All that are due, at the time c, which is before "hard"
+static INLINE void QuietPoll(QuietPolls& q, const int32 c)
+{
+ q.second = (q.at[0] < q.at[1]) ? 0 : (q.at[0] > q.at[1]) ? 1 : q.second;
+ q.second ^= (std::max<int32>(q.at[0], q.at[1]) == c);
+ for(unsigned i = 0; i < 2; i++)
+  q.at[i] = (c >= q.at[i]) ? c + 128 : q.at[i];
+ if(c >= q.at[2])
+ {
+  q.counter = std::min<int32>(q.until, c);
+  q.until = q.at[2] = c + DMA_UpdateTimingGran;
+ }
+ if(c >= q.at[3])
+  q.at[3] += ((c - q.at[3]) & ~127) + 128;
+ q.some = 1;
+}
+// RunEvents() has handled them, but the master has to go on as after RunLoop() has done it.
+static bool EventsAgain;
+static sscpu_timestamp_t EventsAgainTS;
 static bool IdleRunEvents(sscpu_timestamp_t timestamp);
 #include "ech_ss/ss/sh7095.inc"
+
+// The recompiled code holds addresses of the memory.
+static void SH2_ForgetCode(void)
+{
+ #if SH2_JIT_ON
+ SH2_JIT::Reset();
+ #endif
+}
+
+static void SH2_CodeWritten(void)
+{
+ #if SH2_JIT_ON
+ SH2_JIT::AllWritten();
+ #endif
+}
+
+// The place is no longer marked: blocks from there mark it again when they are used the next time and are still the same.
+static void SH2_CodeWritten(unsigned bank, uint32 offs)
+{
+ CodeMark[bank][offs >> 4] = 0;
+ #if SH2_JIT_ON
+ SH2_JIT::Written(bank, offs >> 4);
+ if(bank)
+  SH2_JIT::MarkWatched();
+ #endif
+}
 
 static bool Running;
 event_list_entry events[SS_EVENT__COUNT];
@@ -639,7 +713,7 @@ static ECH_COLD void InitEvents(void)
 
  events[SS_EVENT_CDB].event_handler = CDB_Update;
 
- events[SS_EVENT_SOUND].event_handler = SOUND_Update;
+ events[SS_EVENT_SOUND].event_handler = SOUND_Event;
 
  events[SS_EVENT_CART].event_handler = CART_GetEventHandler();
 
@@ -665,6 +739,8 @@ static void RebaseTS(const sscpu_timestamp_t timestamp)
 
 void SS_SetEventNT(event_list_entry* e, const sscpu_timestamp_t next_timestamp)
 {
+ QuietNow();
+
  if(next_timestamp < e->event_time)
  {
   event_list_entry *fe = e;
@@ -714,6 +790,7 @@ void SS_SetEventNT(event_list_entry* e, const sscpu_timestamp_t next_timestamp)
 // Called from debug.cpp too.
 void ForceEventUpdates(const sscpu_timestamp_t timestamp)
 {
+ SOUND_CatchUp();
  CPU[0].ForceInternalEventUpdates();
 
  if(SMPC_IsSlaveOn())
@@ -722,7 +799,7 @@ void ForceEventUpdates(const sscpu_timestamp_t timestamp)
  for(unsigned evnum = SS_EVENT__SYNFIRST + 1; evnum < SS_EVENT__SYNLAST; evnum++)
  {
   if(events[evnum].event_time != SS_EVENT_DISABLED_TS)
-   SS_SetEventNT(&events[evnum], events[evnum].event_handler(timestamp));
+   SS_SetEventNT(&events[evnum], (evnum == SS_EVENT_SOUND) ? SOUND_Update(timestamp) : events[evnum].event_handler(timestamp));
  }
 
  next_event_ts = (Running ? events[SS_EVENT__SYNFIRST].next->event_time : 0);
@@ -745,6 +822,7 @@ static INLINE bool EventHandler(const sscpu_timestamp_t timestamp)
 
 static void CheckEventsByMemTS_Sub(void)
 {
+ QuietNow();
  EventHandler(SH7095_mem_timestamp);
 }
 
@@ -761,12 +839,15 @@ static sscpu_timestamp_t IdleHorizon(void)
  if(next_event_ts == 0 || SH7095_BusLock)
   return next_event_ts;
 
+ const sscpu_timestamp_t sound = SOUND_WaitEnd(events[SS_EVENT_SOUND].event_time);
+
  for(event_list_entry* e = events[SS_EVENT__SYNFIRST].next; ; e = e->next)
  {
-  if(!((e == &events[SS_EVENT_SH2_M_DMA] && CPU[0].IdlePollEmpty()) ||
+  if(!((e == &events[SS_EVENT_SOUND] && e->event_time < sound) ||
+       (e == &events[SS_EVENT_SH2_M_DMA] && CPU[0].IdlePollEmpty()) ||
        (e == &events[SS_EVENT_SH2_S_DMA] && CPU[1].IdlePollEmpty()) ||
        (e == &events[SS_EVENT_SCU_DMA] && SCU_DMAIdle())))
-   return e->event_time;
+   return std::min<sscpu_timestamp_t>(e->event_time, std::max<sscpu_timestamp_t>(sound, events[SS_EVENT_SOUND].event_time));
  }
 }
 
@@ -784,7 +865,7 @@ static bool IdleRunEvents(const sscpu_timestamp_t timestamp)
 
 //
 // Does the work of EventHandler() between two instructions of the master, as long as all that is due are
-// checks for transfers that find nothing to do. A check that is late is made at the present time of the
+// checks for transfers that find nothing to do, or the sound. A check that is late is made at the present time of the
 // bus; that only equals putting it back into the list, as its handler does, if no other event is due
 // before that time. False: something is left for EventHandler().
 //
@@ -796,6 +877,13 @@ static bool NO_INLINE RunEmptyPolls(const sscpu_timestamp_t timestamp)
  do
  {
   event_list_entry* const e = events[SS_EVENT__SYNFIRST].next;
+
+  // The sound goes on by itself. If it interrupts somebody, that is seen before the next instruction.
+  if(e == &events[SS_EVENT_SOUND] && next_event_ts)
+  {
+   SS_SetEventNT(e, e->event_handler(e->event_time));
+   continue;
+  }
   const sscpu_timestamp_t et = std::max<sscpu_timestamp_t>(e->event_time, SH7095_mem_timestamp);
 
   if(et > timestamp || e->next->event_time < et)
@@ -814,6 +902,109 @@ static bool NO_INLINE RunEmptyPolls(const sscpu_timestamp_t timestamp)
  CPU[0].IdleArm();
 
  return true;
+}
+
+static const unsigned QuietEvents[3] = { SS_EVENT_SH2_M_DMA, SS_EVENT_SH2_S_DMA, SS_EVENT_SCU_DMA };
+
+static void QuietBegin(QuietPolls& q)
+{
+ q.some = 0;
+ q.hard = INT32_MIN;
+
+ if(next_event_ts == 0 || SH7095_BusLock || !SCU_DMAIdle() || !CPU[0].DMAQuiet() || !CPU[1].DMAQuiet())
+  return;
+
+ for(unsigned i = 0; i < 3; i++)
+  q.at[i] = events[QuietEvents[i]].event_time;
+ q.until = SCU_DMA_RunUntil;
+ q.counter = SCU_DMA_TimeCounter;
+
+ const event_list_entry* e = events[SS_EVENT__SYNFIRST].next;
+ const sscpu_timestamp_t sound = events[SS_EVENT_SOUND].event_time, sound_end = SOUND_WaitEnd(sound);
+
+ q.at[3] = (sound < sound_end) ? sound : INT32_MAX;
+ while(e == &events[SS_EVENT_SH2_M_DMA] || e == &events[SS_EVENT_SH2_S_DMA] || e == &events[SS_EVENT_SCU_DMA] || (e == &events[SS_EVENT_SOUND] && sound < sound_end))
+  e = e->next;
+ q.hard = std::min<sscpu_timestamp_t>(e->event_time, std::max<sscpu_timestamp_t>(sound, sound_end));
+
+ if(q.at[0] == q.at[1])
+ {
+  for(e = events[SS_EVENT_SH2_M_DMA].next; e->event_time == q.at[0] && e != &events[SS_EVENT_SH2_S_DMA] && e != &events[SS_EVENT__SYNLAST]; e = e->next) { }
+  q.second = (e != &events[SS_EVENT_SH2_S_DMA]);
+ }
+}
+
+// What the handlers would have left behind. Only the last time of each counts, as the counters are held at their limits.
+static void QuietEnd(QuietPolls& q)
+{
+ if(!q.some)
+  return;
+
+ q.some = 0;
+ for(unsigned n = 0; n < 3; n++)
+ {
+  // What is put into the list goes in front of what has the same time.
+  const unsigned i = (n < 2 && !q.second) ? n ^ 1 : n;
+  event_list_entry* const e = &events[QuietEvents[i]];
+
+  if(q.at[i] == e->event_time)
+   continue;
+  if(i < 2)
+   CPU[i].DMAPassed(q.at[i] - 128);
+  else
+  {
+   SCU_DMA_TimeCounter = std::max<int32>(SCU_DMA_TimeCounter, q.counter);
+   SCU_DMA_RunUntil = q.until;
+  }
+  SS_SetEventNT(e, q.at[i]);
+ }
+
+ event_list_entry* const sound = &events[SS_EVENT_SOUND];
+
+ if(q.at[3] != sound->event_time && q.at[3] != INT32_MAX)
+ {
+  SOUND_Passed(sound->event_time, q.at[3] - 128);
+  SS_SetEventNT(sound, q.at[3]);
+ }
+}
+
+bool QuietOpen;
+void QuietClose(void)
+{
+ QuietOpen = false;
+ #if SH2_JIT_ON
+ QuietEnd(SH2_JIT::Shared.quiet);
+ #endif
+}
+
+// For the recompiled code: what is due, between two instructions of the master, as RunLoop() would do it. False: nothing has
+// been done about the next one, or EventsAgain is set. The end of a frame is always left to RunLoop().
+static bool NO_INLINE RunEvents(const sscpu_timestamp_t timestamp)
+{
+ if(RunEmptyPolls(timestamp))
+  return true;
+
+ if(next_event_ts == 0)
+  return false;
+
+ for(event_list_entry* e = events[SS_EVENT__SYNFIRST].next; e->event_time <= timestamp; e = e->next)
+ {
+  if(e == &events[SS_EVENT_CART] || e == &events[SS_EVENT_MIDSYNC] || e == &events[SS_EVENT__SYNLAST])
+   return false;
+ }
+
+ CPU[0].IdleArm();
+ EventHandler(timestamp);
+ if(SH7095_mem_timestamp != timestamp)
+  CPU[0].IdleTaint = true;
+
+ if(Running && CPU[0].StepFirst<0>() != STEP_LEAVE)
+  return true;
+
+ EventsAgain = true;
+ EventsAgainTS = timestamp;
+
+ return false;
 }
 
 void SS_RequestMLExit(void)
@@ -835,12 +1026,27 @@ static int32 NO_INLINE RunLoop(EmulateSpecStruct* espec)
  sscpu_timestamp_t eff_ts = 0;
  bool go_on;
 
+ if(ECH_UNLIKELY(MemoryReplaced))
+ {
+  MemoryReplaced = false;
+  SH2_CodeWritten();
+ }
+
  do
  {
   do
   {
 
+   EventsDone:;
+   if(!EmulateICache && !DebugMode && ECH_UNLIKELY(EventsAgain))
+   {
+    EventsAgain = false;
+    if(!Running)
+     return EventsAgainTS;
+   }
    CPU[0].Step<0, EmulateICache, DebugMode>();	// Without instruction cache emulation: as many instructions as StepNext() allows.
+   if(!EmulateICache && !DebugMode && ECH_UNLIKELY(EventsAgain))
+    goto EventsDone;
    CPU[0].DMA_BusTimingKludge();
    CPU[1].IdleSyncTS = CPU[0].timestamp;
 
@@ -853,6 +1059,8 @@ static int32 NO_INLINE RunLoop(EmulateSpecStruct* espec)
     while(ECH_LIKELY(CPU[0].timestamp > CPU[1].timestamp))
     {
      CPU[1].Step<1, EmulateICache, DebugMode>();
+     if(!EmulateICache && !DebugMode && ECH_UNLIKELY(EventsAgain))
+      goto EventsDone;
 
      if(!EmulateICache && !DebugMode && ECH_UNLIKELY((CPU[1].PC == CPU[1].IdlePC) | CPU[1].IdleRecording))
      {
@@ -908,6 +1116,7 @@ void SS_Reset(bool powering_up)
 
  if(powering_up)
  {
+   MemoryReplaced = true;
    memset(WorkRAM, 0x00, sizeof(WorkRAM));   // TODO: Check real hardware
  }
 
@@ -1581,6 +1790,9 @@ INLINE bool EventsPacker::Restore(void)
 
 ECH_COLD int LibRetro_StateAction( StateMem* sm, const unsigned load, const bool data_only )
 {
+   if(load)
+      MemoryReplaced = true;
+
    int success;
 
    if ( data_only == false )

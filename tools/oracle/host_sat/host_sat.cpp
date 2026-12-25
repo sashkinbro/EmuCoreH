@@ -155,7 +155,14 @@ void Profiler(HANDLE thread) {
 #endif
 }  // namespace
 
+#ifdef ECH_SH2_JIT_SIM
+extern "C" int sh2_nojit;
+#endif
+
 int main(int argc, char** argv) {
+#ifdef ECH_SH2_JIT_SIM
+    sh2_nojit = std::getenv("SH2_NOJIT") != nullptr;
+#endif
     if (argc < 6) {
         std::fprintf(stderr, "usage: %s game system save frames every [options] [input] [profile-out]\n", argv[0]);
         return 2;

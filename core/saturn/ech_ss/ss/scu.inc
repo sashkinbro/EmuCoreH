@@ -281,6 +281,8 @@ static INLINE void ABusIRQCheck(void)
 
 static INLINE void SetInt(unsigned which, bool active)
 {
+ QuietNow();
+
  const uint32 old_IAsserted = IAsserted;
 
  IAsserted &= ~(1U << which);
@@ -324,6 +326,8 @@ static INLINE void Timer1_Check(void)
 
 int32 SCU_SetHBVB(int32 pclocks, bool new_HB_FromVDP2, bool new_VB_FromVDP2)
 {
+ QuietNow();
+
  const bool HB_Start = (HB_FromVDP2 ^ new_HB_FromVDP2) & new_HB_FromVDP2;
  const bool VB_End   = (VB_FromVDP2 ^ new_VB_FromVDP2) & VB_FromVDP2;
 
@@ -399,6 +403,8 @@ template<typename T, bool IsWrite>
 static INLINE void SCU_RegRW_DB(uint32 A, uint32* DB)
 {
  unsigned mask;
+
+ SOUND_CatchUp();
 
  switch(sizeof(T))
  {
@@ -1337,6 +1343,16 @@ static void CheckDMASFByInt(unsigned int_which)
  }
 }
 
+bool SCU_SoundUnheard(void)
+{
+ bool ret = (IMask >> SCU_INT_SCSP) & 1;
+
+ for(const auto& d : DMALevel)
+  ret &= !(d.Enable && d.SF == 5);
+
+ return ret;
+}
+
 template<unsigned count>
 static INLINE uint32 DMA_Read(DMALevelS* d)
 {
@@ -1815,6 +1831,7 @@ static void SCU_Init(void)
 
 void SCU_Reset(bool powering_up)
 {
+ SOUND_CatchUp();
  ILevel = IVec = 0;
  IMask = 0xBFFF;
  IPending = 0;

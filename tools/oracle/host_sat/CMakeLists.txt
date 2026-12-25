@@ -32,3 +32,18 @@ if(HOST_SAT_LTO)
   target_link_options(host_sat PRIVATE -flto=thin -fuse-ld=lld)
 endif()
 target_link_libraries(host_sat PRIVATE winmm)
+
+# The SH-2 recompiler makes ARM64 code, which runs in a simulator here (a baseline from before it has none).
+# SH2_NOJIT=1 in the environment leaves everything to the interpreter.
+if(EXISTS ${SATURN_DIR}/ech_ss/ss/sh7095_jit.inc)
+  set(VIXL "${CMAKE_CURRENT_SOURCE_DIR}/../../../core/dreamcast/core/deps/vixl")
+  file(GLOB VIXL_SOURCES ${VIXL}/*.cc ${VIXL}/aarch64/*.cc)
+  add_library(sh2_sim STATIC ${VIXL_SOURCES} sim.cpp fastsim.cpp)
+  set_target_properties(sh2_sim PROPERTIES CXX_STANDARD 17)
+  target_include_directories(sh2_sim PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/shim ${VIXL} ${VIXL}/aarch64)
+  target_compile_definitions(sh2_sim PRIVATE VIXL_INCLUDE_TARGET_AARCH64 VIXL_INCLUDE_TARGET_A64
+    VIXL_INCLUDE_SIMULATOR_AARCH64 VIXL_CODE_BUFFER_MALLOC NDEBUG)
+  target_compile_options(sh2_sim PRIVATE -O2 -w -include ${CMAKE_CURRENT_SOURCE_DIR}/shim/rand48.h)
+  target_compile_definitions(host_sat PRIVATE ECH_SH2_JIT_SIM=1)
+  target_link_libraries(host_sat PRIVATE sh2_sim)
+endif()
