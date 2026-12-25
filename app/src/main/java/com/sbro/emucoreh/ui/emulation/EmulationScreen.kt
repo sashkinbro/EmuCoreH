@@ -10,6 +10,7 @@ import com.sbro.emucoreh.tv.TvBringIntoView
 import com.sbro.emucoreh.ui.common.tvPane
 import com.sbro.emucoreh.ui.settings.gyroSettingsShown
 import com.sbro.emucoreh.ui.settings.touchSettingsShown
+import com.sbro.emucoreh.core.DisplayModeMatch
 import com.sbro.emucoreh.core.ScreenOrientation
 import com.sbro.emucoreh.ui.common.showNoDocumentPickerMessage
 import com.sbro.emucoreh.ui.common.safeLaunch
@@ -1207,6 +1208,15 @@ fun EmulationScreen(
         // A TV leaves out the picture processing that adds tens of milliseconds to every press.
         activity?.window?.setPreferMinimalPostProcessing(true)
         onDispose { activity?.window?.setPreferMinimalPostProcessing(false) }
+    }
+
+    val displayContentRate by EmulatorBridge.displayContentRate.collectAsState()
+    DisposableEffect(activity, displayContentRate) {
+        activity?.let { DisplayModeMatch.apply(it, displayContentRate) }
+        onDispose {}
+    }
+    DisposableEffect(activity) {
+        onDispose { activity?.let { DisplayModeMatch.apply(it, 0f) } }
     }
 
     DisposableEffect(uiState.keepScreenOn) {

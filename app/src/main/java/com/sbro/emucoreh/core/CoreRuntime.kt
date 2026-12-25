@@ -53,6 +53,10 @@ internal object CoreRuntime {
     val rendererFallbackRequested = _rendererFallbackRequested.asStateFlow()
     private var rendererFallbackAttempted = false
 
+    private val _displayContentRate = MutableStateFlow(0f)
+    /** How often the running game shows a new picture, 0 while none runs. */
+    val displayContentRate = _displayContentRate.asStateFlow()
+
     private val lifecycleLock = ReentrantLock()
     private val sessionLock = ReentrantLock()
     private var context: Context? = null
@@ -1143,8 +1147,11 @@ internal object CoreRuntime {
         // the first completed frame, closed while paused or without a surface.
         val frameHint = createFramePerformanceHint(context, android.os.Process.myTid())
         var hintTargetNanos = 0L
+        var presentPeriodNanos = 0L
         val audioManager = context?.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
         val displayRateHint = DisplayRateHint()
+        val presentSchedule = PresentSchedule()
+        val vsyncClock = context?.let(::VsyncClock)?.also { it.start() }
         // Two calls into the system server that now and then take milliseconds.
         val volumeWatcher = thread(name = "EmuCoreH-Volume", isDaemon = true) {
             var systemAudioMuted: Boolean? = null
@@ -1246,11 +1253,15 @@ internal object CoreRuntime {
                         }
                         if (timeMode == 0 && lastRunRate > 0.0) {
                             displayRateHint.update(coreFrameRate, lastRunRate, audioPlaybackRate, System.nanoTime())
-                                ?.let { bridge.setDisplayFrameRate(it.toFloat()) }
+                                ?.let {
+                                    bridge.setDisplayFrameRate(it.toFloat())
+                                    _displayContentRate.value = it.toFloat()
+                                }
                         }
                         // Each frame's wall time (pacing wait included) is
                         // reported against the paced period; 0 closes the hint.
                         hintTargetNanos = FrameHintMath.targetNanos(pacedRate)
+                        presentPeriodNanos = if (timeMode == 0 && pacedRate > 0.0) (1_000_000_000.0 / pacedRate).toLong() else 0L
                         // This deadline alone paces the game. The audio output
                         // follows the sound card's clock by resampling, and its
                         // push back pressure is only a limit far above the
@@ -1273,6 +1284,7 @@ internal object CoreRuntime {
                     bridge.setAudioPlaybackRate(1.0)
                     framePacer.reset()
                     hintTargetNanos = 0L
+                    presentPeriodNanos = 0L
                 }
                 // Release measures only the user-requested performance overlay.
                 val collectMetrics = performanceMetricsEnabled
@@ -1331,7 +1343,19 @@ internal object CoreRuntime {
                         if (platform.coreId == 0) {
                             bridge.setLightGunCursorEnabled(lightGunCursorEnabled)
                         }
+                        val vsync = vsyncClock?.grid
+                        bridge.setFrameTiming(
+                            framePacer.dueNanos,
+                            presentSchedule.presentTime(framePacer.dueNanos, presentPeriodNanos, vsync),
+                            vsync?.leadNanos ?: 0L
+                        )
                         bridge.runFrame(session)
+                        var span = bridge.takeFrameSpan()
+                        if (span == -2L) presentSchedule.frameTook(System.nanoTime() - framePacer.dueNanos)
+                        while (span > 0L) {
+                            presentSchedule.frameTook(span)
+                            span = bridge.takeFrameSpan()
+                        }
                         if (platform.coreId == 0) {
                             arcadeInputMode = bridge.getArcadeInputMode(session)
                         }
@@ -1428,7 +1452,9 @@ internal object CoreRuntime {
             frameHint.close()
             running = false
             volumeWatcher.interrupt()
+            vsyncClock?.stop()
             bridge.setDisplayFrameRate(0f)
+            _displayContentRate.value = 0f
             // A failed worker retains its session for orderly UI cleanup, but
             // must not retain a playing stream after it stops producing audio.
             runCatching { output.pause() }

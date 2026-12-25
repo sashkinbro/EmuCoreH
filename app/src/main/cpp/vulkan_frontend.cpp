@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: LicenseRef-EmuCoreH-Proprietary
 
 #include "vulkan_frontend.h"
+
+#include "frame_trace.h"
 #include "vulkan_api_policy.h"
 #include "crash_reporter.h"
 #include "shader_chain.h"
@@ -109,6 +111,12 @@ struct State {
     VkQueue queue = VK_NULL_HANDLE;
     VkQueue present_queue = VK_NULL_HANDLE;
     uint32_t present_queue_family = kPreferredQueueFamilyNone;
+    bool display_timing = false;  // VK_GOOGLE_display_timing is enabled on the device.
+    FrameTiming timing;           // Of the next frame.
+    int64_t present_lead = 0;
+    uint32_t present_id = 0;
+    FrameTrace trace;
+    PFN_vkGetPastPresentationTimingGOOGLE pfn_past_timing = nullptr;
 
     VkSwapchainKHR swapchain = VK_NULL_HANDLE;
     VkFormat swapchain_format = VK_FORMAT_UNDEFINED;
@@ -522,6 +530,9 @@ bool PickPhysicalDevice() {
 
 bool CreateDevice() {
     if (g_vk.device != VK_NULL_HANDLE) return true;
+    g_vk.display_timing = HasDeviceExtension(g_vk.physical_device, VK_GOOGLE_DISPLAY_TIMING_EXTENSION_NAME);
+    const char* required_extensions[] = {VK_KHR_SWAPCHAIN_EXTENSION_NAME, VK_GOOGLE_DISPLAY_TIMING_EXTENSION_NAME};
+    const uint32_t extension_count = g_vk.display_timing ? 2 : 1;
     if (g_vk.has_negotiation && g_vk.negotiation.create_device != nullptr) {
         // The core builds its device through Vulkan-Hpp, which reports driver
         // errors by throwing. This call runs on a JVM-managed thread, so an
@@ -529,14 +540,13 @@ bool CreateDevice() {
         // SIGABRT; every attempt stays contained here instead. The core throws
         // before it creates any device object, which makes one retry safe.
         retro_vulkan_context context{};
-        const char* required_extensions[] = {VK_KHR_SWAPCHAIN_EXTENSION_NAME};
         bool created = false;
         for (int attempt = 0; attempt < 2 && !created; ++attempt) {
             context = retro_vulkan_context{};
             try {
                 created = g_vk.negotiation.create_device(&context, g_vk.instance, g_vk.physical_device,
                                                          g_vk.surface, vkGetInstanceProcAddr,
-                                                         required_extensions, 1, nullptr, 0, nullptr);
+                                                         required_extensions, extension_count, nullptr, 0, nullptr);
             } catch (const std::exception& error) {
                 emucoreh::crash::LogNativeError((std::string("Core Vulkan device creation failed: ") +
                                                  error.what())
@@ -595,12 +605,11 @@ bool CreateDevice() {
         queue_info.queueFamilyIndex = g_vk.queue_family;
         queue_info.queueCount = 1;
         queue_info.pQueuePriorities = &priority;
-        const char* required_extensions[] = {VK_KHR_SWAPCHAIN_EXTENSION_NAME};
         VkDeviceCreateInfo device_info{};
         device_info.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
         device_info.queueCreateInfoCount = 1;
         device_info.pQueueCreateInfos = &queue_info;
-        device_info.enabledExtensionCount = 1;
+        device_info.enabledExtensionCount = extension_count;
         device_info.ppEnabledExtensionNames = required_extensions;
         if (vkCreateDevice(g_vk.physical_device, &device_info, nullptr, &g_vk.device) != VK_SUCCESS) {
             VK_LOGE("Frontend vkCreateDevice failed");
@@ -623,6 +632,10 @@ bool CreateDevice() {
     g_vk.pfn_destroy_swapchain = LoadDeviceFunction<PFN_vkDestroySwapchainKHR>("vkDestroySwapchainKHR");
     g_vk.pfn_acquire = LoadDeviceFunction<PFN_vkAcquireNextImageKHR>("vkAcquireNextImageKHR");
     g_vk.pfn_queue_present = LoadDeviceFunction<PFN_vkQueuePresentKHR>("vkQueuePresentKHR");
+    if (g_vk.display_timing) {
+        g_vk.pfn_past_timing =
+            LoadDeviceFunction<PFN_vkGetPastPresentationTimingGOOGLE>("vkGetPastPresentationTimingGOOGLE");
+    }
     if (g_vk.pfn_create_swapchain == nullptr || g_vk.pfn_destroy_swapchain == nullptr ||
         g_vk.pfn_acquire == nullptr || g_vk.pfn_queue_present == nullptr) {
         VK_LOGE("Vulkan swapchain entry points are missing");
@@ -1344,6 +1357,7 @@ void DestroySwapchain() {
     if (g_vk.swapchain == VK_NULL_HANDLE) return;
     g_vk.pfn_destroy_swapchain(g_vk.device, g_vk.swapchain, nullptr);
     g_vk.swapchain = VK_NULL_HANDLE;
+    g_vk.trace.Clear();
     g_vk.swapchain_images.clear();
     g_vk.swapchain_initialized.clear();
 }
@@ -2223,6 +2237,16 @@ bool Present(uint32_t source_width, uint32_t source_height, double display_aspec
     present_info.swapchainCount = 1;
     present_info.pSwapchains = &g_vk.swapchain;
     present_info.pImageIndices = &swapchain_index;
+    const VkPresentTimeGOOGLE time{++g_vk.present_id, static_cast<uint64_t>(g_vk.timing.present)};
+    VkPresentTimesInfoGOOGLE times{};
+    if (g_vk.display_timing && g_vk.timing.due > 0) {
+        g_vk.trace.Push(time.presentID, g_vk.timing.due);
+        g_vk.present_lead = g_vk.timing.lead;
+        times.sType = VK_STRUCTURE_TYPE_PRESENT_TIMES_INFO_GOOGLE;
+        times.swapchainCount = 1;
+        times.pTimes = &time;
+        present_info.pNext = &times;
+    }
     result = g_vk.pfn_queue_present(g_vk.present_queue, &present_info);
     queue_lock.unlock();
     g_vk.swapchain_initialized[swapchain_index] = true;
@@ -2239,11 +2263,38 @@ bool Present(uint32_t source_width, uint32_t source_height, double display_aspec
     return true;
 }
 
+void SetFrameTiming(const FrameTiming& timing) {
+    g_vk.timing = timing;
+}
+
+int64_t TakeFrameSpan() {
+    if (!g_vk.display_timing || g_vk.pfn_past_timing == nullptr) return FrameTrace::kUnsupported;
+    if (g_vk.swapchain == VK_NULL_HANDLE) return FrameTrace::kNoFrame;
+    uint32_t count = 1;
+    VkPastPresentationTimingGOOGLE past{};
+    const VkResult result = g_vk.pfn_past_timing(g_vk.device, g_vk.swapchain, &count, &past);
+    if ((result != VK_SUCCESS && result != VK_INCOMPLETE) || count == 0) return FrameTrace::kNoFrame;
+    while (g_vk.trace.Count() > 0) {
+        const FrameTrace::Frame frame = g_vk.trace.Oldest();
+        // The number wraps around with the counter it came from.
+        const int32_t distance = static_cast<int32_t>(past.presentID - static_cast<uint32_t>(frame.id));
+        if (distance < 0) break;
+        g_vk.trace.Pop();
+        if (distance > 0) continue;
+        // For the first refresh it could have made, it was finished this long before the display wanted it.
+        const int64_t done = static_cast<int64_t>(past.earliestPresentTime) - g_vk.present_lead -
+                             static_cast<int64_t>(past.presentMargin);
+        if (done > frame.due) return done - frame.due;
+    }
+    return FrameTrace::kNoFrame;
+}
+
 bool PresentAgain(uint32_t source_width, uint32_t source_height, double display_aspect, bool stretch,
                   bool adjust_aspect_for_crop) {
     // It is the same core image again, so the core must go on with the other one, as before.
     const uint32_t sync_index = g_vk.sync_index;
     const uint32_t submitted_sync_index = g_vk.submitted_sync_index;
+    g_vk.timing = {};
     const bool presented = Present(source_width, source_height, display_aspect, stretch, adjust_aspect_for_crop);
     g_vk.sync_index = sync_index;
     g_vk.submitted_sync_index = submitted_sync_index;

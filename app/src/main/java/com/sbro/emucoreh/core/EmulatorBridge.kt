@@ -91,6 +91,9 @@ object EmulatorBridge {
      */
     val rendererFallbackRequested: StateFlow<Int?> get() = CoreRuntime.rendererFallbackRequested
 
+    /** How often the running game shows a new picture, 0 while none runs. */
+    val displayContentRate: StateFlow<Float> get() = CoreRuntime.displayContentRate
+
     fun consumeRendererFallbackRequest(): Int? = CoreRuntime.consumeRendererFallbackRequest()
 
     @Volatile

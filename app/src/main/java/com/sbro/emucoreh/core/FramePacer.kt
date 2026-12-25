@@ -8,6 +8,10 @@ internal class FramePacer {
     private var deadlineNanos: Long? = null
     private var periodNanos = 0L
 
+    /** When the last frame was due to start, 0 before the first one. */
+    var dueNanos = 0L
+        private set
+
     fun remainingNanos(nowNanos: Long, framesPerSecond: Double): Long {
         if (!framesPerSecond.isFinite() || framesPerSecond <= 0.0) return 0L
         val period = ceil(1_000_000_000.0 / framesPerSecond).toLong()
@@ -30,8 +34,10 @@ internal class FramePacer {
         lastStartNanos = nowNanos
         val deadline = deadlineNanos
         deadlineNanos = if (deadline == null || nowNanos - deadline >= periodNanos * 4) {
+            dueNanos = nowNanos
             nowNanos + periodNanos
         } else {
+            dueNanos = deadline
             deadline + periodNanos
         }
     }
@@ -39,6 +45,7 @@ internal class FramePacer {
     fun reset() {
         lastStartNanos = null
         deadlineNanos = null
+        dueNanos = 0L
         periodNanos = 0L
     }
 }

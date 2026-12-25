@@ -161,6 +161,10 @@ bool VkCreateDevice(retro_vulkan_context* context, VkInstance instance, VkPhysic
 
 	// Required swapchain extension
 	tryAddDeviceExtension(vk::KHRSwapchainExtensionName);
+	// What the frontend needs for itself
+	for (unsigned i = 0; i < num_required_device_extensions; i++)
+		if (std::string_view(required_device_extensions[i]) != vk::KHRSwapchainExtensionName)
+			tryAddDeviceExtension(required_device_extensions[i]);
 
 	// Enable VK_KHR_dedicated_allocation if available
 	if (physicalDeviceProperties.apiVersion >= VK_API_VERSION_1_1) {

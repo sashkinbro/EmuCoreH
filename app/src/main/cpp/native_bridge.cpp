@@ -58,12 +58,14 @@
 #include <thread>
 #include <unordered_map>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 #include "libretro.h"
 #include "shader_chain.h"
 #include "shader_chain_present.h"
 #include "shader_effect.h"
+#include "frame_trace.h"
 #include "vulkan_frontend.h"
 
 namespace vulkan = emucoreh::vulkan;
@@ -196,6 +198,8 @@ struct FrontendState {
     std::string core_assets_dir;
 
     // Presentation surface.
+    // Of the frame that runs next, for the frame thread alone (CLOCK_MONOTONIC).
+    vulkan::FrameTiming frame_timing;
     float display_frame_rate = 0.0f;  // Announced for every new window; guarded by mutex.
     ANativeWindow* window = nullptr;
     int requested_renderer = core_renderer::kOpenGl;
@@ -304,6 +308,8 @@ struct GlRenderState {
     EGLConfig config = nullptr;
     EGLContext context = EGL_NO_CONTEXT;
     EGLSurface surface = EGL_NO_SURFACE;
+    bool traces_frames = false;
+    FrameTrace trace;
     retro_hw_render_callback hw{};
     bool hw_registered = false;
     bool ready = false;
@@ -1011,6 +1017,33 @@ EGLConfig ChooseOpaqueConfig(EGLDisplay display) {
     return nullptr;
 }
 
+struct EglTiming {
+    PFNEGLPRESENTATIONTIMEANDROIDPROC set_time = Load<PFNEGLPRESENTATIONTIMEANDROIDPROC>("eglPresentationTimeANDROID");
+    PFNEGLGETNEXTFRAMEIDANDROIDPROC next_id = Load<PFNEGLGETNEXTFRAMEIDANDROIDPROC>("eglGetNextFrameIdANDROID");
+    PFNEGLGETFRAMETIMESTAMPSANDROIDPROC timestamps =
+        Load<PFNEGLGETFRAMETIMESTAMPSANDROIDPROC>("eglGetFrameTimestampsANDROID");
+
+    template <typename T>
+    static T Load(const char* name) {
+        return reinterpret_cast<T>(eglGetProcAddress(name));
+    }
+};
+
+const EglTiming& EglTimingFunctions() {
+    static const EglTiming functions;
+    return functions;
+}
+
+// Has the driver note when each frame of the new window is finished.
+bool TraceFrames() {
+    const EglTiming& egl = EglTimingFunctions();
+    const auto supported = EglTiming::Load<PFNEGLGETFRAMETIMESTAMPSUPPORTEDANDROIDPROC>(
+        "eglGetFrameTimestampSupportedANDROID");
+    return egl.next_id != nullptr && egl.timestamps != nullptr && supported != nullptr &&
+           supported(g_gl.display, g_gl.surface, EGL_RENDERING_COMPLETE_TIME_ANDROID) &&
+           eglSurfaceAttrib(g_gl.display, g_gl.surface, EGL_TIMESTAMPS_ANDROID, EGL_TRUE);
+}
+
 bool CreateEglContext(ANativeWindow* window) {
     if (g_gl.display == EGL_NO_DISPLAY) {
         g_gl.display = eglGetDisplay(EGL_DEFAULT_DISPLAY);
@@ -1079,6 +1112,8 @@ bool CreateEglContext(ANativeWindow* window) {
     // deadline no longer drags the guest below 100% speed. The in-app frame
     // limiter in CoreRuntime owns pacing.
     eglSwapInterval(g_gl.display, 0);
+    g_gl.trace.Clear();
+    g_gl.traces_frames = TraceFrames();
     if (g_gl.hw_registered && g_gl.hw.context_type == RETRO_HW_CONTEXT_OPENGLES_VERSION) {
         GLint major = 0, minor = 0;
         glGetIntegerv(GL_MAJOR_VERSION, &major);
@@ -1513,6 +1548,34 @@ void DestroyHardwareContext() {
     g_gl.hw = retro_hw_render_callback{};
 }
 
+// The timing given for a frame counts for that frame only.
+void SwapWindow() {
+    const EglTiming& egl = EglTimingFunctions();
+    const vulkan::FrameTiming timing = std::exchange(g_frontend.frame_timing, {});
+    EGLuint64KHR id = 0;
+    const bool traced = g_gl.traces_frames && timing.due > 0 && egl.next_id(g_gl.display, g_gl.surface, &id);
+    if (timing.present > 0 && egl.set_time != nullptr) egl.set_time(g_gl.display, g_gl.surface, timing.present);
+    eglSwapBuffers(g_gl.display, g_gl.surface);
+    if (traced) g_gl.trace.Push(id, timing.due);
+}
+
+// How long after its due time the GPU finished a recent frame. Every frame is told once.
+int64_t TakeFrameSpan() {
+    if (vulkan::IsActive()) return vulkan::TakeFrameSpan();
+    if (!g_gl.traces_frames || g_gl.surface == EGL_NO_SURFACE) return FrameTrace::kUnsupported;
+    // The newest ones are still being drawn; asking for them would only cost time.
+    while (g_gl.trace.Count() > 2) {
+        const FrameTrace::Frame frame = g_gl.trace.Oldest();
+        const EGLint name = EGL_RENDERING_COMPLETE_TIME_ANDROID;
+        EGLnsecsANDROID done = EGL_TIMESTAMP_INVALID_ANDROID;
+        const bool known = EglTimingFunctions().timestamps(g_gl.display, g_gl.surface, frame.id, 1, &name, &done);
+        if (known && done == EGL_TIMESTAMP_PENDING_ANDROID && !g_gl.trace.Full()) return FrameTrace::kNoFrame;
+        g_gl.trace.Pop();
+        if (known && done > frame.due) return done - frame.due;
+    }
+    return FrameTrace::kNoFrame;
+}
+
 void RetroVideoRefresh(const void* data, unsigned width, unsigned height, size_t pitch) {
     (void)pitch;
     // Null callbacks repeat an old image; they are not new game frames.
@@ -1523,12 +1586,13 @@ void RetroVideoRefresh(const void* data, unsigned width, unsigned height, size_t
         if (vulkan::IsActive()) {
             const int mode = g_frontend.display_aspect_mode.load();
             const double aspect = DisplayAspectForMode(mode, g_frontend.aspect_ratio.load());
+            vulkan::SetFrameTiming(std::exchange(g_frontend.frame_timing, {}));
             vulkan::Present(width, height, aspect, mode == 0, mode == 1);
             return;
         }
         PresentHardwareFrame(static_cast<GLsizei>(width), static_cast<GLsizei>(height));
         g_gl.has_frame = g_gl.fbo != 0;
-        if (g_gl.surface != EGL_NO_SURFACE) eglSwapBuffers(g_gl.display, g_gl.surface);
+        if (g_gl.surface != EGL_NO_SURFACE) SwapWindow();
         return;
     }
 
@@ -1541,17 +1605,19 @@ void RetroVideoRefresh(const void* data, unsigned width, unsigned height, size_t
     if (vulkan::IsActive()) {
         const int mode = g_frontend.display_aspect_mode.load();
         const double aspect = DisplayAspectForMode(mode, g_frontend.aspect_ratio.load());
+        vulkan::SetFrameTiming(std::exchange(g_frontend.frame_timing, {}));
         vulkan::PresentSoftware(data, width, height, pitch, aspect, mode == 0, mode == 1);
         return;
     }
     PresentSoftwareFrame(data, width, height, pitch);
     g_gl.has_frame = g_gl.fbo != 0;
-    if (g_gl.surface != EGL_NO_SURFACE) eglSwapBuffers(g_gl.display, g_gl.surface);
+    if (g_gl.surface != EGL_NO_SURFACE) SwapWindow();
 }
 
 // A new surface is black until something is drawn, and a paused core draws nothing.
 // False if there is no finished frame to show.
 bool RepeatLastFrame() {
+    g_frontend.frame_timing = {};
     const unsigned width = g_frontend.frame_width;
     const unsigned height = g_frontend.frame_height;
     if (width == 0 || height == 0) return false;
@@ -1989,6 +2055,16 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_setDisplayFrameRate(JNIEnv*, jobjec
     if (g_frontend.display_frame_rate == rate) return;
     g_frontend.display_frame_rate = rate;
     if (g_frontend.window != nullptr) AnnounceFrameRate(g_frontend.window, rate);
+}
+
+JNIEXPORT void JNICALL
+Java_com_sbro_emucoreh_core_NativeCoreBridge_setFrameTiming(JNIEnv*, jobject, jlong due, jlong present, jlong lead) {
+    g_frontend.frame_timing = {due, present, lead};
+}
+
+JNIEXPORT jlong JNICALL
+Java_com_sbro_emucoreh_core_NativeCoreBridge_takeFrameSpan(JNIEnv*, jobject) {
+    return TakeFrameSpan();
 }
 
 JNIEXPORT jint JNICALL

@@ -206,6 +206,15 @@ class NativeCoreBridge {
     external fun setAudioLowLatency(enabled: Boolean)
     /** Announces how often the game shows a new picture, so the display can match it; 0 takes it back. */
     external fun setDisplayFrameRate(rate: Float)
+
+    /**
+     * About the frame that runs next, in [System.nanoTime]: when it was due to start, when it should appear
+     * (0 for at once), and how long before that the display wants it finished.
+     */
+    external fun setFrameTiming(dueNanos: Long, presentNanos: Long, leadNanos: Long)
+
+    /** How long after its due time the GPU finished a recent frame; -1 if nothing is new, -2 if it cannot tell. */
+    external fun takeFrameSpan(): Long
     /** Display crop in source pixels, applied before aspect-ratio scaling. */
     external fun setDisplayCrop(left: Int, top: Int, right: Int, bottom: Int)
 
