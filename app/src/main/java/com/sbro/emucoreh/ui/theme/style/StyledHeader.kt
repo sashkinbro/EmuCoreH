@@ -1,5 +1,7 @@
 package com.sbro.emucoreh.ui.theme.style
 
+import com.sbro.emucoreh.ui.common.rememberHiddenBars
+import com.sbro.emucoreh.ui.common.KeepBarsHidden
 import com.sbro.emucoreh.ui.theme.neon.neonShape
 import com.sbro.emucoreh.ui.common.tvFocusFrame
 import androidx.compose.foundation.BorderStroke
@@ -197,6 +199,7 @@ fun DropdownMenu(
     @Composable
     fun menu() {
         val menuShape = shape ?: androidx.compose.material3.MenuDefaults.shape
+        val hiddenBars = rememberHiddenBars(expanded)
         androidx.compose.material3.DropdownMenu(
             expanded = expanded,
             onDismissRequest = onDismissRequest,
@@ -209,7 +212,10 @@ fun DropdownMenu(
             tonalElevation = tonalElevation ?: androidx.compose.material3.MenuDefaults.TonalElevation,
             shadowElevation = shadowElevation ?: androidx.compose.material3.MenuDefaults.ShadowElevation,
             border = border,
-            content = content
+            content = {
+                KeepBarsHidden(hiddenBars)
+                content()
+            }
         )
     }
     if (outer == null) {

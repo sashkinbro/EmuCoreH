@@ -1,6 +1,7 @@
 
 package com.sbro.emucoreh.ui.emulation
 
+import com.sbro.emucoreh.ui.common.steadyBarsPadding
 import com.sbro.emucoreh.ui.common.tvChosen
 import com.sbro.emucoreh.ui.common.sliderGroup
 import com.sbro.emucoreh.ui.common.sliderHelp
@@ -507,7 +508,7 @@ fun EmulationScreen(
     } else {
         PaddingValues(0.dp)
     }
-    val rootNavPadding = WindowInsets.navigationBars.asPaddingValues()
+    val rootNavPadding = steadyBarsPadding(WindowInsets.navigationBars)
     val overlayLeftSafeInset = maxOf(
         rootCutoutPadding.calculateLeftPadding(androidx.compose.ui.unit.LayoutDirection.Ltr),
         rootNavPadding.calculateLeftPadding(androidx.compose.ui.unit.LayoutDirection.Ltr)
@@ -3656,7 +3657,7 @@ private fun EmulationSidebarMenu(
     val sectionSpacing = 16.dp
     val sectionLabelInset = 4.dp
     val sectionLabelTopPadding = 8.dp
-    val navPadding = WindowInsets.navigationBars.asPaddingValues()
+    val navPadding = steadyBarsPadding(WindowInsets.navigationBars)
     val animatedRightInset by animateDpAsState(
         targetValue = navPadding.calculateRightPadding(androidx.compose.ui.unit.LayoutDirection.Ltr),
         animationSpec = tween(durationMillis = 220),
@@ -4950,7 +4951,7 @@ private fun GameMenuLayoutHost(
     val menuVerticalMargin = if (LocalConfiguration.current.screenHeightDp >= 600) 28.dp else 16.dp
     val safeModifier = modifier
         .padding(WindowInsets.displayCutout.asPaddingValues())
-        .padding(WindowInsets.statusBars.asPaddingValues())
+        .padding(steadyBarsPadding(WindowInsets.statusBars))
 
     when (style) {
         GameMenuLayoutStyle.SIDEBAR -> {

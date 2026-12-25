@@ -54,6 +54,7 @@ import com.sbro.emucoreh.data.store.StoreItem
 import com.sbro.emucoreh.data.store.StoreSnapshot
 import com.sbro.emucoreh.ui.common.gamepadFocusableCard
 import com.sbro.emucoreh.ui.common.rememberDebouncedClick
+import com.sbro.emucoreh.ui.common.tvFocusGroup
 import com.sbro.emucoreh.ui.hub.HubImageSpec
 import com.sbro.emucoreh.ui.hub.pressScale
 import com.sbro.emucoreh.ui.theme.LocalThemeExtras
@@ -69,7 +70,7 @@ val LocalOpenStore = staticCompositionLocalOf<((String?) -> Unit)?> { null }
 @Composable
 fun StoreEntryButton(tab: String, modifier: Modifier = Modifier) {
     val open = LocalOpenStore.current ?: return
-    Row(modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
+    Row(modifier = modifier.fillMaxWidth().tvFocusGroup().padding(horizontal = 16.dp, vertical = 6.dp)) {
         FilledTonalButton(
             onClick = { open(tab) },
             shape = neonButtonShape(),
