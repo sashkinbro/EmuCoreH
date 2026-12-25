@@ -2778,7 +2778,7 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="controls_hotkeys">게임패드 단축키</string>
     <string name="controls_hotkeys_configure">단축키 설정</string>
     <string name="controls_hotkeys_configure_desc">각 동작에 Select와 함께 누를 버튼 선택</string>
-    <string name="controls_hotkeys_desc">Select를 누른 채 버튼을 눌러 저장, 불러오기, 빨리 감기, 일시정지, 메뉴 열기</string>
+    <string name="controls_hotkeys_desc">Select를 누른 채 버튼을 눌러 저장, 불러오기, 빨리 감기, 일시정지, 공략 열기, 메뉴 열기</string>
     <string name="controls_hotkeys_dialog_desc">Select를 누른 채 두 번째 버튼을 누르세요.</string>
     <string name="controls_hotkeys_help">컨트롤러에 남는 버튼이 없을 때 유용합니다. 단축키가 실행되면 게임은 그 조합을 받지 않으므로 Select 단독 입력은 게임에서 그대로 동작합니다.</string>
     <string name="controls_overlay_auto_dim">사용하지 않는 버튼 흐리게</string>
@@ -3055,4 +3055,28 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="tv_web_no_space">TV 공간이 부족합니다</string>
     <string name="tv_web_wrong_code">코드가 틀렸습니다</string>
     <string name="tv_web_lost">TV가 응답하지 않습니다. TV에서 전송 화면을 열어 두세요.</string>
+    <string name="guide_open">공략</string>
+    <string name="guide_list">공략</string>
+    <string name="guide_empty">아직 공략이 없습니다</string>
+    <string name="guide_empty_text">게임 공략을 추가하세요. 텍스트 파일(TXT, MD, HTML)이나 PDF를 쓸 수 있습니다. 일시정지된 게임 위에 열리고 읽던 위치를 기억합니다.</string>
+    <string name="guide_add">파일 추가</string>
+    <string name="guide_read_percent">%1$d%% 읽음</string>
+    <string name="guide_place">%1$s · %2$d%%</string>
+    <string name="guide_close">닫기</string>
+    <string name="guide_delete">공략 삭제</string>
+    <string name="guide_delete_text">‘%1$s’이(가) 앱에서 삭제됩니다. 원본 파일은 그대로 남습니다.</string>
+    <string name="guide_delete_confirm">삭제</string>
+    <string name="guide_too_large">공략으로 쓰기에는 파일이 너무 큽니다.</string>
+    <string name="guide_unreadable">이 파일은 공략으로 읽을 수 없습니다. 텍스트 파일이나 PDF를 선택하세요.</string>
+    <string name="guide_search">검색</string>
+    <string name="guide_search_hint">찾을 내용</string>
+    <string name="guide_search_none">찾을 수 없음</string>
+    <string name="guide_search_next">다음 결과</string>
+    <string name="guide_search_previous">이전 결과</string>
+    <string name="guide_search_close">검색 닫기</string>
+    <string name="guide_smaller">글자 작게</string>
+    <string name="guide_larger">글자 크게</string>
+    <string name="guide_encoding">텍스트 인코딩</string>
+    <string name="guide_encoding_auto">자동</string>
+    <string name="guide_encoding_text">글자가 깨져 보이면 공략이 작성된 인코딩을 선택하세요.</string>
 </resources>

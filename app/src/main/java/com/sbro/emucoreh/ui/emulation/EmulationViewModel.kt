@@ -1763,6 +1763,10 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
         NativeApp.setFastForwardLatched(held)
     }
 
+    /** What the walkthroughs of the running game are kept under: its serial, so that they stay when the file moves. */
+    fun guideKey(gamePath: String?): String =
+        currentGameSerial.ifBlank { (currentGamePath ?: gamePath).orEmpty().substringAfterLast('/') }.ifBlank { currentGameTitle }
+
     fun togglePause() {
         val state = _uiState.value
         if (state.showMenu) {

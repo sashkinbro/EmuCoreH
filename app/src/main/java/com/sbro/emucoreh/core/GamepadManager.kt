@@ -131,6 +131,7 @@ object GamepadManager {
     /** Hotkey-only actions (Select + partner); never bound as plain buttons. */
     const val ACTION_PAUSE = "pause"
     const val ACTION_OPEN_MENU = "open_menu"
+    const val ACTION_OPEN_GUIDE = "open_guide"
     // Negative codes stand for keys Android has no code for, only the kernel's scan code; codes in
     // [AXIS_CODE_BASE, AXIS_CODE_BASE + 0xFFFF] stand for a generic axis pushed past a threshold.
     private const val SCAN_CODE_BASE = 0x10000
@@ -386,6 +387,7 @@ object GamepadManager {
         MappableButtonAction("walk", PadKeys.WALK, emptyList()),
         MappableButtonAction(ACTION_QUICK_SAVE, null, emptyList()),
         MappableButtonAction(ACTION_QUICK_LOAD, null, emptyList()),
+        MappableButtonAction(ACTION_OPEN_GUIDE, null, emptyList()),
         MappableButtonAction(ACTION_FAST_FORWARD, PadKey.FastForward, emptyList()),
         MappableButtonAction("dpad_up", PadKey.Up, listOf(KeyEvent.KEYCODE_DPAD_UP)),
         MappableButtonAction("dpad_down", PadKey.Down, listOf(KeyEvent.KEYCODE_DPAD_DOWN)),
@@ -401,7 +403,7 @@ object GamepadManager {
         MappableButtonAction("right_stick_right", PadKey.RightStickRight, emptyList())
     )
     private val actionsById = mappableActions.associateBy { it.id }
-    private val shortcutActionIds = setOf(ACTION_QUICK_SAVE, ACTION_QUICK_LOAD)
+    private val shortcutActionIds = setOf(ACTION_QUICK_SAVE, ACTION_QUICK_LOAD, ACTION_OPEN_GUIDE)
     private val TRIGGER_ONLY_ACTION_IDS = setOf("l2", "r2", "l3", "r3")
     /** Pad keys that take one press, not a position: an axis bound to one of them has to act as a key. */
     private val PRESS_ONLY_KEYS = setOf(
@@ -905,10 +907,10 @@ object GamepadManager {
         KeyboardMouseManager.setEmulationInputEnabled(enabled)
     }
 
-    /** Allows keyboard/mouse mappings to reuse the existing quick save/load flow. */
+    /** Allows keyboard/mouse mappings and touch buttons to reuse the existing shortcut flow. */
     fun triggerShortcutAction(padIndex: Int, actionId: String) {
         if (!emulationInputEnabled) return
-        if (actionId != ACTION_QUICK_SAVE && actionId != ACTION_QUICK_LOAD) return
+        if (actionId != ACTION_QUICK_SAVE && actionId != ACTION_QUICK_LOAD && actionId != ACTION_OPEN_GUIDE) return
         _gamepadShortcutActions.tryEmit(
             GamepadShortcutAction(normalizePadIndex(padIndex), actionId)
         )

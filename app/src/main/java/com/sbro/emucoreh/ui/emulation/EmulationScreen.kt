@@ -82,6 +82,7 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ExitToApp
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Album
@@ -542,6 +543,9 @@ fun EmulationScreen(
     var showControlsEditor by remember { mutableStateOf(false) }
     var showGamepadMappingDialog by remember { mutableStateOf(false) }
     var showKeyboardMouseSettingsDialog by remember { mutableStateOf(false) }
+    var showGuide by remember { mutableStateOf(false) }
+    // The game was running when the guide was asked for: it stops first and goes on afterwards.
+    var guidePauses by remember { mutableStateOf(false) }
     var pendingGamepadActionId by remember { mutableStateOf<String?>(null) }
     var pendingGamepadPadIndex by rememberSaveable { mutableIntStateOf(0) }
     var selectedGamepadPadIndex by rememberSaveable { mutableIntStateOf(0) }
@@ -579,7 +583,7 @@ fun EmulationScreen(
     }
     val arcadeInputActive = uiState.isRunning && hostResumed && !uiState.isPaused &&
         !uiState.showMenu && !showControlsEditor && !showExitDialog && !exitDispatched &&
-        !showGamepadMappingDialog && !showKeyboardMouseSettingsDialog &&
+        !showGamepadMappingDialog && !showKeyboardMouseSettingsDialog && !showGuide &&
         !showQuickSaveDialog && !showQuickLoadDialog &&
         !showAutoSaveLoadDialog
     val currentGunPorts by rememberUpdatedState(gunPorts)
@@ -889,6 +893,29 @@ fun EmulationScreen(
     })
     val dismissExitClick = rememberDebouncedClick(onClick = { showExitDialog = false })
     val dismissGamepadMappingDialog: () -> Unit = { showGamepadMappingDialog = false }
+    val openGuide: () -> Unit = {
+        if (uiState.showMenu || uiState.isPaused) showGuide = true
+        else if (uiState.isRunning && !guidePauses) {
+            guidePauses = true
+            viewModel.togglePause()
+        }
+    }
+    val closeGuide: () -> Unit = {
+        showGuide = false
+        if (guidePauses) {
+            guidePauses = false
+            if (uiState.isPaused && !uiState.showMenu) viewModel.togglePause()
+        }
+    }
+    LaunchedEffect(guidePauses, uiState.isPaused) {
+        if (!guidePauses || showGuide) return@LaunchedEffect
+        if (uiState.isPaused) showGuide = true
+        else {
+            // Achievements in Hardcore mode may forbid a pause for a while.
+            kotlinx.coroutines.delay(1500)
+            guidePauses = false
+        }
+    }
     val dismissGamepadMappingDialogClick = rememberDebouncedClick(onClick = dismissGamepadMappingDialog)
     val sessionRestoredUnavailableMessage = stringResource(R.string.emulation_session_restored_unavailable)
     val gamepadUiActive = exitDispatched || uiState.showMenu ||
@@ -899,6 +926,7 @@ fun EmulationScreen(
         showAutoSaveLoadDialog ||
         showGamepadMappingDialog ||
         showKeyboardMouseSettingsDialog ||
+        showGuide ||
         pendingGamepadActionId != null
 
     // The back gesture and the back button always open the in-game menu; the
@@ -1138,6 +1166,7 @@ fun EmulationScreen(
     LaunchedEffect(hotkeysEnabled, hotkeys) { GamepadManager.setHotkeys(hotkeysEnabled, hotkeys) }
     DisposableEffect(Unit) { onDispose { GamepadManager.setHotkeys(false, emptyMap()) } }
 
+    val currentOpenGuide by rememberUpdatedState(openGuide)
     LaunchedEffect(uiState.confirmSaveLoadActions) {
         GamepadManager.gamepadShortcutActions.collect { action ->
             when (action.actionId) {
@@ -1157,6 +1186,7 @@ fun EmulationScreen(
                 }
                 GamepadManager.ACTION_PAUSE -> viewModel.togglePause()
                 GamepadManager.ACTION_OPEN_MENU -> viewModel.toggleMenu()
+                GamepadManager.ACTION_OPEN_GUIDE -> currentOpenGuide()
             }
         }
     }
@@ -1885,7 +1915,8 @@ fun EmulationScreen(
                 enabled = when (id) {
                     com.sbro.emucoreh.data.QuickDockActionId.SAVE -> !uiState.isActionInProgress
                     com.sbro.emucoreh.data.QuickDockActionId.LOAD -> !uiState.isActionInProgress
-                    com.sbro.emucoreh.data.QuickDockActionId.SCREENSHOT -> uiState.isRunning
+                    com.sbro.emucoreh.data.QuickDockActionId.SCREENSHOT,
+                    com.sbro.emucoreh.data.QuickDockActionId.GUIDE -> uiState.isRunning
                     else -> true
                 },
                 active = when (id) {
@@ -1906,6 +1937,7 @@ fun EmulationScreen(
                         com.sbro.emucoreh.data.QuickDockActionId.CONTROLS -> toggleControlsClick()
                         com.sbro.emucoreh.data.QuickDockActionId.MENU -> handleOpen(HandleTarget.MENU)
                         com.sbro.emucoreh.data.QuickDockActionId.SWAP_SCREENS -> { quickDockOpen = false; swapScreens?.invoke() }
+                        com.sbro.emucoreh.data.QuickDockActionId.GUIDE -> { quickDockOpen = false; openGuide() }
                     }
                 }
             )
@@ -2170,6 +2202,7 @@ fun EmulationScreen(
                     onClose = toggleMenuClick,
                     onPauseToggle = togglePauseClick,
                     onSwapDisc = { swapDiscPicker.safeLaunch(DISC_SWAP_MIME_TYPES) { context.showNoDocumentPickerMessage() } },
+                    onOpenGuide = openGuide,
                     onQuickSave = requestQuickSaveClick,
                     onQuickLoad = requestQuickLoadClick,
                     onLoadAutoSave = requestAutoSaveLoadClick,
@@ -2402,6 +2435,14 @@ fun EmulationScreen(
                     Text(stringResource(R.string.no))
                 }
             }
+        )
+    }
+
+    if (showGuide && uiState.runtimeFailure == null) {
+        GuideReader(
+            gameKey = remember { viewModel.guideKey(gamePath) },
+            gameTitle = uiState.currentGameTitle,
+            onClose = closeGuide
         )
     }
 
@@ -2973,6 +3014,7 @@ private fun OnScreenControls(
         "gun_recalibrate" -> { pressed -> onPadInput(NativeApp.PAD_GUN_RECALIBRATE, 0, pressed) }
         "fast_forward" -> { pressed -> onPadInput(126, 0, pressed) }
         "walk" -> { pressed -> onPadInput(com.sbro.emucoreh.data.PadKeys.WALK, 0, pressed) }
+        "open_guide" -> { pressed -> if (pressed) GamepadManager.triggerShortcutAction(0, GamepadManager.ACTION_OPEN_GUIDE) }
         "l3" -> { pressed -> onPadInput(PadKey.L3, 0, pressed) }
         "r3" -> { pressed -> onPadInput(PadKey.R3, 0, pressed) }
         else -> null
@@ -3579,6 +3621,7 @@ private fun EmulationSidebarMenu(
     onClose: () -> Unit,
     onPauseToggle: () -> Unit,
     onSwapDisc: () -> Unit,
+    onOpenGuide: () -> Unit,
     onQuickSave: () -> Unit,
     onQuickLoad: () -> Unit,
     onLoadAutoSave: () -> Unit,
@@ -3873,6 +3916,13 @@ private fun EmulationSidebarMenu(
                                 containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.34f)
                             )
                         }
+
+                        MenuButton(
+                            icon = Icons.AutoMirrored.Rounded.MenuBook,
+                            text = stringResource(R.string.guide_open),
+                            onClick = onOpenGuide,
+                            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.34f)
+                        )
 
                         val visibleSessionSections = gameMenuSectionsForTab(
                             GameMenuTabId.SESSION,

@@ -30,6 +30,7 @@ fun gamepadActionLabelRes(actionId: String): Int = when (actionId) {
     "start" -> R.string.settings_gamepad_action_start
     "left_input_toggle" -> R.string.settings_gamepad_action_left_input_toggle
     GamepadManager.ACTION_QUICK_SAVE -> R.string.emulation_quick_save
+    GamepadManager.ACTION_OPEN_GUIDE -> R.string.guide_open
     GamepadManager.ACTION_QUICK_LOAD -> R.string.emulation_quick_load
     GamepadManager.ACTION_FAST_FORWARD -> R.string.emulation_fast_forward
     "walk" -> R.string.controls_action_walk
