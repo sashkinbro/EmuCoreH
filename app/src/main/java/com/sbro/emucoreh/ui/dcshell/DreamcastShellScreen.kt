@@ -722,6 +722,9 @@ private fun DreamcastShellContent(
     var selectedVmuCardIdx by remember { mutableIntStateOf(shellPrefs.getInt("vmu_card_index", 0)) }
     var currentMotionMode by remember { mutableIntStateOf(shellPrefs.getInt("motion_mode", 0)) }
 
+    // An empty list stays the same before and after it is read, so its reading has to be told apart.
+    var savesLoaded by remember { mutableStateOf(DcShellSessionCache.hasLoadedSaves) }
+    var vmusLoaded by remember { mutableStateOf(DcShellSessionCache.hasLoadedVmus) }
     val saveStates by produceState<List<DcResolvedSave>>(
         initialValue = DcShellSessionCache.lastSaves,
         savesRevision,
@@ -770,6 +773,7 @@ private fun DreamcastShellContent(
         }
         DcShellSessionCache.lastSaves = resolved
         DcShellSessionCache.hasLoadedSaves = true
+        savesLoaded = true
         value = resolved
     }
     val currentSaves = rememberUpdatedState(saveStates)
@@ -876,6 +880,7 @@ private fun DreamcastShellContent(
         }
         DcShellSessionCache.lastVmuCards = loaded
         DcShellSessionCache.hasLoadedVmus = true
+        vmusLoaded = true
         value = loaded
     }
     val currentVmuCards = rememberUpdatedState(vmuCards)
@@ -1396,7 +1401,7 @@ private fun DreamcastShellContent(
         }
     }
 
-    LaunchedEffect(saveStates) {
+    LaunchedEffect(saveStates, savesLoaded) {
         val saves = saveStates
         dispatchGl {
             DcShellNative.nativeSetLoading(
@@ -1408,7 +1413,7 @@ private fun DreamcastShellContent(
         }
     }
 
-    LaunchedEffect(vmuCards) {
+    LaunchedEffect(vmuCards, vmusLoaded) {
         val cards = vmuCards
         val safeIdx = selectedVmuCardIdx.coerceIn(0, (cards.size - 1).coerceAtLeast(0))
         dispatchGl {
