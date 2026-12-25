@@ -1,5 +1,6 @@
 package com.sbro.emucoreh.ui.settings
 
+import com.sbro.emucoreh.core.staysWhenScaled
 import com.sbro.emucoreh.tv.TvPageStart
 import com.sbro.emucoreh.ui.common.tvFocusOnShow
 import com.sbro.emucoreh.ui.common.tvChosen
@@ -88,6 +89,7 @@ import androidx.compose.material.icons.rounded.CloudSync
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.FormatSize
+import androidx.compose.material.icons.rounded.ZoomOutMap
 import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.Gamepad
 import androidx.compose.material.icons.rounded.Gradient
@@ -3193,6 +3195,22 @@ private fun CustomizationSettingsTab(
                 viewModel.setAppFontScale(AppPreferences.DEFAULT_APP_FONT_SCALE)
             }
         )
+        Box(Modifier.staysWhenScaled()) {
+            SliderItem(
+                icon = Icons.Rounded.ZoomOutMap,
+                title = stringResource(R.string.settings_customization_interface_scale),
+                subtitle = "",
+                value = uiState.interfaceScale,
+                range = AppPreferences.MIN_INTERFACE_SCALE..AppPreferences.MAX_INTERFACE_SCALE,
+                steps = 19,
+                onValueChange = viewModel::setInterfaceScale,
+                valueLabel = { "${(it * 100).roundToInt()}%" },
+                helpText = stringResource(R.string.settings_customization_interface_scale_help),
+                onResetToDefault = {
+                    viewModel.setInterfaceScale(AppPreferences.DEFAULT_INTERFACE_SCALE)
+                }
+            )
+        }
     }
 
     UiSoundSettingsSection(
@@ -4707,6 +4725,7 @@ private fun rememberSettingsSearchEntries(hasSecondaryDisplay: Boolean): List<Se
         entry(SettingsTab.Customization, R.string.settings_customization_grid_size),
         entry(SettingsTab.Customization, R.string.settings_customization_font),
         entry(SettingsTab.Customization, R.string.settings_customization_font_size),
+        entry(SettingsTab.Customization, R.string.settings_customization_interface_scale),
         entry(SettingsTab.Customization, R.string.settings_customization_music_section),
         entry(SettingsTab.Customization, R.string.settings_customization_click_sound_section),
         entry(SettingsTab.Customization, R.string.settings_customization_menu_sound_section),

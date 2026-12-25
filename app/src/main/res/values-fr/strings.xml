@@ -734,6 +734,8 @@ Saturn : sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_customization_custom_font_removed">Police personnalisée supprimée</string>
     <string name="settings_customization_font_size">Taille du texte</string>
     <string name="settings_customization_font_size_help">Cette échelle est combinée avec la taille de police d\'accessibilité d\'Android.</string>
+    <string name="settings_customization_interface_scale">Échelle de l’interface</string>
+    <string name="settings_customization_interface_scale_help">Agrandit ou réduit d’un coup tout ce qui se trouve dans l’application : textes, boutons, cartes, menus et fenêtres. Les commandes tactiles du jeu et l’affichage des performances gardent leur propre taille. 100 % correspond à l’aspect habituel.</string>
     <string name="settings_customization_reset_section">Réinitialiser</string>
     <string name="settings_customization_reset">Réinitialiser la personnalisation</string>
     <string name="settings_customization_reset_desc">Restaurer l\'arrière-plan, la taille des jaquettes et la police d\'origine</string>

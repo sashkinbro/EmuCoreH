@@ -1,6 +1,8 @@
 
 package com.sbro.emucoreh.ui.emulation
 
+import com.sbro.emucoreh.core.inOwnSize
+import com.sbro.emucoreh.core.ownSizeDensity
 import com.sbro.emucoreh.ui.common.steadyBarsPadding
 import com.sbro.emucoreh.ui.common.tvChosen
 import com.sbro.emucoreh.ui.common.sliderGroup
@@ -1380,6 +1382,7 @@ fun EmulationScreen(
             gamepad = {
                 if (controlSkin.loaded) CompositionLocalProvider(
                     LocalLayoutDirection provides LayoutDirection.Ltr,
+                    LocalDensity provides ownSizeDensity(),
                     com.sbro.emucoreh.ui.common.LocalControlSkin provides controlSkin.bitmaps,
                     LocalTouchStickFeel provides touchStickFeel
                 ) {
@@ -1965,6 +1968,8 @@ fun EmulationScreen(
             // stay aligned in Arabic, Persian, and every other RTL language.
             CompositionLocalProvider(
                 LocalLayoutDirection provides LayoutDirection.Ltr,
+                // Their layout has its own scale and must not move when the interface gets larger.
+                LocalDensity provides ownSizeDensity(),
                 com.sbro.emucoreh.ui.common.LocalControlSkin provides controlSkin.bitmaps,
                 LocalTouchStickFeel provides touchStickFeel
             ) {
@@ -2018,10 +2023,10 @@ fun EmulationScreen(
                     // Controls always avoid the camera cutout and system bars,
                     // independently of the game image cutout option.
                     safeInsets = PaddingValues(
-                        start = overlayLeftSafeInset,
-                        top = overlayTopSafeInset,
-                        end = overlayRightSafeInset,
-                        bottom = overlayBottomSafeInset
+                        start = overlayLeftSafeInset.inOwnSize(),
+                        top = overlayTopSafeInset.inOwnSize(),
+                        end = overlayRightSafeInset.inOwnSize(),
+                        bottom = overlayBottomSafeInset.inOwnSize()
                     )
                     )
                 } else {
@@ -7094,6 +7099,7 @@ private fun PerformanceHud(
         exit = fadeOut(tween(160)),
         modifier = modifier
     ) {
+        CompositionLocalProvider(LocalDensity provides ownSizeDensity()) {
         if (simple) {
             SimpleFpsCounter(fps = current.fps, speedLevel = current.speedLevel, fontScale = fontScale)
         } else {
@@ -7105,6 +7111,7 @@ private fun PerformanceHud(
                 fontScale = fontScale,
                 metricsMask = metricsMask
             )
+        }
         }
     }
 }

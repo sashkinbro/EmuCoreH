@@ -1,5 +1,8 @@
 package com.sbro.emucoreh.ui.settings
 
+import com.sbro.emucoreh.core.inOwnSize
+import com.sbro.emucoreh.core.ownSizeDensity
+import androidx.compose.runtime.CompositionLocalProvider
 import com.sbro.emucoreh.core.ScreenOrientation
 import com.sbro.emucoreh.ui.common.fadingHorizontalScroll
 
@@ -1070,33 +1073,36 @@ private fun ControlsEditorScreenContent(
                 .background(Color.Black.copy(alpha = 0.34f))
         )
 
-        PreviewLayout(
-            state = state.copy(platform = platform),
-            controlLayouts = editorControlLayouts,
-            customControls = editorCustomControls.controls,
-            selectedControlId = selectedControlId,
-            showGrid = showLayoutGrid,
-            snapToGrid = snapToGrid,
-            individualEditing = individualEditing,
-            groupScaleAction = groupScaleAction,
-            onSelectControl = { selectedControlId = it },
-            onSetControlOffset = ::setControlOffsetLocally,
-            onUpdateControlScale = ::setControlScaleLocally,
-            onUpdateControlOffsets = ::setControlOffsetsLocally,
-            onCommitControlPosition = ::persistControlPosition,
-            onCommitControlPositions = ::persistControlPositions,
-            onSetCustomControlPosition = { controlId, x, y ->
-                val current = editorCustomControls.controls.firstOrNull { it.id == controlId } ?: return@PreviewLayout
-                setCustomControlLocally(current.copy(positionX = x, positionY = y))
-            },
-            onCommitCustomControlPosition = ::persistCustomControlById,
-            onSelectedGeometryChange = { selectedControlGeometry = it },
-            overlayLeftSafeInset = overlayLeftSafeInset,
-            overlayRightSafeInset = overlayRightSafeInset,
-            overlayTopSafeInset = overlayTopSafeInset,
-            overlayBottomSafeInset = overlayBottomSafeInset,
-            modifier = Modifier.fillMaxSize()
-        )
+        // As large as in the game, whatever the scale of the interface.
+        CompositionLocalProvider(LocalDensity provides ownSizeDensity()) {
+            PreviewLayout(
+                state = state.copy(platform = platform),
+                controlLayouts = editorControlLayouts,
+                customControls = editorCustomControls.controls,
+                selectedControlId = selectedControlId,
+                showGrid = showLayoutGrid,
+                snapToGrid = snapToGrid,
+                individualEditing = individualEditing,
+                groupScaleAction = groupScaleAction,
+                onSelectControl = { selectedControlId = it },
+                onSetControlOffset = ::setControlOffsetLocally,
+                onUpdateControlScale = ::setControlScaleLocally,
+                onUpdateControlOffsets = ::setControlOffsetsLocally,
+                onCommitControlPosition = ::persistControlPosition,
+                onCommitControlPositions = ::persistControlPositions,
+                onSetCustomControlPosition = { controlId, x, y ->
+                    val current = editorCustomControls.controls.firstOrNull { it.id == controlId } ?: return@PreviewLayout
+                    setCustomControlLocally(current.copy(positionX = x, positionY = y))
+                },
+                onCommitCustomControlPosition = ::persistCustomControlById,
+                onSelectedGeometryChange = { selectedControlGeometry = it },
+                overlayLeftSafeInset = overlayLeftSafeInset?.inOwnSize(),
+                overlayRightSafeInset = overlayRightSafeInset?.inOwnSize(),
+                overlayTopSafeInset = overlayTopSafeInset?.inOwnSize(),
+                overlayBottomSafeInset = overlayBottomSafeInset?.inOwnSize(),
+                modifier = Modifier.fillMaxSize()
+            )
+        }
 
         Column(
             modifier = Modifier

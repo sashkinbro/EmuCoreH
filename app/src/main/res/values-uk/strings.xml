@@ -750,6 +750,8 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_customization_custom_font_removed">Власний шрифт видалено</string>
     <string name="settings_customization_font_size">Розмір тексту</string>
     <string name="settings_customization_font_size_help">Цей масштаб комбінується з розміром шрифту спеціальних можливостей Android, а не замінює його.</string>
+    <string name="settings_customization_interface_scale">Масштаб інтерфейсу</string>
+    <string name="settings_customization_interface_scale_help">Збільшує або зменшує все в додатку одразу: тексти, кнопки, картки, меню й вікна. Сенсорні кнопки в грі та панель продуктивності мають власні розміри й не змінюються. 100% — звичайний вигляд.</string>
     <string name="settings_customization_reset_section">Скинути</string>
     <string name="settings_customization_reset">Скинути налаштування кастомізації</string>
     <string name="settings_customization_reset_desc">Відновити оригінальний фон, розмір обкладинки, шрифт та розмір тексту</string>

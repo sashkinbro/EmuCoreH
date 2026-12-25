@@ -747,6 +747,8 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_customization_custom_font_removed">Font kustom dihapus</string>
     <string name="settings_customization_font_size">Ukuran teks</string>
     <string name="settings_customization_font_size_help">Skala ini digabungkan dengan ukuran font aksesibilitas Android Anda, bukan menggantikannya.</string>
+    <string name="settings_customization_interface_scale">Skala antarmuka</string>
+    <string name="settings_customization_interface_scale_help">Memperbesar atau memperkecil semua yang ada di aplikasi sekaligus: teks, tombol, kartu, menu, dan jendela. Kontrol sentuh dalam game dan panel performa tetap memakai ukurannya sendiri. 100% adalah tampilan biasa.</string>
     <string name="settings_customization_reset_section">Atur ulang</string>
     <string name="settings_customization_reset">Atur ulang kustomisasi</string>
     <string name="settings_customization_reset_desc">Pulihkan latar belakang, ukuran sampul, font, dan ukuran teks asli</string>

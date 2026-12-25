@@ -732,6 +732,8 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_customization_custom_font_removed">Özel yazı tipi kaldırıldı</string>
     <string name="settings_customization_font_size">Metin boyutu</string>
     <string name="settings_customization_font_size_help">Bu ölçek, Android erişilebilirlik yazı tipi boyutuyla birleştirilir.</string>
+    <string name="settings_customization_interface_scale">Arayüz ölçeği</string>
+    <string name="settings_customization_interface_scale_help">Uygulamadaki her şeyi aynı anda büyütür veya küçültür: metinler, düğmeler, kartlar, menüler ve pencereler. Oyundaki dokunmatik kontroller ve performans göstergesi kendi boyutlarını korur. %100 alışılmış görünümdür.</string>
     <string name="settings_customization_reset_section">Sıfırla</string>
     <string name="settings_customization_reset">Özelleştirmeyi sıfırla</string>
     <string name="settings_customization_reset_desc">Orijinal arka planı, kapak boyutunu ve yazı tipini geri yükle</string>

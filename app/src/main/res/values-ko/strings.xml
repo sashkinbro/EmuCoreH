@@ -732,6 +732,8 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_customization_custom_font_removed">커스텀 폰트가 제거되었습니다</string>
     <string name="settings_customization_font_size">텍스트 크기</string>
     <string name="settings_customization_font_size_help">이 비율은 덮어쓰지 않고 Android 접근성 폰트 크기와 결합됩니다.</string>
+    <string name="settings_customization_interface_scale">인터페이스 배율</string>
+    <string name="settings_customization_interface_scale_help">글자, 버튼, 카드, 메뉴, 창 등 앱 안의 모든 것을 한꺼번에 키우거나 줄입니다. 게임 중 터치 버튼과 성능 표시는 각자의 크기를 그대로 유지합니다. 100%가 평소 모습입니다.</string>
     <string name="settings_customization_reset_section">초기화</string>
     <string name="settings_customization_reset">꾸미기 초기화</string>
     <string name="settings_customization_reset_desc">원래의 배경, 커버 크기, 폰트 및 텍스트 크기로 복원합니다</string>
