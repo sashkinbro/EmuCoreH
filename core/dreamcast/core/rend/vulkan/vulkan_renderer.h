@@ -71,6 +71,7 @@ protected:
 	std::vector<std::unique_ptr<Texture>> framebufferTextures;
 	int framebufferTexIndex = 0;
 	TextureCache textureCache;
+	TextureStaging textureStaging;
 	vk::Extent2D viewport;
 	vk::CommandBuffer texCommandBuffer;
 	std::unique_ptr<QuadPipeline> quadPipeline;

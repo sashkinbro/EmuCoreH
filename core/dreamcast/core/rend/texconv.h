@@ -143,6 +143,7 @@ struct BGRAPacker {
 template<typename Pixel>
 struct UnpackerNop {
 	using unpacked_type = Pixel;
+	static constexpr int rotation = 0;
 	static Pixel unpack(Pixel word) {
 		return word;
 	}
@@ -151,16 +152,18 @@ struct UnpackerNop {
 // ARGB1555 to RGBA5551
 struct Unpacker1555 {
 	using unpacked_type = u16;
+	static constexpr int rotation = 1;
 	static u16 unpack(u16 word) {
-		return ((word >> 15) & 1) | (((word >> 10) & 0x1F) << 11)  | (((word >> 5) & 0x1F) << 6)  | (((word >> 0) & 0x1F) << 1);
+		return (u16)(word << rotation) | (u16)(word >> (16 - rotation));
 	}
 };
 
 // ARGB4444 to RGBA4444
 struct Unpacker4444 {
 	using unpacked_type = u16;
+	static constexpr int rotation = 4;
 	static u16 unpack(u16 word) {
-		return (((word >> 0) & 0xF) << 4) | (((word >> 4) & 0xF) << 8) | (((word >> 8) & 0xF) << 12) | (((word >> 12) & 0xF) << 0);
+		return (u16)(word << rotation) | (u16)(word >> (16 - rotation));
 	}
 };
 

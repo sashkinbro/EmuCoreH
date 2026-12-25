@@ -18,6 +18,7 @@
 #include "cfg/option.h"
 #include "hw/pvr/Renderer_if.h"
 #include <algorithm>
+#include <cstring>
 #include <xxhash.h>
 
 const u8 *vq_codebook;
@@ -170,6 +171,82 @@ static u32 twop(u32 x, u32 y, u32 bcx, u32 bcy) {
 	return detwiddle[0][bcy][x] + detwiddle[1][bcx][y];
 }
 
+//
+// Twiddled textures are decoded in blocks of 8x8 texels, which are 64 consecutive texels in memory.
+//
+typedef u8 Bytes16 __attribute__((vector_size(16)));
+typedef u16 Words8 __attribute__((vector_size(16)));
+typedef u32 Longs4 __attribute__((vector_size(16)));
+typedef u64 Quads2 __attribute__((vector_size(16)));
+
+template<typename Vector>
+static inline Vector loadVector(const void *p)
+{
+	Vector v;
+	memcpy(&v, p, sizeof(v));
+	return v;
+}
+
+// From the order y0 x0 y1 x1 y2 x2 (lowest address bit first) to rows of 8 texels
+static inline void untwiddleBlock(const u16 *in, u16 *out)
+{
+	Longs4 v[8];
+	for (int i = 0; i < 8; i++)
+	{
+		const Words8 w = loadVector<Words8>(in + i * 8);
+		v[i] = (Longs4)__builtin_shufflevector(w, w, 0, 2, 1, 3, 4, 6, 5, 7);
+	}
+	Quads2 h[8];	// half rows: [x2][y2 y1]
+	for (int i = 0; i < 8; i += 2)
+	{
+		h[i] = (Quads2)__builtin_shufflevector(v[i], v[i + 1], 0, 4, 1, 5);
+		h[i + 1] = (Quads2)__builtin_shufflevector(v[i], v[i + 1], 2, 6, 3, 7);
+	}
+	for (int i = 0; i < 4; i++)
+	{
+		const Quads2 rows[2] {
+			__builtin_shufflevector(h[i], h[i + 4], 0, 2),
+			__builtin_shufflevector(h[i], h[i + 4], 1, 3)
+		};
+		memcpy(out + i * 16, rows, sizeof(rows));
+	}
+}
+
+static inline void untwiddleBlock(const u8 *in, u8 *out)
+{
+	Longs4 v[4];
+	for (int i = 0; i < 4; i++)
+	{
+		const Bytes16 b = loadVector<Bytes16>(in + i * 16);
+		v[i] = (Longs4)__builtin_shufflevector(b, b, 0, 2, 8, 10, 1, 3, 9, 11, 4, 6, 12, 14, 5, 7, 13, 15);
+	}
+	// v: [x2 y2], each lane is a half row [y1 y0]
+	for (int i = 0; i < 2; i++)
+	{
+		const Longs4 rows[2] {
+			__builtin_shufflevector(v[i], v[i + 2], 0, 4, 1, 5),
+			__builtin_shufflevector(v[i], v[i + 2], 2, 6, 3, 7)
+		};
+		memcpy(out + i * 32, rows, sizeof(rows));
+	}
+}
+
+// The low half of each byte comes first
+static inline void expandNibbles(const u8 *in, u8 *out)
+{
+	for (int i = 0; i < 32; i += 16)
+	{
+		const Bytes16 b = loadVector<Bytes16>(in + i);
+		const Bytes16 low = b & 0xF;
+		const Bytes16 high = b >> 4;
+		const Bytes16 both[2] {
+			__builtin_shufflevector(low, high, 0, 16, 1, 17, 2, 18, 3, 19, 4, 20, 5, 21, 6, 22, 7, 23),
+			__builtin_shufflevector(low, high, 8, 24, 9, 25, 10, 26, 11, 27, 12, 28, 13, 29, 14, 30, 15, 31)
+		};
+		memcpy(out + i * 2, both, sizeof(both));
+	}
+}
+
 template<typename Unpacker>
 struct ConvertPlanar
 {
@@ -229,6 +306,24 @@ struct ConvertTwiddle
 	using unpacked_type = typename Unpacker::unpacked_type;
 	static constexpr u32 xpp = 2;
 	static constexpr u32 ypp = 2;
+	using texel_type = u16;
+	static constexpr u32 blockBytes = 128;
+	static void ConvertRow(unpacked_type *out, const texel_type *in)
+	{
+		if constexpr (sizeof(unpacked_type) == 2)
+		{
+			// The 16-bit formats only have their alpha moved to the other end
+			Words8 v = loadVector<Words8>(in);
+			if constexpr (Unpacker::rotation != 0)
+				v = (v << Unpacker::rotation) | (v >> (16 - Unpacker::rotation));
+			memcpy(out, &v, sizeof(v));
+		}
+		else
+		{
+			for (int i = 0; i < 8; i++)
+				out[i] = Unpacker::unpack(in[i]);
+		}
+	}
 	static void Convert(PixelBuffer<unpacked_type> *pb, const u8 *data)
 	{
 		const u16 *p_in = (const u16 *)data;
@@ -245,6 +340,18 @@ struct ConvertTwiddleYUV
 	using unpacked_type = u32;
 	static constexpr u32 xpp = 2;
 	static constexpr u32 ypp = 2;
+	using texel_type = u16;
+	static constexpr u32 blockBytes = 128;
+	static void ConvertRow(u32 *out, const u16 *in)
+	{
+		for (int i = 0; i < 8; i += 2)
+		{
+			const s32 Yu = in[i] & 255;
+			const s32 Yv = in[i + 1] & 255;
+			out[i] = YUV422<Packer>(in[i] >> 8, Yu, Yv);
+			out[i + 1] = YUV422<Packer>(in[i + 1] >> 8, Yu, Yv);
+		}
+	}
 	static void Convert(PixelBuffer<u32> *pb, const u8 *data)
 	{
 		//convert 4x1 4444 to 4x1 8888
@@ -291,6 +398,13 @@ struct ConvertTwiddlePal4
 	using unpacked_type = typename Unpacker::unpacked_type;
 	static constexpr u32 xpp = 4;
 	static constexpr u32 ypp = 4;
+	using texel_type = u8;
+	static constexpr u32 blockBytes = 32;
+	static void ConvertRow(unpacked_type *out, const texel_type *in)
+	{
+		for (int i = 0; i < 8; i++)
+			out[i] = Unpacker::unpack(in[i]);
+	}
 	static void Convert(PixelBuffer<unpacked_type> *pb, const u8 *data)
 	{
 		const u8 *p_in = data;
@@ -323,6 +437,13 @@ struct ConvertTwiddlePal8
 	using unpacked_type = typename Unpacker::unpacked_type;
 	static constexpr u32 xpp = 2;
 	static constexpr u32 ypp = 4;
+	using texel_type = u8;
+	static constexpr u32 blockBytes = 64;
+	static void ConvertRow(unpacked_type *out, const texel_type *in)
+	{
+		for (int i = 0; i < 8; i++)
+			out[i] = Unpacker::unpack(in[i]);
+	}
 	static void Convert(PixelBuffer<unpacked_type> *pb, const u8 *data)
 	{
 		const u8* p_in = (const u8 *)data;
@@ -383,6 +504,27 @@ void texture_PLVQ(PixelBuffer<typename PixelConvertor::unpacked_type>* pb, const
 }
 
 template<typename PixelConvertor>
+static inline void convertBlock(typename PixelConvertor::unpacked_type *out, u32 stride, const u8 *data)
+{
+	using Texel = typename PixelConvertor::texel_type;
+	alignas(16) Texel twiddled[64];
+	alignas(16) Texel rows[64];
+
+	if constexpr (PixelConvertor::blockBytes == 32)
+		expandNibbles(data, twiddled);
+	else
+		memcpy(twiddled, data, sizeof(twiddled));
+	untwiddleBlock(twiddled, rows);
+	for (u32 y = 0; y < 8; y++)
+	{
+		// A local row lets the compiler convert all 8 texels at once
+		alignas(16) typename PixelConvertor::unpacked_type row[8];
+		PixelConvertor::ConvertRow(row, &rows[y * 8]);
+		memcpy(out + y * stride, row, sizeof(row));
+	}
+}
+
+template<typename PixelConvertor>
 void texture_TW(PixelBuffer<typename PixelConvertor::unpacked_type>* pb, const u8* p_in, u32 width, u32 height)
 {
 	pb->amove(0, 0);
@@ -391,6 +533,18 @@ void texture_TW(PixelBuffer<typename PixelConvertor::unpacked_type>* pb, const u
 
 	const u32 bcx = bitscanrev(width);
 	const u32 bcy = bitscanrev(height);
+
+	if (width >= 8 && height >= 8 && ((width | height) & 7) == 0)
+	{
+		const u32 stride = pb->data(0, 1) - pb->data(0, 0);
+		for (u32 y = 0; y < height; y += 8)
+		{
+			auto *out = pb->data(0, y);
+			for (u32 x = 0; x < width; x += 8)
+				convertBlock<PixelConvertor>(out + x, stride, &p_in[twop(x, y, bcx, bcy) / 64 * PixelConvertor::blockBytes]);
+		}
+		return;
+	}
 
 	for (u32 y = 0; y < height; y += PixelConvertor::ypp)
 	{
@@ -413,6 +567,26 @@ void texture_VQ(PixelBuffer<typename PixelConvertor::unpacked_type>* pb, const u
 	const u32 divider = PixelConvertor::xpp * PixelConvertor::ypp;
 	const u32 bcx = bitscanrev(width);
 	const u32 bcy = bitscanrev(height);
+
+	if (width >= 8 && height >= 8 && ((width | height) & 7) == 0)
+	{
+		const u32 stride = pb->data(0, 1) - pb->data(0, 0);
+		const u8 * const codebook = vq_codebook;
+		for (u32 y = 0; y < height; y += 8)
+		{
+			auto *out = pb->data(0, y);
+			for (u32 x = 0; x < width; x += 8)
+			{
+				// Each index stands for 8 bytes of the block
+				const u8 *indices = &p_in[twop(x, y, bcx, bcy) / divider];
+				alignas(16) u8 data[PixelConvertor::blockBytes];
+				for (u32 i = 0; i < PixelConvertor::blockBytes / 8; i++)
+					memcpy(&data[i * 8], &codebook[indices[i] * 8], 8);
+				convertBlock<PixelConvertor>(out + x, stride, data);
+			}
+		}
+		return;
+	}
 
 	for (u32 y = 0; y < height; y += PixelConvertor::ypp)
 	{

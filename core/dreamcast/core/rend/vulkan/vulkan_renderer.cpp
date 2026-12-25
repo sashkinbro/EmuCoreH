@@ -46,6 +46,7 @@ void BaseVulkanRenderer::Term()
 	fogTexture = nullptr;
 	paletteTexture = nullptr;
 	texCommandPool.Term();
+	textureStaging.Clear();
 	fbCommandPool.Term();
 	framebufferTextures.clear();
 	framebufferTexIndex = 0;
@@ -62,7 +63,7 @@ BaseTextureCacheData *BaseVulkanRenderer::GetTexture(TSP tsp, TCW tcw, int area)
 		// This kills performance when a frame is skipped and lots of texture updated each frame
 		//if (textureCache.IsInFlight(tf, true))
 		//	textureCache.DestroyLater(tf);
-		tf->SetCommandBuffer(texCommandBuffer);
+		tf->SetCommandBuffer(texCommandBuffer, &textureStaging);
 		if (!tf->Update())
 		{
 			tf->SetCommandBuffer(nullptr);
@@ -72,7 +73,7 @@ BaseTextureCacheData *BaseVulkanRenderer::GetTexture(TSP tsp, TCW tcw, int area)
 	else if (tf->IsCustomTextureAvailable())
 	{
 		tf->deferDeleteResource(&texCommandPool);
-		tf->SetCommandBuffer(texCommandBuffer);
+		tf->SetCommandBuffer(texCommandBuffer, &textureStaging);
 		tf->CheckCustomTexture();
 	}
 	tf->SetCommandBuffer(nullptr);
@@ -96,6 +97,7 @@ void BaseVulkanRenderer::Process(TA_context* ctx)
 
 	texCommandPool.BeginFrame();
 	textureCache.SetCurrentIndex(texCommandPool.GetIndex());
+	textureStaging.SetCurrentIndex(texCommandPool.GetIndex());
 	textureCache.Cleanup();
 
 	texCommandBuffer = texCommandPool.Allocate();

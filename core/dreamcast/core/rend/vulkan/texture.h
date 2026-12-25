@@ -33,6 +33,40 @@
 
 void setImageLayout(vk::CommandBuffer const& commandBuffer, vk::Image image, vk::Format format, u32 mipmapLevels, vk::ImageLayout oldImageLayout, vk::ImageLayout newImageLayout);
 
+//
+// Host memory that the textures of a frame are copied from. The memory is shared by all of them,
+// and used again once the GPU is done with that frame.
+//
+class TextureStaging
+{
+public:
+	// The GPU must be done with the last frame that used this index.
+	void SetCurrentIndex(u32 index);
+	// Returns where to write the data. It has to be written before the command buffer is submitted.
+	void *Allocate(u32 size, vk::Buffer& buffer, vk::DeviceSize& offset);
+	void Clear() {
+		frames.clear();
+		currentIndex = ~0u;
+	}
+
+private:
+	static constexpr u32 ChunkSize = 1_MB;
+	static constexpr u32 IdleFrames = 120;
+
+	struct Chunk
+	{
+		Chunk(u32 size) : data(size, vk::BufferUsageFlagBits::eTransferSrc), ptr((u8 *)data.MapMemory()) {}
+		~Chunk() { data.UnmapMemory(); }
+
+		BufferData data;
+		u8 *ptr;
+		u32 used = 0;
+		u32 idle = 0;
+	};
+	std::vector<std::vector<std::unique_ptr<Chunk>>> frames;
+	u32 currentIndex = ~0u;
+};
+
 class Texture final : public BaseTextureCacheData
 {
 public:
@@ -47,6 +81,7 @@ public:
 		std::swap(needsStaging, other.needsStaging);
 		std::swap(stagingBufferData, other.stagingBufferData);
 		std::swap(commandBuffer, other.commandBuffer);
+		std::swap(staging, other.staging);
 		std::swap(allocation, other.allocation);
 		std::swap(image, other.image);
 		std::swap(imageView, other.imageView);
@@ -61,7 +96,10 @@ public:
 	vk::ImageView GetImageView() const { return *imageView; }
 	vk::Image GetImage() const { return *image; }
 	vk::ImageView GetReadOnlyImageView() const { return readOnlyImageView ? readOnlyImageView : *imageView; }
-	void SetCommandBuffer(vk::CommandBuffer commandBuffer) { this->commandBuffer = commandBuffer; }
+	void SetCommandBuffer(vk::CommandBuffer commandBuffer, TextureStaging *staging = nullptr) {
+		this->commandBuffer = commandBuffer;
+		this->staging = staging;
+	}
 	bool Force32BitTexture(TextureType type) const override { return !VulkanContext::Instance()->IsFormatSupported(type); }
 	vk::Extent2D getSize() const { return extent; }
 	void deferDeleteResource(FlightManager *manager);
@@ -80,6 +118,7 @@ private:
 	bool needsStaging = false;
 	std::unique_ptr<BufferData> stagingBufferData;
 	vk::CommandBuffer commandBuffer;
+	TextureStaging *staging = nullptr;
 
 	Allocation allocation;
 	vk::UniqueImage image;

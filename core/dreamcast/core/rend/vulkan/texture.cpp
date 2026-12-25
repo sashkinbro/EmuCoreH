@@ -147,6 +147,43 @@ void setImageLayout(vk::CommandBuffer const& commandBuffer, vk::Image image, vk:
 	commandBuffer.pipelineBarrier(sourceStage, destinationStage, {}, nullptr, nullptr, imageMemoryBarrier);
 }
 
+void TextureStaging::SetCurrentIndex(u32 index)
+{
+	if (index == currentIndex)
+		return;
+	currentIndex = index;
+	if (index >= frames.size())
+		frames.resize(index + 1);
+	auto& chunks = frames[index];
+	for (auto it = chunks.begin(); it != chunks.end(); )
+	{
+		Chunk& chunk = **it;
+		chunk.idle = chunk.used == 0 ? chunk.idle + 1 : 0;
+		chunk.used = 0;
+		if (chunk.idle >= IdleFrames)
+			it = chunks.erase(it);
+		else
+			++it;
+	}
+}
+
+void *TextureStaging::Allocate(u32 size, vk::Buffer& buffer, vk::DeviceSize& offset)
+{
+	auto& chunks = frames[currentIndex];
+	auto it = std::find_if(chunks.begin(), chunks.end(), [size](const std::unique_ptr<Chunk>& chunk) {
+		return chunk->used + size <= chunk->data.bufferSize;
+	});
+	if (it == chunks.end())
+		it = chunks.insert(it, std::make_unique<Chunk>(std::max(size, ChunkSize)));
+	Chunk& chunk = **it;
+	buffer = *chunk.data.buffer;
+	offset = chunk.used;
+	// Enough for any texel size, and a cache line of its own for each texture
+	chunk.used += (size + 63) & ~63;
+
+	return chunk.ptr + offset;
+}
+
 void Texture::UploadToGPU(int width, int height, const u8 *data, bool mipmapped, bool mipmapsIncluded)
 {
 	vk::Format format = vk::Format::eUndefined;
@@ -216,7 +253,8 @@ void Texture::Init(u32 width, u32 height, vk::Format format, u32 dataSize, bool 
 	vk::ImageUsageFlags usageFlags = vk::ImageUsageFlagBits::eSampled;
 	if (needsStaging)
 	{
-		stagingBufferData = std::make_unique<BufferData>(dataSize, vk::BufferUsageFlagBits::eTransferSrc);
+		if (staging == nullptr)
+			stagingBufferData = std::make_unique<BufferData>(dataSize, vk::BufferUsageFlagBits::eTransferSrc);
 		usageFlags |= vk::ImageUsageFlagBits::eTransferDst;
 		initialLayout = vk::ImageLayout::eUndefined;
 	}
@@ -266,12 +304,19 @@ void Texture::SetImage(u32 srcSize, const void *srcData, bool isNew, bool genMip
 		setImageLayout(commandBuffer, image.get(), format, mipmapLevels, vk::ImageLayout::eShaderReadOnlyOptimal, vk::ImageLayout::eGeneral);
 
 	void* data;
-	if (needsStaging)
+	vk::Buffer stagingBuffer;
+	vk::DeviceSize stagingOffset = 0;
+	if (needsStaging && staging != nullptr)
+	{
+		data = staging->Allocate(srcSize, stagingBuffer, stagingOffset);
+	}
+	else if (needsStaging)
 	{
 		if (!stagingBufferData)
 			// This can happen if a texture is first created for RTT, then later updated
 			stagingBufferData = std::make_unique<BufferData>(srcSize, vk::BufferUsageFlagBits::eTransferSrc);
 		data = stagingBufferData->MapMemory();
+		stagingBuffer = *stagingBufferData->buffer;
 	}
 	else
 		data = allocation.MapMemory();
@@ -315,28 +360,29 @@ void Texture::SetImage(u32 srcSize, const void *srcData, bool isNew, bool genMip
 
 	if (needsStaging)
 	{
-		stagingBufferData->UnmapMemory();
+		if (staging == nullptr)
+			stagingBufferData->UnmapMemory();
 		// Since we're going to blit to the texture image, set its layout to eTransferDstOptimal
 		setImageLayout(commandBuffer, image.get(), format, mipmapLevels, isNew ? vk::ImageLayout::eUndefined : vk::ImageLayout::eShaderReadOnlyOptimal,
 				vk::ImageLayout::eTransferDstOptimal);
 
 		if (mipmapLevels > 1 && !genMipmaps)
 		{
-			vk::DeviceSize bufferOffset = 0;
+			vk::DeviceSize bufferOffset = stagingOffset;
 			for (u32 i = 0; i < mipmapLevels; i++)
 			{
 				vk::BufferImageCopy copyRegion(bufferOffset, 1 << i, 1 << i, vk::ImageSubresourceLayers(vk::ImageAspectFlagBits::eColor, mipmapLevels - i - 1, 0, 1),
 						vk::Offset3D(0, 0, 0), vk::Extent3D(1 << i, 1 << i, 1));
-				commandBuffer.copyBufferToImage(stagingBufferData->buffer.get(), image.get(), vk::ImageLayout::eTransferDstOptimal, copyRegion);
+				commandBuffer.copyBufferToImage(stagingBuffer, image.get(), vk::ImageLayout::eTransferDstOptimal, copyRegion);
 				const u32 size = (1 << (2 * i)) * (tex_type == TextureType::_8888 ? 4 : 2);
 				bufferOffset += ((size + 3) >> 2) << 2;
 			}
 		}
 		else
 		{
-			vk::BufferImageCopy copyRegion(0, extent.width, extent.height, vk::ImageSubresourceLayers(vk::ImageAspectFlagBits::eColor, 0, 0, 1),
+			vk::BufferImageCopy copyRegion(stagingOffset, extent.width, extent.height, vk::ImageSubresourceLayers(vk::ImageAspectFlagBits::eColor, 0, 0, 1),
 					vk::Offset3D(0, 0, 0), vk::Extent3D(extent, 1));
-			commandBuffer.copyBufferToImage(stagingBufferData->buffer.get(), image.get(), vk::ImageLayout::eTransferDstOptimal, copyRegion);
+			commandBuffer.copyBufferToImage(stagingBuffer, image.get(), vk::ImageLayout::eTransferDstOptimal, copyRegion);
 			if (mipmapLevels > 1)
 				GenerateMipmaps();
 		}
