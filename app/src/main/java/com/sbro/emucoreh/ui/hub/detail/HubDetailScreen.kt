@@ -1,5 +1,6 @@
 package com.sbro.emucoreh.ui.hub.detail
 
+import com.sbro.emucoreh.ui.common.tvFocusFrame
 import com.sbro.emucoreh.core.LocalTvUiEnvironment
 import com.sbro.emucoreh.ui.common.FadingLazyRow
 import android.app.Application
@@ -134,8 +135,9 @@ fun HubDetailScreen(
     val articleFocus = remember { FocusRequester() }
     ProvideGamepadFirstFocus(articleFocus)
     val loaded = !minimumSkeletonVisible && !uiState.isLoading
+    val tvUi = LocalTvUiEnvironment.current.enabled
     LaunchedEffect(contentId, loaded) {
-        if (GamepadManager.isGamepadConnected()) {
+        if (tvUi || GamepadManager.isGamepadConnected()) {
             withFrameNanos { }
             val _ = runCatching { articleFocus.requestFocus() }
         }
@@ -265,6 +267,7 @@ private fun HubArticleContent(
                             .widthIn(max = 760.dp)
                             .fillMaxWidth()
                             .aspectRatio(16f / 9f)
+                            .tvFocusFrame(neonShape(26.dp))
                             .clip(neonShape(26.dp))
                             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                             .clickable {
@@ -565,6 +568,7 @@ private fun HubArticleBlock(
                         modifier = Modifier
                             .fillMaxWidth()
                             .aspectRatio(16f / 9f)
+                            .tvFocusFrame(neonShape(20.dp))
                             .clickable { onOpenImage(assetId) },
                         shape = neonShape(20.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerHigh
@@ -594,6 +598,7 @@ private fun HubArticleBlock(
                                 modifier = Modifier
                                     .width(300.dp)
                                     .aspectRatio(16f / 9f)
+                                    .tvFocusFrame(neonShape(20.dp))
                                     .clickable { onOpenImage(assetId) },
                                 shape = neonShape(20.dp),
                                 color = MaterialTheme.colorScheme.surfaceContainerHigh

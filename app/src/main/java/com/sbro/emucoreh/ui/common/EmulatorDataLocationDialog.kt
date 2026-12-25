@@ -105,6 +105,7 @@ private fun EmulatorDataLocationOption(
     Surface(
         modifier = modifier
             .fillMaxWidth()
+            .tvFocusFrame(shape, outlined = selected)
             .tvGamepadFocusableCard(
                 shape = shape,
                 interactionSource = interactionSource,

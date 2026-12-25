@@ -314,7 +314,7 @@ fun ProPromoCard(
             modifier = Modifier
                 .clip(shape)
                 .then(
-                    if (onLearnMore != null) Modifier.clickable(role = Role.Button) {
+                    if (onLearnMore != null) Modifier.tvFocusFrame(shape).clickable(role = Role.Button) {
                         scope.launch {
                             AppAnalytics.logProPromoAction(variant.id, "learn_more", preferences.proPromoDismissStreak(variant.id))
                         }

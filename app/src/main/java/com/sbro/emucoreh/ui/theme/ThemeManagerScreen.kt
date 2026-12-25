@@ -1,5 +1,6 @@
 ﻿package com.sbro.emucoreh.ui.theme
 
+import com.sbro.emucoreh.ui.common.tvFocusFrame
 import com.sbro.emucoreh.ui.common.FadingLazyRow
 import com.sbro.emucoreh.ui.common.SyncedSlider
 import android.graphics.Color as AndroidColor
@@ -960,6 +961,7 @@ private fun ColorEditor(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(managerControlShape())
+                    .tvFocusFrame(managerControlShape())
                     .clickable(onClick = onExpandedChange)
                     .padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically,

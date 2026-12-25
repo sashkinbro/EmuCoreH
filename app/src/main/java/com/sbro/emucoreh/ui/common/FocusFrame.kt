@@ -127,6 +127,10 @@ fun Modifier.focusFrame(shape: Shape, visibleSize: DpSize = DpSize.Unspecified, 
 internal fun Modifier.tvFocusFrame(shape: Shape, visibleSize: DpSize = DpSize.Unspecified, outlined: Boolean = false): Modifier =
     if (LocalTvUiEnvironment.current.enabled) focusFrame(shape, visibleSize, outlined) else this
 
+/** [focusText] in the TV interface only. */
+@Composable
+internal fun Modifier.tvFocusText(): Modifier = if (LocalTvUiEnvironment.current.enabled) focusText() else this
+
 /** The focus on a control that is only text: a frame would be a box around nothing, so the text lights up. */
 @Composable
 fun Modifier.focusText(): Modifier = focusShapeless(0.dp)

@@ -1,5 +1,7 @@
 package com.sbro.emucoreh.ui.settings
 
+import com.sbro.emucoreh.ui.common.tvChosen
+import com.sbro.emucoreh.ui.common.tvFocusFrame
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
@@ -188,7 +190,9 @@ internal fun HomeBackgroundCard(label: String, selected: Boolean, onClick: () ->
         modifier = Modifier
             .width(156.dp)
             .aspectRatio(16f / 9f)
+            .tvChosen(selected)
             .focusFrame(neonShape(14.dp), outlined = selected)
+            .tvFocusFrame(neonShape(14.dp), outlined = selected)
             .clickable(onClick = onClick),
         shape = neonShape(14.dp),
         color = MaterialTheme.colorScheme.surfaceVariant,

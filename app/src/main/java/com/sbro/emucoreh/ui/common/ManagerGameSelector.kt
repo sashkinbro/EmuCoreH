@@ -89,6 +89,7 @@ fun ManagerGameSelector(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = horizontalContentPadding)
+                .tvFocusFrame(shape, outlined = selectedGame != null)
                 .tvGamepadFocusableCard(
                     shape = shape,
                     interactionSource = interactionSource,

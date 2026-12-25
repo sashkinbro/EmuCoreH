@@ -1,5 +1,6 @@
 package com.sbro.emucoreh.ui.hub
 
+import com.sbro.emucoreh.ui.common.tvFocusFrame
 import com.sbro.emucoreh.ui.common.followSelected
 import com.sbro.emucoreh.ui.common.FadingLazyRow
 import androidx.compose.foundation.background
@@ -292,6 +293,7 @@ internal fun ShelfHeader(
             modifier = Modifier
                 .clip(neonShape(999.dp))
                 .background(tint.copy(alpha = 0.14f))
+                .tvFocusFrame(neonShape(999.dp))
                 .clickable(onClick = onSeeAll)
                 .padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically

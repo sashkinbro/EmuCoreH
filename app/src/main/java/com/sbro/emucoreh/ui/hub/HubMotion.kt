@@ -1,5 +1,6 @@
 package com.sbro.emucoreh.ui.hub
 
+import com.sbro.emucoreh.ui.common.tvFocusFrame
 import com.sbro.emucoreh.ui.common.tvChosen
 import com.sbro.emucoreh.ui.common.tvFocusGroup
 import com.sbro.emucoreh.ui.common.fadingHorizontalScroll
@@ -205,6 +206,7 @@ internal fun SegmentedSwitch(
                             .height(segmentHeight)
                             .then(if (selected && selectedFocusRequester != null) Modifier.focusRequester(selectedFocusRequester) else Modifier)
                             .tvChosen(selected)
+                            .tvFocusFrame(shape, outlined = selected)
                             .gamepadFocusableCard(shape = shape, interactionSource = interactionSource, addFocusTarget = false, showIdleBorder = false)
                             .clip(shape)
                             .clickable(interactionSource = interactionSource, indication = androidx.compose.material3.ripple(), role = androidx.compose.ui.semantics.Role.Tab, onClick = { onSelected(index) }),
