@@ -56,6 +56,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import androidx.core.net.toUri
 import kotlinx.coroutines.sync.Mutex
@@ -161,7 +162,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     init {
         viewModelScope.launch {
             preferences.homeGridScale.collect { scale ->
-                _uiState.value = _uiState.value.copy(homeGridScale = scale)
+                _uiState.update { it.copy(homeGridScale = scale) }
             }
         }
         viewModelScope.launch {
@@ -174,27 +175,27 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 } else {
                     HomeBackgroundType.NONE
                 }
-                _uiState.value = _uiState.value.copy(homeBackgroundType = availableType)
+                _uiState.update { it.copy(homeBackgroundType = availableType) }
             }
         }
         viewModelScope.launch {
             preferences.homeBackgroundPreset.collect { preset ->
-                _uiState.value = _uiState.value.copy(homeBackgroundPreset = preset)
+                _uiState.update { it.copy(homeBackgroundPreset = preset) }
             }
         }
         viewModelScope.launch {
             preferences.homeBackgroundRevision.collect { revision ->
-                _uiState.value = _uiState.value.copy(homeBackgroundRevision = revision)
+                _uiState.update { it.copy(homeBackgroundRevision = revision) }
             }
         }
         viewModelScope.launch {
             preferences.homeBackgroundDim.collect { dim ->
-                _uiState.value = _uiState.value.copy(homeBackgroundDim = dim)
+                _uiState.update { it.copy(homeBackgroundDim = dim) }
             }
         }
         viewModelScope.launch {
             preferences.welcomeDialogShown.distinctUntilChanged().collect { shown ->
-                _uiState.value = _uiState.value.copy(showWelcomeDialog = !shown)
+                _uiState.update { it.copy(showWelcomeDialog = !shown) }
             }
         }
         viewModelScope.launch {
@@ -223,7 +224,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         }
         viewModelScope.launch {
             proPurchaseManager.state.collect { proState ->
-                _uiState.value = _uiState.value.copy(
+                _uiState.update { it.copy(
                     isProUnlocked = proState.isProUnlocked,
                     proPrice = proState.productPrice,
                     proProducts = proState.products,
@@ -232,7 +233,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                     isProProductLoading = proState.isProductLoading,
                     isProPurchaseInProgress = proState.isPurchaseInProgress,
                     proPurchaseMessageResId = proState.messageResId
-                )
+                ) }
             }
         }
         viewModelScope.launch {
@@ -255,9 +256,9 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                     currentLibraryRoot = selectedKey
                     allGames = startupCache.games
                     libraryInitialized = true
-                    _uiState.value = _uiState.value.copy(
+                    _uiState.update { it.copy(
                         gameFolderSet = true, isLoading = false, isRefreshing = false
-                    )
+                    ) }
                     publishVisibleGames()
                     updateBootstrapState()
                     if (com.sbro.emucoreh.BuildConfig.DEBUG) logStartupMilestone("cached_library games=${startupCache.games.size}")
@@ -277,21 +278,21 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                         allGames = cacheSnapshot.games
                         currentLibraryRoot = libraryKey
                         libraryInitialized = true
-                        _uiState.value = _uiState.value.copy(
+                        _uiState.update { it.copy(
                             gameFolderSet = true,
                             isLoading = false,
                             isRefreshing = false
-                        )
+                        ) }
                         publishVisibleGames()
                         updateBootstrapState()
                     } else {
                         libraryInitialized = false
                         updateBootstrapState()
-                        _uiState.value = _uiState.value.copy(
+                        _uiState.update { it.copy(
                             gameFolderSet = true,
                             isLoading = true,
                             isRefreshing = false
-                        )
+                        ) }
                     }
                     // Publishing a disk cache must not turn an expired snapshot into a fresh
                     // in-memory snapshot and suppress the eventual metadata refresh.
@@ -302,11 +303,11 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                     currentLibraryRoot = null
                     currentLibraryPaths = emptyList()
                     libraryInitialized = true
-                    _uiState.value = _uiState.value.copy(
+                    _uiState.update { it.copy(
                         gameFolderSet = false,
                         isLoading = false,
                         isRefreshing = false
-                    )
+                    ) }
                     publishVisibleGames()
                     updateBootstrapState()
                 }
@@ -345,18 +346,18 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         }
         viewModelScope.launch {
             preferences.showRecentGames.distinctUntilChanged().collect { enabled ->
-                _uiState.value = _uiState.value.copy(showRecentGames = enabled)
+                _uiState.update { it.copy(showRecentGames = enabled) }
                 publishVisibleGames()
             }
         }
         viewModelScope.launch {
             preferences.showHomeSearch.distinctUntilChanged().collect { enabled ->
-                _uiState.value = _uiState.value.copy(showHomeSearch = enabled)
+                _uiState.update { it.copy(showHomeSearch = enabled) }
             }
         }
         viewModelScope.launch {
             preferences.homeSortOption.distinctUntilChanged().collect { saved ->
-                _uiState.value = _uiState.value.copy(sortOption = HomeSortOption.fromPreference(saved))
+                _uiState.update { it.copy(sortOption = HomeSortOption.fromPreference(saved)) }
                 publishVisibleGames()
             }
         }
@@ -371,10 +372,10 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                     HomeLibraryViewMode.SHELF -> _uiState.value.lastStandardLibraryViewMode
                     else -> resolvedMode
                 }
-                _uiState.value = _uiState.value.copy(
+                _uiState.update { it.copy(
                     libraryViewMode = resolvedMode,
                     lastStandardLibraryViewMode = lastStandardMode
-                )
+                ) }
             }
         }
         viewModelScope.launch {
@@ -385,9 +386,9 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         }
         viewModelScope.launch {
             preferences.fetchBoxart.distinctUntilChanged().collect { enabled ->
-                _uiState.value = _uiState.value.copy(
+                _uiState.update { it.copy(
                     isCoverArtDisabled = !enabled
-                )
+                ) }
                 val shouldRefreshLibrary = fetchBoxartInitialized && currentFetchBoxart != enabled
                 currentFetchBoxart = enabled
                 fetchBoxartInitialized = true
@@ -523,7 +524,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun updateSearchQuery(query: String) {
-        _uiState.value = _uiState.value.copy(searchQuery = query)
+        _uiState.update { it.copy(searchQuery = query) }
         searchJob?.cancel()
         searchJob = viewModelScope.launch {
             delay(180.milliseconds)
@@ -532,14 +533,14 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun updatePlatformFilter(platform: LibraryPlatform?) {
-        _uiState.value = _uiState.value.copy(
-            platformFilters = toggleHomePlatformFilter(_uiState.value.platformFilters, platform)
-        )
+        _uiState.update { it.copy(
+            platformFilters = toggleHomePlatformFilter(it.platformFilters, platform)
+        ) }
         publishVisibleGames()
     }
 
     fun updateSortOption(option: HomeSortOption) {
-        _uiState.value = _uiState.value.copy(sortOption = option)
+        _uiState.update { it.copy(sortOption = option) }
         publishVisibleGames()
         viewModelScope.launch { preferences.setHomeSortOption(option.name) }
     }
@@ -583,17 +584,17 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                     request.ensureCurrent()
                     val cachedGames = cacheSnapshot.games
                     val showFullScreenLoader = false
-                    _uiState.value = _uiState.value.copy(
+                    _uiState.update { it.copy(
                         isLoading = showFullScreenLoader,
                         isRefreshing = showRefreshIndicator && !showFullScreenLoader
-                    )
+                    ) }
                     publishCachedGamesIfAvailable(rootPath, cachedGames)
                     if (shouldSkipAutoRescan(isInitialLoad, cacheSnapshot)) {
                         libraryInitialized = true
-                        _uiState.value = _uiState.value.copy(
+                        _uiState.update { it.copy(
                             isLoading = false,
                             isRefreshing = false
-                        )
+                        ) }
                         updateBootstrapState()
                         syncMissingCovers()
                         return@withLock
@@ -648,10 +649,10 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                             libraryInitialized = true
                             publishVisibleGames()
                         }
-                        _uiState.value = _uiState.value.copy(
+                        _uiState.update { it.copy(
                             isLoading = false,
                             isRefreshing = false
-                        )
+                        ) }
                         updateBootstrapState()
                         return@withLock
                     }
@@ -659,10 +660,10 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                     currentLibraryRoot = rootPath
                     currentLibraryPaths = paths
                     libraryInitialized = true
-                    _uiState.value = _uiState.value.copy(
+                    _uiState.update { it.copy(
                         isLoading = false,
                         isRefreshing = false
-                    )
+                    ) }
                     publishVisibleGames()
                     updateBootstrapState()
                     val gamesToCache = allGames
@@ -688,10 +689,10 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     private fun completeLibraryScanWithFallback(rootPath: String) {
         currentLibraryRoot = rootPath
         libraryInitialized = true
-        _uiState.value = _uiState.value.copy(
+        _uiState.update { it.copy(
             isLoading = false,
             isRefreshing = false
-        )
+        ) }
         publishVisibleGames()
         updateBootstrapState()
     }
@@ -719,10 +720,10 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         val cacheSnapshot = resolveCacheSnapshot(rootPath)
         publishCachedGamesIfAvailable(rootPath, cacheSnapshot.games)
         queueDeferredLibraryWork(rootPaths, isInitialLoad, showRefreshIndicator)
-        _uiState.value = _uiState.value.copy(
+        _uiState.update { it.copy(
             isLoading = false,
             isRefreshing = false
-        )
+        ) }
         updateBootstrapState()
         return true
     }
@@ -920,13 +921,13 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 current.sortOption == storedState.sortOption &&
                 current.showRecentGames == storedState.showRecentGames &&
                 recentEntries.map { it.path } == recentPaths) {
-                _uiState.value = current.copy(
+                _uiState.update { it.copy(
                     games = projected.games,
                     availablePlatforms = projected.availablePlatforms,
                     platformFilters = projected.platformFilters,
                     librarySections = projected.librarySections,
                     recentGames = projected.recentGames
-                )
+                ) }
             }
         })
     }
@@ -966,9 +967,9 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun updateBootstrapState() {
         val wasBootstrapping = _uiState.value.isBootstrapping
-        _uiState.value = _uiState.value.copy(
+        _uiState.update { it.copy(
             isBootstrapping = !(biosInitialized && libraryInitialized)
-        )
+        ) }
         if (com.sbro.emucoreh.BuildConfig.DEBUG && wasBootstrapping && !_uiState.value.isBootstrapping) logStartupMilestone("ready")
     }
 
