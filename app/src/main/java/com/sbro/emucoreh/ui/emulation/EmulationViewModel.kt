@@ -96,6 +96,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -1108,7 +1109,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
         _uiState.value = before.copy(
             isAutoSaveInProgress = true,
             isActionInProgress = if (showActionProgress) true else before.isActionInProgress,
-            actionLabel = if (showActionProgress) "saving" else before.actionLabel
+            actionLabel = if (showActionProgress) "exiting" else before.actionLabel
         )
         val scheduled = lifecycleMutex.withLock {
             val state = _uiState.value
@@ -4091,15 +4092,23 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
         return matches.maxByOrNull { it.lastModified() }
     }
 
+    /**
+     * One save or load at a time. The buttons keep their look meanwhile, so a second press ends here; [label] names
+     * the one button that shows the progress.
+     */
+    private fun beginStateAction(label: String): Boolean {
+        val before = _uiState.getAndUpdate {
+            if (it.isActionInProgress) it else it.copy(isActionInProgress = true, actionLabel = label)
+        }
+        return !before.isActionInProgress
+    }
+
     fun quickSave() {
         val slot = _uiState.value.currentSlot
+        if (!beginStateAction("saving")) return
         viewModelScope.launch(Dispatchers.IO) {
             val path = currentGamePath
             val previousModified = path?.let { saveStateLastModified(it, slot) } ?: 0L
-            _uiState.update { it.copy(
-                isActionInProgress = true,
-                actionLabel = "saving"
-            ) }
             val scheduled = lifecycleMutex.withLock {
                 if (isShuttingDown) {
                     false
@@ -4131,11 +4140,8 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun quickLoad() {
         val slot = _uiState.value.currentSlot
+        if (!beginStateAction("loading")) return
         viewModelScope.launch(Dispatchers.IO) {
-            _uiState.update { it.copy(
-                isActionInProgress = true,
-                actionLabel = "loading"
-            ) }
             val success = lifecycleMutex.withLock {
                 if (isShuttingDown) {
                     false
@@ -4158,11 +4164,8 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     fun loadAutoSave() {
+        if (!beginStateAction("loading_auto")) return
         viewModelScope.launch(Dispatchers.IO) {
-            _uiState.update { it.copy(
-                isActionInProgress = true,
-                actionLabel = "loading"
-            ) }
             val success = lifecycleMutex.withLock {
                 if (isShuttingDown) {
                     false
@@ -4191,7 +4194,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
         }
         _uiState.update { it.copy(
             isActionInProgress = true,
-            actionLabel = "loading",
+            actionLabel = "loading_auto",
             statusMessage = "status_loading_state"
         ) }
         val success = lifecycleMutex.withLock {

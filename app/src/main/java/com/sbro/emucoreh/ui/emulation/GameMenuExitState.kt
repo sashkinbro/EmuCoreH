@@ -4,7 +4,8 @@ package com.sbro.emucoreh.ui.emulation
 internal class GameMenuExitState {
     private var retained: EmulationUiState? = null
     fun begin(state: EmulationUiState) {
-        retained = state.takeIf { it.isRunning && it.showMenu }?.copy(isActionInProgress = true)
+        retained = state.takeIf { it.isRunning && it.showMenu }
+            ?.copy(isActionInProgress = true, actionLabel = "exiting")
     }
     fun present(live: EmulationUiState): EmulationUiState = retained ?: live
     fun reset() { retained = null }
