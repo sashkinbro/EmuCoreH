@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.sbro.emucoreh.ui.emulation
 
+import com.sbro.emucoreh.ui.common.helpAside
+import com.sbro.emucoreh.ui.common.HelpAside
 import android.util.DisplayMetrics
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
@@ -348,8 +350,10 @@ private fun SettingTitle(title: String, help: String) {
 
 @Composable
 private fun DisplayToggle(title: String, help: String?, checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
+    val aside = remember { HelpAside() }
     Row(
         Modifier.fillMaxWidth()
+            .helpAside(aside, help != null)
             .tvFocusFrame(neonShape(12.dp))
             .toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onChange)
             .padding(vertical = 10.dp),
@@ -357,7 +361,7 @@ private fun DisplayToggle(title: String, help: String?, checked: Boolean, enable
         verticalAlignment = Alignment.CenterVertically
     ) {
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            TitleWithHelp(title, help, modifier = Modifier.weight(1f))
+            TitleWithHelp(title, help, focusRequester = aside.button, returnFocusRequester = aside.row, modifier = Modifier.weight(1f))
         }
         Switch(checked = checked, onCheckedChange = null, enabled = enabled)
     }

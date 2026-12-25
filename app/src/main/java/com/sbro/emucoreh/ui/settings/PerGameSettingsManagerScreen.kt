@@ -1,5 +1,7 @@
 package com.sbro.emucoreh.ui.settings
 
+import com.sbro.emucoreh.ui.common.helpAside
+import com.sbro.emucoreh.ui.common.HelpAside
 import com.sbro.emucoreh.ui.common.sliderGroup
 import com.sbro.emucoreh.ui.common.sliderHelp
 import com.sbro.emucoreh.ui.common.SliderFocus
@@ -1939,6 +1941,7 @@ private fun ToggleRow(
     helpText: String? = null,
     onResetToDefault: (() -> Unit)? = null
 ) {
+    val aside = remember { HelpAside() }
     val interactionSource = remember { MutableInteractionSource() }
     val context = LocalContext.current
     val resetToast = stringResource(R.string.settings_reset_to_default_toast)
@@ -1946,6 +1949,7 @@ private fun ToggleRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .helpAside(aside, helpText != null)
             .combinedClickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -1973,6 +1977,8 @@ private fun ToggleRow(
             TitleWithHelp(
                 text = title,
                 helpText = helpText,
+                focusRequester = aside.button,
+                returnFocusRequester = aside.row,
                 onResetToDefault = onResetToDefault,
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                 modifier = Modifier.weight(1f),
