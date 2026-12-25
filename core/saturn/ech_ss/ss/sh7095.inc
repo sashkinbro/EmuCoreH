@@ -2035,6 +2035,35 @@ INLINE void SH7095::Write_UpdateCache(uint32 A, T V)
  }
 }
 
+//
+// The usual case of MemReadRT() for data: the address is in the cache. The bus is not involved and nobody
+// but this processor can tell that it happened. False: nothing was done.
+//
+template<typename T>
+INLINE bool SH7095::CacheRead(const uint32 A, T* const V)
+{
+ if(ECH_UNLIKELY(A >= CacheReadEnd) || ECH_UNLIKELY(A & (sizeof(T) - 1)))
+  return false;
+
+ const uint32 ATM = A & (0x7FFFF << 10);
+ auto* cent = &Cache[(A >> 4) & 0x3F];
+ int way_match = -1;
+
+ way_match = cmov_eq_thing(ATM, cent->Tag[0], way_match, 0);
+ way_match = cmov_eq_thing(ATM, cent->Tag[1], way_match, 1);
+ way_match = cmov_eq_thing(ATM, cent->Tag[2], way_match, 2);
+ way_match = cmov_eq_thing(ATM, cent->Tag[3], way_match, 3);
+
+ if(ECH_UNLIKELY(way_match < 0))
+  return false;
+
+ MA_until = std::max<sscpu_timestamp_t>(MA_until, timestamp + 1);
+ cent->LRU = (cent->LRU & LRU_Update_Tab[way_match].AND) | LRU_Update_Tab[way_match].OR;
+ *V = ECH_densb<T, true>(&cent->Data[way_match][NE32ASU8_IDX_ADJ(T, A & 0x0F)]);
+
+ return true;
+}
+
 template<typename T, unsigned region, bool CacheEnabled>
 INLINE void SH7095::MemWriteRT(uint32 A, T V)
 {
@@ -2124,6 +2153,19 @@ INLINE void SH7095::MemWrite(uint32 A, T V)
 }
 
 
+//
+// MemWrite() with the usual case, the cached high work RAM, in place.
+//
+template<typename T>
+INLINE void SH7095::MemWriteInline(uint32 A, T V)
+{
+ if(ECH_LIKELY(A < CacheReadEnd) && ECH_LIKELY((A & (0x06000000 | (sizeof(T) - 1))) == 0x06000000))
+  MemWriteRT<T, 0, true>(A, V);
+ else
+  MemWrite<T>(A, V);
+}
+
+
 template<unsigned which, typename T, unsigned region, bool CacheEnabled, bool TwoWayMode, bool IsInstr, bool CacheBypassHack>
 static NO_INLINE ECH_FASTCALL T C_MemReadRT(uint32 A)
 {
@@ -2153,6 +2195,7 @@ INLINE void SH7095::SetCCR(uint8 V)
   V &= ~CCR_CP;
  }
  CCR = V;
+ CacheReadEnd = ((CCR & CCR_CE) && !CBH_Setting) ? 0x20000000 : 0;
 
  #define MAHL(bs,w,cbh)										\
 		 if(CCR & CCR_CE)								\
@@ -2679,40 +2722,68 @@ uint32 NO_INLINE SH7095::Exception(const unsigned exnum, const unsigned vecnum)
 */
 
 //
-// The work of RunLoop() between two instructions when nothing special happened. True: Step() goes
-// on with the next instruction of the same processor at once. False: RunLoop() does the rest; every
-// check here may be repeated there without any effect.
+// The work of RunLoop() between two instructions when nothing special happened. STEP_LEAVE: RunLoop()
+// does the rest; every check here may be repeated there without any effect. Otherwise Step() goes on with
+// the next instruction of the same processor at once, and the result is the last time for which the answer
+// stays the same as long as the instructions only work on registers.
 //
+static const sscpu_timestamp_t STEP_LEAVE = -0x7FFFFFFF - 1;
+
 template<unsigned which>
-INLINE bool SH7095::StepNext(const sscpu_timestamp_t ts)
+INLINE sscpu_timestamp_t SH7095::StepNext(const sscpu_timestamp_t ts)
 {
  if(which)
-  return CPU[0].timestamp > ts && !((PC == IdlePC) | IdleRecording);
+ {
+  const sscpu_timestamp_t until = CPU[0].timestamp - 1;
+
+  return (ts <= until && !((PC == IdlePC) | IdleRecording)) ? until : STEP_LEAVE;
+ }
 
  if(ECH_UNLIKELY(DMA_PenaltyKludgeAccum) || ECH_UNLIKELY((PC == IdlePC) | IdleRecording))
-  return false;
+  return STEP_LEAVE;
+
+ sscpu_timestamp_t until;
 
  if(CPU[1].IdleVirtual)
  {
-  if(ECH_UNLIKELY(ts > CPU[1].IdleLimit))
-   return false;
+  until = CPU[1].IdleLimit;
 
-  CPU[1].IdleSyncTS = ts;
+  if(ECH_UNLIKELY(ts > until))
+   return STEP_LEAVE;
  }
- else if(ts > CPU[1].timestamp)
-  return false;
+ else
+ {
+  until = CPU[1].timestamp;
+
+  if(ts > until)
+   return STEP_LEAVE;
+
+  CPU[1].IdleTick();
+ }
 
  const sscpu_timestamp_t eff_ts = std::max<sscpu_timestamp_t>(ts, SH7095_mem_timestamp);
 
- if(ECH_UNLIKELY(eff_ts >= next_event_ts))
-  return false;
+ if(ECH_LIKELY(eff_ts < next_event_ts))
+  return std::min<sscpu_timestamp_t>(until, next_event_ts - 1);
 
- SH7095_mem_timestamp = eff_ts;
+ // Most events are checks for transfers that find nothing to do.
+ StepSync<which>(ts);
 
- if(!CPU[1].IdleVirtual)
-  CPU[1].IdleTick();
+ return RunEmptyPolls(eff_ts) ? ts : STEP_LEAVE;
+}
 
- return true;
+//
+// Before an instruction that may reach the bus or the other processor: tell them the time. Between
+// instructions that only work on registers, nobody can see that this was not done.
+//
+template<unsigned which>
+INLINE void SH7095::StepSync(const sscpu_timestamp_t ts)
+{
+ if(which)
+  return;
+
+ SH7095_mem_timestamp = std::max<sscpu_timestamp_t>(ts, SH7095_mem_timestamp);
+ CPU[1].IdleSyncTS = ts;	// Only has a meaning while it is virtual.
 }
 
 // Each processor advances one instruction at a time in the scheduler loop.
@@ -2730,6 +2801,8 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
  // again before the switch is what tells the compiler that they are equal.
  sscpu_timestamp_t cur_ts = timestamp;
  uint32 cur_pc = PC;
+ // Up to this time, an instruction that only works on registers goes to the next one without StepNext().
+ sscpu_timestamp_t light_until = STEP_LEAVE;
 
  SPEPRecover:;
 
@@ -2740,6 +2813,17 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
   cur_ts = timestamp;
   cur_pc = PC;
  }
+
+ light_until = std::min<sscpu_timestamp_t>(light_until, FRT_WDT_NextTS - 1);
+
+ // Code outside of the cached areas is fetched through the bus.
+ if(ECH_UNLIKELY((int32)cur_pc < 0))
+ {
+  StepSync<which>(cur_ts);
+  light_until = STEP_LEAVE;
+ }
+
+ LightNext:;
 
  timestamp = cur_ts;
  PC = cur_pc;
@@ -2754,15 +2838,25 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 
  #define PART_OP_NORMIDIF DoIDIF<which, EmulateICache, DebugMode, false, false, false>();
 
- #define BEGIN_OP(x) 	     OP_##x { PART_OP_NORMIDIF
- #define BEGIN_OP_DLYIDIF(x) OP_##x { 
+ #define BEGIN_OP(x) 	     OP_##x { StepSync<which>(cur_ts); PART_OP_NORMIDIF
+ #define BEGIN_OP_DLYIDIF(x) OP_##x { StepSync<which>(cur_ts);
+
+ // The same for instructions that only work on the registers of this processor and, if they jump, go to a
+ // place near their own address.
+ #define BEGIN_LIGHT_OP(x)         OP_##x { PART_OP_NORMIDIF
+ #define BEGIN_LIGHT_OP_DLYIDIF(x) OP_##x {
+
+ // Reading memory is as light as that if the cache has the data.
+ #define LIGHT_READ(type, v, ea) type v; if(ECH_UNLIKELY(!CacheRead<type>(ea, &v))) { StepSync<which>(cur_ts); light_until = STEP_LEAVE; v = MemRead<type>(ea); }
 
  // "Interrupt-disabled" instruction(blocks interrupt from being taken for next instruction).
  // Use with BEGIN_OP_DLYIDIF()
  #define PART_OP_INTDIS DoIDIF<which, EmulateICache, DebugMode, false, true, false>();
 
  // The number keeps the compiler from merging the copies of StepNext(), one for each instruction.
- #define END_OP if(!EmulateICache && !DebugMode) { PC += 2; cur_ts = timestamp; cur_pc = PC; sscpu_timestamp_t ts = cur_ts; asm("" : "+r"(ts) : "i"(__COUNTER__)); if(ECH_LIKELY(StepNext<which>(ts))) goto SPEPRecover; return; } } break;
+ #define END_OP if(!EmulateICache && !DebugMode) { PC += 2; cur_ts = timestamp; cur_pc = PC; sscpu_timestamp_t ts = cur_ts; asm("" : "+r"(ts) : "i"(__COUNTER__)); light_until = StepNext<which>(ts); if(ECH_LIKELY(light_until != STEP_LEAVE)) goto SPEPRecover; return; } } break;
+
+ #define END_LIGHT_OP if(!EmulateICache && !DebugMode) { PC += 2; cur_ts = timestamp; cur_pc = PC; if(ECH_LIKELY(cur_ts <= light_until) && ECH_LIKELY(cur_pc != IdlePC)) goto LightNext; light_until = StepNext<which>(cur_ts); if(ECH_LIKELY(light_until != STEP_LEAVE)) goto SPEPRecover; return; } } break;
 
  #define WB_EX_CHECK(r) { }
  #define WB_WRITE(r, v) { R[(r)] = (v); }
@@ -2772,44 +2866,46 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
  //
  // MOV #imm,Rn
  //
- BEGIN_OP(MOV_IMM_REG)
+ BEGIN_LIGHT_OP(MOV_IMM_REG)
 	const unsigned n = instr_nyb2;
 	const uint32 imm = (int8)instr;
 
 	WB_EX_CHECK(n)
 
 	R[n] = imm;
- END_OP
+ END_LIGHT_OP
 
 
  //
  // MOV.W @(disp,PC),Rn
  //
- BEGIN_OP(MOV_W_PCREL_REG)
+ BEGIN_LIGHT_OP(MOV_W_PCREL_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned d = (instr >> 0) & 0xff;
 	const uint32 ea = PC + (d << 1);
 
-	WB_WRITE(n, (int16)MemRead<uint16>(ea));
- END_OP
+	LIGHT_READ(uint16, v, ea)
+	WB_WRITE(n, (int16)v);
+ END_LIGHT_OP
 
 
  //
  // MOV.L @(disp,PC),Rn
  //
- BEGIN_OP(MOV_L_PCREL_REG)
+ BEGIN_LIGHT_OP(MOV_L_PCREL_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned d = (instr >> 0) & 0xff;
 	const uint32 ea = (PC &~ 0x3) + (d << 2);
 
-	WB_WRITE(n, MemRead<uint32>(ea));
- END_OP
+	LIGHT_READ(uint32, v, ea)
+	WB_WRITE(n, v);
+ END_LIGHT_OP
 
 
  //
  // MOV Rm,Rn
  //
- BEGIN_OP(MOV_REG_REG)
+ BEGIN_LIGHT_OP(MOV_REG_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 
@@ -2817,7 +2913,7 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	WB_EX_CHECK(m)
 
 	R[n] = R[m];
- END_OP
+ END_LIGHT_OP
 
 
  //
@@ -2829,7 +2925,7 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	const uint32 val = R[m];
 	const uint32 ea = R[n];
 
-	MemWrite<uint8>(ea, val);
+	MemWriteInline<uint8>(ea, val);
  END_OP
 
 
@@ -2842,7 +2938,7 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	const uint32 val = R[m];
 	const uint32 ea = R[n];
 
-	MemWrite<uint16>(ea, val);
+	MemWriteInline<uint16>(ea, val);
  END_OP
 
 
@@ -2855,44 +2951,47 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	const uint32 val = R[m];
 	const uint32 ea = R[n];
 
-	MemWrite<uint32>(ea, val);
+	MemWriteInline<uint32>(ea, val);
  END_OP
 
 
  //
  // MOV.B @Rm,Rn
  //
- BEGIN_OP(MOV_B_REGINDIR_REG)
+ BEGIN_LIGHT_OP(MOV_B_REGINDIR_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 	const uint32 ea = R[m];
 
-	WB_WRITE(n, (int8)MemRead<uint8>(ea));
- END_OP
+	LIGHT_READ(uint8, v, ea)
+	WB_WRITE(n, (int8)v);
+ END_LIGHT_OP
 
 
  //
  // MOV.W @Rm,Rn
  //
- BEGIN_OP(MOV_W_REGINDIR_REG)
+ BEGIN_LIGHT_OP(MOV_W_REGINDIR_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 	const uint32 ea = R[m];
 
-	WB_WRITE(n, (int16)MemRead<uint16>(ea));
- END_OP
+	LIGHT_READ(uint16, v, ea)
+	WB_WRITE(n, (int16)v);
+ END_LIGHT_OP
 
 
  //
  // MOV.L @Rm,Rn
  //
- BEGIN_OP(MOV_L_REGINDIR_REG)
+ BEGIN_LIGHT_OP(MOV_L_REGINDIR_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 	const uint32 ea = R[m];
 
-	WB_WRITE(n, MemRead<uint32>(ea));
- END_OP
+	LIGHT_READ(uint32, v, ea)
+	WB_WRITE(n, v);
+ END_LIGHT_OP
 
 
  //
@@ -2907,7 +3006,7 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	R[n] -= 1;
 	ea = R[n];
 
-	MemWrite<uint8>(ea, val);
+	MemWriteInline<uint8>(ea, val);
  END_OP
 
 
@@ -2923,7 +3022,7 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	R[n] -= 2;
 	ea = R[n];
 
-	MemWrite<uint16>(ea, val);
+	MemWriteInline<uint16>(ea, val);
  END_OP
 
 
@@ -2939,14 +3038,14 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	R[n] -= 4;
 	ea = R[n];
 
-	MemWrite<uint32>(ea, val);
+	MemWriteInline<uint32>(ea, val);
  END_OP
 
 
  //
  // MOV.B @Rm+,Rn
  //
- BEGIN_OP(MOV_B_REGINDIRPI_REG)
+ BEGIN_LIGHT_OP(MOV_B_REGINDIRPI_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 	uint32 ea;
@@ -2954,14 +3053,15 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	ea = R[m];
 	R[m] += 1;
 
-	WB_WRITE(n, (int8)MemRead<uint8>(ea));
- END_OP
+	LIGHT_READ(uint8, v, ea)
+	WB_WRITE(n, (int8)v);
+ END_LIGHT_OP
 
 
  //
  // MOV.W @Rm+,Rn
  //
- BEGIN_OP(MOV_W_REGINDIRPI_REG)
+ BEGIN_LIGHT_OP(MOV_W_REGINDIRPI_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 	uint32 ea;
@@ -2969,14 +3069,15 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	ea = R[m];
 	R[m] += 2;
 
-	WB_WRITE(n, (int16)MemRead<uint16>(ea));
- END_OP
+	LIGHT_READ(uint16, v, ea)
+	WB_WRITE(n, (int16)v);
+ END_LIGHT_OP
 
 
  //
  // MOV.L @Rm+,Rn
  //
- BEGIN_OP(MOV_L_REGINDIRPI_REG)
+ BEGIN_LIGHT_OP(MOV_L_REGINDIRPI_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 	uint32 ea;
@@ -2984,8 +3085,9 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	ea = R[m];
 	R[m] += 4;
 
-	WB_WRITE(n, MemRead<uint32>(ea));
- END_OP
+	LIGHT_READ(uint32, v, ea)
+	WB_WRITE(n, v);
+ END_LIGHT_OP
 
 
  //
@@ -2996,7 +3098,7 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	const unsigned d = (instr >> 0) & 0xf;
 	const uint32 ea = R[n] + (d << 0);
 
-	MemWrite<uint8>(ea, R[0]);
+	MemWriteInline<uint8>(ea, R[0]);
  END_OP
 
 
@@ -3008,7 +3110,7 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	const unsigned d = (instr >> 0) & 0xf;
 	const uint32 ea = R[n] + (d << 1);
 
-	MemWrite<uint16>(ea, R[0]);
+	MemWriteInline<uint16>(ea, R[0]);
  END_OP
 
 
@@ -3021,45 +3123,48 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	const unsigned d = (instr >> 0) & 0xf;
 	const uint32 ea = R[n] + (d << 2);
 
-	MemWrite<uint32>(ea, R[m]);
+	MemWriteInline<uint32>(ea, R[m]);
  END_OP
 
 
  //
  // MOV.B @(disp,Rm),R0
  //
- BEGIN_OP(MOV_B_REGINDIRDISP_REG0)
+ BEGIN_LIGHT_OP(MOV_B_REGINDIRDISP_REG0)
 	const unsigned m = instr_nyb1;
 	const unsigned d = (instr >> 0) & 0xf;
 	const uint32 ea = R[m] + (d << 0);
 
-	WB_WRITE(0, (int8)MemRead<uint8>(ea));
- END_OP
+	LIGHT_READ(uint8, v, ea)
+	WB_WRITE(0, (int8)v);
+ END_LIGHT_OP
 
 
  //
  // MOV.W @(disp,Rm),R0
  //
- BEGIN_OP(MOV_W_REGINDIRDISP_REG0)
+ BEGIN_LIGHT_OP(MOV_W_REGINDIRDISP_REG0)
 	const unsigned m = instr_nyb1;
 	const unsigned d = (instr >> 0) & 0xf;
 	const uint32 ea = R[m] + (d << 1);
 
-	WB_WRITE(0, (int16)MemRead<uint16>(ea));
- END_OP
+	LIGHT_READ(uint16, v, ea)
+	WB_WRITE(0, (int16)v);
+ END_LIGHT_OP
 
 
  //
  // MOV.L @(disp,Rm),Rn
  //
- BEGIN_OP(MOV_L_REGINDIRDISP_REG)
+ BEGIN_LIGHT_OP(MOV_L_REGINDIRDISP_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 	const unsigned d = (instr >> 0) & 0xf;
 	const uint32 ea = R[m] + (d << 2);
 
-	WB_WRITE(n, MemRead<uint32>(ea));
- END_OP
+	LIGHT_READ(uint32, v, ea)
+	WB_WRITE(n, v);
+ END_LIGHT_OP
 
 
  //
@@ -3101,37 +3206,40 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
  //
  // MOV.B @(R0,Rm),Rn
  //
- BEGIN_OP(MOV_B_IDXREGINDIR_REG)
+ BEGIN_LIGHT_OP(MOV_B_IDXREGINDIR_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 	const uint32 ea = R[0] + R[m];
 
-	WB_WRITE(n, (int8)MemRead<uint8>(ea));
- END_OP
+	LIGHT_READ(uint8, v, ea)
+	WB_WRITE(n, (int8)v);
+ END_LIGHT_OP
 
 
  //
  // MOV.W @(R0,Rm),Rn
  //
- BEGIN_OP(MOV_W_IDXREGINDIR_REG)
+ BEGIN_LIGHT_OP(MOV_W_IDXREGINDIR_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 	const uint32 ea = R[0] + R[m];
 
-	WB_WRITE(n, (int16)MemRead<uint16>(ea));
- END_OP
+	LIGHT_READ(uint16, v, ea)
+	WB_WRITE(n, (int16)v);
+ END_LIGHT_OP
 
 
  //
  // MOV.L @(R0,Rm),Rn
  //
- BEGIN_OP(MOV_L_IDXREGINDIR_REG)
+ BEGIN_LIGHT_OP(MOV_L_IDXREGINDIR_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 	const uint32 ea = R[0] + R[m];
 
-	WB_WRITE(n, MemRead<uint32>(ea));
- END_OP
+	LIGHT_READ(uint32, v, ea)
+	WB_WRITE(n, v);
+ END_LIGHT_OP
 
 
  //
@@ -3170,65 +3278,68 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
  //
  // MOV.B @(disp,GBR),R0
  //
- BEGIN_OP(MOV_B_GBRINDIRDISP_REG0)
+ BEGIN_LIGHT_OP(MOV_B_GBRINDIRDISP_REG0)
 	const unsigned d = (instr >> 0) & 0xff;
 	const uint32 ea = GBR + (d << 0);
 
-	WB_WRITE(0, (int8)MemRead<uint8>(ea));
- END_OP
+	LIGHT_READ(uint8, v, ea)
+	WB_WRITE(0, (int8)v);
+ END_LIGHT_OP
 
 
  //
  // MOV.W @(disp,GBR),R0
  //
- BEGIN_OP(MOV_W_GBRINDIRDISP_REG0)
+ BEGIN_LIGHT_OP(MOV_W_GBRINDIRDISP_REG0)
 	const unsigned d = (instr >> 0) & 0xff;
 	const uint32 ea = GBR + (d << 1);
 
-	WB_WRITE(0, (int16)MemRead<uint16>(ea));
- END_OP
+	LIGHT_READ(uint16, v, ea)
+	WB_WRITE(0, (int16)v);
+ END_LIGHT_OP
 
 
  //
  // MOV.L @(disp,GBR),R0
  //
- BEGIN_OP(MOV_L_GBRINDIRDISP_REG0)
+ BEGIN_LIGHT_OP(MOV_L_GBRINDIRDISP_REG0)
 	const unsigned d = (instr >> 0) & 0xff;
 	const uint32 ea = GBR + (d << 2);
 
-	WB_WRITE(0, MemRead<uint32>(ea));
- END_OP
+	LIGHT_READ(uint32, v, ea)
+	WB_WRITE(0, v);
+ END_LIGHT_OP
 
 
  //
  // MOVA @(disp,PC),R0
  //
- BEGIN_OP(MOVA_PCREL_REG0)
+ BEGIN_LIGHT_OP(MOVA_PCREL_REG0)
 	const unsigned d = (instr >> 0) & 0xff;
 	const uint32 ea = (PC &~ 0x3) + (d << 2);
 
 	WB_EX_CHECK(0)
 
 	R[0] = ea;
- END_OP
+ END_LIGHT_OP
 
 
  //
  // MOVT Rn
  //
- BEGIN_OP(MOVT_REG)
+ BEGIN_LIGHT_OP(MOVT_REG)
 	const unsigned n = instr_nyb2;
 
 	WB_EX_CHECK(n)
 
 	R[n] = GetT();
- END_OP
+ END_LIGHT_OP
 
 
  //
  // SWAP.B Rm,Rn
  //
- BEGIN_OP(SWAP_B_REG_REG)
+ BEGIN_LIGHT_OP(SWAP_B_REG_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 
@@ -3236,13 +3347,13 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	WB_EX_CHECK(m)
 
 	R[n] = (R[m] & 0xFFFF0000) | ((R[m] << 8) & 0xFF00) | ((R[m] >> 8) & 0x00FF);
- END_OP
+ END_LIGHT_OP
 
 
  //
  // SWAP.W Rm,Rn
  //
- BEGIN_OP(SWAP_W_REG_REG)
+ BEGIN_LIGHT_OP(SWAP_W_REG_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 
@@ -3250,13 +3361,13 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	WB_EX_CHECK(m)
 
 	R[n] = (R[m] << 16) | (R[m] >> 16);
- END_OP
+ END_LIGHT_OP
 
 
  //
  // XTRCT Rm,Rn
  //
- BEGIN_OP(XTRCT_REG_REG)
+ BEGIN_LIGHT_OP(XTRCT_REG_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 
@@ -3264,13 +3375,13 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	WB_EX_CHECK(m)
 
 	R[n] = (R[n] >> 16) | (R[m] << 16);
- END_OP
+ END_LIGHT_OP
 
 
  //
  // ADD Rm,Rn
  //
- BEGIN_OP(ADD_REG_REG)
+ BEGIN_LIGHT_OP(ADD_REG_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 
@@ -3278,26 +3389,26 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	WB_EX_CHECK(m)
 
 	R[n] = R[n] + R[m];
- END_OP
+ END_LIGHT_OP
 
 
  //
  // ADD #imm,Rn
  //
- BEGIN_OP(ADD_IMM_REG)
+ BEGIN_LIGHT_OP(ADD_IMM_REG)
 	const unsigned n = instr_nyb2;
 	const uint32 imm = (int8)instr;
 
 	WB_EX_CHECK(n)
 
 	R[n] = R[n] + imm;
- END_OP
+ END_LIGHT_OP
 
 
  //
  // ADDC Rm,Rn
  //
- BEGIN_OP(ADDC_REG_REG)
+ BEGIN_LIGHT_OP(ADDC_REG_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 	const uint64 result = (uint64)R[n] + R[m] + GetT();
@@ -3307,13 +3418,13 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 
 	R[n] = result;
 	SetT((result >> 32) & 1);
- END_OP
+ END_LIGHT_OP
 
 
  //
  // ADDV Rm,Rn
  //
- BEGIN_OP(ADDV_REG_REG)
+ BEGIN_LIGHT_OP(ADDV_REG_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 	const uint32 result = R[n] + R[m];
@@ -3323,25 +3434,25 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 
 	SetT(((~(R[n] ^ R[m])) & (R[n] ^ result)) >> 31);
 	R[n] = result;
- END_OP
+ END_LIGHT_OP
 
 
  //
  // CMP/EQ #imm,R0
  //
- BEGIN_OP(CMP_EQ_IMM_REG0)
+ BEGIN_LIGHT_OP(CMP_EQ_IMM_REG0)
 	const uint32 imm = (int8)instr;
 
 	WB_EX_CHECK(0)
 
 	SetT(imm == R[0]);
- END_OP
+ END_LIGHT_OP
 
 
  //
  // CMP/EQ Rm,Rn
  //
- BEGIN_OP(CMP_EQ_REG_REG)
+ BEGIN_LIGHT_OP(CMP_EQ_REG_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 
@@ -3349,13 +3460,13 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	WB_EX_CHECK(m)
 
 	SetT(R[n] == R[m]);
- END_OP
+ END_LIGHT_OP
 
 
  //
  // CMP/HS Rm,Rn
  //
- BEGIN_OP(CMP_HS_REG_REG)
+ BEGIN_LIGHT_OP(CMP_HS_REG_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 
@@ -3363,13 +3474,13 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	WB_EX_CHECK(m)
 
 	SetT(R[n] >= R[m]);
- END_OP
+ END_LIGHT_OP
 
 
  //
  // CMP/GE Rm,Rn
  //
- BEGIN_OP(CMP_GE_REG_REG)
+ BEGIN_LIGHT_OP(CMP_GE_REG_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 
@@ -3377,13 +3488,13 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	WB_EX_CHECK(m)
 
 	SetT((int32)R[n] >= (int32)R[m]);
- END_OP
+ END_LIGHT_OP
 
 
  //
  // CMP/HI Rm,Rn
  //
- BEGIN_OP(CMP_HI_REG_REG)
+ BEGIN_LIGHT_OP(CMP_HI_REG_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 
@@ -3391,13 +3502,13 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	WB_EX_CHECK(m)
 
 	SetT(R[n] > R[m]);
- END_OP
+ END_LIGHT_OP
 
 
  //
  // CMP/GT Rm,Rn
  //
- BEGIN_OP(CMP_GT_REG_REG)
+ BEGIN_LIGHT_OP(CMP_GT_REG_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 
@@ -3405,37 +3516,37 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	WB_EX_CHECK(m)
 
 	SetT((int32)R[n] > (int32)R[m]);
- END_OP
+ END_LIGHT_OP
 
 
  //
  // CMP/PZ Rn
  //
- BEGIN_OP(CMP_PZ_REG)
+ BEGIN_LIGHT_OP(CMP_PZ_REG)
 	const unsigned n = instr_nyb2;
 
 	WB_EX_CHECK(n)
 
 	SetT((int32)R[n] >= 0);
- END_OP
+ END_LIGHT_OP
 
 
  //
  // CMP/PL Rn
  //
- BEGIN_OP(CMP_PL_REG)
+ BEGIN_LIGHT_OP(CMP_PL_REG)
 	const unsigned n = instr_nyb2;
 
 	WB_EX_CHECK(n)
 
 	SetT((int32)R[n] > 0);
- END_OP
+ END_LIGHT_OP
 
 
  //
  // CMP/STR Rm,Rn
  //
- BEGIN_OP(CMP_STR_REG_REG)
+ BEGIN_LIGHT_OP(CMP_STR_REG_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 	const uint32 tmp = R[n] ^ R[m];
@@ -3450,13 +3561,13 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	if(!(tmp & 0xFF000000)) new_T = 1;
 
 	SetT(new_T);
- END_OP
+ END_LIGHT_OP
 
 
  //
  // DIV1 Rm,Rn
  //
- BEGIN_OP(DIV1_REG_REG)
+ BEGIN_LIGHT_OP(DIV1_REG_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 	uint32 tmp;
@@ -3485,13 +3596,13 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 
 	SetQ(new_Q);
 	SetT(new_Q == GetM());
- END_OP
+ END_LIGHT_OP
 
 
  //
  // DIV0S Rm,Rn
  //
- BEGIN_OP(DIV0S_REG_REG)
+ BEGIN_LIGHT_OP(DIV0S_REG_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 	const unsigned new_Q = R[n] >> 31;
@@ -3503,36 +3614,36 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	SetQ(new_Q);
 	SetM(new_M);
 	SetT(new_Q != new_M);
- END_OP
+ END_LIGHT_OP
 
 
  //
  // DIV0U 
  //
- BEGIN_OP(DIV0U)
+ BEGIN_LIGHT_OP(DIV0U)
 	SetQ(false);
 	SetM(false);
 	SetT(false);
- END_OP
+ END_LIGHT_OP
 
 
  //
  // DT 
  //
- BEGIN_OP(DT)
+ BEGIN_LIGHT_OP(DT)
 	const unsigned n = instr_nyb2;
 
 	WB_EX_CHECK(n)
 
 	R[n]--;
 	SetT(!R[n]);
- END_OP
+ END_LIGHT_OP
 
 
  //
  // EXTS.B Rm,Rn
  //
- BEGIN_OP(EXTS_B_REG_REG)
+ BEGIN_LIGHT_OP(EXTS_B_REG_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 
@@ -3540,13 +3651,13 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	WB_EX_CHECK(m)
 
 	R[n] = (int8)R[m];
- END_OP
+ END_LIGHT_OP
 
 
  //
  // EXTS.W Rm,Rn
  //
- BEGIN_OP(EXTS_W_REG_REG)
+ BEGIN_LIGHT_OP(EXTS_W_REG_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 
@@ -3554,13 +3665,13 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	WB_EX_CHECK(m)
 
 	R[n] = (int16)R[m];
- END_OP
+ END_LIGHT_OP
 
 
  //
  // EXTU.B Rm,Rn
  //
- BEGIN_OP(EXTU_B_REG_REG)
+ BEGIN_LIGHT_OP(EXTU_B_REG_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 
@@ -3568,13 +3679,13 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	WB_EX_CHECK(m)
 
 	R[n] = (uint8)R[m];
- END_OP
+ END_LIGHT_OP
 
 
  //
  // EXTU.W Rm,Rn
  //
- BEGIN_OP(EXTU_W_REG_REG)
+ BEGIN_LIGHT_OP(EXTU_W_REG_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 
@@ -3582,7 +3693,7 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	WB_EX_CHECK(m)
 
 	R[n] = (uint16)R[m];
- END_OP
+ END_LIGHT_OP
 
 
  //
@@ -3662,7 +3773,7 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
  // DMULS.L Rm,Rn
  //
  //  Pipeline: page 215 (not implemented here totally correctly)
- BEGIN_OP_DLYIDIF(DMULS_L_REG_REG)
+ BEGIN_LIGHT_OP_DLYIDIF(DMULS_L_REG_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 	const uint64 result = (int64)(int32)R[n] * (int32)R[m];
@@ -3675,14 +3786,14 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 
 	MACL = result >> 0;
 	MACH = result >> 32;
- END_OP
+ END_LIGHT_OP
 
 
  //
  // DMULU.L Rm,Rn
  //
  //  Pipeline: page 215 (not implemented here totally correctly)
- BEGIN_OP_DLYIDIF(DMULU_L_REG_REG)
+ BEGIN_LIGHT_OP_DLYIDIF(DMULU_L_REG_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 	const uint64 result = (uint64)R[n] * R[m];
@@ -3695,14 +3806,14 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 
 	MACL = result >> 0;
 	MACH = result >> 32;
- END_OP
+ END_LIGHT_OP
 
 
  //
  // MUL.L Rm,Rn
  //
  //  Pipeline: page 215 (not implemented here totally correctly)
- BEGIN_OP_DLYIDIF(MUL_L_REG_REG)
+ BEGIN_LIGHT_OP_DLYIDIF(MUL_L_REG_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 
@@ -3713,14 +3824,14 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	PART_OP_NORMIDIF
 
 	MACL = R[n] * R[m];
- END_OP
+ END_LIGHT_OP
 
 
  //
  // MULS.W Rm,Rn
  //
  //  Pipeline: page 207
- BEGIN_OP(MULS_W_REG_REG)
+ BEGIN_LIGHT_OP(MULS_W_REG_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 
@@ -3728,14 +3839,14 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	MM_until = MA_until + 2;
 
 	MACL = (int16)R[n] * (int16)R[m];
- END_OP
+ END_LIGHT_OP
 
 
  //
  // MULU.W Rm,Rn
  //
  //  Pipeline: page 207
- BEGIN_OP(MULU_W_REG_REG)
+ BEGIN_LIGHT_OP(MULU_W_REG_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 
@@ -3743,13 +3854,13 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	MM_until = MA_until + 2;
 
 	MACL = (uint32)(uint16)R[n] * (uint32)(uint16)R[m];
- END_OP
+ END_LIGHT_OP
 
 
  //
  // NEG Rm,Rn
  //
- BEGIN_OP(NEG_REG_REG)
+ BEGIN_LIGHT_OP(NEG_REG_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 
@@ -3757,13 +3868,13 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	WB_EX_CHECK(m)
 
 	R[n] = -R[m];
- END_OP
+ END_LIGHT_OP
 
 
  //
  // NEGC Rm,Rn
  //
- BEGIN_OP(NEGC_REG_REG)
+ BEGIN_LIGHT_OP(NEGC_REG_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 	const uint64 result = (uint64)0 - R[m] - GetT();
@@ -3773,13 +3884,13 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 
 	R[n] = result;
 	SetT((result >> 32) & 1);
- END_OP
+ END_LIGHT_OP
 
 
  //
  // SUB Rm,Rn
  //
- BEGIN_OP(SUB_REG_REG)
+ BEGIN_LIGHT_OP(SUB_REG_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 
@@ -3787,13 +3898,13 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	WB_EX_CHECK(m)
 
 	R[n] = R[n] - R[m];
- END_OP
+ END_LIGHT_OP
 
 
  //
  // SUBC Rm,Rn
  //
- BEGIN_OP(SUBC_REG_REG)
+ BEGIN_LIGHT_OP(SUBC_REG_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 	const uint64 result = (uint64)R[n] - R[m] - GetT();
@@ -3803,13 +3914,13 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 
 	R[n] = result;
 	SetT((result >> 32) & 1);
- END_OP
+ END_LIGHT_OP
 
 
  //
  // SUBV Rm,Rn
  //
- BEGIN_OP(SUBV_REG_REG)
+ BEGIN_LIGHT_OP(SUBV_REG_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 	const uint32 result = R[n] - R[m];
@@ -3819,13 +3930,13 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 
 	SetT((((R[n] ^ R[m])) & (R[n] ^ result)) >> 31);
 	R[n] = result;
- END_OP
+ END_LIGHT_OP
 
 
  //
  // AND Rm,Rn
  //
- BEGIN_OP(AND_REG_REG)
+ BEGIN_LIGHT_OP(AND_REG_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 
@@ -3833,19 +3944,19 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	WB_EX_CHECK(m)
 
 	R[n] = R[n] & R[m];
- END_OP
+ END_LIGHT_OP
 
 
  //
  // AND #imm,R0
  //
- BEGIN_OP(AND_IMM_REG0)
+ BEGIN_LIGHT_OP(AND_IMM_REG0)
 	const unsigned imm = (uint8)instr;
 
 	WB_EX_CHECK(0)
 
 	R[0] = R[0] & imm;
- END_OP
+ END_LIGHT_OP
 
 
  //
@@ -3867,7 +3978,7 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
  //
  // NOT Rm,Rn
  //
- BEGIN_OP(NOT_REG_REG)
+ BEGIN_LIGHT_OP(NOT_REG_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 
@@ -3875,13 +3986,13 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	WB_EX_CHECK(m)
 
 	R[n] = ~R[m];
- END_OP
+ END_LIGHT_OP
 
 
  //
  // OR Rm,Rn
  //
- BEGIN_OP(OR_REG_REG)
+ BEGIN_LIGHT_OP(OR_REG_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 
@@ -3889,19 +4000,19 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	WB_EX_CHECK(m)
 
 	R[n] |= R[m];
- END_OP
+ END_LIGHT_OP
 
 
  //
  // OR #imm,R0
  //
- BEGIN_OP(OR_IMM_REG0)
+ BEGIN_LIGHT_OP(OR_IMM_REG0)
 	const unsigned imm = (uint8)instr;
 
 	WB_EX_CHECK(0)
 
 	R[0] |= imm;
- END_OP
+ END_LIGHT_OP
 
 
  //
@@ -3946,7 +4057,7 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
  //
  // TST Rm,Rn
  //
- BEGIN_OP(TST_REG_REG)
+ BEGIN_LIGHT_OP(TST_REG_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 
@@ -3954,19 +4065,19 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	WB_EX_CHECK(m)
 
 	SetT(!(R[n] & R[m]));
- END_OP
+ END_LIGHT_OP
 
 
  //
  // TST #imm,R0
  //
- BEGIN_OP(TST_IMM_REG0)
+ BEGIN_LIGHT_OP(TST_IMM_REG0)
 	const unsigned imm = (uint8)instr;
 
 	WB_EX_CHECK(0)
 
 	SetT(!(R[0] & imm));
- END_OP
+ END_LIGHT_OP
 
 
  //
@@ -3987,7 +4098,7 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
  //
  // XOR Rm,Rn
  //
- BEGIN_OP(XOR_REG_REG)
+ BEGIN_LIGHT_OP(XOR_REG_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned m = instr_nyb1;
 
@@ -3995,19 +4106,19 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	WB_EX_CHECK(m)
 
 	R[n] = R[n] ^ R[m];
- END_OP
+ END_LIGHT_OP
 
 
  //
  // XOR #imm,R0
  //
- BEGIN_OP(XOR_IMM_REG0)
+ BEGIN_LIGHT_OP(XOR_IMM_REG0)
 	const unsigned imm = (uint8)instr;
 
 	WB_EX_CHECK(0)
 
 	R[0] = R[0] ^ imm;
- END_OP
+ END_LIGHT_OP
 
 
  //
@@ -4029,7 +4140,7 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
  //
  // ROTL Rn
  //
- BEGIN_OP(ROTL_REG)
+ BEGIN_LIGHT_OP(ROTL_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned rotbit = R[n] >> 31;
 
@@ -4037,13 +4148,13 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 
 	R[n] = (R[n] << 1) | rotbit;
 	SetT(rotbit);
- END_OP
+ END_LIGHT_OP
 
 
  //
  // ROTR Rn
  //
- BEGIN_OP(ROTR_REG)
+ BEGIN_LIGHT_OP(ROTR_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned rotbit = R[n] & 1;
 
@@ -4051,13 +4162,13 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 
 	R[n] = (R[n] >> 1) | (rotbit << 31);
 	SetT(rotbit);
- END_OP
+ END_LIGHT_OP
 
 
  //
  // ROTCL Rn
  //
- BEGIN_OP(ROTCL_REG)
+ BEGIN_LIGHT_OP(ROTCL_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned rotbit = R[n] >> 31;
 
@@ -4065,13 +4176,13 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 
 	R[n] = (R[n] << 1) | GetT();
 	SetT(rotbit);
- END_OP
+ END_LIGHT_OP
 
 
  //
  // ROTCR Rn
  //
- BEGIN_OP(ROTCR_REG)
+ BEGIN_LIGHT_OP(ROTCR_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned rotbit = R[n] & 1;
 
@@ -4079,13 +4190,13 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 
 	R[n] = (R[n] >> 1) | (GetT() << 31);
 	SetT(rotbit);
- END_OP
+ END_LIGHT_OP
 
 
  //
  // SHAR Rn
  //
- BEGIN_OP(SHAR_REG)
+ BEGIN_LIGHT_OP(SHAR_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned shbit = R[n] & 1;
 
@@ -4093,13 +4204,13 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 
 	R[n] = (int32)R[n] >> 1;
 	SetT(shbit);
- END_OP
+ END_LIGHT_OP
 
 
  //
  // SHLL Rn
  //
- BEGIN_OP(SHLL_REG)
+ BEGIN_LIGHT_OP(SHLL_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned shbit = R[n] >> 31;
 
@@ -4107,13 +4218,13 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 
 	R[n] <<= 1;
 	SetT(shbit);
- END_OP
+ END_LIGHT_OP
 
 
  //
  // SHLR Rn
  //
- BEGIN_OP(SHLR_REG)
+ BEGIN_LIGHT_OP(SHLR_REG)
 	const unsigned n = instr_nyb2;
 	const unsigned shbit = R[n] & 1;
 
@@ -4121,119 +4232,119 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 
 	R[n] >>= 1;
 	SetT(shbit);
- END_OP
+ END_LIGHT_OP
 
 
  //
  // SHLL2 Rn
  //
- BEGIN_OP(SHLL2_REG)
+ BEGIN_LIGHT_OP(SHLL2_REG)
 	const unsigned n = instr_nyb2;
 
 	WB_EX_CHECK(n)
 
 	R[n] <<= 2;
- END_OP
+ END_LIGHT_OP
 
 
  //
  // SHLR2 Rn
  //
- BEGIN_OP(SHLR2_REG)
+ BEGIN_LIGHT_OP(SHLR2_REG)
 	const unsigned n = instr_nyb2;
 
 	WB_EX_CHECK(n)
 
 	R[n] >>= 2;
- END_OP
+ END_LIGHT_OP
 
 
  //
  // SHLL8 Rn
  //
- BEGIN_OP(SHLL8_REG)
+ BEGIN_LIGHT_OP(SHLL8_REG)
 	const unsigned n = instr_nyb2;
 
 	WB_EX_CHECK(n)
 
 	R[n] <<= 8;
- END_OP
+ END_LIGHT_OP
 
 
  //
  // SHLR8 Rn
  //
- BEGIN_OP(SHLR8_REG)
+ BEGIN_LIGHT_OP(SHLR8_REG)
 	const unsigned n = instr_nyb2;
 
 	WB_EX_CHECK(n)
 
 	R[n] >>= 8;
- END_OP
+ END_LIGHT_OP
 
 
  //
  // SHLL16 Rn
  //
- BEGIN_OP(SHLL16_REG)
+ BEGIN_LIGHT_OP(SHLL16_REG)
 	const unsigned n = instr_nyb2;
 
 	WB_EX_CHECK(n)
 
 	R[n] <<= 16;
- END_OP
+ END_LIGHT_OP
 
 
  //
  // SHLR16 Rn
  //
- BEGIN_OP(SHLR16_REG)
+ BEGIN_LIGHT_OP(SHLR16_REG)
 	const unsigned n = instr_nyb2;
 
 	WB_EX_CHECK(n)
 
 	R[n] >>= 16;
- END_OP
+ END_LIGHT_OP
 
 
  //
  // BF 
  //
- BEGIN_OP(BF)
+ BEGIN_LIGHT_OP(BF)
 	CondRelBranch<which, EmulateICache, DebugMode, false>(!GetT(), (uint32)(int8)instr << 1);
- END_OP
+ END_LIGHT_OP
 
 
  //
  // BF/S 
  //
- BEGIN_OP(BF_S)
+ BEGIN_LIGHT_OP(BF_S)
 	CondRelBranch<which, EmulateICache, DebugMode, true>(!GetT(), (uint32)(int8)instr << 1);
- END_OP
+ END_LIGHT_OP
 
 
  //
  // BT 
  //
- BEGIN_OP(BT)
+ BEGIN_LIGHT_OP(BT)
 	CondRelBranch<which, EmulateICache, DebugMode, false>(GetT(), (uint32)(int8)instr << 1);
- END_OP
+ END_LIGHT_OP
 
 
  //
  // BT/S 
  //
- BEGIN_OP(BT_S)
+ BEGIN_LIGHT_OP(BT_S)
 	CondRelBranch<which, EmulateICache, DebugMode, true>(GetT(), (uint32)(int8)instr << 1);
- END_OP
+ END_LIGHT_OP
 
 
  //
  // BRA 
  //
- BEGIN_OP_DLYIDIF(BRA)
+ BEGIN_LIGHT_OP_DLYIDIF(BRA)
 	UCRelDelayBranch<which, EmulateICache, DebugMode>((uint32)sign_x_to_s32(12, instr) << 1);
- END_OP
+ END_LIGHT_OP
 
 
  //
@@ -4249,11 +4360,11 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
  //
  // BSR 
  //
- BEGIN_OP_DLYIDIF(BSR)
+ BEGIN_LIGHT_OP_DLYIDIF(BSR)
 	PR = PC;
 
 	UCRelDelayBranch<which, EmulateICache, DebugMode>((uint32)sign_x_to_s32(12, instr) << 1);
- END_OP
+ END_LIGHT_OP
 
 
  //
@@ -4301,18 +4412,18 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
  //
  // CLRT 
  //
- BEGIN_OP(CLRT)
+ BEGIN_LIGHT_OP(CLRT)
 	SetT(false);
- END_OP
+ END_LIGHT_OP
 
 
  //
  // CLRMAC 
  //
- BEGIN_OP(CLRMAC)
+ BEGIN_LIGHT_OP(CLRMAC)
 	MACH = 0;
 	MACL = 0;
- END_OP
+ END_LIGHT_OP
 
 
  //
@@ -4360,13 +4471,13 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
  //
  // LDS 
  //
- BEGIN_OP_DLYIDIF(LDS)
+ BEGIN_LIGHT_OP_DLYIDIF(LDS)
 	const unsigned m = instr_nyb2;
 	const unsigned sri = (instr >> 4) & 0x3;
 
 	SysRegs[sri] = R[m];
 	PART_OP_INTDIS
- END_OP
+ END_LIGHT_OP
 
 
  //
@@ -4389,8 +4500,8 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
  //
  // NOP 
  //
- BEGIN_OP(NOP)
- END_OP
+ BEGIN_LIGHT_OP(NOP)
+ END_LIGHT_OP
 
 
  //
@@ -4417,9 +4528,9 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
  //
  // SETT 
  //
- BEGIN_OP(SETT)
+ BEGIN_LIGHT_OP(SETT)
 	SetT(true);
- END_OP
+ END_LIGHT_OP
 
 
  //
@@ -4521,13 +4632,13 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
  //
  // STS 
  //
- BEGIN_OP_DLYIDIF(STS)
+ BEGIN_LIGHT_OP_DLYIDIF(STS)
 	const unsigned n = instr_nyb2;
 	const unsigned sri = (instr >> 4) & 0x3;
 
 	R[n] = SysRegs[sri];
 	PART_OP_INTDIS
- END_OP
+ END_LIGHT_OP
 
 
  //
@@ -4698,6 +4809,7 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
 	  Pipe_ID |= InstrDecodeTab[Pipe_ID] << 24;
 	  cur_ts = timestamp;
 	  cur_pc = PC;
+	  light_until = STEP_LEAVE;
 	  goto SPEPRecover;
 	 }
 	}
@@ -4739,6 +4851,10 @@ __attribute__((always_inline)) inline void SH7095::Step(void)
  #undef BEGIN_OP
  #undef BEGIN_OP_DLYIDIF
  #undef END_OP
+ #undef BEGIN_LIGHT_OP
+ #undef BEGIN_LIGHT_OP_DLYIDIF
+ #undef END_LIGHT_OP
+ #undef LIGHT_READ
  }
 
  PC += 2;
@@ -4787,9 +4903,19 @@ void SH7095::IdleCapture(IdleRec* r) const
   r->LRU[i] = Cache[i].LRU;
 }
 
-static INLINE bool IdleSameNonTime(const SH7095::IdleRec& a, const SH7095::IdleRec& b)
+static INLINE uint32 IdleChangedRegs(const SH7095::IdleRec& a, const SH7095::IdleRec& b)
 {
- return !memcmp(a.R, b.R, sizeof(a.R)) && a.PC == b.PC && a.SR == b.SR && a.GBR == b.GBR && a.VBR == b.VBR &&
+ uint32 ret = 0;
+
+ for(unsigned n = 0; n < 16; n++)
+  ret |= (uint32)(a.R[n] != b.R[n]) << n;
+
+ return ret;
+}
+
+static INLINE bool IdleSameNonTime(const SH7095::IdleRec& a, const SH7095::IdleRec& b, const uint32 free_regs = 0)
+{
+ return !(IdleChangedRegs(a, b) &~ free_regs) && a.PC == b.PC && a.SR == b.SR && a.GBR == b.GBR && a.VBR == b.VBR &&
 	a.MACH == b.MACH && a.MACL == b.MACL && a.PR == b.PR && a.EPending == b.EPending && a.Pipe_ID == b.Pipe_ID &&
 	a.Pipe_IF == b.Pipe_IF && a.IBuffer == b.IBuffer && a.FTCSR == b.FTCSR && a.FTCSRM == b.FTCSRM &&
 	!memcmp(a.LRU, b.LRU, sizeof(a.LRU));
@@ -4859,6 +4985,7 @@ void SH7095::IdleReset(void)
  IdleCountdown = IdleBackoff;
  IdleLastHit = 0;
  IdleSteps = 0;
+ IdleCounters = 0;
 }
 
 //
@@ -5103,9 +5230,11 @@ bool SH7095::IdleIntUnchanged(void)
 // Skipping the waits of the master.
 //
 // The argument is the one above, with these differences:
-//  - Nothing is replayed. IdleSkip() runs between two instructions, with the loop at its head, and
-//    adds whole periods to the live time fields. A period is skipped only if it ends before the next
-//    event and the next FRT/WDT event, and if the slave would not run in it.
+//  - IdleSkip() runs between two instructions, with the loop at its head, and moves the processor on by
+//    any number of steps, up to the next FRT/WDT event and as long as the slave would not run.
+//  - An event is handled on the way, at the step boundary where RunLoop() would have come to it and with
+//    the state of that step in place. If it leaves all of this as it was, the loop goes on; if not, the
+//    processor stands exactly where it would have been, and RunLoop() takes over.
 //  - The checks for DMA transfers come every 128 cycles for each processor and the SCU. While there is
 //    nothing to transfer they are not a reason to stop: they are run on the way, each at the step
 //    boundary where RunLoop() would have come to it.
@@ -5116,6 +5245,9 @@ bool SH7095::IdleIntUnchanged(void)
 //  - A period with an odd length is fine as well: two in a row were seen to be alike, one for each
 //    parity. With an even length only the parity that was seen counts. Loops that read on-chip
 //    registers must have an even one, because their steps in between may differ.
+//  - A register may count the periods: Daytona USA does that while it waits for the slave. If all the
+//    loop does with it is adding constants, its value has no influence on anything, and it gets the sum
+//    of what the skipped periods would have added.
 //
 static INLINE const uint8* IdleRAMPointer(const uint32 A)
 {
@@ -5143,7 +5275,7 @@ bool SH7095::IdleSameShifted(const IdleRec& a, const IdleRec& b, int32* delta, u
 {
  const int32 d = b.TS[0] - a.TS[0];
 
- if(d <= 0 || !IdleSameNonTime(a, b))
+ if(d <= 0 || !IdleSameNonTime(a, b, IdleCounters))
   return false;
 
  uint8 m = 1;
@@ -5158,6 +5290,39 @@ bool SH7095::IdleSameShifted(const IdleRec& a, const IdleRec& b, int32* delta, u
 
  *delta = d;
  *moving = m;
+ return true;
+}
+
+//
+// a and b are the head of the loop before and after the recorded period. Is every register in IdleCounters
+// left alone by the loop, but for ADD #imm,Rn? The two register fields are looked at in all instructions,
+// whether they have them or not; R0 and R15 are used without being named and are never counters.
+//
+bool SH7095::IdleCheckCounters(const IdleRec& a, const IdleRec& b)
+{
+ for(unsigned n = 0; n < 16; n++)
+ {
+  if(!((IdleCounters >> n) & 1))
+   continue;
+
+  uint32 sum = 0;
+
+  for(unsigned i = 0; i < IdleSteps; i++)
+  {
+   const uint32 instr = IdleInstrs[i];
+
+   if((instr >> 8) == (0x70 | n))
+    sum += (int8)instr;
+   else if(((instr >> 8) & 0xF) == n || ((instr >> 4) & 0xF) == n)
+    return false;
+  }
+
+  if(b.R[n] - a.R[n] != sum)
+   return false;
+
+  IdleCounterStep[n] = sum;
+ }
+
  return true;
 }
 
@@ -5200,9 +5365,14 @@ bool SH7095::IdleRecordStep(const sscpu_timestamp_t eff_ts)
  }
 
  auto* const op = &IdleOps[IdleSteps++];
+ IdleRec& cur = IdleRecs[IdleSteps];
+
+ IdleCapture(&cur);
+ IdleDBs[IdleSteps] = SH7095_DB;
 
  op->p = IdleRAMPointer(pc - 4);
  memcpy(&op->v, op->p, sizeof(op->v));
+ IdleInstrs[IdleSteps] = (uint16)Pipe_ID;
  IdleEffOffs[IdleSteps] = eff_ts - IdleEffBase;
 
  if(PC != IdlePC)
@@ -5211,20 +5381,20 @@ bool SH7095::IdleRecordStep(const sscpu_timestamp_t eff_ts)
  IdleRecording = false;
  IdleSnapValid = false;
 
- IdleRec cur;
  int32 delta;
  uint8 moving;
 
- IdleCapture(&cur);
-
  if(!IdleSameShifted(IdleRecs[0], cur, &delta, &moving) || delta != IdleSnapDelta || delta != IdleEffOffs[IdleSteps] ||
-	((delta & 1) && IdleOnChip) || !IdleSameBus())
+	((delta & 1) && IdleOnChip) || !IdleSameBus() || !IdleCheckCounters(IdleRecs[0], cur))
  {
   IdleMiss();
   return false;
  }
 
- IdleRecs[0] = cur;
+ IdleFixedLRU = true;
+ for(unsigned i = 1; i < IdleSteps; i++)
+  IdleFixedLRU &= !memcmp(IdleRecs[i].LRU, IdleRecs[0].LRU, sizeof(IdleRecs[0].LRU));
+
  IdleDelta = delta;
  IdleMoving = moving;
  IdleHaveRec = true;
@@ -5240,7 +5410,7 @@ bool SH7095::IdleReplayable(const IdleRec& cur) const
  const IdleRec& rec = IdleRecs[0];
  const int32 shift = cur.TS[0] - rec.TS[0];
 
- if(IdleTaint || (!(IdleDelta & 1) && (shift & 1)) || !IdleSameBus() || !IdleSameNonTime(rec, cur))
+ if(IdleTaint || (!(IdleDelta & 1) && (shift & 1)) || !IdleSameBus() || !IdleSameNonTime(rec, cur, IdleCounters))
   return false;
 
  for(unsigned i = 1; i < idle_ts_count; i++)
@@ -5249,6 +5419,12 @@ bool SH7095::IdleReplayable(const IdleRec& cur) const
    return false;
  }
 
+ return IdleSameMemory();
+}
+
+// Are the values that the loop reads and its instructions as they were?
+bool SH7095::IdleSameMemory(void) const
+{
  for(unsigned i = 0; i < IdleReadCount; i++)
  {
   if(memcmp(IdleReads[i].p, &IdleReads[i].v, IdleReads[i].len))
@@ -5271,6 +5447,8 @@ void SH7095::IdleSearch(const IdleRec& cur, const sscpu_timestamp_t eff_ts)
 
  if(IdleSnapValid)
  {
+  IdleCounters = IdleChangedRegs(IdleSnap, cur) & 0x7FFE;
+
   if(!IdleTaint && IdleSameBus() && IdleSameShifted(IdleSnap, cur, &IdleSnapDelta, &moving))
   {
    IdleRecs[0] = cur;
@@ -5278,6 +5456,8 @@ void SH7095::IdleSearch(const IdleRec& cur, const sscpu_timestamp_t eff_ts)
    IdleReadCount = 0;
    IdleOnChip = false;
    IdleRecording = true;
+   IdleInstrs[0] = (uint16)cur.Pipe_ID;
+   IdleDBs[0] = SH7095_DB;
    IdleEffBase = eff_ts;
    IdleEffOffs[0] = 0;
    return;
@@ -5306,19 +5486,96 @@ bool SH7095::IdlePollEmpty(void)
 }
 
 // The first step boundary at or after ts, with the loop at its head at eff_ts.
-sscpu_timestamp_t SH7095::IdleBoundary(const sscpu_timestamp_t eff_ts, const sscpu_timestamp_t ts) const
+sscpu_timestamp_t SH7095::IdleBoundary(const sscpu_timestamp_t eff_ts, const sscpu_timestamp_t ts, int32* const period, unsigned* const step) const
 {
  if(ts <= eff_ts)
   return eff_ts;
 
- const int32 periods = (ts - eff_ts) / IdleDelta;
+ // While the bus is ahead, the last steps of a period may already have the time of the next head.
+ const int32 periods = (ts - eff_ts - 1) / IdleDelta;
  const int32 rem = (ts - eff_ts) - periods * IdleDelta;
  unsigned i = 0;
 
  while(IdleEffOffs[i] < rem)
   i++;
 
+ if(period)
+ {
+  *period = periods;
+  *step = i;
+ }
+
  return eff_ts + periods * IdleDelta + IdleEffOffs[i];
+}
+
+// With the loop at its head as in head: the state after that many periods and steps.
+void SH7095::IdlePlace(const IdleRec& head, const int32 period, const unsigned step)
+{
+ const IdleRec& r = IdleRecs[step];
+ const int32 shift = head.TS[0] - IdleRecs[0].TS[0] + period * IdleDelta;
+
+ memcpy(R, r.R, sizeof(R));
+ for(uint32 c = IdleCounters; c; c &= c - 1)
+ {
+  const unsigned n = __builtin_ctz(c);
+
+  R[n] = r.R[n] - IdleRecs[0].R[n] + head.R[n] + IdleCounterStep[n] * period;
+ }
+
+ PC = r.PC;
+ SR = r.SR;
+ GBR = r.GBR;
+ VBR = r.VBR;
+ MACH = r.MACH;
+ MACL = r.MACL;
+ PR = r.PR;
+ EPending = r.EPending;
+ Pipe_ID = r.Pipe_ID;
+ Pipe_IF = r.Pipe_IF;
+ IBuffer = r.IBuffer;
+ timestamp = r.TS[0] + shift;
+ if(IdleMoving & 0x02) MA_until = r.TS[1] + shift;
+ if(IdleMoving & 0x04) MM_until = r.TS[2] + shift;
+ if(IdleMoving & 0x08) write_finish_timestamp = r.TS[3] + shift;
+ if(IdleMoving & 0x10) divide_finish_timestamp = r.TS[4] + shift;
+ FRT.FTCSR = r.FTCSR;
+ FRT.FTCSRM = r.FTCSRM;
+
+ if(!IdleFixedLRU)
+ {
+  for(unsigned i = 0; i < 64; i++)
+   Cache[i].LRU = r.LRU[i];
+ }
+
+ SH7095_DB = IdleDBs[step];
+}
+
+// Is the state still the one that IdlePlace() has set, for all that the loop can tell?
+bool SH7095::IdleUntouched(const IdleRec& head, const int32 period, const unsigned step) const
+{
+ const IdleRec& r = IdleRecs[step];
+
+ if(ExtHalt || EPending != r.EPending || SH7095_DB != IdleDBs[step] || DMA_PenaltyKludgeAccum || DMA_PenaltyKludgeAmount)
+  return false;
+
+ if(IdleTaint)
+ {
+  const int32 shift = head.TS[0] - IdleRecs[0].TS[0] + period * IdleDelta;
+  IdleRec cur;
+
+  IdleCapture(&cur);
+
+  if(!IdleSameNonTime(r, cur, IdleCounters))
+   return false;
+
+  for(unsigned i = 0; i < idle_ts_count; i++)
+  {
+   if(cur.TS[i] != r.TS[i] + (((IdleMoving >> i) & 1) ? shift : 0))
+    return false;
+  }
+ }
+
+ return IdleSameMemory();
 }
 
 //
@@ -5346,63 +5603,104 @@ sscpu_timestamp_t NO_INLINE SH7095::IdleSkip(sscpu_timestamp_t eff_ts)
   return eff_ts;
  }
 
+ IdleRec head;
+
  if(IdleRecording)
  {
   if(!IdleRecordStep(eff_ts))
    return eff_ts;
+
+  head = IdleRecs[IdleSteps];
  }
  else
  {
-  if(IdleHaveRec && IdleHorizon() - eff_ts <= IdleDelta)
-   return eff_ts;
+  IdleCapture(&head);
 
-  IdleRec cur;
-
-  IdleCapture(&cur);
-
-  if(!IdleHaveRec || !IdleReplayable(cur))
+  if(!IdleHaveRec || !IdleReplayable(head))
   {
    IdleHaveRec = false;
-   IdleSearch(cur, eff_ts);
+   IdleSearch(head, eff_ts);
    return eff_ts;
   }
  }
 
- if(DMA_PenaltyKludgeAmount || SH7095_mem_timestamp != eff_ts || !SCU_DMAIdle())
+ if(DMA_PenaltyKludgeAccum || DMA_PenaltyKludgeAmount || SH7095_mem_timestamp != eff_ts || !SCU_DMAIdle())
   return eff_ts;
 
- //
- // How far may the time go?
- //
- int32 room = std::min<sscpu_timestamp_t>(IdleHorizon() - eff_ts, IdleEventLimit() - timestamp) - 1;
+ const bool slave_virtual = CPU[1].IdleVirtual;
+ sscpu_timestamp_t at = eff_ts;
 
- room = std::min<int32>(room, slave_room);
-
- if(room < IdleDelta)
-  return eff_ts;
-
- const int32 shift = room - room % IdleDelta;
-
- // The checks for transfers on the way find nothing to do, but they do move their own counters.
- while(next_event_ts <= eff_ts + shift)
+ for(;;)
  {
-  SH7095_mem_timestamp = IdleBoundary(eff_ts, next_event_ts);
-  IdleRunPoll();
- }
- SH7095_mem_timestamp = eff_ts + shift;
+  //
+  // How far may the time go, from the head? In the processor's own time, which the bus may be ahead of.
+  //
+  const int32 room = std::min<sscpu_timestamp_t>(IdleEventLimit() - 1, slave_virtual ? CPU[1].IdleLimit : CPU[1].timestamp) - head.TS[0];
+  const sscpu_timestamp_t horizon = IdleHorizon();
 
- IdleMisses = 0;
- timestamp += shift;
- if(IdleMoving & 0x02) MA_until += shift;
- if(IdleMoving & 0x04) MM_until += shift;
- if(IdleMoving & 0x08) write_finish_timestamp += shift;
- if(IdleMoving & 0x10) divide_finish_timestamp += shift;
+  if(horizon <= at)
+   break;
+
+  int32 period = 0;
+  unsigned step = 0;
+  const sscpu_timestamp_t target = IdleBoundary(eff_ts, horizon, &period, &step);
+
+  if(period * IdleDelta + (IdleRecs[step].TS[0] - IdleRecs[0].TS[0]) > room)
+  {
+   // The rest is left to RunLoop(), from the head of the last period that fits.
+   const int32 last = std::min<int32>(room, horizon - eff_ts - 1);
+
+   if(last < IdleDelta || eff_ts + last / IdleDelta * IdleDelta <= at)
+    break;
+
+   period = last / IdleDelta;
+   at = eff_ts + period * IdleDelta;
+
+   while(next_event_ts <= at)
+   {
+    SH7095_mem_timestamp = IdleBoundary(eff_ts, next_event_ts);
+    IdleRunPoll();
+   }
+   SH7095_mem_timestamp = at;
+   IdlePlace(head, period, 0);
+   break;
+  }
+
+  // The checks for transfers on the way find nothing to do, but they do move their own counters.
+  while(next_event_ts < horizon && IdleBoundary(eff_ts, next_event_ts) < target)
+  {
+   SH7095_mem_timestamp = IdleBoundary(eff_ts, next_event_ts);
+   IdleRunPoll();
+  }
+
+  at = target;
+  SH7095_mem_timestamp = at;
+  IdlePlace(head, period, step);
+
+  if(slave_virtual)
+   CPU[1].IdleSyncTS = timestamp;
+
+  if(!IdleRunEvents(at) || SH7095_mem_timestamp != at)
+  {
+   IdleTaint = true;
+   break;
+  }
+
+  if(CPU[1].IdleVirtual != slave_virtual || SH7095_BusLock || !SCU_DMAIdle() || !IdleUntouched(head, period, step))
+   break;
+
+  IdleTaint = false;
+ }
+
+ if(at != eff_ts)
+  IdleMisses = 0;
+
  IdleLastHit = timestamp;
 
  if(CPU[1].IdleVirtual)
   CPU[1].IdleSyncTS = timestamp;
 
- return eff_ts + shift;
+ return at;
 }
 
 //

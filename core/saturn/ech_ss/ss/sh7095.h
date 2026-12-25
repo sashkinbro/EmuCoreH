@@ -206,6 +206,7 @@ class SH7095 final
  } Cache[64];
 
  uint8 CCR;
+ uint32 CacheReadEnd;	// Set by SetCCR(): addresses below it may be read from the cache without a call.
 
  void SetCCR(uint8 V);
  enum { CCR_CE = 0x01 };	// Cache Enable
@@ -513,8 +514,13 @@ class SH7095 final
 
  IdleRead IdleReads[IDLE_MAX_READS];
  struct { const uint8* p; uint64 v; } IdleOps[IDLE_MAX_STEPS];	// the instruction words around every step, as they were fetched while recording
+ uint16 IdleInstrs[IDLE_MAX_STEPS + 1];	// The instruction that was next at every step boundary while recording
  unsigned IdleReadCount;
+ uint32 IdleCounters;		// bit n set: the loop only adds a constant to R[n], and nothing in it depends on R[n]
+ uint32 IdleCounterStep[16];	// what a period adds to it
  uint32 IdleBusDB;		// SH7095_DB at the head of the loop
+ uint32 IdleDBs[IDLE_MAX_STEPS + 1];	// and at every step boundary
+ bool IdleFixedLRU;		// The loop leaves the LRU bits of the cache as they are.
  int32 IdleBusAhead;		// SH7095_mem_timestamp - timestamp there
  int32 IdleSnapDelta;
  bool IdleOnChip;		// The loop reads on-chip registers, which takes a different time at odd and even times.
@@ -522,10 +528,14 @@ class SH7095 final
  int32 IdleEffOffs[IDLE_MAX_STEPS + 1];	// effective time of every step boundary of the period
 
  bool IdleSameShifted(const IdleRec& a, const IdleRec& b, int32* delta, uint8* moving) const;
+ bool IdleCheckCounters(const IdleRec& a, const IdleRec& b);
  void IdleNoteRead(uint32 A);
  bool IdleRecordStep(sscpu_timestamp_t eff_ts);
  bool IdlePollEmpty(void);
- sscpu_timestamp_t IdleBoundary(sscpu_timestamp_t eff_ts, sscpu_timestamp_t ts) const;
+ sscpu_timestamp_t IdleBoundary(sscpu_timestamp_t eff_ts, sscpu_timestamp_t ts, int32* period = nullptr, unsigned* step = nullptr) const;
+ void IdlePlace(const IdleRec& head, int32 period, unsigned step);
+ bool IdleUntouched(const IdleRec& head, int32 period, unsigned step) const;
+ bool IdleSameMemory(void) const;
  bool IdleReplayable(const IdleRec& cur) const;
  bool IdleSameBus(void) const;
  void IdleSearch(const IdleRec& cur, sscpu_timestamp_t eff_ts);
@@ -567,7 +577,16 @@ class SH7095 final
  }
 
  template<unsigned which>
- INLINE bool StepNext(sscpu_timestamp_t ts);
+ INLINE sscpu_timestamp_t StepNext(sscpu_timestamp_t ts);
+
+ template<unsigned which>
+ INLINE void StepSync(sscpu_timestamp_t ts);
+
+ template<typename T>
+ INLINE bool CacheRead(uint32 A, T* V);
+
+ template<typename T>
+ INLINE void MemWriteInline(uint32 A, T V);
 
  INLINE void IdleVirtualSync(sscpu_timestamp_t until)
  {

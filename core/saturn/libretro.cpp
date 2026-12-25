@@ -586,6 +586,8 @@ void SS_SetPhysMemMap(uint32 Astart, uint32 Aend, uint16* ptr, uint32 length, bo
 static sscpu_timestamp_t next_event_ts;
 static sscpu_timestamp_t IdleHorizon(void);
 static void IdleRunPoll(void);
+static bool RunEmptyPolls(sscpu_timestamp_t timestamp);
+static bool IdleRunEvents(sscpu_timestamp_t timestamp);
 #include "ech_ss/ss/sh7095.inc"
 
 static bool Running;
@@ -773,6 +775,45 @@ static void IdleRunPoll(void)
  event_list_entry* const e = events[SS_EVENT__SYNFIRST].next;
 
  SS_SetEventNT(e, e->event_handler(e->event_time));
+}
+
+static bool IdleRunEvents(const sscpu_timestamp_t timestamp)
+{
+ return EventHandler(timestamp);
+}
+
+//
+// Does the work of EventHandler() between two instructions of the master, as long as all that is due are
+// checks for transfers that find nothing to do. A check that is late is made at the present time of the
+// bus; that only equals putting it back into the list, as its handler does, if no other event is due
+// before that time. False: something is left for EventHandler().
+//
+static bool NO_INLINE RunEmptyPolls(const sscpu_timestamp_t timestamp)
+{
+ if(next_event_ts == 0 || SH7095_BusLock)
+  return false;
+
+ do
+ {
+  event_list_entry* const e = events[SS_EVENT__SYNFIRST].next;
+  const sscpu_timestamp_t et = std::max<sscpu_timestamp_t>(e->event_time, SH7095_mem_timestamp);
+
+  if(et > timestamp || e->next->event_time < et)
+   return false;
+
+  if(e == &events[SS_EVENT_SH2_M_DMA] && CPU[0].IdlePollEmpty())
+   SS_SetEventNT(e, CPU[0].DMA_Update(et));
+  else if(e == &events[SS_EVENT_SH2_S_DMA] && CPU[1].IdlePollEmpty())
+   SS_SetEventNT(e, CPU[1].DMA_Update(et));
+  else if(e == &events[SS_EVENT_SCU_DMA] && SCU_DMAIdle())
+   SS_SetEventNT(e, SCU_UpdateDMA(et));
+  else
+   return false;
+ } while(timestamp >= next_event_ts);
+
+ CPU[0].IdleArm();
+
+ return true;
 }
 
 void SS_RequestMLExit(void)
