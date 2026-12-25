@@ -396,7 +396,21 @@ impl Rf5c164 {
         }
     }
 
-    pub fn tick(&mut self, mut sub_cpu_cycles: u64, mut audio_callback: impl FnMut((f64, f64))) {
+    #[inline(always)]
+    pub fn tick(&mut self, sub_cpu_cycles: u64, audio_callback: impl FnMut((f64, f64))) {
+        if sub_cpu_cycles < self.divider {
+            self.divider -= sub_cpu_cycles;
+        } else {
+            self.tick_clocked(sub_cpu_cycles, audio_callback);
+        }
+    }
+
+    #[inline(never)]
+    fn tick_clocked(
+        &mut self,
+        mut sub_cpu_cycles: u64,
+        mut audio_callback: impl FnMut((f64, f64)),
+    ) {
         while sub_cpu_cycles >= self.divider {
             sub_cpu_cycles -= self.divider;
             self.divider = RF5C164_DIVIDER;

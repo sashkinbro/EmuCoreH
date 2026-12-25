@@ -297,7 +297,21 @@ impl GraphicsCoprocessor {
         }
     }
 
+    #[inline(always)]
     pub fn tick(
+        &mut self,
+        mclk_cycles: u64,
+        word_ram: &mut WordRam,
+        graphics_interrupt_enabled: bool,
+    ) {
+        // Mostly there is no operation
+        if !matches!(self.state, State::Idle) {
+            self.tick_processing(mclk_cycles, word_ram, graphics_interrupt_enabled);
+        }
+    }
+
+    #[inline(never)]
+    fn tick_processing(
         &mut self,
         mclk_cycles: u64,
         word_ram: &mut WordRam,

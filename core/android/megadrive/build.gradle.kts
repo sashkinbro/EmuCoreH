@@ -104,11 +104,15 @@ val buildRust = tasks.register("buildRust") {
 androidComponents.onVariants { variant ->
     val variantName = variant.name
     val capitalizedName = variantName.replaceFirstChar { it.uppercaseChar() }
+    val debugBuild = variant.buildType == "debug"
     val buildVariantRust = tasks.register<BuildEchMd>("build${capitalizedName}Rust") {
         group = "build"
         description = "Build the optimized $variantName ech_md core for arm64 Android"
-        // -Pech.diagnostics=false measures release codegen from a debug (instrumented) APK.
-        enableDiagnostics.set(providers.gradleProperty("ech.diagnostics").map { it.toBoolean() }.orElse(variant.buildType == "debug"))
+        // -Pech.diagnostics=false measures release codegen from a debug (instrumented) APK. The PGO training
+        // build is a debug APK, too, but its core has to be the release code: the checks of a debug core change
+        // the functions, and the profile would not fit them in the release.
+        enableDiagnostics.set(providers.gradleProperty("ech.diagnostics").map { it.toBoolean() }
+            .orElse(pgoMode.map { it != "generate" && debugBuild }))
         sourceDirectory.set(layout.projectDirectory.dir("../../megadrive"))
         rustSources.from(fileTree(sourceDirectory) { exclude("target/**", ".git/**"); include("**/*.rs", "**/*.toml", "Cargo.lock", "**/*.bin", "LICENSE", "UPSTREAM.txt", "README-ANDROID.md") })
         ndkDirectory.set(androidComponents.sdkComponents.ndkDirectory)

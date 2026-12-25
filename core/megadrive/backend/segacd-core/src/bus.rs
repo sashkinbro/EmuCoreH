@@ -136,7 +136,18 @@ impl SegaCdBus {
         Ok(())
     }
 
-    fn tick_timers(&mut self, mut mclk_cycles: u64) {
+    #[inline(always)]
+    fn tick_timers(&mut self, mclk_cycles: u64) {
+        if mclk_cycles < self.timer_divider {
+            self.timer_divider -= mclk_cycles;
+        } else {
+            self.tick_timers_clocked(mclk_cycles);
+        }
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn tick_timers_clocked(&mut self, mut mclk_cycles: u64) {
         while mclk_cycles >= self.timer_divider {
             self.clock_timers();
             mclk_cycles -= self.timer_divider;
