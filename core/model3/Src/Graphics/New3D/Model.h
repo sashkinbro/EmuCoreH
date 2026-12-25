@@ -160,6 +160,11 @@ struct Mesh
 	// opengl resources
 	int vboOffset		= 0;			// this will be calculated later
 	int vertexCount		= 0;			// /3 for triangles /4 for quads
+
+	// Box around the vertices, worked out when the mesh is clipped for the second time (see ClipModel)
+	enum class Box : unsigned char { unseen, seen, ready, none } box = Box::unseen;
+	float boxCentre[3]	= {};
+	float boxSize[3]	= {};			// half of it
 };
 
 struct SortingMesh : public Mesh		// This struct temporarily holds the model data, before it gets copied to the main buffer

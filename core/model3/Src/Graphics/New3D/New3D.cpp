@@ -1572,6 +1572,14 @@ void CNew3D::CacheModel(Model *m, const UINT32 *data, KeptModel *keep)
 
 		ph.FaceNormal(p.faceNormal);
 
+		// A triangle has no fourth vertex, but broken models (Virtua Fighter 3 has some while it loads) ask
+		// for the one of the polygon before: they get the last one there was, never stack garbage
+		if (p.number < 4) {
+			p.v[3] = m_prev[3];
+			texCoords[3][0] = m_prevTexCoords[3][0];
+			texCoords[3][1] = m_prevTexCoords[3][1];
+		}
+
 		// Fetch reused vertices according to bitfield, then new verts
 		int j = 0;
 		for (int i = 0; i < 4; i++)		// up to 4 reused vertices
@@ -2052,14 +2060,86 @@ bool CNew3D::IsOutside(const ClipVertex* points, int count, const Plane planes[4
 	return false;
 }
 
+// True when the box around a mesh shows that none of its polygons can move the Z range: all of it lies
+// between the nearest and the farthest point so far, or outside of the same plane. The margins are wider
+// than those of the tests for single polygons, so both always agree.
+bool CNew3D::ClipChangesNothing(Mesh& mesh, const FVertex* vertices, const float* mat) const
+{
+	if (mesh.box != Mesh::Box::ready) {
+		if (mesh.box == Mesh::Box::unseen) {
+			mesh.box = Mesh::Box::seen;		// most models of the frame's own buffer never come again
+			return false;
+		}
+		if (mesh.box == Mesh::Box::none || mesh.vertexCount <= 0) {
+			return false;
+		}
+
+		float low[3], high[3];
+		for (int k = 0; k < 3; k++) {
+			low[k] = high[k] = vertices[0].pos[k];
+		}
+		bool valid = true;
+		for (int i = 0; i < mesh.vertexCount; i++) {
+			const float* v = vertices[i].pos;
+			for (int k = 0; k < 3; k++) {
+				valid &= std::isfinite(v[k]);
+				low[k]  = std::min(low[k], v[k]);
+				high[k] = std::max(high[k], v[k]);
+			}
+			valid &= v[3] == 1.0f;
+		}
+		for (int k = 0; k < 3; k++) {
+			mesh.boxCentre[k] = (low[k] + high[k]) * 0.5f;
+			mesh.boxSize[k]   = (high[k] - low[k]) * 0.5f;
+		}
+		mesh.box = valid ? Mesh::Box::ready : Mesh::Box::none;
+		if (!valid) {
+			return false;
+		}
+	}
+
+	const float* c = mesh.boxCentre;
+	const float* e = mesh.boxSize;
+	float centre[3], size[3], reach[3];
+	for (int k = 0; k < 3; k++) {
+		const float x = mat[k], y = mat[k + 4], z = mat[k + 8], w = mat[k + 12];
+		centre[k] = x * c[0] + y * c[1] + z * c[2] + w;
+		size[k]   = std::abs(x) * e[0] + std::abs(y) * e[1] + std::abs(z) * e[2];
+		reach[k]  = std::abs(x * c[0]) + std::abs(y * c[1]) + std::abs(z * c[2]) + std::abs(w) + size[k];
+	}
+
+	const NFPair& range = m_nfPairs[m_currentPriority];
+	const float marginZ = 1e-5f * reach[2];
+	if ((centre[2] + size[2] + marginZ <= range.zNear) && (centre[2] - size[2] - marginZ >= range.zFar)) {
+		return true;
+	}
+
+	for (int i = 0; i < 4; i++) {
+		const Plane& p = m_planes[i];
+		const float a = p.a * mat[0] + p.b * mat[1] + p.c * mat[2];
+		const float b = p.a * mat[4] + p.b * mat[5] + p.c * mat[6];
+		const float d = p.a * mat[8] + p.b * mat[9] + p.c * mat[10];
+		const float nearest = p.a * centre[0] + p.b * centre[1] + p.c * centre[2] + p.d
+			+ std::abs(a) * e[0] + std::abs(b) * e[1] + std::abs(d) * e[2];
+		if (nearest < -4e-5f * (reach[0] + reach[1] + reach[2] + std::abs(p.d))) {
+			return true;
+		}
+	}
+	return false;
+}
+
 void CNew3D::ClipModel(const Model *m, const FVertex* vertices, int offset)
 {
 	ClipPoly clipPoly;
 	NFPair& range = m_nfPairs[m_currentPriority];
 
-	for (const auto &mesh : *m->meshes) {
+	for (auto &mesh : *m->meshes) {
 
 		int start = mesh.vboOffset - offset;
+
+		if (ClipChangesNothing(mesh, vertices + start, m->modelMat)) {
+			continue;
+		}
 		
 		for (int i = 0; i < mesh.vertexCount; i += m_numPolyVerts) {							// inc to next poly
 

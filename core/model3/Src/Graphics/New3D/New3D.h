@@ -282,8 +282,8 @@ private:
 	LOS* m_losBack = &m_los[1];
 	std::mutex m_losMutex;
 
-	Vertex			m_prev[4];				// these are class variables because sega bass fishing starts meshes with shared vertices from the previous one
-	UINT16			m_prevTexCoords[4][2];	// basically relying on undefined behavour
+	Vertex			m_prev[4]{};			// these are class variables because sega bass fishing starts meshes with shared vertices from the previous one
+	UINT16			m_prevTexCoords[4][2]{};// basically relying on undefined behavour
 
 	// A dynamic model as it was taken apart last. Most of them come again with the same data in the
 	// next frame, and comparing the data costs far less than taking them apart.
@@ -364,6 +364,7 @@ private:
 	void ClipModel			(const Model *m, const FVertex* vertices, int offset);
 	static bool IsOutside	(const ClipVertex* points, int count, const Plane planes[4]);
 	void ClipPolygon		(ClipPoly& clipPoly, Plane planes[5]);
+	bool ClipChangesNothing	(Mesh& mesh, const FVertex* vertices, const float* mat) const;
 	void CalcBoxExtents		(const BBox& box);
 	void CalcViewport		(Viewport* vp, float near, float far);
 };

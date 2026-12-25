@@ -256,6 +256,10 @@ void C93C46::Init(void)
 C93C46::C93C46(void)
 {	
 	memset(regs, 0xFF, sizeof(regs));	
+	CLK = 0;		// Reset() leaves these four alone, and they are part of the saved state
+	DI = 0;
+	DO = 0;
+	bitsOut = 0;
 	DebugLog("Built 93C46 EEPROM\n");
 }
 
