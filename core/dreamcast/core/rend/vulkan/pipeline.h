@@ -212,6 +212,12 @@ public:
 		}
 	}
 
+	// One of the two passes of a trilinear texture: the shader scales its color.
+	static bool isTrilinear(u32 listType, const PolyParam& pp)
+	{
+		return pp.pcw.Texture && pp.tsp.FilterMode > 1 && listType != ListType_Punch_Through && pp.tcw.MipMapped == 1;
+	}
+
 	vk::Pipeline GetPipeline(u32 listType, bool sortTriangles, const PolyParam& pp, int gpuPalette, bool dithering)
 	{
 		u64 pipehash = hash(listType, sortTriangles, &pp, gpuPalette, dithering);
@@ -275,6 +281,7 @@ private:
 		hash |= (u64)(!settings.platform.isNaomi2() && config::NativeDepthInterpolation) << 30;
 		hash |= (u64)(pp->tcw.PixelFmt == PixelBumpMap) << 31;
 		hash |= (u64)dithering << 32;
+		hash |= (u64)isTrilinear(listType, *pp) << 33;
 
 		return hash;
 	}

@@ -27,6 +27,8 @@ public:
 	static void Init();
 	static void Term();
 	static vk::UniqueShaderModule Compile(vk::ShaderStageFlagBits shaderStage, std::string const& shaderText);
+	// The compiled shaders are kept on disk: glslang takes up to 50 ms for the first one of a session.
+	static void SaveCache();
 private:
 	static int initCount;
 };

@@ -608,6 +608,7 @@ void VulkanContext::endFrame(vk::Image barrierImage)
 
 void VulkanContext::SavePipelineCache()
 {
+	ShaderCompiler::SaveCache();
 	if (!device || !pipelineCache)
 		return;
 	// Pipelines are only ever added, so the same size means there is nothing new to store.
