@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 SBRO
+// SPDX-FileCopyrightText: 2026 EmuCore Team
 // SPDX-License-Identifier: LicenseRef-EmuCoreH-Proprietary
 //
 // Generated from core/shell/libretro/libretro_core_options.h (ECH-DC

@@ -1,4 +1,7 @@
-﻿package com.sbro.emucoreh.data
+// SPDX-FileCopyrightText: 2026 EmuCore Team
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+package com.sbro.emucoreh.data
 
 import com.sbro.emucoreh.core.FormerCoreNames
 import android.content.Context

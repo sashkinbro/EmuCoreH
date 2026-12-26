@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 EmuCore Team
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 package com.sbro.emucoreh.core
 
 /** Pure decision logic for [UiSoundManager] background music, kept Android-free so it can be unit tested. */

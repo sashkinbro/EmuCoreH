@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 EmuCore Team
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 package com.sbro.emucoreh.data.boxart
 
 /** Resolves a document grant for the native disc drivers without copying game bytes. */

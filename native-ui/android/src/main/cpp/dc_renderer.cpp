@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 EmuCore Team
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 #include "dc_renderer.h"
 #include "dc_shaders.h"
 #include "dc_utils.h"
