@@ -68,8 +68,11 @@ internal class PresentSchedule {
         val sorted = spans.copyOf(known).apply { sort() }
         val wanted = sorted[known * 95 / 100] + MARGIN_NANOS
         // The GPU may still draw one frame while the next one runs, but a game that cannot keep up at all
-        // has no time to give away.
-        val next = if (wanted >= periodNanos * 5 / 4) 0L else wanted
+        // has no time to give away. One that draws a new picture every third frame can: only that frame is
+        // long, and the two after it make up for it.
+        val keepsUp = sorted[known / 2] + MARGIN_NANOS <= periodNanos
+        val limit = if (keepsUp) periodNanos * 7 / 4 else periodNanos * 5 / 4
+        val next = if (wanted >= limit) 0L else wanted
         // Every change is an uneven step itself.
         if (next == 0L || next > delayNanos || delayNanos - next > KEEP_NANOS) delayNanos = next
     }

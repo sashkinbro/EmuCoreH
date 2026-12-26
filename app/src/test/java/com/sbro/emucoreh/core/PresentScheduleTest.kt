@@ -38,6 +38,14 @@ class PresentScheduleTest {
         assertEquals(0L, PresentSchedule().run(0..300) { 19_500_000L }.last())
     }
 
+    @Test fun aGameWithEveryThirdFrameLongKeepsItsSteps() {
+        // Daytona USA on the Saturn: 20 new pictures in a second, the frame that draws one is long
+        val delays = PresentSchedule().run(0..600) { if (it % 3 == 0) 20_500_000L else 6_000_000L }
+        assertEquals(1, delays.drop(60).distinct().size)
+        assertEquals(23_000_000L, delays.last())
+        assertEquals(0L, PresentSchedule().run(0..600) { if (it % 3 == 0) 32_000_000L else 6_000_000L }.last())
+    }
+
     @Test fun aNewSpeedStartsAgain() {
         val schedule = PresentSchedule()
         schedule.run(0..200) { 4_000_000L }
