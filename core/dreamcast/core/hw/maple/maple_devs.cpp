@@ -2,6 +2,7 @@
 #include "maple_cfg.h"
 #include "maple_helper.h"
 #include "maple_if.h"
+#include "vmu_repair.h"
 #include "hw/pvr/spg.h"
 #include "audio/audiostream.h"
 #include "oslib/oslib.h"
@@ -407,7 +408,7 @@ struct maple_sega_vmu: maple_base
 			ERROR_LOG(MAPLE, "VMU %s: I/O error", logical_port);
 			return false;
 		}
-		if (std::fwrite(flash_data, sizeof(flash_data), 1, file) != 1) {
+		if (std::fwrite(flash_data, sizeof(flash_data), 1, file) != 1 || std::fflush(file) != 0) {
 			ERROR_LOG(MAPLE, "Failed to write the VMU %s to disk", logical_port);
 			return false;
 		}
@@ -425,6 +426,23 @@ struct maple_sega_vmu: maple_base
 		verify(rv == Z_OK);
 		verify(dec_sz == sizeof(flash_data));
 
+		fullSave();
+	}
+
+	void repairVmu(const std::string& path)
+	{
+		std::vector<u8> original(std::begin(flash_data), std::end(flash_data));
+		const vmu::RepairResult result = vmu::repair(flash_data);
+		if (!result.changed())
+			return;
+		WARN_LOG(MAPLE, "VMU %s repaired: %d files rebuilt, %d unreadable files removed", logical_port, result.rebuilt, result.removed);
+		// Keep the damaged card
+		FILE *backup = nowide::fopen((path + ".damaged").c_str(), "wb");
+		if (backup != nullptr)
+		{
+			std::fwrite(original.data(), original.size(), 1, backup);
+			std::fclose(backup);
+		}
 		fullSave();
 	}
 
@@ -471,6 +489,8 @@ struct maple_sega_vmu: maple_base
 		if (sum == 0)
 			// This means the existing VMU file is completely empty and needs to be recreated
 			initializeVmu();
+		else
+			repairVmu(wpath);
 		fullSaveNeeded = false;
 	}
 
@@ -704,7 +724,10 @@ struct maple_sega_vmu: maple_base
 									return MDRE_FileError;
 							}
 							else if (std::fseek(file, write_adr, SEEK_SET) != 0
-									|| std::fwrite(&flash_data[write_adr], write_len, 1, file) != 1)
+									|| std::fwrite(&flash_data[write_adr], write_len, 1, file) != 1
+									// The last write of a save completes the allocation table. It must not wait in
+									// the buffer: Android may end the app at any time, and the file would be lost.
+									|| std::fflush(file) != 0)
 							{
 								ERROR_LOG(MAPLE, "Failed to save VMU %s: I/O error", logical_port);
 								return MDRE_FileError; // I/O error
