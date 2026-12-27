@@ -107,6 +107,7 @@ import com.sbro.emucoreh.ui.common.appScreenTopPadding
 import com.sbro.emucoreh.ui.common.fadingHorizontalScroll
 import com.sbro.emucoreh.ui.common.focusFrame
 import com.sbro.emucoreh.ui.common.navigationBarsHorizontalPaddingValues
+import com.sbro.emucoreh.ui.common.showNoDocumentPickerMessage
 import com.sbro.emucoreh.ui.theme.ScreenHorizontalPadding
 import com.sbro.emucoreh.ui.theme.neon.neonButtonShape
 import com.sbro.emucoreh.ui.theme.neon.neonShape
@@ -157,7 +158,7 @@ fun FileManagerScreen(onBackClick: () -> Unit) {
     fun <T> ManagedActivityResultLauncher<T, *>.open(input: T) = try {
         launch(input)
     } catch (_: ActivityNotFoundException) {
-        viewModel.failed()
+        context.showNoDocumentPickerMessage()
     }
 
     fun saveToDevice(files: List<File>) {
