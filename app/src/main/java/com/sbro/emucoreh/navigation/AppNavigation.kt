@@ -98,6 +98,7 @@ import com.sbro.emucoreh.ui.settings.GpuDriverScreen
 import com.sbro.emucoreh.ui.settings.SettingsScreen
 import com.sbro.emucoreh.ui.settings.SettingsViewModel
 import com.sbro.emucoreh.ui.textures.TextureManagerScreen
+import com.sbro.emucoreh.ui.files.FileManagerScreen
 import com.sbro.emucoreh.ui.theme.ThemeManagerScreen
 import com.sbro.emucoreh.ui.common.EmuCoreHLoadingAnimation
 import com.sbro.emucoreh.ui.common.ProvideGamepadUiNavigation
@@ -143,6 +144,9 @@ data class SettingsRoute(val tab: String = "general")
 
 @Serializable
 object LanguageSettingsRoute
+
+@Serializable
+object FileManagerRoute
 
 @Serializable
 object ThemeManagerRoute
@@ -953,6 +957,11 @@ fun AppNavigation(
                                 launchSingleTop = true
                             }
                         },
+                        onOpenFileManager = {
+                            navController.navigate(FileManagerRoute) {
+                                launchSingleTop = true
+                            }
+                        },
                         onOpenThemeManager = {
                             navController.navigate(ThemeManagerRoute) {
                                 launchSingleTop = true
@@ -971,6 +980,12 @@ fun AppNavigation(
 
             page<LanguageSettingsRoute> {
                 LanguageSettingsScreen(
+                    onBackClick = { navController.popBackStack() }
+                )
+            }
+
+            page<FileManagerRoute> {
+                FileManagerScreen(
                     onBackClick = { navController.popBackStack() }
                 )
             }

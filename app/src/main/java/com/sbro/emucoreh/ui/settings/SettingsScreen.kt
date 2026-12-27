@@ -90,6 +90,7 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.CloudSync
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.FolderCopy
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.FormatSize
 import androidx.compose.material.icons.rounded.ZoomOutMap
@@ -320,6 +321,7 @@ fun SettingsScreen(
     onBackClick: (() -> Unit)? = null,
     onOpenLanguageScreen: (() -> Unit)? = null,
     onOpenControlsLayoutEditor: ((EmulationPlatform) -> Unit)? = null,
+    onOpenFileManager: (() -> Unit)? = null,
     onOpenThemeManager: (() -> Unit)? = null,
     onOpenTouchControlCreator: (() -> Unit)? = null,
     onOpenGpuDriverManager: (() -> Unit)? = null,
@@ -695,6 +697,7 @@ fun SettingsScreen(
                     searchQuery = ""
                 },
                 onOpenControlsLayoutEditor = onOpenControlsLayoutEditor,
+                onOpenFileManager = onOpenFileManager,
                 onOpenThemeManager = onOpenThemeManager,
                 onOpenTouchControlCreator = onOpenTouchControlCreator,
                 onOpenGpuDriverManager = onOpenGpuDriverManager,
@@ -1156,6 +1159,7 @@ private fun SettingsContent(
     topInset: androidx.compose.ui.unit.Dp,
     modifier: Modifier = Modifier,
     onOpenControlsLayoutEditor: ((EmulationPlatform) -> Unit)? = null,
+    onOpenFileManager: (() -> Unit)? = null,
     onOpenThemeManager: (() -> Unit)? = null,
     onOpenTouchControlCreator: (() -> Unit)? = null,
     onOpenGpuDriverManager: (() -> Unit)? = null,
@@ -2166,6 +2170,13 @@ private fun SettingsContent(
                                 onClick = { viewModel.removeBiosPath(path) }
                             )
                         }
+                        SettingsItem(
+                            icon = Icons.Rounded.FolderCopy,
+                            label = stringResource(R.string.files_title),
+                            value = stringResource(R.string.files_desc),
+                            onClick = { onOpenFileManager?.invoke() },
+                            helpText = stringResource(R.string.files_help)
+                        )
                     }
 
                     SettingsSection(title = stringResource(R.string.settings_covers_tab)) {
@@ -4813,6 +4824,7 @@ private fun rememberSettingsSearchEntries(hasSecondaryDisplay: Boolean): List<Se
         entry(SettingsTab.Library, R.string.settings_game_path),
         entry(SettingsTab.Library, R.string.emulator_data_location_title),
         entry(SettingsTab.Library, R.string.settings_bios_path),
+        entry(SettingsTab.Library, R.string.files_title),
         entry(SettingsTab.Library, R.string.settings_fetch_boxart),
         entry(SettingsTab.Library, R.string.settings_clear_cover_cache),
         entry(SettingsTab.Library, R.string.settings_reset_custom_covers),
