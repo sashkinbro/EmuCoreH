@@ -2431,6 +2431,11 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_gpu_driver_installed">स्थापित ड्राइवर</string>
     <string name="settings_gpu_driver_manage">GPU ड्राइवर प्रबंधित करें</string>
     <string name="settings_gpu_driver_manager_title">GPU ड्राइवर</string>
+    <string name="settings_gpu_driver_notice_title">ड्राइवर बदलने से पहले</string>
+    <string name="settings_gpu_driver_notice_first">पहले गेम को सिस्टम ड्राइवर के साथ चलाएँ। कस्टम ड्राइवर तभी चालू करें जब ग्राफ़िक्स में गड़बड़ी दिखे या गेम बहुत धीमा चले।</string>
+    <string name="settings_gpu_driver_notice_why">कुछ डिवाइस पर कस्टम ड्राइवर ठीक से काम नहीं करता: गेम बंद हो सकता है, तस्वीर बिगड़ सकती है या रफ़्तार घट सकती है। यह सामान्य है: ड्राइवर बनाने वाले उन्हें हर डिवाइस पर नहीं जाँचते, और हो सकता है कि आपका डिवाइस संगत न हो।</string>
+    <string name="settings_gpu_driver_notice_back">अगर हालत और बिगड़े, तो इसी स्क्रीन पर सिस्टम ड्राइवर पर वापस जाएँ।</string>
+    <string name="settings_gpu_driver_notice_button">ठीक है</string>
     <string name="settings_gpu_driver_no_matches">कोई मेल खाने वाले ड्राइवर नहीं</string>
     <string name="settings_gpu_driver_no_matches_desc">कोई अन्य खोज आज़माएं या फ़िल्टर साफ़ करें।</string>
     <string name="settings_gpu_driver_other_family">अलग Adreno परिवार</string>

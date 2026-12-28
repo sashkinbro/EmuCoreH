@@ -2431,6 +2431,11 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_gpu_driver_installed">Yüklü sürücüler</string>
     <string name="settings_gpu_driver_manage">GPU sürücülerini yönet</string>
     <string name="settings_gpu_driver_manager_title">GPU Sürücüleri</string>
+    <string name="settings_gpu_driver_notice_title">Sürücüyü değiştirmeden önce</string>
+    <string name="settings_gpu_driver_notice_first">Önce oyunu sistem sürücüsüyle başlatın. Özel sürücüyü yalnızca grafik hataları görürseniz veya oyun çok yavaşsa açın.</string>
+    <string name="settings_gpu_driver_notice_why">Bazı cihazlarda özel sürücü düzgün çalışmayabilir: oyun kapanabilir, görüntü bozulabilir veya hız düşebilir. Bu normaldir: geliştiriciler sürücüleri her cihazda test etmez ve sizinki uyumlu olmayabilir.</string>
+    <string name="settings_gpu_driver_notice_back">Durum kötüleşirse aynı ekrandan sistem sürücüsüne dönün.</string>
+    <string name="settings_gpu_driver_notice_button">Anladım</string>
     <string name="settings_gpu_driver_no_matches">Eşleşen sürücü yok</string>
     <string name="settings_gpu_driver_no_matches_desc">Başka bir arama deneyin veya filtreleri temizleyin.</string>
     <string name="settings_gpu_driver_other_family">Farklı Adreno ailesi</string>

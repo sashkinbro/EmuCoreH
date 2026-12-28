@@ -2433,6 +2433,11 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_gpu_driver_installed">Controladores instalados</string>
     <string name="settings_gpu_driver_manage">Administrar controladores de GPU</string>
     <string name="settings_gpu_driver_manager_title">Drivers GPU</string>
+    <string name="settings_gpu_driver_notice_title">Antes de cambiar el controlador</string>
+    <string name="settings_gpu_driver_notice_first">Primero inicia el juego con el controlador del sistema. Activa uno personalizado solo si ves fallos gráficos o si el juego va demasiado lento.</string>
+    <string name="settings_gpu_driver_notice_why">En algunos dispositivos, un controlador personalizado puede no funcionar bien: el juego se cierra, la imagen se estropea o baja la velocidad. Es normal: sus desarrolladores no los prueban en todos los dispositivos y el tuyo puede no ser compatible.</string>
+    <string name="settings_gpu_driver_notice_back">Si la cosa empeora, vuelve al controlador del sistema en esta misma pantalla.</string>
+    <string name="settings_gpu_driver_notice_button">Entendido</string>
     <string name="settings_gpu_driver_no_matches">No hay controladores coincidentes</string>
     <string name="settings_gpu_driver_no_matches_desc">Intente otra búsqueda o borre los filtros.</string>
     <string name="settings_gpu_driver_other_family">Otra familia Adreno</string>

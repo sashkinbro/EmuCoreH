@@ -114,6 +114,7 @@ fun GpuDriverScreen(
     gameInheritsGlobal: Boolean = false,
     viewModel: SettingsViewModel = viewModel()
 ) {
+    GpuDriverNotice()
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
     val perGameMode = onSelectDriverForGame != null

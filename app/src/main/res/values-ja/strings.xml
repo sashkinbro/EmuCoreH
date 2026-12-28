@@ -2430,6 +2430,11 @@ Saturn: sega_101.bin、mpr-17933.bin (512 KiB)</string>
     <string name="settings_gpu_driver_installed">インストール済みのドライバー</string>
     <string name="settings_gpu_driver_manage">GPUドライバーを管理</string>
     <string name="settings_gpu_driver_manager_title">GPUドライバー</string>
+    <string name="settings_gpu_driver_notice_title">ドライバーを変更する前に</string>
+    <string name="settings_gpu_driver_notice_first">まずシステムドライバーでゲームを起動してください。カスタムドライバーは、画面の乱れがある場合や動作が遅い場合にだけ有効にしてください。</string>
+    <string name="settings_gpu_driver_notice_why">端末によっては、カスタムドライバーが正しく動作せず、ゲームが落ちる、画面が乱れる、速度が下がることがあります。これは異常ではありません。開発者はすべての端末で動作を確認しているわけではなく、お使いの端末が対応していない場合があります。</string>
+    <string name="settings_gpu_driver_notice_back">状態が悪くなったら、この画面でシステムドライバーに戻してください。</string>
+    <string name="settings_gpu_driver_notice_button">了解</string>
     <string name="settings_gpu_driver_no_matches">一致するドライバーがありません</string>
     <string name="settings_gpu_driver_no_matches_desc">別の検索を試すか、フィルターをクリアしてください。</string>
     <string name="settings_gpu_driver_other_family">別の Adreno ファミリー</string>
