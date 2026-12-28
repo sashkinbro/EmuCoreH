@@ -31,8 +31,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -71,7 +69,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
@@ -81,10 +78,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.InputMode
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -112,6 +107,7 @@ import com.sbro.emucoreh.ui.common.StickyTabHeader
 import com.sbro.emucoreh.ui.common.appScreenTopPadding
 import com.sbro.emucoreh.ui.common.fadingHorizontalScroll
 import com.sbro.emucoreh.ui.common.focusFrame
+import com.sbro.emucoreh.ui.common.keptBelow
 import com.sbro.emucoreh.ui.common.navigationBarsHorizontalPaddingValues
 import com.sbro.emucoreh.ui.common.rememberStickyTabHeaderPinned
 import com.sbro.emucoreh.ui.common.showNoDocumentPickerMessage
@@ -470,19 +466,6 @@ private const val ROWS_START = 2
 
 /** How much of the list the buttons cover once they are pinned. */
 private fun LazyListState.pinnedHeight(): Int = layoutInfo.visibleItemsInfo.firstOrNull { it.key == BUTTONS }?.size ?: 0
-
-/** A row that a gamepad comes to is shown whole, not under the pinned buttons. */
-@Composable
-private fun Modifier.keptBelow(pinnedHeight: () -> Int): Modifier {
-    val view = remember { BringIntoViewRequester() }
-    val scope = rememberCoroutineScope()
-    val height = remember { intArrayOf(0) }
-    return bringIntoViewRequester(view)
-        .onSizeChanged { height[0] = it.height }
-        .onFocusChanged {
-            if (it.hasFocus) scope.launch { view.bringIntoView(Rect(0f, -pinnedHeight().toFloat(), 1f, height[0].toFloat())) }
-        }
-}
 
 private enum class Toolbar { ADDING, MARKING, PASTING }
 

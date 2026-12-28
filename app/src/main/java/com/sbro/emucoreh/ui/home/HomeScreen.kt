@@ -7,6 +7,12 @@ import com.sbro.emucoreh.tv.LocalTvFilePicker
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableIntStateOf
+import com.sbro.emucoreh.ui.common.StickyTabHeader
+import com.sbro.emucoreh.ui.common.keptBelow
+import com.sbro.emucoreh.ui.common.pinnedHeight
+import com.sbro.emucoreh.ui.common.pinnedTabsBacking
+import com.sbro.emucoreh.ui.common.rememberStickyTabHeaderPinned
+import com.sbro.emucoreh.ui.common.stickyTabTopInset
 import kotlinx.coroutines.flow.first
 import androidx.compose.runtime.withFrameNanos
 import com.sbro.emucoreh.tv.tvBackToTop
@@ -190,6 +196,9 @@ import com.sbro.emucoreh.ui.theme.neon.neonShape
 import com.sbro.emucoreh.ui.common.FadingLazyVerticalGrid
 import com.sbro.emucoreh.ui.common.fadingVerticalScroll
 
+/** The key of the row of platforms in the library. */
+private const val PLATFORM_TABS = "platform_tabs"
+
 @OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @SuppressLint("ConfigurationScreenWidthHeight", "FrequentlyChangingValue")
 @Composable
@@ -286,6 +295,17 @@ fun HomeScreen(
     val scope = rememberCoroutineScope()
     val showScrollToTop by remember {
         derivedStateOf { gridState.firstVisibleItemIndex > 2 || gridState.firstVisibleItemScrollOffset > 900 }
+    }
+    // The platforms stay at the top while the games scroll, as the tabs of the settings do.
+    val platformsInset = minOf(stickyTabTopInset(), topInset)
+    val platformsPinned = rememberStickyTabHeaderPinned(gridState, PLATFORM_TABS)
+    val shownPlatforms = remember { arrayOf(uiState.platformFilters) }
+    LaunchedEffect(uiState.platformFilters) {
+        if (shownPlatforms[0] == uiState.platformFilters) return@LaunchedEffect
+        shownPlatforms[0] = uiState.platformFilters
+        // Another choice is read from its first game, not from the middle.
+        val tabs = gridState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == PLATFORM_TABS }
+        if (platformsPinned && tabs != null) gridState.scrollToItem(tabs.index)
     }
     val libraryFocusRegistry = remember { HomeLibraryFocusRegistry() }
     val shouldRequestGamepadFocus = tvUiEnabled || remember { GamepadManager.isGamepadConnected() }
@@ -555,51 +575,55 @@ fun HomeScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .onSizeChanged { libraryAreaSizePx = it }
+                    .pinnedTabsBacking(gridState, PLATFORM_TABS, platformsPinned, platformsInset)
             ) {
                 FadingLazyVerticalGrid(
                     columns = columns,
                     state = gridState,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().padding(top = platformsInset),
                     contentPadding = PaddingValues(
-                        top = topInset,
                         bottom = 76.dp + bottomInset
                     ),
                     horizontalArrangement = Arrangement.spacedBy(if (isListView) 12.dp else 8.dp),
                     verticalArrangement = Arrangement.spacedBy(if (isListView) 10.dp else 8.dp)
                 ) {
                     item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
-                        HomeHeader(
-                            gamesCount = uiState.games.size,
-                            isWide = isWide,
-                            isLandscape = isLandscape,
-                            horizontalInset = horizontalInset,
-                            sectionTopSpacing = sectionTopSpacing,
-                            isRefreshing = uiState.isRefreshing,
-                            refreshEnabled = !uiState.isRefreshing,
-                            isShelfView = false,
-                            standardViewMode = standardViewMode,
-                            sortOption = uiState.sortOption,
-                            onSortSelected = viewModel::updateSortOption,
-                            onRefresh = viewModel::refreshGames,
-                            onToggleShelfMode = {
-                                onShelfModeChanged(true)
-                                viewModel.toggleShelfMode()
-                            },
-                            onToggleLibraryViewMode = viewModel::toggleLibraryViewMode,
-                            onMenuClick = onMenuClick
-                        )
+                        Box(Modifier.padding(top = topInset - platformsInset), propagateMinConstraints = true) {
+                            HomeHeader(
+                                gamesCount = uiState.games.size,
+                                isWide = isWide,
+                                isLandscape = isLandscape,
+                                horizontalInset = horizontalInset,
+                                sectionTopSpacing = sectionTopSpacing,
+                                isRefreshing = uiState.isRefreshing,
+                                refreshEnabled = !uiState.isRefreshing,
+                                isShelfView = false,
+                                standardViewMode = standardViewMode,
+                                sortOption = uiState.sortOption,
+                                onSortSelected = viewModel::updateSortOption,
+                                onRefresh = viewModel::refreshGames,
+                                onToggleShelfMode = {
+                                    onShelfModeChanged(true)
+                                    viewModel.toggleShelfMode()
+                                },
+                                onToggleLibraryViewMode = viewModel::toggleLibraryViewMode,
+                                onMenuClick = onMenuClick
+                            )
+                        }
                             }
 
-                            item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
-                                Row(Modifier.fillMaxWidth().fadingHorizontalScroll(rememberScrollState()).padding(horizontal = horizontalInset),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    FilterChip(selected = uiState.platformFilters.isEmpty(), onClick = { viewModel.updatePlatformFilter(null) },
-                                        colors = premiumFilterChipColors(),
-                                        label = { Text(stringResource(R.string.achievement_filter_all)) })
-                                    uiState.availablePlatforms.forEach { platform ->
-                                        FilterChip(selected = platform in uiState.platformFilters, onClick = { viewModel.updatePlatformFilter(platform) },
+                            stickyHeader(key = PLATFORM_TABS, contentType = PLATFORM_TABS) {
+                                StickyTabHeader(showDivider = platformsPinned, seeThrough = true) {
+                                    Row(Modifier.fillMaxWidth().fadingHorizontalScroll(rememberScrollState()).padding(horizontal = horizontalInset),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        FilterChip(selected = uiState.platformFilters.isEmpty(), onClick = { viewModel.updatePlatformFilter(null) },
                                             colors = premiumFilterChipColors(),
-                                            label = { Text(stringResource(libraryPlatformLabelRes(platform))) })
+                                            label = { Text(stringResource(R.string.achievement_filter_all)) })
+                                        uiState.availablePlatforms.forEach { platform ->
+                                            FilterChip(selected = platform in uiState.platformFilters, onClick = { viewModel.updatePlatformFilter(platform) },
+                                                colors = premiumFilterChipColors(),
+                                                label = { Text(stringResource(libraryPlatformLabelRes(platform))) })
+                                        }
                                     }
                                 }
                             }
@@ -642,6 +666,7 @@ fun HomeScreen(
                                         Column(
                                             modifier = Modifier
                                                 .fillMaxWidth()
+                                                .keptBelow { gridState.pinnedHeight(PLATFORM_TABS) }
                                                 .padding(top = sectionTopSpacing)
                                         ) {
                                             Row(
@@ -719,7 +744,7 @@ fun HomeScreen(
                                     row = { rowGames, sectionColumns ->
                                         val rowFocusRequester = libraryFocusRegistry.rememberRowRequester(homeLibraryRowKey(rowGames.first()))
                                         Row(
-                                            modifier = Modifier.fillMaxWidth().padding(horizontal = horizontalInset),
+                                            modifier = Modifier.fillMaxWidth().keptBelow { gridState.pinnedHeight(PLATFORM_TABS) }.padding(horizontal = horizontalInset),
                                             horizontalArrangement = Arrangement.spacedBy(if (isListView) 12.dp else 8.dp)
                                         ) {
                                             rowGames.forEach { game ->
