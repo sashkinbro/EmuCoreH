@@ -40,7 +40,6 @@ import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.automirrored.rounded.StarHalf
 import androidx.compose.material.icons.rounded.StarOutline
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -87,6 +86,7 @@ import com.sbro.emucoreh.ui.theme.style.OutlinedButton
 import com.sbro.emucoreh.ui.theme.style.TextButton
 import java.util.Date
 import java.util.Locale
+import com.sbro.emucoreh.ui.theme.style.CircularProgressIndicator
 
 private val StarColor = Color(0xFFFFC857)
 private const val COMMENT_MAX_LENGTH = 800

@@ -38,7 +38,6 @@ import androidx.compose.material.icons.rounded.Collections
 import androidx.compose.material.icons.rounded.UploadFile
 import com.sbro.emucoreh.ui.common.AppAlertDialog as AlertDialog
 import com.sbro.emucoreh.ui.theme.style.Button
-import androidx.compose.material3.CircularProgressIndicator
 import com.sbro.emucoreh.ui.theme.style.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenu
@@ -90,6 +89,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.sbro.emucoreh.ui.theme.neon.neonShape
 import com.sbro.emucoreh.ui.theme.neon.neonButtonShape
+import com.sbro.emucoreh.ui.theme.style.CircularProgressIndicator
 import com.sbro.emucoreh.ui.common.FadingLazyColumn
 
 private data class FeedbackCategory(val id: String, val label: String)

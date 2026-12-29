@@ -76,6 +76,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
+import com.sbro.emucoreh.core.AppMotion
+import com.sbro.emucoreh.core.MotionKind
+import com.sbro.emucoreh.core.motionPageFling
 import com.sbro.emucoreh.ui.theme.ScreenHorizontalPadding
 import com.sbro.emucoreh.ui.theme.style.FilterChip
 import kotlin.math.abs
@@ -187,7 +190,7 @@ internal class PagedTabsState<T : Any>(tabs: List<T>, open: T, scroll: IntArray?
         if (jump == null && abs(distance) <= 1f + AT_REST) {
             moving = scope.launch {
                 before?.cancelAndJoin()
-                pager.animateScrollToPage(index, animationSpec = tween(SLIDE_MS, easing = FastOutSlowInEasing))
+                pager.animateScrollToPage(index, animationSpec = tween(AppMotion.millis(MotionKind.PAGES, SLIDE_MS), easing = FastOutSlowInEasing))
             }
             return
         }
@@ -200,7 +203,7 @@ internal class PagedTabsState<T : Any>(tabs: List<T>, open: T, scroll: IntArray?
             try {
                 pager.scroll(MutatePriority.PreventUserInput) {
                     val clock = Animatable(0f)
-                    clock.animateTo(1f, tween(JUMP_MS, easing = LinearEasing)) {
+                    clock.animateTo(1f, tween(AppMotion.millis(MotionKind.PAGES, JUMP_MS), easing = LinearEasing)) {
                         next.time = value
                         if (!there && value >= 0.5f) {
                             there = true
@@ -326,6 +329,7 @@ internal fun <T : Any> SwipedPages(
         modifier = with(state) { Modifier.fillMaxSize().watchTouch(state).farJump(rtl) },
         key = { state.tabs[it].toString() },
         beyondViewportPageCount = if (swipe) 1 else 0,
+        flingBehavior = motionPageFling(state.pager),
         userScrollEnabled = swipe,
         verticalAlignment = Alignment.Top
     ) { index ->

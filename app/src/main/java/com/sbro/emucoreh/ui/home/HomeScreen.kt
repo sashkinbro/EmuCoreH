@@ -99,7 +99,6 @@ import androidx.compose.material.icons.rounded.ViewModule
 import com.sbro.emucoreh.ui.common.AppAlertDialog as AlertDialog
 import com.sbro.emucoreh.ui.theme.style.FilterChip
 import com.sbro.emucoreh.ui.theme.style.Button
-import androidx.compose.material3.CircularProgressIndicator
 import com.sbro.emucoreh.ui.theme.style.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -193,6 +192,7 @@ import com.sbro.emucoreh.ui.theme.neon.neonButtonShape
 import com.sbro.emucoreh.ui.theme.neon.neonShape
 import com.sbro.emucoreh.ui.common.FadingLazyVerticalGrid
 import com.sbro.emucoreh.ui.common.fadingVerticalScroll
+import com.sbro.emucoreh.ui.theme.style.CircularProgressIndicator
 
 /** The key of the row of platforms in the library. */
 private const val PLATFORM_TABS = "platform_tabs"

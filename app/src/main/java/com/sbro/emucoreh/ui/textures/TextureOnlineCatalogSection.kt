@@ -36,7 +36,6 @@ import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import com.sbro.emucoreh.ui.theme.style.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import com.sbro.emucoreh.ui.theme.style.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -73,6 +72,7 @@ import com.sbro.emucoreh.data.formatDownloadBytes
 import com.sbro.emucoreh.data.formatDownloadDuration
 import com.sbro.emucoreh.ui.common.ManagerGameSelector
 import com.sbro.emucoreh.ui.common.contentCatalogTitleKey
+import com.sbro.emucoreh.ui.theme.style.CircularProgressIndicator
 import com.sbro.emucoreh.ui.common.rememberRetainedState
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers

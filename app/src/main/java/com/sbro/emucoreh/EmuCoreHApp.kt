@@ -12,6 +12,7 @@ import android.os.Trace
 import android.util.Log
 import com.sbro.emucoreh.core.AppAnalytics
 import com.sbro.emucoreh.core.AppIconManager
+import com.sbro.emucoreh.core.AppMotion
 import com.sbro.emucoreh.core.BackupSessionGate
 import com.sbro.emucoreh.core.CrashLogger
 import com.sbro.emucoreh.core.EmulatorBridge
@@ -70,6 +71,7 @@ class EmuCoreHApp : Application() {
         startupStep("pending_backup") { DriveBackupWork.resumePending(this) }
         startupStep("emulator_bridge") { EmulatorBridge.initializeOnce(this) }
         startupStep("discord") { DiscordIntegration.initialize(this) }
+        AppMotion.install(this, AppPreferences(this).getAnimationSpeedsSync())
         // One line per launch, in release builds too: without it, a process that
         // dies before the first screen leaves nothing but the APP START banner,
         // and there is no way to tell how far startup got or how long it took.

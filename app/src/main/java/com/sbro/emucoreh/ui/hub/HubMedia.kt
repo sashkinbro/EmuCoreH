@@ -63,7 +63,6 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import com.sbro.emucoreh.ui.theme.style.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -106,6 +105,8 @@ import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.Abs
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.options.IFramePlayerOptions
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.views.YouTubePlayerView
 import com.sbro.emucoreh.R
+import com.sbro.emucoreh.core.AppMotion
+import com.sbro.emucoreh.core.motionPageFling
 import com.sbro.emucoreh.data.hub.HubRepository
 import com.sbro.emucoreh.ui.common.appScreenTopPadding
 import kotlinx.coroutines.Dispatchers
@@ -114,6 +115,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Locale
 import com.sbro.emucoreh.ui.theme.neon.neonShape
+import com.sbro.emucoreh.ui.theme.style.CircularProgressIndicator
 
 data class HubImageSpec(
     val url: String,
@@ -150,7 +152,7 @@ fun HubImage(
     AsyncImage(
         model = ImageRequest.Builder(context)
             .data(model)
-            .crossfade(true)
+            .crossfade((200 * AppMotion.scaleFactor).toInt())
             .build(),
         contentDescription = spec.contentDescription,
         contentScale = contentScale,
@@ -209,7 +211,7 @@ fun HubImageViewer(
                 }
                 .focusable()
         ) {
-            HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
+            HorizontalPager(state = pagerState, flingBehavior = motionPageFling(pagerState), modifier = Modifier.fillMaxSize()) { page ->
                 ZoomableHubImage(images[page])
             }
             Row(

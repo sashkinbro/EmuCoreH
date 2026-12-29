@@ -7,7 +7,6 @@ import com.sbro.emucoreh.ui.common.tvFocusFrame
 import com.sbro.emucoreh.ui.common.tvChosen
 import com.sbro.emucoreh.ui.common.tvFocusGroup
 import com.sbro.emucoreh.ui.common.fadingHorizontalScroll
-import android.provider.Settings
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -46,7 +45,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -55,16 +53,11 @@ import com.sbro.emucoreh.ui.common.gamepadFocusableCard
 import com.sbro.emucoreh.ui.theme.neon.neonShape
 import com.sbro.emucoreh.ui.theme.style.Surface
 import kotlinx.coroutines.delay
+import com.sbro.emucoreh.core.AppMotion
 
-/** False when the user turned system animations off (animator duration scale 0): every Hub animation then snaps. */
+/** False when animations are switched off, here or in the Android settings: every Hub animation then snaps. */
 @Composable
-internal fun rememberMotionEnabled(): Boolean {
-    val resolver = LocalContext.current.contentResolver
-    return remember(resolver) {
-        runCatching { Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f }
-            .getOrDefault(true)
-    }
-}
+internal fun rememberMotionEnabled(): Boolean = !AppMotion.off
 
 /**
  * Shared by everything that appears while the Hub changes screen: [direction] is +1 for forward navigation and -1 for
@@ -96,7 +89,7 @@ internal fun Modifier.enterRise(key: String, index: Int = 0): Modifier {
     if (!animate) return this
     val progress = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
-        delay(index.coerceAtMost(3) * 30L)
+        delay((index.coerceAtMost(3) * 30 * AppMotion.scaleFactor).toLong())
         progress.animateTo(1f, tween(160, easing = FastOutSlowInEasing))
     }
     val direction = motion.direction

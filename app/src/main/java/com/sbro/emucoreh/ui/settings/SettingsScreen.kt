@@ -84,7 +84,6 @@ import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Checkbox
 import com.sbro.emucoreh.ui.theme.style.Button
-import androidx.compose.material3.CircularProgressIndicator
 import com.sbro.emucoreh.ui.theme.style.DropdownMenu
 import com.sbro.emucoreh.ui.theme.style.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -193,6 +192,7 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.rounded.ViewAgenda
 import androidx.compose.material.icons.rounded.ViewCarousel
 import androidx.compose.ui.platform.LocalResources
+import com.sbro.emucoreh.ui.theme.style.CircularProgressIndicator
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -1402,6 +1402,8 @@ private fun rememberSettingsSearchEntries(hasSecondaryDisplay: Boolean): List<Se
         entry(SettingsTab.Customization, R.string.settings_customization_font),
         entry(SettingsTab.Customization, R.string.settings_customization_font_size),
         entry(SettingsTab.Customization, R.string.settings_customization_interface_scale),
+        entry(SettingsTab.Customization, R.string.settings_animation_speed),
+        entry(SettingsTab.Customization, R.string.settings_animation_separate),
         entry(SettingsTab.Customization, R.string.settings_customization_music_section),
         entry(SettingsTab.Customization, R.string.settings_customization_click_sound_section),
         entry(SettingsTab.Customization, R.string.settings_customization_menu_sound_section),

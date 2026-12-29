@@ -38,7 +38,6 @@ import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.Update
 import com.sbro.emucoreh.ui.theme.style.Button
-import androidx.compose.material3.CircularProgressIndicator
 import com.sbro.emucoreh.ui.theme.style.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -86,6 +85,7 @@ import com.sbro.emucoreh.ui.theme.neon.neonButtonShape
 import com.sbro.emucoreh.ui.theme.neon.neonShape
 import java.text.NumberFormat
 import java.util.Locale
+import com.sbro.emucoreh.ui.theme.style.CircularProgressIndicator
 
 internal fun sortedTopGames(
     entries: List<TopGameStat>,

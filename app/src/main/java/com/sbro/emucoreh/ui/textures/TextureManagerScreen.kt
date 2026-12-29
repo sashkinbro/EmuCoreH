@@ -35,7 +35,6 @@ import androidx.compose.material.icons.rounded.FolderZip
 import androidx.compose.material.icons.rounded.Save
 import com.sbro.emucoreh.ui.common.AppAlertDialog as AlertDialog
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import com.sbro.emucoreh.ui.theme.style.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -79,6 +78,7 @@ import kotlinx.coroutines.withContext
 import com.sbro.emucoreh.ui.theme.neon.neonButtonShape
 import com.sbro.emucoreh.ui.theme.neon.neonShape
 import com.sbro.emucoreh.ui.common.FadingLazyColumn
+import com.sbro.emucoreh.ui.theme.style.CircularProgressIndicator
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

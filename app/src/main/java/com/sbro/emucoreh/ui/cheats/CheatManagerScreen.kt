@@ -34,7 +34,6 @@ import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import com.sbro.emucoreh.ui.theme.style.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -82,6 +81,7 @@ import kotlinx.coroutines.withContext
 import com.sbro.emucoreh.ui.theme.neon.neonShape
 import com.sbro.emucoreh.ui.theme.neon.neonButtonShape
 import com.sbro.emucoreh.ui.common.FadingLazyColumn
+import com.sbro.emucoreh.ui.theme.style.CircularProgressIndicator
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

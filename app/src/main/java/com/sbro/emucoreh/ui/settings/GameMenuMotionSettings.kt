@@ -46,6 +46,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.sbro.emucoreh.R
+import com.sbro.emucoreh.core.AppMotion
+import com.sbro.emucoreh.core.MotionKind
 import com.sbro.emucoreh.data.AppPreferences
 import com.sbro.emucoreh.data.GameMenuMotionSpec
 import com.sbro.emucoreh.data.GameMenuMotions
@@ -136,9 +138,9 @@ private fun MotionPreview(spec: GameMenuMotionSpec, label: String, selected: Boo
     LaunchedEffect(spec) {
         while (true) {
             open = true
-            delay(1500)
+            delay(1000 + (500 * AppMotion.total(MotionKind.GAME_MENU)).toLong())
             open = false
-            delay(900)
+            delay(500 + (400 * AppMotion.total(MotionKind.GAME_MENU)).toLong())
         }
     }
     Column(

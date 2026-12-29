@@ -65,6 +65,8 @@ import com.sbro.emucoreh.ui.theme.neon.neonShape
 import com.sbro.emucoreh.ui.theme.neon.neonChipShape
 import com.sbro.emucoreh.ui.theme.neon.neonButtonShape
 import com.sbro.emucoreh.ui.common.fadingVerticalScroll
+import com.sbro.emucoreh.ui.theme.style.CircularProgressIndicator
+import com.sbro.emucoreh.ui.theme.style.LinearProgressIndicator
 
 @Composable
 internal fun DriveBackupPanel(viewModel: DriveBackupViewModel = sharedDriveViewModel()) {

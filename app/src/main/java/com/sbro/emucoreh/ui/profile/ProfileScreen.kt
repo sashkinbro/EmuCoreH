@@ -113,7 +113,6 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.WorkspacePremium
 import com.sbro.emucoreh.ui.theme.style.Button
-import androidx.compose.material3.CircularProgressIndicator
 import com.sbro.emucoreh.ui.common.AppMenu
 import com.sbro.emucoreh.ui.common.AppMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -200,6 +199,7 @@ import com.sbro.emucoreh.ui.theme.neon.neonChipShape
 import com.sbro.emucoreh.ui.theme.neon.neonButtonShape
 import com.sbro.emucoreh.ui.common.FadingLazyColumn
 import com.sbro.emucoreh.ui.common.fadingVerticalScroll
+import com.sbro.emucoreh.ui.theme.style.CircularProgressIndicator
 
 private enum class ProfileTab {
     Overview,

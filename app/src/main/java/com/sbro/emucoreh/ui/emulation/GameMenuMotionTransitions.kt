@@ -36,6 +36,9 @@ import androidx.compose.ui.unit.LayoutDirection
 import com.sbro.emucoreh.data.GameMenuMotionPart
 import com.sbro.emucoreh.data.GameMenuMotionSpec
 import kotlin.math.roundToInt
+import com.sbro.emucoreh.core.AnimationSpeeds
+import com.sbro.emucoreh.core.AppMotion
+import com.sbro.emucoreh.core.MotionKind
 
 /** The menu sits at the end edge: the right one, or the left one in a right-to-left language. */
 @Composable
@@ -46,7 +49,7 @@ internal fun gameMenuSideIsRight(): Boolean = LocalLayoutDirection.current == La
  * sits at, so "side" slides from that edge and "opposite" from the other one.
  */
 internal fun GameMenuMotionSpec.enterTransition(sideIsRight: Boolean = true): EnterTransition {
-    val part = enter
+    val part = enter.atPresentSpeed()
     if (part.durationMs <= 0) return EnterTransition.None
     var transition = EnterTransition.None
     when (part.from) {
@@ -63,7 +66,7 @@ internal fun GameMenuMotionSpec.enterTransition(sideIsRight: Boolean = true): En
 }
 
 internal fun GameMenuMotionSpec.exitTransition(sideIsRight: Boolean = true): ExitTransition {
-    val part = exit
+    val part = exit.atPresentSpeed()
     if (part.durationMs <= 0) return ExitTransition.None
     var transition = ExitTransition.None
     when (part.from) {
@@ -142,6 +145,11 @@ private fun horizontalSign(from: String, sideIsRight: Boolean): Int {
     val fromRight = (from == GameMenuMotionPart.FROM_SIDE) == sideIsRight
     return if (fromRight) 1 else -1
 }
+
+/** The part of [MotionKind.GAME_MENU]; the speed of all animations is added by Compose. */
+private fun GameMenuMotionPart.atPresentSpeed(): GameMenuMotionPart =
+    if (AppMotion.speeds.gameMenu == AnimationSpeeds.NORMAL) this
+    else copy(durationMs = AppMotion.millis(MotionKind.GAME_MENU, durationMs))
 
 /** The fade runs a little shorter than the movement, as the original slide did (170 ms slide, 120 ms fade). */
 private fun GameMenuMotionPart.fadeDurationMs(): Int =

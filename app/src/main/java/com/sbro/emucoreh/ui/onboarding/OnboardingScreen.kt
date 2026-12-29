@@ -63,7 +63,6 @@ import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Star
 import com.sbro.emucoreh.ui.theme.style.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import com.sbro.emucoreh.ui.theme.style.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -126,6 +125,9 @@ import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 import com.sbro.emucoreh.ui.theme.neon.neonButtonShape
 import com.sbro.emucoreh.ui.theme.neon.neonShape
+import com.sbro.emucoreh.core.motionPageFling
+import com.sbro.emucoreh.core.AppMotion
+import com.sbro.emucoreh.ui.theme.style.CircularProgressIndicator
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @SuppressLint("ConfigurationScreenWidthHeight")
@@ -285,7 +287,7 @@ fun OnboardingScreen(
             if (isCompleting || !uiState.canContinue) return@rememberDebouncedClick
             isCompleting = true
             scope.launch {
-                delay(280.milliseconds)
+                delay(280.milliseconds * AppMotion.scaleFactor.toDouble())
                 viewModel.completeOnboarding(onComplete)
             }
         }
@@ -322,7 +324,7 @@ fun OnboardingScreen(
         initialValue = -18f,
         targetValue = 42f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 5200),
+            animation = tween(AppMotion.loopMillis(5200)),
             repeatMode = RepeatMode.Reverse
         ),
         label = "orb-one-offset-x"
@@ -331,7 +333,7 @@ fun OnboardingScreen(
         initialValue = -12f,
         targetValue = 34f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 6100),
+            animation = tween(AppMotion.loopMillis(6100)),
             repeatMode = RepeatMode.Reverse
         ),
         label = "orb-one-offset-y"
@@ -340,7 +342,7 @@ fun OnboardingScreen(
         initialValue = 20f,
         targetValue = -56f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 6800),
+            animation = tween(AppMotion.loopMillis(6800)),
             repeatMode = RepeatMode.Reverse
         ),
         label = "orb-two-offset-x"
@@ -349,7 +351,7 @@ fun OnboardingScreen(
         initialValue = 0f,
         targetValue = 58f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 5600),
+            animation = tween(AppMotion.loopMillis(5600)),
             repeatMode = RepeatMode.Reverse
         ),
         label = "orb-two-offset-y"
@@ -427,6 +429,7 @@ fun OnboardingScreen(
             ) {
                 HorizontalPager(
                     state = pagerState,
+                    flingBehavior = motionPageFling(pagerState),
                     modifier = Modifier.fillMaxSize()
                 ) { page ->
                     Row(
@@ -639,6 +642,7 @@ fun OnboardingScreen(
                 Column(modifier = Modifier.fillMaxSize()) {
                     HorizontalPager(
                         state = pagerState,
+                        flingBehavior = motionPageFling(pagerState),
                         modifier = Modifier
                             .fillMaxWidth()
                             .weight(1f)

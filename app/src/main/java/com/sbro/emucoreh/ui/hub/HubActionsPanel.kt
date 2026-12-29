@@ -49,7 +49,6 @@ import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -83,6 +82,7 @@ import com.sbro.emucoreh.ui.common.gamepadFocusableCard
 import com.sbro.emucoreh.ui.theme.neon.neonShape
 import com.sbro.emucoreh.ui.theme.style.Surface
 import kotlinx.coroutines.android.awaitFrame
+import com.sbro.emucoreh.ui.theme.style.CircularProgressIndicator
 
 /** What the Hub's ⋮ panel offers: places to go, a refresh, and (on news lists) sorting and filters. */
 internal class HubPanelActions(

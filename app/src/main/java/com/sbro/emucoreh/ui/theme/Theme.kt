@@ -44,6 +44,7 @@ import com.sbro.emucoreh.data.theme.toStyleSpec
 import com.sbro.emucoreh.ui.theme.neon.NeonBlue
 import com.sbro.emucoreh.ui.theme.neon.NeonRed
 import com.sbro.emucoreh.ui.theme.neon.NeonYellow
+import com.sbro.emucoreh.core.rememberMotionScheme
 
 private val DarkColorScheme = darkColorScheme(
     primary = AccentPrimary,
@@ -249,6 +250,7 @@ fun EmuCoreHTheme(
     }.withTitleLetterSpacing(if (effectiveMode == ThemeMode.PACKAGE) extras.titleLetterSpacingSp else 0f)
     MaterialTheme(
         colorScheme = colorScheme,
+        motionScheme = rememberMotionScheme(),
         typography = typography,
         shapes = shapes
     ) {
