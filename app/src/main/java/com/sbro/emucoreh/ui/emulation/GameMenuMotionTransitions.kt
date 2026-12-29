@@ -99,7 +99,7 @@ internal fun rememberGameMenuMotionState(visible: Boolean, spec: GameMenuMotionS
     val state = remember { GameMenuMotionState(visible) }
     LaunchedEffect(visible, spec) {
         state.opening = visible
-        val part = if (visible) spec.enter else spec.exit
+        val part = (if (visible) spec.enter else spec.exit).atPresentSpeed()
         val target = if (visible) 1f else 0f
         if (part.durationMs <= 0) state.progress.snapTo(target) else state.progress.animateTo(target, part.spec())
     }
