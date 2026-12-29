@@ -4,6 +4,7 @@
 
 package com.sbro.emucoreh.ui.emulation
 
+import com.sbro.emucoreh.ui.common.WholeWords
 import com.sbro.emucoreh.ui.common.helpAside
 import com.sbro.emucoreh.ui.common.HelpAside
 import com.sbro.emucoreh.core.inOwnSize
@@ -3747,11 +3748,7 @@ private fun EmulationSidebarMenu(
                             }
                         }
                         // The state of the device, and at the lower right the time played.
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.Bottom
-                        ) {
-                            DeviceHealthBadges(Modifier.weight(1f))
+                        DeviceHealthBadges {
                             Surface(
                                 shape = neonShape(999.dp),
                                 color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.42f),
@@ -6590,6 +6587,7 @@ private fun MenuButton(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = text,
+                    autoSize = WholeWords(MaterialTheme.typography.bodyMedium.fontSize),
                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.ExtraBold),
                     color = when {
                         unavailable -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = contentAlpha)
