@@ -96,6 +96,7 @@ import com.sbro.emucoreh.data.store.StoreKind
 import com.sbro.emucoreh.data.store.StoreSoundPacks
 import com.sbro.emucoreh.data.store.StoreSnapshot
 import com.sbro.emucoreh.ui.common.ScreenTopBar
+import com.sbro.emucoreh.ui.common.SheetBackHandler
 import com.sbro.emucoreh.ui.common.appScreenTopPadding
 import com.sbro.emucoreh.ui.common.navigationBarsHorizontalPaddingValues
 import com.sbro.emucoreh.ui.common.rememberDebouncedClick
@@ -834,6 +835,7 @@ internal fun StoreProSheet(price: String?, onDismiss: () -> Unit, viewModel: Sto
         sheetState = @Suppress("DEPRECATION") rememberModalBottomSheetState(skipPartiallyExpanded = true),
         shape = neonShape(28.dp)
     ) {
+        SheetBackHandler(onDismiss)
         Column(
             modifier = Modifier
                 .fillMaxWidth()

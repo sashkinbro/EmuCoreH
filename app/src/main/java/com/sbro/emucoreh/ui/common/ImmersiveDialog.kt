@@ -26,6 +26,9 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import kotlinx.coroutines.delay
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.findViewTreeOnBackPressedDispatcherOwner
+import androidx.compose.runtime.rememberUpdatedState
 
 /**
  * A dialog that leaves the system bars as they are. The window in focus decides about them, so a plain dialog
@@ -117,3 +120,20 @@ internal fun steadyBarsPadding(bars: WindowInsets): PaddingValues {
 }
 
 private const val BARS_STAY = 1_000L
+
+/**
+ * Called inside a sheet, which has a window of its own: Back there calls [onBack]. A sheet listens for Back in the
+ * window under it, which does not get the press while the sheet is open.
+ */
+@Composable
+internal fun SheetBackHandler(onBack: () -> Unit) {
+    val view = LocalView.current
+    val latest = rememberUpdatedState(onBack)
+    DisposableEffect(view) {
+        val callback = object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() = latest.value()
+        }
+        view.findViewTreeOnBackPressedDispatcherOwner()?.onBackPressedDispatcher?.addCallback(callback)
+        onDispose { callback.remove() }
+    }
+}
