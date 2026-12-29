@@ -764,7 +764,6 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     </plurals>
     <string name="settings_customization_drawer_section">Yan menü</string>
     <string name="settings_customization_drawer_summary">Yan menüde hangi öğelerin görüneceğini seçin. Gizlenen bölümlere uygulamanın başka yerlerinden erişilebilir.</string>
-    <string name="settings_customization_drawer_other">Gezinme ve topluluk</string>
     <string name="settings_customization_drawer_required_note">Bölümlere erişimi kaybetmemeniz için “Kitaplık” ve “Uygulama ayarları” her zaman görünür.</string>
     <string name="settings_customization_touch_style_arcade">Arcade</string>
     <string name="settings_customization_touch_style_minimal">Minimalist</string>
@@ -3169,4 +3168,6 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_search_start_hint">Bir seçeneğin veya bölümün adını yazın.</string>
     <string name="settings_section_network_desc">Broadband Adapter, UPnP ve çevrim içi oyun</string>
     <string name="settings_section_arcade_desc">BIOS, ROM setleri ve arcade oyun talimatları</string>
+    <string name="settings_move_up">Yukarı taşı</string>
+    <string name="settings_move_down">Aşağı taşı</string>
 </resources>

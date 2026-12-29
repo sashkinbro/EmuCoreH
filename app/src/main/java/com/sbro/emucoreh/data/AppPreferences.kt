@@ -637,6 +637,7 @@ class AppPreferences(private val context: Context) {
         private val GAME_MENU_LAYOUT_STYLE = intPreferencesKey("game_menu_layout_style")
         private val DRAWER_VISUAL_STYLE = intPreferencesKey("drawer_visual_style")
         private val HIDDEN_DRAWER_ITEMS = stringPreferencesKey("hidden_drawer_items")
+        private val DRAWER_ITEM_ORDER = stringPreferencesKey("drawer_item_order")
         private val GAME_MENU_TAB_ORDER = stringPreferencesKey("game_menu_tab_order")
         private val HIDDEN_GAME_MENU_TABS = stringPreferencesKey("hidden_game_menu_tabs")
         private val GAME_MENU_SECTION_ORDER = stringPreferencesKey("game_menu_section_order")
@@ -1093,6 +1094,10 @@ class AppPreferences(private val context: Context) {
         .map { prefs -> DrawerVisualStyle.fromPreference(prefs[DRAWER_VISUAL_STYLE]) }
         .distinctUntilChanged()
 
+    val drawerItemOrder: Flow<List<DrawerItemId>> = context.dataStore.data
+        .map { prefs -> sanitizeDrawerItemOrder(prefs[DRAWER_ITEM_ORDER]) }
+        .distinctUntilChanged()
+
     val hiddenDrawerItems: Flow<Set<DrawerItemId>> = context.dataStore.data
         .map { prefs -> sanitizeHiddenDrawerItems(prefs[HIDDEN_DRAWER_ITEMS]) }
         .distinctUntilChanged()
@@ -1421,6 +1426,10 @@ class AppPreferences(private val context: Context) {
 
     suspend fun setDrawerVisualStyle(style: DrawerVisualStyle) {
         context.dataStore.edit { it[DRAWER_VISUAL_STYLE] = style.preferenceValue }
+    }
+
+    suspend fun setDrawerItemOrder(order: List<DrawerItemId>) {
+        context.dataStore.edit { it[DRAWER_ITEM_ORDER] = order.joinToString(",") { item -> item.name } }
     }
 
     suspend fun setHiddenDrawerItems(hidden: Set<DrawerItemId>) {
@@ -3473,6 +3482,7 @@ class AppPreferences(private val context: Context) {
             put("gameMenuLayoutStyle", prefs[GAME_MENU_LAYOUT_STYLE] ?: GameMenuLayoutStyle.SIDEBAR.preferenceValue)
             put("drawerVisualStyle", prefs[DRAWER_VISUAL_STYLE] ?: DrawerVisualStyle.CLASSIC.preferenceValue)
             put("hiddenDrawerItems", prefs[HIDDEN_DRAWER_ITEMS] ?: "")
+            put("drawerItemOrder", prefs[DRAWER_ITEM_ORDER] ?: "")
             put("gameMenuTabOrder", prefs[GAME_MENU_TAB_ORDER] ?: DefaultGameMenuTabOrder.joinToString(",") { it.name })
             put("hiddenGameMenuTabs", prefs[HIDDEN_GAME_MENU_TABS] ?: "")
             put("gameMenuSectionOrder", prefs[GAME_MENU_SECTION_ORDER] ?: DefaultGameMenuSectionOrder.joinToString(",") { it.name })
@@ -3767,6 +3777,7 @@ class AppPreferences(private val context: Context) {
             prefs[DRAWER_VISUAL_STYLE] = DrawerVisualStyle.fromPreference(
                 json.optInt("drawerVisualStyle", DrawerVisualStyle.CLASSIC.preferenceValue)
             ).preferenceValue
+            prefs[DRAWER_ITEM_ORDER] = sanitizeDrawerItemOrder(json.optString("drawerItemOrder")).joinToString(",") { it.name }
             prefs[HIDDEN_DRAWER_ITEMS] = sanitizeHiddenDrawerItems(json.optString("hiddenDrawerItems"))
                 .joinToString(",") { it.name }
             prefs[GAME_MENU_TAB_ORDER] = sanitizeGameMenuTabOrder(json.optString("gameMenuTabOrder"))

@@ -768,7 +768,6 @@ Saturn: sega_101.bin، mpr-17933.bin (512 KiB)</string>
     </plurals>
     <string name="settings_customization_drawer_section">القائمة الجانبية</string>
     <string name="settings_customization_drawer_summary">اختر الاختصارات التي تظهر في القائمة الجانبية. تبقى الأقسام المخفية متاحة من أماكن أخرى في التطبيق.</string>
-    <string name="settings_customization_drawer_other">التنقل والمجتمع</string>
     <string name="settings_customization_drawer_required_note">«المكتبة» و«إعدادات التطبيق» ظاهرتان دائمًا كي لا تفقد طريق التنقل.</string>
     <string name="settings_customization_touch_style_arcade">أركيد</string>
     <string name="settings_customization_touch_style_minimal">بسيط</string>
@@ -3177,4 +3176,6 @@ Saturn: sega_101.bin، mpr-17933.bin (512 KiB)</string>
     <string name="settings_search_start_hint">اكتب اسم خيار أو قسم.</string>
     <string name="settings_section_network_desc">محوّل النطاق العريض وUPnP واللعب عبر الشبكة</string>
     <string name="settings_section_arcade_desc">BIOS ومجموعات ROM وتعليمات ألعاب الأركيد</string>
+    <string name="settings_move_up">نقل لأعلى</string>
+    <string name="settings_move_down">نقل لأسفل</string>
 </resources>

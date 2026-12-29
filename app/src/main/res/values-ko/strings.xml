@@ -763,7 +763,6 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     </plurals>
     <string name="settings_customization_drawer_section">사이드 메뉴</string>
     <string name="settings_customization_drawer_summary">사이드 메뉴에 표시할 바로가기를 선택하세요. 숨긴 화면도 앱의 다른 곳에서 열 수 있습니다.</string>
-    <string name="settings_customization_drawer_other">화면과 커뮤니티</string>
     <string name="settings_customization_drawer_required_note">“라이브러리”와 “앱 설정”은 항상 표시되므로 화면을 열지 못하게 되는 일이 없습니다.</string>
     <string name="settings_customization_touch_style_arcade">아케이드</string>
     <string name="settings_customization_touch_style_minimal">심플</string>
@@ -3168,4 +3167,6 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_search_start_hint">옵션이나 섹션의 이름을 입력하세요.</string>
     <string name="settings_section_network_desc">브로드밴드 어댑터, UPnP, 온라인 플레이</string>
     <string name="settings_section_arcade_desc">아케이드 게임용 BIOS, ROM 세트, 안내</string>
+    <string name="settings_move_up">위로 이동</string>
+    <string name="settings_move_down">아래로 이동</string>
 </resources>

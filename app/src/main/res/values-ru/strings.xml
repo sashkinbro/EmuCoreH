@@ -768,7 +768,6 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     </plurals>
     <string name="settings_customization_drawer_section">Боковое меню</string>
     <string name="settings_customization_drawer_summary">Выберите, какие пункты показывать в боковом меню. Скрытые разделы останутся доступны в других местах приложения.</string>
-    <string name="settings_customization_drawer_other">Навигация и сообщество</string>
     <string name="settings_customization_drawer_required_note">«Библиотека» и «Настройки приложения» доступны всегда, чтобы вы не потеряли доступ к разделам.</string>
     <string name="settings_customization_touch_style_arcade">Аркадный</string>
     <string name="settings_customization_touch_style_minimal">Минималистичный</string>
@@ -3173,4 +3172,6 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_search_start_hint">Введите название опции или раздела.</string>
     <string name="settings_section_network_desc">Broadband Adapter, UPnP и игра по сети</string>
     <string name="settings_section_arcade_desc">BIOS, наборы ROM и инструкции для аркадных игр</string>
+    <string name="settings_move_up">Переместить вверх</string>
+    <string name="settings_move_down">Переместить вниз</string>
 </resources>

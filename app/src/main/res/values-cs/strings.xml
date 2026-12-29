@@ -761,7 +761,6 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_customization_library_section">Rozložení knihovny</string>
     <string name="settings_customization_drawer_section">Boční menu</string>
     <string name="settings_customization_drawer_summary">Zvolte, které položky se zobrazí v bočním menu. Skryté sekce zůstanou dostupné na jiných místech aplikace.</string>
-    <string name="settings_customization_drawer_other">Navigace a komunita</string>
     <string name="settings_customization_drawer_required_note">„Knihovna“ a „Nastavení aplikace“ jsou dostupné vždy, abyste neztratili přístup k ostatním sekcím.</string>
     <string name="settings_customization_grid_size">Velikost obalů her</string>
     <string name="settings_customization_grid_size_help">S menšími obaly se na obrazovku vejde víc her. Mřížka se přizpůsobí orientaci na výšku i na šířku, tabletům a skládacím zařízením.</string>
@@ -3191,4 +3190,6 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_search_start_hint">Napište název volby nebo sekce.</string>
     <string name="settings_section_network_desc">Broadband Adapter, UPnP a hraní po síti</string>
     <string name="settings_section_arcade_desc">BIOS, sady ROM a návod k arkádovým hrám</string>
+    <string name="settings_move_up">Posunout nahoru</string>
+    <string name="settings_move_down">Posunout dolů</string>
 </resources>

@@ -779,7 +779,6 @@ Saturn: sega_101.bin، mpr-17933.bin (512 KiB)</string>
     </plurals>
     <string name="settings_customization_drawer_section">منوی کناری</string>
     <string name="settings_customization_drawer_summary">انتخاب کنید کدام میانبرها در منوی کناری باشند. بخش‌های پنهان از جاهای دیگر برنامه در دسترس می‌مانند.</string>
-    <string name="settings_customization_drawer_other">پیمایش و جامعه</string>
     <string name="settings_customization_drawer_required_note">«کتابخانه» و «تنظیمات برنامه» همیشه نمایش داده می‌شوند تا راه پیمایش بسته نشود.</string>
     <string name="settings_customization_touch_style_arcade">آرکید</string>
     <string name="settings_customization_touch_style_minimal">مینیمال</string>
@@ -3184,4 +3183,6 @@ Saturn: sega_101.bin، mpr-17933.bin (512 KiB)</string>
     <string name="settings_search_start_hint">نام یک گزینه یا بخش را بنویسید.</string>
     <string name="settings_section_network_desc">آداپتور پهن‌باند، UPnP و بازی آنلاین</string>
     <string name="settings_section_arcade_desc">بایوس، مجموعه‌های ROM و راهنمای بازی‌های آرکید</string>
+    <string name="settings_move_up">انتقال به بالا</string>
+    <string name="settings_move_down">انتقال به پایین</string>
 </resources>

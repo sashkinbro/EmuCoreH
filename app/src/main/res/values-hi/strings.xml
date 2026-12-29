@@ -764,7 +764,6 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     </plurals>
     <string name="settings_customization_drawer_section">साइड मेनू</string>
     <string name="settings_customization_drawer_summary">चुनें कि साइड मेनू में कौन से शॉर्टकट दिखें। छिपाए गए हिस्से ऐप में दूसरी जगहों से खुल सकते हैं।</string>
-    <string name="settings_customization_drawer_other">मेनू और कम्युनिटी</string>
     <string name="settings_customization_drawer_required_note">“लाइब्रेरी” और “ऐप सेटिंग्स” हमेशा दिखती हैं, ताकि मेनू से रास्ता बंद न हो।</string>
     <string name="settings_customization_touch_style_arcade">आर्केड</string>
     <string name="settings_customization_touch_style_minimal">सादा</string>
@@ -3169,4 +3168,6 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_search_start_hint">किसी विकल्प या सेक्शन का नाम लिखें।</string>
     <string name="settings_section_network_desc">Broadband Adapter, UPnP और ऑनलाइन खेल</string>
     <string name="settings_section_arcade_desc">आर्केड गेम के लिए BIOS, ROM सेट और निर्देश</string>
+    <string name="settings_move_up">ऊपर ले जाएँ</string>
+    <string name="settings_move_down">नीचे ले जाएँ</string>
 </resources>

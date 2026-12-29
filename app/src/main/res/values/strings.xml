@@ -790,7 +790,6 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_customization_library_section">Library layout</string>
     <string name="settings_customization_drawer_section">Navigation drawer</string>
     <string name="settings_customization_drawer_summary">Choose which shortcuts appear in the navigation drawer. Hidden destinations remain available elsewhere in the app.</string>
-    <string name="settings_customization_drawer_other">Navigation and community</string>
     <string name="settings_customization_drawer_required_note">Library and App settings are always available so navigation cannot become locked.</string>
     <string name="settings_customization_grid_size">Game cover size</string>
     <string name="settings_customization_grid_size_help">Smaller covers fit more games on screen. The grid remains adaptive in portrait, landscape, tablets, and foldables.</string>
@@ -3197,4 +3196,6 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_search_start_hint">Type the name of an option or of a section.</string>
     <string name="settings_section_network_desc">Broadband Adapter, UPnP and online play</string>
     <string name="settings_section_arcade_desc">BIOS, ROM sets and instructions for arcade games</string>
+    <string name="settings_move_up">Move up</string>
+    <string name="settings_move_down">Move down</string>
 </resources>

@@ -778,7 +778,6 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     </plurals>
     <string name="settings_customization_drawer_section">Menu samping</string>
     <string name="settings_customization_drawer_summary">Pilih item yang tampil di menu samping. Bagian yang disembunyikan tetap bisa dibuka dari tempat lain di aplikasi.</string>
-    <string name="settings_customization_drawer_other">Navigasi dan komunitas</string>
     <string name="settings_customization_drawer_required_note">“Pustaka” dan “Pengaturan Aplikasi” selalu tersedia agar Anda tidak kehilangan akses ke bagian lain.</string>
     <string name="settings_customization_touch_style_arcade">Arcade</string>
     <string name="settings_customization_touch_style_minimal">Minimalis</string>
@@ -3183,4 +3182,6 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_search_start_hint">Ketik nama opsi atau bagian.</string>
     <string name="settings_section_network_desc">Broadband Adapter, UPnP, dan permainan online</string>
     <string name="settings_section_arcade_desc">BIOS, set ROM, dan petunjuk untuk gim arcade</string>
+    <string name="settings_move_up">Pindah ke atas</string>
+    <string name="settings_move_down">Pindah ke bawah</string>
 </resources>
