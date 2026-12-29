@@ -3195,4 +3195,5 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_animation_game_menu_help">Wie lange das Menü über dem Spiel, sein Griff und die Schnellaktionen zum Ein- und Ausblenden brauchen. Das Spiel läuft weiter, sobald das Menü weg ist: Eine kürzere Zeit bringt dich schneller zurück.</string>
     <string name="settings_animation_decorations">Hintergründe und Dekor</string>
     <string name="settings_animation_decorations_help">Das Tempo von Live-Hintergründen, Design-Effekten und Bildern, die sich von selbst bewegen. Bei 2x sind sie halb so schnell; ausgeschaltet stehen sie still, auch bewegte Hintergrundbilder, was zudem Akku spart.</string>
+    <string name="achievements_earned_progress">Fortschritt</string>
 </resources>

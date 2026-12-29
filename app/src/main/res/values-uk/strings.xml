@@ -3198,4 +3198,5 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_animation_game_menu_help">Скільки з’являються та ховаються меню поверх гри, його ручка й панель швидких дій. Гра продовжується, коли меню зникло, тож із меншим часом ви повернетеся швидше.</string>
     <string name="settings_animation_decorations">Фони та прикраси</string>
     <string name="settings_animation_decorations_help">Темп живих фонів, ефектів теми та картинок, що рухаються самі. З 2x вони вдвічі повільніші; вимкнені стоять на місці, рухомі шпалери теж, і це трохи заощаджує заряд.</string>
+    <string name="achievements_earned_progress">Прогрес</string>
 </resources>

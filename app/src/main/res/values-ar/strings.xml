@@ -3201,4 +3201,5 @@ Saturn: sega_101.bin، mpr-17933.bin (512 KiB)</string>
     <string name="settings_animation_game_menu_help">المدة التي تستغرقها القائمة فوق اللعبة ومقبضها ولوحة الإجراءات السريعة للظهور والاختفاء. تستمر اللعبة بعد اختفاء القائمة، فكلما قصر الوقت عدت أسرع.</string>
     <string name="settings_animation_decorations">الخلفيات والزينة</string>
     <string name="settings_animation_decorations_help">وتيرة الخلفيات الحية وتأثيرات السمات والصور التي تتحرك من تلقاء نفسها. مع 2x تصبح أبطأ بمرتين، وعند الإيقاف تثبت في مكانها هي والخلفيات المتحركة، وهذا يوفر بعض طاقة البطارية.</string>
+    <string name="achievements_earned_progress">التقدم</string>
 </resources>

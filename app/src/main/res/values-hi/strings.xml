@@ -3193,4 +3193,5 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_animation_game_menu_help">गेम के ऊपर का मेनू, उसका हैंडल और त्वरित कार्रवाई पैनल दिखने और छिपने में लगने वाला समय। मेनू हटने के बाद गेम आगे चलता है, इसलिए कम समय में आप जल्दी लौटते हैं।</string>
     <string name="settings_animation_decorations">बैकग्राउंड और सजावट</string>
     <string name="settings_animation_decorations_help">लाइव बैकग्राउंड, थीम के प्रभावों और अपने आप हिलने वाली तस्वीरों की रफ़्तार। 2x पर वे दोगुने धीमे चलते हैं; बंद करने पर चलते वॉलपेपर समेत सब रुक जाते हैं, जिससे थोड़ी बैटरी भी बचती है।</string>
+    <string name="achievements_earned_progress">प्रगति</string>
 </resources>

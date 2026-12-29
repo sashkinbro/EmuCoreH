@@ -3214,4 +3214,5 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_animation_game_menu_help">Jak długo pojawia się i znika menu nad grą, jego uchwyt i panel szybkich akcji. Gra rusza dalej, gdy menu zniknie, więc krótszy czas oznacza szybszy powrót.</string>
     <string name="settings_animation_decorations">Tła i ozdoby</string>
     <string name="settings_animation_decorations_help">Tempo żywych teł, efektów motywu i obrazków, które ruszają się same. Przy 2x są dwa razy wolniejsze; wyłączone stoją w miejscu, także ruchome tapety, co oszczędza też trochę baterii.</string>
+    <string name="achievements_earned_progress">Postęp</string>
 </resources>

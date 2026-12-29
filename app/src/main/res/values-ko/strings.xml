@@ -3192,4 +3192,5 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_animation_game_menu_help">게임 위의 메뉴와 손잡이, 빠른 작업 패널이 나타나고 사라지는 시간입니다. 메뉴가 사라진 뒤 게임이 이어지므로 짧을수록 더 빨리 돌아갑니다.</string>
     <string name="settings_animation_decorations">배경과 장식</string>
     <string name="settings_animation_decorations_help">라이브 배경, 테마 효과, 스스로 움직이는 그림의 속도입니다. 2x에서는 두 배 느려지고, 끄면 움직이는 배경화면까지 멈춰 배터리도 조금 절약됩니다.</string>
+    <string name="achievements_earned_progress">진행도</string>
 </resources>

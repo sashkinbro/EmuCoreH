@@ -3207,4 +3207,5 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_animation_game_menu_help">Lama menu di atas game, pegangannya, dan panel tindakan cepat muncul dan menghilang. Game berlanjut setelah menu hilang, jadi waktu yang lebih singkat membuat Anda kembali lebih cepat.</string>
     <string name="settings_animation_decorations">Latar belakang dan hiasan</string>
     <string name="settings_animation_decorations_help">Laju latar belakang hidup, efek tema, dan gambar yang bergerak sendiri. Dengan 2x menjadi dua kali lebih lambat; jika dimatikan semuanya diam, termasuk wallpaper bergerak, sehingga baterai juga sedikit lebih hemat.</string>
+    <string name="achievements_earned_progress">Progres</string>
 </resources>

@@ -3215,4 +3215,5 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_animation_game_menu_help">Jak dlouho se objevuje a skrývá nabídka nad hrou, její úchyt a panel rychlých akcí. Hra pokračuje, až nabídka zmizí, takže kratší čas vás vrátí dřív.</string>
     <string name="settings_animation_decorations">Pozadí a ozdoby</string>
     <string name="settings_animation_decorations_help">Tempo živých pozadí, efektů motivu a obrázků, které se hýbou samy. S 2x jsou dvakrát pomalejší; vypnuté stojí, i pohyblivé tapety, což také šetří baterii.</string>
+    <string name="achievements_earned_progress">Postup</string>
 </resources>

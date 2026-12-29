@@ -3193,4 +3193,5 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_animation_game_menu_help">Oyunun üzerindeki menünün, tutamağının ve hızlı işlemler panelinin görünme ve gizlenme süresi. Oyun, menü gittikten sonra devam eder; süre kısaldıkça oyuna daha çabuk dönersiniz.</string>
     <string name="settings_animation_decorations">Arka planlar ve süslemeler</string>
     <string name="settings_animation_decorations_help">Canlı arka planların, tema efektlerinin ve kendi kendine hareket eden resimlerin temposu. 2x ile iki kat yavaşlar; kapatıldığında hareketli duvar kağıtları dahil hepsi durur, bu da biraz pil tasarrufu sağlar.</string>
+    <string name="achievements_earned_progress">İlerleme</string>
 </resources>

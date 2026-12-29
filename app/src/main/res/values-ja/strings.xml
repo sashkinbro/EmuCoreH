@@ -3188,4 +3188,5 @@
     <string name="settings_animation_game_menu_help">ゲーム上のメニュー、そのハンドル、クイック操作パネルが表示されたり消えたりする時間です。メニューが消えてからゲームが再開するため、短いほど早く戻れます。</string>
     <string name="settings_animation_decorations">背景と装飾</string>
     <string name="settings_animation_decorations_help">ライブ背景、テーマの効果、自動で動く絵の速さです。2xで半分の速さになり、オフにすると動く壁紙も含めて静止し、バッテリーの節約にもなります。</string>
+    <string name="achievements_earned_progress">進行状況</string>
 </resources>
