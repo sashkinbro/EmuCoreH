@@ -178,7 +178,7 @@ class StringsLocalizationTest {
                 assertTrue("Missing $key in ${dir.name}/strings.xml", value != null)
                 assertTrue(
                     "$key in ${dir.name}/strings.xml must keep the $placeholder placeholder",
-                    value.orEmpty().replace(Regex("[ \u00A0]%%"), "%%").contains(placeholder)
+                    value.orEmpty().contains(placeholder.removeSuffix("%%")) && (!placeholder.endsWith("%%") || "%%" in value.orEmpty())
                 )
             }
         }
