@@ -1,5 +1,5 @@
-RetroAchievements sounds, as PCSX2 ships them (GPL-3.0 project):
+Sounds of RetroAchievements:
 
-res/raw/ra_lbsubmit.wav: https://freesound.org/people/Eponn/sounds/636656/
-res/raw/ra_message.wav: https://github.com/RetroAchievements/RAInterface
-res/raw/ra_unlock.wav: https://freesound.org/people/rhodesmas/sounds/320655/
+res/raw/ra_lbsubmit.wav: "UI Achievement Puzzle Game Application", https://freesound.org/people/Eponn/sounds/636656/ (Creative Commons 0)
+res/raw/ra_message.wav: from https://github.com/RetroAchievements/RAInterface (MIT license)
+res/raw/ra_unlock.wav: "Level Up 01" by rhodesmas, https://freesound.org/people/rhodesmas/sounds/320655/ (Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/)
