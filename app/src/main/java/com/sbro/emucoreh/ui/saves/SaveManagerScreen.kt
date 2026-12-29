@@ -355,7 +355,7 @@ fun SaveManagerScreen(
                                 backupLauncher.safeLaunch(fileName) { context.showNoDocumentPickerMessage() }
                             },
                             enabled = entries.isNotEmpty() && !isWorking,
-                            modifier = Modifier.weight(0.86f),
+                            modifier = Modifier.weight(1.12f),
                             colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.22f),
                                 contentColor = MaterialTheme.colorScheme.primary
@@ -375,7 +375,7 @@ fun SaveManagerScreen(
                                 restoreLauncher.safeLaunch(arrayOf("application/zip", "application/octet-stream", "*/*")) { context.showNoDocumentPickerMessage() }
                             },
                             enabled = !isWorking,
-                            modifier = Modifier.weight(1.14f),
+                            modifier = Modifier.weight(0.88f),
                             colors = ButtonDefaults.outlinedButtonColors(
                                 contentColor = MaterialTheme.colorScheme.onSurface
                             )
