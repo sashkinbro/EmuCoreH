@@ -363,7 +363,7 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="save_manager_backup_failed">Не вдалося створити резервну копію збережень.</string>
     <string name="save_manager_restore_failed">Не вдалося відновити збереження.</string>
     <string name="save_manager_empty_title">Збережень ще немає</string>
-    <string name="save_manager_empty_body_all">Спершу створіть збереження в грі, і воно з’явиться тут.</string>
+    <string name="save_manager_empty_body_all">Створіть збереження в грі, і воно буде тут.</string>
     <string name="save_manager_empty_body_game">Для цієї гри збережень поки немає.</string>
     <string name="save_manager_unknown_game">Невідома гра</string>
     <string name="save_manager_slot_label">Слот %1$d</string>

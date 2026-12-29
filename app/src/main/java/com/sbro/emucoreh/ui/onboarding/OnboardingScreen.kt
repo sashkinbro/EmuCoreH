@@ -1421,7 +1421,8 @@ private fun OnboardingSetupContent(
                         IconButton(onClick = { onRemoveBiosPath(path) }) {
                             Icon(
                                 imageVector = Icons.Rounded.DeleteOutline,
-                                contentDescription = stringResource(R.string.game_folders_remove)
+                                contentDescription = stringResource(R.string.game_folders_remove),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -1449,7 +1450,7 @@ private fun OnboardingSetupContent(
                     gamePath != null && !gameFolderReady -> MaterialTheme.colorScheme.error
                     gamesFound == true -> Color(0xFF1B8A5A)
                     // A folder without games is a hint, not an error: it does not stop the setup.
-                    else -> MaterialTheme.colorScheme.tertiary
+                    else -> Color(0xFFD98200)
                 },
                 onClick = launchGamePicker,
                 modifier = Modifier.focusRequester(firstSetupFocusRequester)
@@ -1477,7 +1478,8 @@ private fun OnboardingSetupContent(
                         IconButton(onClick = { onRemoveGamePath(path) }) {
                             Icon(
                                 imageVector = Icons.Rounded.DeleteOutline,
-                                contentDescription = stringResource(R.string.game_folders_remove)
+                                contentDescription = stringResource(R.string.game_folders_remove),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
