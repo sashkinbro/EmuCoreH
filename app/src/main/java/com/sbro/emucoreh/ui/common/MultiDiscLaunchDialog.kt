@@ -72,6 +72,7 @@ fun MultiDiscLaunchDialog(
                 ) {
                     discs.forEach { disc ->
                         FilterChip(
+                            colors = premiumFilterChipColors(),
                             selected = selectedDisc.path == disc.path,
                             onClick = { selectedPath = disc.path },
                             shape = neonChipShape(),

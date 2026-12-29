@@ -40,6 +40,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Search
+import com.sbro.emucoreh.ui.common.premiumFilterChipColors
 import com.sbro.emucoreh.ui.theme.style.FilterChip
 import com.sbro.emucoreh.ui.common.AppMenu
 import com.sbro.emucoreh.ui.common.AppMenuItem
@@ -193,10 +194,12 @@ fun CatalogSearchScreen(
 
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         Row(Modifier.fillMaxWidth().fadingHorizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilterChip(selected = uiState.selectedPlatform == null, onClick = { viewModel.updatePlatform(null) },
+                            FilterChip(
+                                colors = premiumFilterChipColors(),selected = uiState.selectedPlatform == null, onClick = { viewModel.updatePlatform(null) },
                                 label = { Text(stringResource(R.string.achievement_filter_all)) })
                             uiState.availablePlatforms.forEach { platform ->
-                                FilterChip(selected = uiState.selectedPlatform == platform, onClick = { viewModel.updatePlatform(platform) },
+                                FilterChip(
+                                    colors = premiumFilterChipColors(),selected = uiState.selectedPlatform == platform, onClick = { viewModel.updatePlatform(platform) },
                                     label = { Text(catalogPlatformLabel(platform)) })
                             }
                         }
