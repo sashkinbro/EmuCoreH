@@ -141,6 +141,7 @@ internal val SettingsTab.ofConsole: Boolean
 /**
  * The settings on a phone or a tablet: the bar, the strip of tabs, and what is open below them. The choice of a
  * console, [consoleChips], stays above the tabs, over the list of sections and in an open section of a console.
+ * In the list look the bar scrolls away from above the consoles.
  */
 @Composable
 internal fun SettingsPages(
@@ -158,6 +159,15 @@ internal fun SettingsPages(
     val tabs = state.tabs
     val view = if (look == SettingsLook.SECTIONS && !state.sectionOpen) SettingsView.Sections else SettingsView.Pages
     LaunchedEffect(tabs) { snapshotFlow { tabs.settled }.collect(tabs::rewindOthers) }
+    // The list of sections and each section opened from it start with the whole bar.
+    val place = if (look == SettingsLook.SECTIONS && view == SettingsView.Pages) tabs.current.name else view.name
+    var shownPlace by rememberSaveable { mutableStateOf(place) }
+    LaunchedEffect(place) {
+        if (shownPlace != place) {
+            shownPlace = place
+            state.bar.comeBack()
+        }
+    }
 
     CollapsingHeaderLayout(
         state = state.bar,
@@ -169,8 +179,9 @@ internal fun SettingsPages(
             list
         },
         modifier = modifier,
-        // In a section opened from the list the bar is the way back to it.
-        keepBar = look == SettingsLook.SECTIONS && view == SettingsView.Pages,
+        // In a section of the whole app, opened from the list, the bar stays: it is the way back. Where there is
+        // a choice of a console the bar scrolls away and the consoles stay on top.
+        keepBar = look == SettingsLook.SECTIONS && view == SettingsView.Pages && !tabs.current.ofConsole,
         bar = topBar,
         strip = {
             if (look == SettingsLook.TABS || view == SettingsView.Sections || tabs.current.ofConsole) {
