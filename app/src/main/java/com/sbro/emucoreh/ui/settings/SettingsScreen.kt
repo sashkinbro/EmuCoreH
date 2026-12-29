@@ -4,6 +4,7 @@
 package com.sbro.emucoreh.ui.settings
 
 import androidx.compose.foundation.lazy.LazyListScope
+import com.sbro.emucoreh.core.ConsoleCoreOptions
 import com.sbro.emucoreh.tv.TvPageStart
 import com.sbro.emucoreh.ui.common.tvFocusOnShow
 import com.sbro.emucoreh.ui.common.tvFocusFrame
@@ -245,6 +246,8 @@ fun SettingsScreen(
     var showNaomiArcadeGuide by rememberSaveable { mutableStateOf(false) }
     // Null while nothing is searched for.
     var search by remember { mutableStateOf<String?>(null) }
+    // The option a search result has just led to.
+    var searchJump by remember { mutableStateOf<SettingsJump?>(null) }
     val selectedTabFocusRequester = remember { FocusRequester() }
     val shouldRequestGamepadFocus = tvUiEnabled || remember { GamepadManager.isGamepadConnected() }
     val scope = rememberCoroutineScope()
@@ -552,7 +555,7 @@ fun SettingsScreen(
     }
     val absentTitles = absentSettingTitles()
     val searchEntries = if (search != null) {
-        rememberSettingsSearchEntries(secondaryDisplay != null).filter { entry ->
+        rememberSettingsSearchEntries(selectedPlatform, secondaryDisplay != null).filter { entry ->
             entry.titleRes !in absentTitles && settingsSearchEntryAvailable(selectedPlatform, entry.tab.name, entry.titleRes)
         }
     } else {
@@ -707,6 +710,7 @@ fun SettingsScreen(
                     pages.openedDirectly = false
                     pages.sectionOpen = true
                 },
+                jump = searchJump,
                 focusRequester = selectedTabFocusRequester,
                 bottomInset = bottomInset,
                 modifier = Modifier.fillMaxSize().padding(top = stickyTabInset),
@@ -731,6 +735,7 @@ fun SettingsScreen(
                 tabsState.snapTo(entry.tab)
                 pages.sectionOpen = true
                 pages.openedDirectly = false
+                searchJump = SettingsJump(entry.tab, entry.title)
                 viewModel.rememberFoundSetting(entry.ref)
             },
             onDismiss = { search = null }
@@ -1186,7 +1191,7 @@ internal fun SettingsSection(
                 letterSpacing = if (neon) 1.2.sp else MaterialTheme.typography.titleLarge.letterSpacing
             ),
             color = if (neon) LocalThemeExtras.current.accent1 else MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.padding(horizontal = ScreenHorizontalPadding)
+            modifier = Modifier.padding(horizontal = ScreenHorizontalPadding).settingsJumpAnchor(title)
         )
         if (neon) {
             Row(
@@ -1249,6 +1254,7 @@ internal fun SettingsItem(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = horizontalPadding)
+            .settingsJumpAnchor(label)
             .neonCornerAccent(
                 accent = neonAccentColor(label.hashCode().mod(3)),
                 markSize = 9.dp
@@ -1374,7 +1380,7 @@ internal data class SettingsSearchEntry(
 )
 
 @Composable
-private fun rememberSettingsSearchEntries(hasSecondaryDisplay: Boolean): List<SettingsSearchEntry> {
+private fun rememberSettingsSearchEntries(platform: EmulationPlatform, hasSecondaryDisplay: Boolean): List<SettingsSearchEntry> {
     val resources = LocalResources.current
     @Composable
     fun entry(tab: SettingsTab, @StringRes titleRes: Int): SettingsSearchEntry {
@@ -1386,21 +1392,32 @@ private fun rememberSettingsSearchEntries(hasSecondaryDisplay: Boolean): List<Se
             ref = "${tab.name}:${resources.getResourceEntryName(titleRes)}"
         )
     }
-    return listOfNotNull(
-        entry(SettingsTab.Emulation, R.string.saturn_addon_cart),
-        entry(SettingsTab.Emulation, R.string.sega_region),
-        entry(SettingsTab.Emulation, R.string.ech_dc_opt_language_label),
-        entry(SettingsTab.Graphics, R.string.saturn_cd_image_cache),
-        entry(SettingsTab.Emulation, R.string.saturn_midsync),
-        entry(SettingsTab.Emulation, R.string.model3_cpu_jit),
+    // The options of the core, from the same lists the tabs are made of.
+    @Composable
+    fun coreEntries(tab: SettingsTab, options: List<EchDcCoreOptions.Option>) = options.map { entry(tab, it.labelRes) }
+    val core = if (platform.coreId == 0) {
+        coreEntries(SettingsTab.Graphics, EchDcCoreOptions.videoOptions() + EchDcCoreOptions.performanceOptions()) +
+            coreEntries(SettingsTab.Emulation, EchDcCoreOptions.systemOptions() + EchDcCoreOptions.hacksOptions() + EchDcCoreOptions.vmuOptions()) +
+            coreEntries(SettingsTab.Controls, EchDcCoreOptions.inputOptions() + EchDcCoreOptions.expansionsOptions()) +
+            coreEntries(SettingsTab.Network, EchDcCoreOptions.networkOptions())
+    } else {
+        val options = ConsoleCoreOptions.options(platform)
+        coreEntries(SettingsTab.Graphics, options.filter { it.category == "video" }) +
+            coreEntries(SettingsTab.Emulation, options.filter { it.category == "system" }) +
+            if (platform.isSega) coreEntries(SettingsTab.Audio, options.filter { it.category == "audio" }) else emptyList()
+    }
+    return (listOfNotNull(
         entry(SettingsTab.General, R.string.settings_language),
         entry(SettingsTab.General, R.string.settings_tv_interface),
         entry(SettingsTab.General, R.string.settings_theme),
         entry(SettingsTab.General, R.string.settings_theme_manager),
+        entry(SettingsTab.General, R.string.settings_live_theme_background),
         entry(SettingsTab.Pro, R.string.settings_pro_title),
         entry(SettingsTab.Customization, R.string.settings_customization_background),
+        entry(SettingsTab.Customization, R.string.settings_customization_side_artwork_section),
         entry(SettingsTab.Customization, R.string.settings_customization_grid_size),
         entry(SettingsTab.Customization, R.string.settings_customization_font),
+        entry(SettingsTab.Customization, R.string.settings_customization_import_font),
         entry(SettingsTab.Customization, R.string.settings_customization_font_size),
         entry(SettingsTab.Customization, R.string.settings_customization_interface_scale),
         entry(SettingsTab.Customization, R.string.settings_animation_speed),
@@ -1411,10 +1428,16 @@ private fun rememberSettingsSearchEntries(hasSecondaryDisplay: Boolean): List<Se
         entry(SettingsTab.Customization, R.string.settings_customization_touch_controls_style),
         entry(SettingsTab.Customization, R.string.settings_customization_drawer_style),
         entry(SettingsTab.Customization, R.string.settings_customization_touch_press_effect),
+        entry(SettingsTab.Customization, R.string.touch_control_creator_settings_entry),
+        entry(SettingsTab.Customization, R.string.settings_customization_reset),
         entry(SettingsTab.GameMenu, R.string.game_menu_edge_handle),
+        entry(SettingsTab.GameMenu, R.string.game_menu_handle_gestures),
+        entry(SettingsTab.GameMenu, R.string.game_menu_handle_side),
+        entry(SettingsTab.GameMenu, R.string.game_menu_handle_size),
+        entry(SettingsTab.GameMenu, R.string.game_menu_handle_opacity),
         entry(SettingsTab.GameMenu, R.string.settings_game_menu_tabs_section),
         entry(SettingsTab.GameMenu, R.string.settings_game_menu_layout_section),
-        entry(SettingsTab.GameMenu, R.string.settings_game_menu_session_sections),
+        entry(SettingsTab.GameMenu, R.string.settings_game_menu_reset),
         entry(SettingsTab.General, R.string.settings_keep_screen_on),
         entry(SettingsTab.General, R.string.settings_emulation_both_orientations),
         entry(SettingsTab.General, R.string.settings_respect_display_cutout),
@@ -1429,7 +1452,10 @@ private fun rememberSettingsSearchEntries(hasSecondaryDisplay: Boolean): List<Se
         entry(SettingsTab.Audio, R.string.settings_audio_output_latency),
         entry(SettingsTab.Audio, R.string.settings_audio_minimal_latency),
         entry(SettingsTab.Controls, R.string.settings_overlay_scale),
+        entry(SettingsTab.Controls, R.string.settings_edit_global_controls),
         entry(SettingsTab.Controls, R.string.settings_overlay_opacity),
+        entry(SettingsTab.Controls, R.string.settings_touchscreen_left_stick),
+        entry(SettingsTab.Controls, R.string.settings_touchscreen_left_stick_sensitivity),
         entry(SettingsTab.Controls, R.string.settings_touchscreen_right_stick),
         entry(SettingsTab.Controls, R.string.settings_touchscreen_right_stick_sensitivity),
         entry(SettingsTab.Controls, R.string.settings_racing_mode),
@@ -1453,6 +1479,7 @@ private fun rememberSettingsSearchEntries(hasSecondaryDisplay: Boolean): List<Se
         entry(SettingsTab.Controls, R.string.settings_touch_haptics_preset),
         entry(SettingsTab.Controls, R.string.settings_touch_haptics_strength),
         entry(SettingsTab.Controls, R.string.settings_touch_haptics_test),
+        entry(SettingsTab.Controls, R.string.settings_gamepad_button_haptics),
         entry(SettingsTab.Controls, R.string.settings_gyro_mode),
         entry(SettingsTab.Controls, R.string.settings_gyro_mode_light_gun),
         entry(SettingsTab.Controls, R.string.settings_gyro_stick),
@@ -1462,6 +1489,8 @@ private fun rememberSettingsSearchEntries(hasSecondaryDisplay: Boolean): List<Se
         entry(SettingsTab.Controls, R.string.settings_light_gun_cursor),
         entry(SettingsTab.Controls, R.string.settings_gyro_sensitivity),
         entry(SettingsTab.Controls, R.string.settings_gyro_smoothing),
+        entry(SettingsTab.Controls, R.string.settings_gyro_invert_x),
+        entry(SettingsTab.Controls, R.string.settings_gyro_invert_y),
         entry(SettingsTab.Controls, R.string.settings_gamepad_stick_deadzone),
         entry(SettingsTab.Controls, R.string.settings_gamepad_left_stick_sensitivity),
         entry(SettingsTab.Controls, R.string.settings_gamepad_right_stick_sensitivity),
@@ -1490,18 +1519,23 @@ private fun rememberSettingsSearchEntries(hasSecondaryDisplay: Boolean): List<Se
         entry(SettingsTab.Library, R.string.emulator_data_location_title),
         entry(SettingsTab.Library, R.string.settings_bios_path),
         entry(SettingsTab.Library, R.string.files_title),
-        entry(SettingsTab.Library, R.string.settings_fetch_boxart),
+        entry(SettingsTab.Library, R.string.settings_cover_art_style),
         entry(SettingsTab.Library, R.string.settings_clear_cover_cache),
         entry(SettingsTab.Library, R.string.settings_reset_custom_covers),
         entry(SettingsTab.Library, R.string.settings_backup_export_title),
         entry(SettingsTab.Library, R.string.settings_backup_restore_title),
         entry(SettingsTab.Library, R.string.drive_title),
         entry(SettingsTab.Graphics, R.string.settings_renderer),
+        entry(SettingsTab.Graphics, R.string.settings_gpu_driver_manager_title),
         entry(SettingsTab.Graphics, R.string.settings_upscale),
         entry(SettingsTab.Graphics, R.string.settings_aspect_ratio),
+        entry(SettingsTab.Graphics, R.string.settings_display_crop),
         entry(SettingsTab.Graphics, R.string.settings_retroarch_shaders),
         entry(SettingsTab.Graphics, R.string.settings_shader_preset),
+        entry(SettingsTab.Graphics, R.string.settings_shader_pack_download),
+        entry(SettingsTab.Graphics, R.string.settings_shader_pack_import),
         entry(SettingsTab.Emulation, R.string.settings_show_fps),
+        entry(SettingsTab.Emulation, R.string.settings_target_fps),
         entry(SettingsTab.Emulation, R.string.settings_fps_overlay_mode),
         entry(SettingsTab.Emulation, R.string.settings_fps_overlay_position),
         entry(SettingsTab.Emulation, R.string.settings_fps_overlay_scale),
@@ -1513,7 +1547,7 @@ private fun rememberSettingsSearchEntries(hasSecondaryDisplay: Boolean): List<Se
         if (hasSecondaryDisplay) entry(SettingsTab.DualScreen, R.string.settings_companion_display_mode) else null,
         if (hasSecondaryDisplay) entry(SettingsTab.DualScreen, R.string.settings_companion_show_performance) else null,
         entry(SettingsTab.Updates, R.string.settings_updates_tab)
-    ).distinctBy { it.ref }
+    ) + core).distinctBy { it.ref }
 }
 
 /** The options whose name or tab has the words of [query]. */
@@ -1578,6 +1612,7 @@ internal fun ToggleItem(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = com.sbro.emucoreh.ui.common.LocalSettingItemInset.current)
+            .settingsJumpAnchor(title)
             .then(
                 if (tvUiEnabled && helpText != null) {
                     Modifier
@@ -1691,6 +1726,7 @@ internal fun ActionItem(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = com.sbro.emucoreh.ui.common.LocalSettingItemInset.current)
+            .settingsJumpAnchor(title)
             .then(
                 if (tvUiEnabled && helpText != null) {
                     Modifier
@@ -1806,6 +1842,7 @@ internal fun SliderItem(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = com.sbro.emucoreh.ui.common.LocalSettingItemInset.current)
+            .settingsJumpAnchor(title)
             .sliderCardFocus(sliderFocus)
             .combinedClickable(
                 interactionSource = interactionSource,
@@ -2517,7 +2554,7 @@ internal fun ChoiceSection(
     val interactionSource = remember { MutableInteractionSource() }
     val context = LocalContext.current
     val resetToast = stringResource(R.string.settings_reset_to_default_toast)
-    NameAndChoices(8.dp) {
+    NameAndChoices(8.dp, Modifier.settingsJumpAnchor(title, inset = 8.dp)) {
         Row(
             modifier = Modifier
                 .padding(horizontal = 16.dp)
@@ -2616,7 +2653,7 @@ internal fun CoreStringChoiceSection(
     val titleFocusRequester = remember { FocusRequester() }
     val helpFocusRequester = remember { FocusRequester() }
     val resetToast = stringResource(R.string.settings_reset_to_default_toast)
-    NameAndChoices(8.dp) {
+    NameAndChoices(8.dp, Modifier.settingsJumpAnchor(title, inset = 8.dp)) {
         Row(
             modifier = Modifier
                 .padding(horizontal = 16.dp)

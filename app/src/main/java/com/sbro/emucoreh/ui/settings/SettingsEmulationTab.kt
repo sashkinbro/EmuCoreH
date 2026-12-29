@@ -192,7 +192,7 @@ private fun BitmaskChoiceSection(
     val interactionSource = remember { MutableInteractionSource() }
     val context = LocalContext.current
     val resetToast = stringResource(R.string.settings_reset_to_default_toast)
-    NameAndChoices(8.dp) {
+    NameAndChoices(8.dp, Modifier.settingsJumpAnchor(title, inset = 8.dp)) {
         Row(
             modifier = Modifier
                 .padding(horizontal = 16.dp)

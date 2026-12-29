@@ -36,6 +36,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -149,6 +150,8 @@ internal fun SettingsPages(
     look: SettingsLook,
     onTab: (SettingsTab) -> Unit,
     onOpenSection: (SettingsTab) -> Unit,
+    /** Where a search result leads, until its option has been pointed out. */
+    jump: SettingsJump?,
     focusRequester: FocusRequester,
     bottomInset: Dp,
     modifier: Modifier = Modifier,
@@ -211,10 +214,14 @@ internal fun SettingsPages(
                 when (shown) {
                     SettingsView.Sections -> SettingsSectionList(state, onOpenSection, focusRequester, bottomInset)
                     SettingsView.Pages -> SwipedPages(tabs, swipe = look == SettingsLook.TABS) { tab, pageModifier ->
-                        SwipedPageList(tabs.list(tab), pageModifier) {
-                            item(key = "settings-top-space") { Spacer(Modifier.height(12.dp)) }
-                            content(tab)
-                            item(key = "settings-bottom-space") { Spacer(Modifier.height(34.dp + bottomInset).imePadding()) }
+                        val pageJump = jump?.takeIf { it.tab == tab && it.active }
+                        if (pageJump != null) LaunchedEffect(pageJump) { pageJump.seek(tabs.list(tab)) }
+                        CompositionLocalProvider(LocalSettingsJump provides pageJump) {
+                            SwipedPageList(tabs.list(tab), pageModifier) {
+                                item(key = "settings-top-space") { Spacer(Modifier.height(12.dp)) }
+                                content(tab)
+                                item(key = "settings-bottom-space") { Spacer(Modifier.height(34.dp + bottomInset).imePadding()) }
+                            }
                         }
                     }
                 }

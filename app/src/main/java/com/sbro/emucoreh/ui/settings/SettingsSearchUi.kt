@@ -3,7 +3,28 @@
 
 package com.sbro.emucoreh.ui.settings
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.platform.LocalInputModeManager
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -87,6 +108,8 @@ import com.sbro.emucoreh.ui.common.SheetBackHandler
 import com.sbro.emucoreh.ui.common.rememberHiddenBars
 import com.sbro.emucoreh.ui.theme.ScreenHorizontalPadding
 import com.sbro.emucoreh.ui.theme.style.TextButton
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import com.sbro.emucoreh.ui.theme.style.themePattern
 import com.sbro.emucoreh.ui.common.cardOutline
@@ -95,6 +118,7 @@ import com.sbro.emucoreh.ui.theme.neon.neonShape
 import com.sbro.emucoreh.ui.theme.style.Surface
 import com.sbro.emucoreh.ui.theme.style.IconButton
 import kotlin.random.Random
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** What the menu of the settings leads to; what a screen cannot open here is null. */
 internal class SettingsMenuActions(
@@ -195,7 +219,7 @@ internal fun SettingsSearchSheet(
             ) {
                 when {
                     query.isNotBlank() && hits.isEmpty() -> item(key = "empty") { SettingsSearchCard { SettingsSearchEmpty() } }
-                    query.isNotBlank() -> items(hits, key = { it.ref }) { SettingsSearchResult(it, open) }
+                    query.isNotBlank() -> items(hits, key = { it.ref }) { SettingsSearchResult(it, query, open) }
                     recent.isEmpty() -> item(key = "hint") { SettingsSearchHint(hints, onTry = onQueryChange) }
                     else -> {
                         item(key = "recent") {
@@ -212,7 +236,7 @@ internal fun SettingsSearchSheet(
                                 TextButton(onClick = onForgetRecent) { Text(stringResource(R.string.settings_search_recent_clear)) }
                             }
                         }
-                        items(recent, key = { it.ref }) { entry -> SettingsSearchResult(entry, open) }
+                        items(recent, key = { it.ref }) { entry -> SettingsSearchResult(entry, "", open) }
                     }
                 }
             }
@@ -323,9 +347,9 @@ private fun SettingsSearchField(query: String, onQueryChange: (String) -> Unit, 
     )
 }
 
-/** One found option: its name and where it is. */
+/** One found option: its name with the match marked, and where it is. */
 @Composable
-private fun SettingsSearchResult(entry: SettingsSearchEntry, onOpen: (SettingsSearchEntry) -> Unit) {
+private fun SettingsSearchResult(entry: SettingsSearchEntry, query: String, onOpen: (SettingsSearchEntry) -> Unit) {
     val shape = neonShape(18.dp)
     val colors = MaterialTheme.colorScheme
     Surface(
@@ -352,7 +376,11 @@ private fun SettingsSearchResult(entry: SettingsSearchEntry, onOpen: (SettingsSe
                 Icon(entry.tab.icon(), contentDescription = null, tint = colors.primary, modifier = Modifier.size(20.dp))
             }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(text = entry.title, style = MaterialTheme.typography.bodyLarge, color = colors.onSurface)
+                Text(
+                    text = markFound(entry.title, query, SpanStyle(color = colors.primary, fontWeight = FontWeight.Bold)),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = colors.onSurface
+                )
                 Text(
                     text = entry.summary,
                     style = MaterialTheme.typography.bodySmall,
@@ -406,4 +434,97 @@ private fun SettingsSearchMessage(icon: ImageVector, title: String, text: String
             textAlign = TextAlign.Center
         )
     }
+}
+
+/** The option a search result leads to, until it has been pointed out. The option named [title] shows itself. */
+@Stable
+internal class SettingsJump(val tab: SettingsTab, val title: String) {
+    var active by mutableStateOf(true)
+        private set
+    /** The option stands on the open page; one that was only made ahead of a scroll does not. */
+    var shown by mutableStateOf(false)
+    private var owner: Any? = null
+
+    /** Only the first option named [title] is pointed out. */
+    fun take(by: Any): Boolean {
+        if (owner == null) owner = by
+        return owner === by
+    }
+
+    fun leave(by: Any) {
+        if (owner === by && !shown) owner = null
+    }
+
+    fun done() {
+        active = false
+    }
+
+    /** Goes down the tab until the option shows itself: where it lies in the list is known to no one before. */
+    suspend fun seek(list: LazyListState) {
+        // Left before the pulses were over, and come back to later.
+        if (shown) return done()
+        val count = withTimeoutOrNull(1_000) { snapshotFlow { list.layoutInfo.totalItemsCount }.first { it > 0 } } ?: 0
+        for (index in 0 until count) {
+            list.scrollToItem(index)
+            repeat(2) { withFrameNanos { } }
+            if (shown) return
+        }
+        // Not among the options now, as one that another option has switched off.
+        list.scrollToItem(0)
+        done()
+    }
+}
+
+internal val LocalSettingsJump = compositionLocalOf<SettingsJump?> { null }
+
+/**
+ * Points this option out when a search result leads to its [title]: brings it into view, two soft pulses over it, and
+ * the focus on it for a gamepad or a keyboard. [inset] keeps the frame off the card's edge where the option spans
+ * all of it.
+ */
+@Composable
+internal fun Modifier.settingsJumpAnchor(title: String, inset: Dp = 0.dp): Modifier {
+    val jump = LocalSettingsJump.current
+    if (jump == null || jump.title != title || !jump.active) return this
+    val me = remember(jump) { Any() }
+    if (!remember(jump) { jump.take(me) }) return this
+    DisposableEffect(jump) { onDispose { jump.leave(me) } }
+    val place = remember(jump) { BringIntoViewRequester() }
+    val glow = remember(jump) { Animatable(0f) }
+    val focus = remember(jump) { FocusRequester() }
+    val inputMode = LocalInputModeManager.current
+    LaunchedEffect(jump) {
+        snapshotFlow { jump.shown }.first { it }
+        withFrameNanos { }
+        // With touch only a text field could take it, and the keyboard would open.
+        if (inputMode.inputMode != InputMode.Touch) runCatching { focus.requestFocus() }
+        launch { place.bringIntoView() }
+        glow.animateTo(1f, tween(220))
+        glow.animateTo(0.35f, tween(260))
+        glow.animateTo(1f, tween(260))
+        delay(450)
+        glow.animateTo(0f, tween(600))
+        jump.done()
+    }
+    val color = MaterialTheme.colorScheme.primary
+    val shape = neonShape(18.dp)
+    return onPlaced { jump.shown = true }.bringIntoViewRequester(place).focusRequester(focus).drawWithContent {
+        drawContent()
+        val strength = glow.value
+        if (strength == 0f) return@drawWithContent
+        val side = inset.toPx()
+        val outline = shape.createOutline(Size(size.width - 2 * side, size.height), layoutDirection, this)
+        translate(left = side) {
+            drawOutline(outline, color, alpha = 0.14f * strength)
+            drawOutline(outline, color, alpha = 0.9f * strength, style = Stroke(2.dp.toPx()))
+        }
+    }
+}
+
+/** [text] with what was looked for in it lit up. */
+private fun markFound(text: String, query: String, style: SpanStyle): AnnotatedString = buildAnnotatedString {
+    append(text)
+    val wanted = query.trim()
+    val at = if (wanted.isEmpty()) -1 else text.indexOf(wanted, ignoreCase = true)
+    if (at >= 0) addStyle(style, at, at + wanted.length)
 }

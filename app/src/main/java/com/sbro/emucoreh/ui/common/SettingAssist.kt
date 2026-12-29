@@ -11,6 +11,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.systemBars
+import com.sbro.emucoreh.ui.settings.settingsJumpAnchor
 import com.sbro.emucoreh.ui.theme.style.TextButton
 import android.widget.Toast
 import androidx.compose.runtime.LaunchedEffect
@@ -90,8 +91,10 @@ fun TitleWithHelp(
     returnFocusRequester: FocusRequester? = null,
     onResetToDefault: (() -> Unit)? = null
 ) {
+    // A whole row that has taken it over is lit up instead of its name.
+    val place = modifier.settingsJumpAnchor(text)
     if (helpText == null) {
-        Text(text = text, modifier = modifier, style = style, color = color, fontWeight = fontWeight, maxLines = maxLines, overflow = overflow)
+        Text(text = text, modifier = place, style = style, color = color, fontWeight = fontWeight, maxLines = maxLines, overflow = overflow)
         return
     }
     val dot = if (LocalTvUiEnvironment.current.enabled) 32.dp else 18.dp
@@ -128,7 +131,7 @@ fun TitleWithHelp(
     ) }
     Text(
         text = annotated,
-        modifier = modifier,
+        modifier = place,
         style = style,
         color = color,
         fontWeight = fontWeight,

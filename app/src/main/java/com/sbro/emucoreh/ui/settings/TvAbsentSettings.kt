@@ -65,6 +65,14 @@ private val TOUCH_TITLES = setOf(
     R.string.settings_floating_quick_actions,
     R.string.settings_overlay_scale,
     R.string.settings_overlay_opacity,
+    R.string.settings_edit_global_controls,
+    R.string.settings_touchscreen_left_stick,
+    R.string.settings_touchscreen_left_stick_sensitivity,
+    R.string.game_menu_handle_gestures,
+    R.string.game_menu_handle_side,
+    R.string.game_menu_handle_size,
+    R.string.game_menu_handle_opacity,
+    R.string.touch_control_creator_settings_entry,
     R.string.settings_touchscreen_right_stick,
     R.string.settings_touchscreen_right_stick_sensitivity,
     R.string.settings_racing_mode,
@@ -83,5 +91,7 @@ private val GYRO_TITLES = setOf(
     R.string.settings_gyro_mode_light_gun,
     R.string.settings_gyro_stick,
     R.string.settings_gyro_sensitivity,
-    R.string.settings_gyro_smoothing
+    R.string.settings_gyro_smoothing,
+    R.string.settings_gyro_invert_x,
+    R.string.settings_gyro_invert_y
 )
