@@ -2560,10 +2560,3 @@ private fun ManagerGamepadBindingRow(
         }
     }
 }
-
-@Composable
-private fun gamepadPlayerLabel(padIndex: Int): String {
-    return stringResource(
-        if (padIndex == 0) R.string.settings_gamepad_player_1 else R.string.settings_gamepad_player_2
-    )
-}
