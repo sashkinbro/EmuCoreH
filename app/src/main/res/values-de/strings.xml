@@ -2945,6 +2945,7 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="companion_monitor_clock">Uhrzeit</string>
     <string name="companion_monitor_battery">Akku</string>
     <string name="companion_monitor_temperature">Temperatur</string>
+    <string name="game_menu_case">Gehäuse</string>
     <string name="companion_touchpad_hint">Wische, um dich umzusehen</string>
 
     <string name="help_app_theme">Ändert die Farben der ganzen App. „System“ folgt dem hellen oder dunklen Modus deines Handys, „Hell“ und „Dunkel“ bleiben immer gleich, „Neon“ ist schwarz mit knallgelben und türkisen Akzenten, Crimson Pro ist ein tiefrotes Design. Designs, die du im Design-Manager erstellst oder aus dem Store lädst, erscheinen ebenfalls hier.</string>

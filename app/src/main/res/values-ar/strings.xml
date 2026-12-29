@@ -2951,6 +2951,7 @@ Saturn: sega_101.bin، mpr-17933.bin (512 KiB)</string>
     <string name="companion_monitor_clock">الوقت</string>
     <string name="companion_monitor_battery">البطارية</string>
     <string name="companion_monitor_temperature">الحرارة</string>
+    <string name="game_menu_case">الهيكل</string>
     <string name="companion_touchpad_hint">اسحب للنظر حولك</string>
 
     <string name="help_app_theme">يغيّر ألوان التطبيق كله. «النظام» يتبع الوضع الفاتح أو الداكن في هاتفك، و«فاتح» و«داكن» ثابتان دائمًا، و«نيون» سمة سوداء بلمسات صفراء وسماوية زاهية، وCrimson Pro سمة حمراء داكنة. تظهر هنا أيضًا السمات التي تنشئها في مدير السمات أو تنزّلها من المتجر.</string>

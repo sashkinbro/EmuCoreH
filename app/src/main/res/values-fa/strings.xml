@@ -2958,6 +2958,7 @@ Saturn: sega_101.bin، mpr-17933.bin (512 KiB)</string>
     <string name="companion_monitor_clock">زمان</string>
     <string name="companion_monitor_battery">باتری</string>
     <string name="companion_monitor_temperature">دما</string>
+    <string name="game_menu_case">بدنه</string>
     <string name="companion_touchpad_hint">برای نگاه کردن به اطراف، انگشت را بکشید</string>
 
     <string name="help_app_theme">رنگ‌های کل برنامه را عوض می‌کند. «سیستم» از حالت روشن یا تیرهٔ گوشی پیروی می‌کند، «روشن» و «تیره» همیشه ثابت‌اند، «نئون» تمی مشکی با رنگ‌های زرد و فیروزه‌ای تند و Crimson Pro تمی قرمز تیره است. تم‌هایی که در مدیر تم‌ها می‌سازید یا از فروشگاه دانلود می‌کنید هم در همین فهرست هستند.</string>

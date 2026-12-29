@@ -2948,6 +2948,7 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="companion_monitor_clock">Час</string>
     <string name="companion_monitor_battery">Батарея</string>
     <string name="companion_monitor_temperature">Температура</string>
+    <string name="game_menu_case">Корпус</string>
     <string name="companion_touchpad_hint">Проводьте пальцем, щоб оглядатися</string>
 
     <string name="help_app_theme">Змінює кольори всього застосунку. «Системна» повторює світлий або темний режим телефона, «Світла» й «Темна» завжди однакові, «Неон» — чорна тема з яскраво-жовтими та бірюзовими акцентами, а Crimson Pro — глибока червона тема. Теми, створені в Менеджері тем або завантажені з Магазину, теж з’являються в цьому списку.</string>

@@ -2940,6 +2940,7 @@
     <string name="companion_monitor_clock">时间</string>
     <string name="companion_monitor_battery">电量</string>
     <string name="companion_monitor_temperature">温度</string>
+    <string name="game_menu_case">机身</string>
     <string name="companion_touchpad_hint">拖动以转动视角</string>
 
     <string name="help_app_theme">更改整个应用的颜色。“系统”跟随手机的浅色或深色模式，“浅色”和“深色”始终不变，“霓虹”是黑色配亮黄色和青色，Crimson Pro 是深红色主题。在主题管理中制作的主题和从商店下载的主题也会出现在这里。</string>

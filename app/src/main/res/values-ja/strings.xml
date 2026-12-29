@@ -2938,6 +2938,7 @@
     <string name="companion_monitor_clock">時刻</string>
     <string name="companion_monitor_battery">バッテリー</string>
     <string name="companion_monitor_temperature">温度</string>
+    <string name="game_menu_case">本体</string>
     <string name="companion_touchpad_hint">ドラッグで視点を動かす</string>
 
     <string name="help_app_theme">アプリ全体の色を変えます。「システム」は端末のライト/ダークモードに合わせ、「ライト」と「ダーク」はいつも同じです。「ネオン」は黒に鮮やかな黄色とシアン、Crimson Proは深い赤のテーマです。テーマ管理で作ったテーマや、ストアでダウンロードしたテーマもここに並びます。</string>

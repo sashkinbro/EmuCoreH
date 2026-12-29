@@ -2943,6 +2943,7 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="companion_monitor_clock">समय</string>
     <string name="companion_monitor_battery">बैटरी</string>
     <string name="companion_monitor_temperature">तापमान</string>
+    <string name="game_menu_case">बॉडी</string>
     <string name="companion_touchpad_hint">इधर-उधर देखने के लिए उँगली खींचें</string>
 
     <string name="help_app_theme">पूरे ऐप के रंग बदलता है। “सिस्टम” फ़ोन के लाइट या डार्क मोड के साथ बदलती है, “लाइट” और “डार्क” हमेशा वैसी ही रहती हैं, “नियॉन” चमकीले पीले और सियान रंगों वाली काली थीम है और Crimson Pro गहरी लाल थीम है। थीम मैनेजर में बनाई या स्टोर से डाउनलोड की गई थीम भी इसी सूची में दिखती हैं।</string>
