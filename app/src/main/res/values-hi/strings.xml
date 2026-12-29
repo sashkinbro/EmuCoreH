@@ -3170,4 +3170,5 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_section_arcade_desc">आर्केड गेम के लिए BIOS, ROM सेट और निर्देश</string>
     <string name="settings_move_up">ऊपर ले जाएँ</string>
     <string name="settings_move_down">नीचे ले जाएँ</string>
+    <string name="card_saves_count">सेव: %1$d</string>
 </resources>

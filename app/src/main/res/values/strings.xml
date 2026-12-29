@@ -3198,4 +3198,5 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_section_arcade_desc">BIOS, ROM sets and instructions for arcade games</string>
     <string name="settings_move_up">Move up</string>
     <string name="settings_move_down">Move down</string>
+    <string name="card_saves_count">Saves: %1$d</string>
 </resources>

@@ -3167,4 +3167,5 @@
     <string name="settings_section_arcade_desc">街机游戏的 BIOS、ROM 集和说明</string>
     <string name="settings_move_up">上移</string>
     <string name="settings_move_down">下移</string>
+    <string name="card_saves_count">存档：%1$d</string>
 </resources>

@@ -3185,4 +3185,5 @@ Saturn: sega_101.bin، mpr-17933.bin (512 KiB)</string>
     <string name="settings_section_arcade_desc">بایوس، مجموعه‌های ROM و راهنمای بازی‌های آرکید</string>
     <string name="settings_move_up">انتقال به بالا</string>
     <string name="settings_move_down">انتقال به پایین</string>
+    <string name="card_saves_count">ذخیره‌ها: %1$d</string>
 </resources>

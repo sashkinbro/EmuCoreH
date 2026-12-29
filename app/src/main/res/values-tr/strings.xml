@@ -3170,4 +3170,5 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_section_arcade_desc">BIOS, ROM setleri ve arcade oyun talimatları</string>
     <string name="settings_move_up">Yukarı taşı</string>
     <string name="settings_move_down">Aşağı taşı</string>
+    <string name="card_saves_count">Kayıt: %1$d</string>
 </resources>
