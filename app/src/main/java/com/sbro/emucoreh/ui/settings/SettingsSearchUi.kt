@@ -14,12 +14,14 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -30,6 +32,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.unit.IntSize
 import com.sbro.emucoreh.ui.common.premiumFilterChipColors
 import com.sbro.emucoreh.ui.theme.style.FilterChip
 import androidx.compose.foundation.background
@@ -493,12 +496,15 @@ internal fun Modifier.settingsJumpAnchor(title: String, inset: Dp = 0.dp): Modif
     val glow = remember(jump) { Animatable(0f) }
     val focus = remember(jump) { FocusRequester() }
     val inputMode = LocalInputModeManager.current
+    val room = with(LocalDensity.current) { 140.dp.toPx() }
+    var tall by remember(jump) { mutableStateOf(IntSize.Zero) }
     LaunchedEffect(jump) {
         snapshotFlow { jump.shown }.first { it }
         withFrameNanos { }
         // With touch only a text field could take it, and the keyboard would open.
         if (inputMode.inputMode != InputMode.Touch) runCatching { focus.requestFocus() }
-        launch { place.bringIntoView() }
+        // With some room around it, or it would stand right at the edge of the screen.
+        launch { place.bringIntoView(Rect(0f, -room, tall.width.toFloat(), tall.height + room)) }
         glow.animateTo(1f, tween(220))
         glow.animateTo(0.35f, tween(260))
         glow.animateTo(1f, tween(260))
@@ -508,7 +514,10 @@ internal fun Modifier.settingsJumpAnchor(title: String, inset: Dp = 0.dp): Modif
     }
     val color = MaterialTheme.colorScheme.primary
     val shape = neonShape(18.dp)
-    return onPlaced { jump.shown = true }.bringIntoViewRequester(place).focusRequester(focus).drawWithContent {
+    return onPlaced {
+        tall = it.size
+        jump.shown = true
+    }.bringIntoViewRequester(place).focusRequester(focus).drawWithContent {
         drawContent()
         val strength = glow.value
         if (strength == 0f) return@drawWithContent
