@@ -2149,7 +2149,7 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="profile_leaderboard_games_format">Ігор: %1$d</string>
     <string name="profile_leaderboard_no_results">Відповідних гравців не знайдено.</string>
     <string name="profile_leaderboard_refresh">Оновити рейтинг</string>
-    <string name="profile_leaderboard_search_help">Введіть щонайменше 2 символи або повний ID, наприклад EX-A7K4P2.</string>
+    <string name="profile_leaderboard_search_help">Введіть щонайменше 2 символи або повний ID, наприклад EX-A7C40F2.</string>
     <string name="profile_leaderboard_search_hint">Ім’я або ID</string>
     <string name="profile_name_character_count">Символів: %1$d/32</string>
     <string name="profile_name_updated">Ім’я для відображення оновлено.</string>
@@ -2224,7 +2224,7 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="profile_top_games_label_players">гравців</string>
     <string name="profile_top_games_players_format">Гравців: %1$s</string>
     <string name="profile_top_games_your_time_format">Ваш час: %1$s</string>
-    <string name="profile_top_games_empty">Даних ще немає — пограйте в щось, і топ з’явиться.</string>
+    <string name="profile_top_games_empty">Даних ще немає. Пограйте в щось, і топ буде тут.</string>
     <string name="profile_top_games_load_failed">Не вдалося завантажити топ ігор спільноти.</string>
     <string name="profile_top_games_refresh">Оновити</string>
     <string name="profile_top_games_search_hint">Пошук у топі</string>
