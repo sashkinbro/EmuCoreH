@@ -406,6 +406,19 @@ class RetroAchievementsRepository private constructor(context: Context) {
     fun pump() {
         ensureInitialized()
         val _ = NativeApp.achievementsPump()
+        // The event about the login waits for the next game, which may be after a restart of the app.
+        if (storedToken == null) synchronized(eventLock) { saveLogin() }
+    }
+
+    private fun saveLogin() {
+        val user = state().user ?: return
+        if (user.token.isBlank()) return
+        storedUsername = user.username
+        storedToken = user.token
+        scope.launch {
+            preferences.setRetroAchievementsUsername(user.username)
+            preferences.setRetroAchievementsToken(user.token)
+        }
     }
 
     fun pollEvents(): List<RetroAchievementsEvent> = synchronized(eventLock) {
@@ -448,15 +461,7 @@ class RetroAchievementsRepository private constructor(context: Context) {
         }.getOrDefault(emptyList())
 
         if (events.any { it.type == "login_success" }) {
-            val user = state().user
-            if (user != null && user.token.isNotBlank()) {
-                storedUsername = user.username
-                storedToken = user.token
-                scope.launch {
-                    preferences.setRetroAchievementsUsername(user.username)
-                    preferences.setRetroAchievementsToken(user.token)
-                }
-            }
+            saveLogin()
         }
         return events
     }
@@ -801,15 +806,17 @@ class RetroAchievementsRepository private constructor(context: Context) {
         loadedGamePath = null
         pendingGamePath = null
         clearCachedGame()
-        storedUsername = null
-        storedToken = null
+        synchronized(eventLock) {
+            NativeApp.achievementsLogout()
+            storedUsername = null
+            storedToken = null
+        }
         cachedAccountProgress = emptyMap()
         cachedAccountProgressAt = 0L
         cachedLibraryGames = emptyList()
         gameDataCache.clear()
         gameTitleCache.clear()
         cachedActiveGameData = null
-        NativeApp.achievementsLogout()
         NativeApp.achievementsUnloadGame()
         scope.launch {
             preferences.setRetroAchievementsUsername(null)
