@@ -1401,7 +1401,7 @@ private fun OnboardingSetupContent(
                 statusColor = when {
                     biosValid -> Color(0xFF1B8A5A)
                     !biosPath.isNullOrBlank() -> MaterialTheme.colorScheme.error
-                    else -> MaterialTheme.colorScheme.primary
+                    else -> Color(0xFFD98200)
                 },
                 onClick = launchBiosPicker
             )
