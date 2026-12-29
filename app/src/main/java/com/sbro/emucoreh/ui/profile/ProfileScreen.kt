@@ -87,8 +87,8 @@ import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.WorkspacePremium
 import com.sbro.emucoreh.ui.theme.style.Button
 import androidx.compose.material3.CircularProgressIndicator
-import com.sbro.emucoreh.ui.theme.style.DropdownMenu
-import com.sbro.emucoreh.ui.theme.style.DropdownMenuItem
+import com.sbro.emucoreh.ui.common.AppMenu
+import com.sbro.emucoreh.ui.common.AppMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import com.sbro.emucoreh.ui.theme.style.FilterChip
@@ -1385,11 +1385,12 @@ private fun ProfileFriendsDialog(
                         IconButton(enabled = !isLoading, onClick = { showMenu = true }) {
                             Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.profile_friend_remove_title))
                         }
-                        DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.profile_friend_remove_action), color = MaterialTheme.colorScheme.error) },
-                                onClick = { showMenu = false; showConfirm = true },
-                                leadingIcon = { Icon(Icons.Rounded.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp)) }
+                        AppMenu(expanded = showMenu, onDismissRequest = { showMenu = false }, minWidth = 200.dp) {
+                            AppMenuItem(
+                                text = stringResource(R.string.profile_friend_remove_action),
+                                icon = Icons.Rounded.Delete,
+                                danger = true,
+                                onClick = { showMenu = false; showConfirm = true }
                             )
                         }
                     }

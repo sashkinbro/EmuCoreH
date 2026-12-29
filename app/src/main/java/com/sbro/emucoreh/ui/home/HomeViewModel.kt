@@ -426,6 +426,10 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun clearRecentGames() {
+        viewModelScope.launch { preferences.clearRecentGames() }
+    }
+
     fun onFolderSelected(uri: Uri) {
         val context = getApplication<Application>()
         viewModelScope.launch(Dispatchers.IO) {

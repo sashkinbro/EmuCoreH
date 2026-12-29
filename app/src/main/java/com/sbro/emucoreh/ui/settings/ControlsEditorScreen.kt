@@ -62,8 +62,9 @@ import androidx.compose.material.icons.rounded.Refresh
 import com.sbro.emucoreh.ui.theme.style.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ColorScheme
-import com.sbro.emucoreh.ui.theme.style.DropdownMenu
-import com.sbro.emucoreh.ui.theme.style.DropdownMenuItem
+import com.sbro.emucoreh.ui.common.AppMenu
+import com.sbro.emucoreh.ui.common.AppMenuItem
+import com.sbro.emucoreh.ui.common.AppMenuDivider
 import androidx.compose.material3.Icon
 import com.sbro.emucoreh.ui.theme.style.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -1379,23 +1380,22 @@ private fun ControlsEditorScreenContent(
                             testTag = "controls_editor_more"
                         )
                         AppThemed {
-                            DropdownMenu(
-                                expanded = showMoreMenu,
-                                onDismissRequest = { showMoreMenu = false }
-                            ) {
+                            AppMenu(expanded = showMoreMenu, onDismissRequest = { showMoreMenu = false }) {
                                 if (onRestoreLayout != null) {
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.controls_editor_layouts)) },
-                                        leadingIcon = { Icon(Icons.Rounded.Bookmarks, contentDescription = null) },
+                                    AppMenuItem(
+                                        text = stringResource(R.string.controls_editor_layouts),
+                                        icon = Icons.Rounded.Bookmarks,
                                         onClick = {
                                             showMoreMenu = false
                                             showLayoutsDialog = true
                                         }
                                     )
+                                    AppMenuDivider()
                                 }
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.controls_editor_reset_all)) },
-                                    leadingIcon = { Icon(Icons.Rounded.Refresh, contentDescription = null) },
+                                AppMenuItem(
+                                    text = stringResource(R.string.controls_editor_reset_all),
+                                    icon = Icons.Rounded.Refresh,
+                                    danger = true,
                                     onClick = {
                                         showMoreMenu = false
                                         onResetLayout()

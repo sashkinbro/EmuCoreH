@@ -842,7 +842,7 @@ private fun UiSoundSettingsSection(
         )
         val presets = UiSoundPresets.forKind(kind)
         val customIndex = presets.size
-        val packs = rememberHubChoices(StoreKind.SOUNDS) { app, id ->
+        val packs = rememberHubChoices(StoreKind.SOUNDS, part = kind) { app, id ->
             val part = when (kind) {
                 UiSoundKind.BACKGROUND_MUSIC -> "music"
                 UiSoundKind.BUTTON_CLICK -> "click"

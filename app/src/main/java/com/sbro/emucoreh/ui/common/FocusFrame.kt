@@ -76,6 +76,11 @@ internal class ControlFocus {
     }
 }
 
+/** The hairline around a card that has no other border. */
+@Composable
+internal fun cardOutline(): BorderStroke =
+    BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
+
 @Composable
 internal fun rememberControlFocus(): ControlFocus = remember { ControlFocus() }
 

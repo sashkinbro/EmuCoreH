@@ -20,6 +20,9 @@ import com.sbro.emucoreh.ui.common.fadingHorizontalScroll
 import com.sbro.emucoreh.ui.common.safeLaunch
 import com.sbro.emucoreh.ui.common.showNoDocumentPickerMessage
 import com.sbro.emucoreh.ui.common.FadingLazyRow
+import com.sbro.emucoreh.ui.common.AppMenu
+import com.sbro.emucoreh.ui.common.AppMenuDivider
+import com.sbro.emucoreh.ui.common.AppMenuItem
 import com.sbro.emucoreh.ui.theme.style.HeaderSurface
 import com.sbro.emucoreh.ui.theme.LiveThemeBackground
 import com.sbro.emucoreh.ui.theme.LocalThemeExtras
@@ -65,7 +68,6 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -98,8 +100,6 @@ import com.sbro.emucoreh.ui.common.AppAlertDialog as AlertDialog
 import com.sbro.emucoreh.ui.theme.style.FilterChip
 import com.sbro.emucoreh.ui.theme.style.Button
 import androidx.compose.material3.CircularProgressIndicator
-import com.sbro.emucoreh.ui.theme.style.DropdownMenu
-import com.sbro.emucoreh.ui.theme.style.DropdownMenuItem
 import com.sbro.emucoreh.ui.theme.style.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -130,10 +130,8 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -683,6 +681,7 @@ fun HomeScreen(
                                                     color = MaterialTheme.colorScheme.onSurface
                                                 )
                                                 HomeSectionDivider(modifier = Modifier.weight(1f))
+                                                if (!LocalTvUiEnvironment.current.enabled) ClearRecentGames(viewModel::clearRecentGames)
                                             }
                                             Spacer(modifier = Modifier.height(sectionInnerSpacing))
                                             FadingLazyRow(
@@ -956,6 +955,36 @@ private fun WelcomeProDialog(
     )
 }
 
+/** The button at the end of the "Recently opened" line; it asks first. */
+@Composable
+private fun ClearRecentGames(onClear: () -> Unit) {
+    var asking by remember { mutableStateOf(false) }
+    TextButton(
+        onClick = { asking = true },
+        contentPadding = PaddingValues(horizontal = 10.dp),
+        modifier = Modifier.heightIn(min = 36.dp)
+    ) {
+        Text(stringResource(R.string.settings_search_recent_clear), style = MaterialTheme.typography.labelLarge)
+    }
+    if (!asking) return
+    AlertDialog(
+        onDismissRequest = { asking = false },
+        icon = { Icon(Icons.Rounded.History, contentDescription = null) },
+        title = { Text(stringResource(R.string.home_recent_clear_title)) },
+        text = { Text(stringResource(R.string.home_recent_clear_text)) },
+        dismissButton = { TextButton(onClick = { asking = false }) { Text(stringResource(R.string.cancel)) } },
+        confirmButton = {
+            FilledTonalButton(
+                shape = neonButtonShape(),
+                onClick = {
+                    asking = false
+                    onClear()
+                }
+            ) { Text(stringResource(R.string.settings_search_recent_clear)) }
+        }
+    )
+}
+
 @Composable
 private fun HomeSectionDivider(modifier: Modifier = Modifier) {
     HorizontalDivider(
@@ -1016,10 +1045,6 @@ private fun HomeHeader(
     onMenuClick: (() -> Unit)? = null
 ) {
     var showLibraryOptions by remember { mutableStateOf(false) }
-    val screenDensity = LocalDensity.current
-    val libraryMenuMaxHeight = with(screenDensity) {
-        (LocalWindowInfo.current.containerSize.height.toDp() - 24.dp).coerceAtLeast(240.dp)
-    }
     val libraryOptionsDescription = stringResource(R.string.home_library_options)
     val standardToggleIcon = when {
         isShelfView && standardViewMode == HomeLibraryViewMode.LIST -> Icons.Rounded.ViewAgenda
@@ -1154,28 +1179,15 @@ private fun HomeHeader(
                                 )
                             }
                         }
-                        DropdownMenu(
-                            expanded = showLibraryOptions,
-                            onDismissRequest = { showLibraryOptions = false },
-                            modifier = Modifier
-                                .widthIn(min = 248.dp, max = 310.dp)
-                                .heightIn(max = libraryMenuMaxHeight)
-                                .compensateDropdownMenuPadding(),
-                            shape = neonShape(20.dp),
-                            containerColor = MaterialTheme.colorScheme.surface,
-                            tonalElevation = 0.dp,
-                            shadowElevation = 12.dp,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
-                        ) {
-                            Spacer(modifier = Modifier.height(8.dp))
-                            GameContextMenuItem(
+                        AppMenu(expanded = showLibraryOptions, onDismissRequest = { showLibraryOptions = false }) {
+                            AppMenuItem(
                                 text = stringResource(R.string.home_refresh),
                                 icon = Icons.Rounded.Refresh,
                                 emphasized = true,
                                 enabled = refreshEnabled,
                                 onClick = { showLibraryOptions = false; onRefresh() }
                             )
-                            GameContextMenuDivider()
+                            AppMenuDivider()
                             HomeSortOption.entries.forEach { option ->
                                 val label = when (option) {
                                     HomeSortOption.TITLE_ASC -> R.string.home_sort_title_asc
@@ -1186,7 +1198,7 @@ private fun HomeHeader(
                                     HomeSortOption.SIZE_ASC -> R.string.home_sort_size_asc
                                     HomeSortOption.PLATFORM -> R.string.home_sort_platform
                                 }
-                                GameContextMenuItem(
+                                AppMenuItem(
                                     text = stringResource(label),
                                     icon = when (option) {
                                         HomeSortOption.TITLE_ASC,
@@ -1201,7 +1213,6 @@ private fun HomeHeader(
                                     onClick = { onSortSelected(option); showLibraryOptions = false }
                                 )
                             }
-                            Spacer(modifier = Modifier.height(8.dp))
                         }
                     }
                     HomeHeaderActionDivider()
@@ -1233,30 +1244,6 @@ private fun HomeHeader(
                 }
             }
         }
-    }
-}
-
-private val DropdownMenuVerticalPaddingCompensation = 8.dp
-
-/**
- * Material's DropdownMenu applies its 8dp vertical padding outside the scroll viewport,
- * which leaves fixed empty strips at the top and bottom and clips the content early.
- * Expanding the measured height by that padding lets the internal scroll use the full
- * menu surface, so every item scrolls through completely without visible bands.
- */
-private fun Modifier.compensateDropdownMenuPadding(): Modifier = layout { measurable, constraints ->
-    val padding = DropdownMenuVerticalPaddingCompensation.roundToPx()
-    val childMaxHeight = if (constraints.hasBoundedHeight) {
-        constraints.maxHeight + padding * 2
-    } else {
-        Constraints.Infinity
-    }
-    val placeable = measurable.measure(
-        constraints.copy(minHeight = 0, maxHeight = childMaxHeight)
-    )
-    val height = (placeable.height - padding * 2).coerceAtLeast(0)
-    layout(placeable.width, height) {
-        placeable.place(0, -padding)
     }
 }
 
@@ -2063,150 +2050,54 @@ internal fun GameCardContextMenu(
     val hasCustomCover = remember(game.coverArtPath, customCovers) {
         customCovers.isCustomCoverPath(game.coverArtPath)
     }
-    val screenDensity = LocalDensity.current
-    val contextMenuMaxHeight = with(screenDensity) {
-        (LocalWindowInfo.current.containerSize.height.toDp() - 24.dp).coerceAtLeast(240.dp)
-    }
-    DropdownMenu(
-        expanded = expanded,
-        offset = offset,
-        onDismissRequest = onDismiss,
-        modifier = Modifier
-            .widthIn(min = 248.dp, max = 310.dp)
-            .heightIn(max = contextMenuMaxHeight)
-            .compensateDropdownMenuPadding(),
-        shape = neonShape(20.dp),
-        containerColor = MaterialTheme.colorScheme.surface,
-        tonalElevation = 0.dp,
-        shadowElevation = 12.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
-    ) {
-        Spacer(modifier = Modifier.height(8.dp))
-        GameContextMenuItem(
+    AppMenu(expanded = expanded, onDismissRequest = onDismiss, offset = offset) {
+        AppMenuItem(
             text = stringResource(R.string.home_game_menu_start),
             icon = Icons.Rounded.PlayArrow,
             emphasized = true,
             onClick = onStart
         )
-        GameContextMenuItem(
+        AppMenuItem(
             text = stringResource(R.string.home_game_menu_continue),
             icon = Icons.Rounded.Restore,
             onClick = onContinue
         )
-        GameContextMenuItem(
+        AppMenuItem(
             text = stringResource(R.string.home_game_menu_load_save),
             icon = Icons.Rounded.Save,
             onClick = onLoadSave
         )
-        GameContextMenuDivider()
-        GameContextMenuItem(
+        AppMenuDivider()
+        AppMenuItem(
             text = stringResource(R.string.home_game_menu_manager),
             icon = Icons.Rounded.Tune,
             onClick = onManage
         )
-        if (onOpenPlayTime != null) GameContextMenuItem(
+        if (onOpenPlayTime != null) AppMenuItem(
             text = stringResource(R.string.play_time_open_for_game),
             icon = Icons.Rounded.Timer,
             onClick = onOpenPlayTime
         )
-        GameContextMenuDivider()
+        AppMenuDivider()
         // The home screen of a TV may have no place for shortcuts.
         val shortcuts = !LocalTvUiEnvironment.current.enabled ||
             remember(context) { ShortcutManagerCompat.isRequestPinShortcutSupported(context) }
-        if (shortcuts) GameContextMenuItem(
+        if (shortcuts) AppMenuItem(
             text = stringResource(R.string.home_game_menu_shortcut),
             icon = Icons.Rounded.Link,
             onClick = onCreateShortcut
         )
-        GameContextMenuItem(
+        AppMenuItem(
             text = stringResource(R.string.home_game_menu_custom_cover),
             icon = Icons.Rounded.Image,
             onClick = onCustomCover
         )
-        if (hasCustomCover) GameContextMenuItem(
+        if (hasCustomCover) AppMenuItem(
             text = stringResource(R.string.home_game_menu_restore_cover),
             icon = Icons.Rounded.Restore,
             onClick = onRestoreCover
         )
-        Spacer(modifier = Modifier.height(8.dp))
     }
-}
-
-@Composable
-private fun GameContextMenuItem(
-    text: String,
-    icon: ImageVector,
-    onClick: () -> Unit,
-    emphasized: Boolean = false,
-    enabled: Boolean = true,
-    selected: Boolean = false
-) {
-    val contentAlpha = if (enabled) 1f else 0.38f
-    DropdownMenuItem(
-        text = {
-            Text(
-                text = text,
-                style = MaterialTheme.typography.labelLarge.copy(
-                    fontWeight = if (emphasized) FontWeight.SemiBold else FontWeight.Medium
-                ),
-                color = (
-                    if (emphasized) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                ).copy(alpha = contentAlpha),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
-        },
-        onClick = onClick,
-        enabled = enabled,
-        leadingIcon = {
-            val iconBoxColor = if (emphasized) {
-                MaterialTheme.colorScheme.primaryContainer
-            } else {
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.68f)
-            }
-            Box(
-                modifier = Modifier
-                    .size(34.dp)
-                    .clip(neonShape(11.dp))
-                    .background(iconBoxColor.copy(alpha = iconBoxColor.alpha * contentAlpha)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    modifier = Modifier.size(19.dp),
-                    tint = (
-                        if (emphasized) {
-                            MaterialTheme.colorScheme.onPrimaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        }
-                    ).copy(alpha = contentAlpha)
-                )
-            }
-        },
-        trailingIcon = if (selected) {
-            {
-                Icon(
-                    imageVector = Icons.Rounded.CheckCircle,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
-        } else {
-            null
-        },
-        contentPadding = PaddingValues(horizontal = 12.dp)
-    )
-}
-
-@Composable
-private fun GameContextMenuDivider() {
-    HorizontalDivider(
-        modifier = Modifier.padding(horizontal = 14.dp, vertical = 5.dp),
-        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.62f)
-    )
 }
 
 @Composable

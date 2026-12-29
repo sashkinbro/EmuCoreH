@@ -47,7 +47,6 @@ import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material.icons.rounded.WorkspacePremium
-import com.sbro.emucoreh.ui.theme.style.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -91,7 +90,8 @@ import com.sbro.emucoreh.ui.hub.pressScale
 import com.sbro.emucoreh.ui.hub.rememberMotionEnabled
 import com.sbro.emucoreh.ui.theme.neon.neonButtonShape
 import com.sbro.emucoreh.ui.theme.neon.neonShape
-import com.sbro.emucoreh.ui.theme.style.DropdownMenu
+import com.sbro.emucoreh.ui.common.AppMenu
+import com.sbro.emucoreh.ui.common.AppMenuItem
 import com.sbro.emucoreh.ui.theme.style.FilledTonalButton
 import com.sbro.emucoreh.ui.theme.style.Surface
 import com.sbro.emucoreh.ui.theme.style.TextButton
@@ -593,15 +593,11 @@ private fun <T> StoreMenuButton(
             Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
             Text(label, modifier = Modifier.padding(start = 6.dp), maxLines = 1)
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        AppMenu(expanded = open, onDismissRequest = { open = false }, minWidth = 180.dp) {
             options.forEach { option ->
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            optionLabel(option),
-                            fontWeight = if (option == selected) FontWeight.Bold else FontWeight.Normal
-                        )
-                    },
+                AppMenuItem(
+                    text = optionLabel(option),
+                    selected = option == selected,
                     onClick = {
                         open = false
                         onSelect(option)

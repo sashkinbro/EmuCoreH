@@ -69,8 +69,6 @@ import com.sbro.emucoreh.ui.common.AppAlertDialog as AlertDialog
 import com.sbro.emucoreh.ui.common.NameAndChoices
 import com.sbro.emucoreh.ui.common.nameFocus
 import com.sbro.emucoreh.ui.theme.style.Button
-import com.sbro.emucoreh.ui.theme.style.DropdownMenu
-import com.sbro.emucoreh.ui.theme.style.DropdownMenuItem
 import com.sbro.emucoreh.ui.theme.style.FilterChip
 import androidx.compose.material3.Icon
 import com.sbro.emucoreh.ui.theme.style.IconButton
@@ -152,6 +150,21 @@ import kotlinx.coroutines.withContext
 import com.sbro.emucoreh.ui.theme.neon.neonChipShape
 import com.sbro.emucoreh.ui.theme.neon.neonShape
 import com.sbro.emucoreh.ui.common.FadingLazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.collectLatest
+import com.sbro.emucoreh.core.LocalTvUiEnvironment
+import com.sbro.emucoreh.ui.common.AppMenu
+import com.sbro.emucoreh.ui.common.AppMenuItem
+import com.sbro.emucoreh.ui.common.AppMenuDivider
+import com.sbro.emucoreh.ui.common.CollapsingHeaderLayout
+import com.sbro.emucoreh.ui.common.PagedTabStrip
+import com.sbro.emucoreh.ui.common.SwipedPageList
+import com.sbro.emucoreh.ui.common.SwipedPages
+import com.sbro.emucoreh.ui.common.TabbedScreenState
+import com.sbro.emucoreh.ui.common.rememberTabbedScreen
+import com.sbro.emucoreh.ui.common.turn
+import com.sbro.emucoreh.ui.common.ProvideGamepadShoulderActions
 
 internal enum class GameSettingsManagerTab {
     Core,
@@ -201,7 +214,8 @@ fun PerGameSettingsManagerScreen(
     var shaderPresets by remember { mutableStateOf(emptyList<RetroArchShaderPreset>()) }
     var libraryGames by remember { mutableStateOf(emptyList<GameItem>()) }
     var selectedGamePath by rememberSaveable { mutableStateOf(initialGamePath) }
-    var selectedTab by rememberSaveable { mutableStateOf(GameSettingsManagerTab.Core) }
+    val tabbed = rememberTabbedScreen(GameSettingsManagerTab.entries)
+    val television = LocalTvUiEnvironment.current.enabled
     var isOpeningControlsEditor by remember { mutableStateOf(false) }
     var showTopBarMenu by remember { mutableStateOf(false) }
     val pendingDeleteProfile = remember { mutableStateOf<PerGameSettings?>(null) }
@@ -365,315 +379,323 @@ fun PerGameSettingsManagerScreen(
 
     val platform = rememberGamePlatform(selectedGame?.path, selectedGame?.platform)
     val supportedTabs = if (platform.coreId != 0) SupportedGameSettingsManagerTabs.filter { it != GameSettingsManagerTab.Network } else SupportedGameSettingsManagerTabs
-    LaunchedEffect(platform) { if (selectedTab !in supportedTabs) selectedTab = GameSettingsManagerTab.Core }
-    val neonThemeActive = LocalNeonTheme.current
-    LaunchedEffect(selectedTab) {
-        listState.scrollToItem(0)
+    LaunchedEffect(selectedGame == null, supportedTabs) {
+        if (selectedGame != null) tabbed.tabs.update(supportedTabs)
     }
-    FadingLazyColumn(
-        state = listState,
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(horizontalSystemBarPadding)
-            .padding(top = stickyTabInset),
-        contentPadding = PaddingValues(
-            start = ScreenHorizontalPadding,
-            end = ScreenHorizontalPadding,
-            bottom = 24.dp + bottomInset
-        ),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        item {
-            ScreenTopBar(
-                title = stringResource(R.string.game_settings_manager_title),
-                onBackClick = onBackClick,
-                modifier = Modifier.padding(
-                    top = (topInset - stickyTabInset).coerceAtLeast(0.dp)
-                ),
-                actions = {
-                    Box {
-                        IconButton(onClick = { showTopBarMenu = true }) {
-                            Icon(
-                                imageVector = Icons.Rounded.MoreVert,
-                                contentDescription = stringResource(R.string.settings_more_options),
-                                tint = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                        DropdownMenu(
-                            expanded = showTopBarMenu,
-                            onDismissRequest = { showTopBarMenu = false }
-                        ) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.game_settings_manager_export_title)) },
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Save,
-                                        contentDescription = null
-                                    )
-                                },
-                                onClick = {
-                                    showTopBarMenu = false
-                                    exportLauncher.safeLaunch("emucoreh-game-settings.json") { context.showNoDocumentPickerMessage() }
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.game_settings_manager_import_title)) },
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = Icons.Rounded.FolderOpen,
-                                        contentDescription = null
-                                    )
-                                },
-                                onClick = {
-                                    showTopBarMenu = false
-                                    importLauncher.safeLaunch(arrayOf("application/json", "*/*")) { context.showNoDocumentPickerMessage() }
-                                }
-                            )
-                            selectedProfile?.let { profile ->
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.delete)) },
-                                    leadingIcon = {
-                                        Icon(
-                                            imageVector = Icons.Rounded.DeleteOutline,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.error
-                                        )
-                                    },
-                                    onClick = {
-                                        showTopBarMenu = false
-                                        pendingDeleteProfile.value = profile
-                                    }
-                                )
-                            }
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.game_settings_manager_reset_all_title)) },
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Restore,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.error
-                                    )
-                                },
-                                onClick = {
-                                    showTopBarMenu = false
-                                    showResetAllDialog.value = true
-                                }
-                            )
-                        }
-                    }
-                }
-            )
-        }
-
-        if (neonThemeActive) {
-            item {
-                NeonSystemBanner()
-            }
-        }
-
-        item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.game_settings_manager_choose_game),
-                        style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                    Text(
-                        text = selectedGame?.let { game ->
-                            listOfNotNull(game.title, game.serial?.takeIf { it.isNotBlank() }).joinToString("  /  ")
-                        } ?: stringResource(R.string.game_settings_manager_no_games),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-                selectedGame?.let { game ->
-                    IconButton(
-                        onClick = {
-                            scope.launch {
-                                profiles = withContext(Dispatchers.IO) {
-                                    repository.delete(game.path)
-                                    repository.getAll()
-                                }
-                            }
-                        }
-                    ) {
+    val neonThemeActive = LocalNeonTheme.current
+    val topBar: @Composable () -> Unit = {
+        ScreenTopBar(
+            title = stringResource(R.string.game_settings_manager_title),
+            onBackClick = onBackClick,
+            modifier = Modifier.padding(
+                top = (topInset - stickyTabInset).coerceAtLeast(0.dp)
+            ),
+            actions = {
+                Box {
+                    IconButton(onClick = { showTopBarMenu = true }) {
                         Icon(
-                            imageVector = Icons.Rounded.Restore,
-                            contentDescription = stringResource(R.string.game_settings_manager_reset_game_title),
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(30.dp)
+                            imageVector = Icons.Rounded.MoreVert,
+                            contentDescription = stringResource(R.string.settings_more_options),
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                    AppMenu(expanded = showTopBarMenu, onDismissRequest = { showTopBarMenu = false }) {
+                        AppMenuItem(
+                            text = stringResource(R.string.game_settings_manager_export_title),
+                            icon = Icons.Rounded.Save,
+                            onClick = {
+                                showTopBarMenu = false
+                                exportLauncher.safeLaunch("emucoreh-game-settings.json") { context.showNoDocumentPickerMessage() }
+                            }
+                        )
+                        AppMenuItem(
+                            text = stringResource(R.string.game_settings_manager_import_title),
+                            icon = Icons.Rounded.FolderOpen,
+                            onClick = {
+                                showTopBarMenu = false
+                                importLauncher.safeLaunch(arrayOf("application/json", "*/*")) { context.showNoDocumentPickerMessage() }
+                            }
+                        )
+                        AppMenuDivider()
+                        selectedProfile?.let { profile ->
+                            AppMenuItem(
+                                text = stringResource(R.string.delete),
+                                icon = Icons.Rounded.DeleteOutline,
+                                danger = true,
+                                onClick = {
+                                    showTopBarMenu = false
+                                    pendingDeleteProfile.value = profile
+                                }
+                            )
+                        }
+                        AppMenuItem(
+                            text = stringResource(R.string.game_settings_manager_reset_all_title),
+                            icon = Icons.Rounded.Restore,
+                            danger = true,
+                            onClick = {
+                                showTopBarMenu = false
+                                showResetAllDialog.value = true
+                            }
                         )
                     }
                 }
             }
-        }
-
-        if (availableGames.isNotEmpty()) {
-            item {
-                ManagerGameSelector(
-                    games = availableGames,
-                    selectedPath = selectedGamePath,
-                    onSelected = { game -> selectedGamePath = game.path },
-                    horizontalContentPadding = ScreenHorizontalPadding,
-                    fullBleedPadding = ScreenHorizontalPadding,
-                    extraBadge = { game -> if (game.path in profileGameKeys) profileBadge else null }
+        )
+    }
+    val gameTitle: @Composable () -> Unit = {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.game_settings_manager_choose_game),
+                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+                Text(
+                    text = selectedGame?.let { game ->
+                        listOfNotNull(game.title, game.serial?.takeIf { it.isNotBlank() }).joinToString("  /  ")
+                    } ?: stringResource(R.string.game_settings_manager_no_games),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
-
-            stickyHeader(key = "game-settings-tabs") {
-                StickyTabHeader(
-                    showDivider = tabsPinned,
-                    modifier = Modifier.gameManagerFullBleed()
-                ) {
-                    GameSettingsManagerTabRow(
-                        pinned = tabsPinned,
-                        tabs = supportedTabs,
-                        selectedTab = selectedTab,
-                        onSelected = { selectedTab = it }
-                    )
-                }
-            }
-
             selectedGame?.let { game ->
-                item {
-                    val storedProfile = profiles.firstOrNull { it.gameKey == game.path }
-                    val defaultProfile = remember(settingsSnapshot, interfaceDefaults, game, platform) {
-                        settingsSnapshot.toPerGameSettings(game).copy(interfaceSettings = interfaceDefaults)
-                            .let { if (platform.isModel3) it.copy(renderer = settingsSnapshot.model3Renderer) else it }
-                    }
-                    val editableProfile = remember(storedProfile, defaultProfile) {
-                        (storedProfile ?: defaultProfile).resolveAgainst(defaultProfile)
-                    }
-                    var draft by remember(game.path, editableProfile) { mutableStateOf(editableProfile) }
-                    var hasUserChange by remember(game.path, editableProfile) { mutableStateOf(false) }
-                    val maxUpscaleMultiplier = remember(draft.renderer, platform) {
-                        EmulatorBridge.getMaxUpscaleMultiplier(normalizeManagerRenderer(draft.renderer), platform)
-                    }
-
-                    LaunchedEffect(draft) {
-                        if (hasUserChange) {
-                            profiles = persistDraft(draft)
-                        } else {
-                            hasUserChange = true
+                IconButton(
+                    onClick = {
+                        scope.launch {
+                            profiles = withContext(Dispatchers.IO) {
+                                repository.delete(game.path)
+                                repository.getAll()
+                            }
                         }
                     }
-
-                    GameSettingsManagerEditorPanel(
-                        game = game,
-                        draft = draft,
-                        defaultProfile = defaultProfile,
-                        selectedTab = selectedTab,
-                        maxUpscaleMultiplier = maxUpscaleMultiplier,
-                        shaderPresets = shaderPresets,
-                        onRemoveShaderPresets = { paths ->
-                            var removalCommitted = false
-                            val removed = com.sbro.emucoreh.data.RemovedShaderPresetPaths(paths)
-                            try {
-                                profileMutationMutex.withLock {
-                                    withContext(Dispatchers.IO) {
-                                        val _ = shaderRepository.removePresets(paths).getOrThrow()
-                                        removalCommitted = true
-                                        com.sbro.emucoreh.data.ShaderPresetSelectionCleanup.clearRemovedSelections(
-                                            preferences, repository, paths
-                                        )
-                                    }
-                                }
-                                true
-                            } catch (error: kotlinx.coroutines.CancellationException) { throw error }
-                            catch (_: Exception) { false }
-                            finally {
-                                if (removalCommitted) withContext(kotlinx.coroutines.NonCancellable) {
-                                    if (removed.contains(draft.shaderChainPreset)) draft = draft.copy(
-                                        shaderChainOverrideEnabled = draft.shaderChainOverrideEnabled?.let { false },
-                                        shaderChainPreset = ""
-                                    )
-                                    val runtimePreset = withContext(Dispatchers.IO) {
-                                        EmulatorBridge.getSetting("EmuCoreH/Runtime", "ShaderChainPreset", "string")
-                                    }
-                                    if (removed.contains(runtimePreset)) {
-                                        val _ = runCatching {
-                                            EmulatorBridge.setSetting("EmuCoreH/Runtime", "ShaderChainEnabled", "bool", "false")
-                                            EmulatorBridge.setSetting("EmuCoreH/Runtime", "ShaderChainPreset", "string", "")
-                                        }
-                                    }
-                                    shaderPresets = runCatching {
-                                        withContext(Dispatchers.IO) { shaderRepository.listPresets() }
-                                    }.getOrElse { shaderPresets.filterNot { removed.contains(it.absolutePath) } }
-                                    profiles = runCatching {
-                                        profileMutationMutex.withLock { withContext(Dispatchers.IO) { repository.getAll() } }
-                                    }.getOrDefault(profiles)
-                                }
-                            }
-                        },
-                        gpuDriverSupported = gpuDriverSupported,
-                        onOpenGpuDriverManager = {
-                            scope.launch {
-                                val savedProfiles = runCatching { persistDraft(draft) }.getOrNull()
-                                if (savedProfiles != null) { profiles = savedProfiles; onOpenGpuDriverManager(game) }
-                                else toast(controlsLayoutSaveFailure)
-                            }
-                        },
-                        onOpenControlsLayoutEditor = {
-                            if (isOpeningControlsEditor) return@GameSettingsManagerEditorPanel
-                            isOpeningControlsEditor = true
-                            scope.launch {
-                                val savedProfiles = runCatching { persistDraft(draft) }.getOrNull()
-                                if (savedProfiles != null) {
-                                    profiles = savedProfiles
-                                    onOpenControlsLayoutEditor(game)
-                                } else {
-                                    isOpeningControlsEditor = false
-                                    toast(controlsLayoutSaveFailure)
-                                }
-                            }
-                        },
-                        onDraftChange = { draft = it }
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Restore,
+                        contentDescription = stringResource(R.string.game_settings_manager_reset_game_title),
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(30.dp)
                     )
                 }
             }
-        } else {
-            item {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = neonShape(20.dp),
-                    tonalElevation = 1.dp,
-                    shadowElevation = 3.dp,
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(
-                        width = 1.dp,
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
-                    )
+        }
+    }
+    val gameSelector: @Composable () -> Unit = {
+        ManagerGameSelector(
+            games = availableGames,
+            selectedPath = selectedGamePath,
+            onSelected = { game -> selectedGamePath = game.path },
+            horizontalContentPadding = ScreenHorizontalPadding,
+            fullBleedPadding = ScreenHorizontalPadding,
+            extraBadge = { game -> if (game.path in profileGameKeys) profileBadge else null }
+        )
+    }
+    // One draft for the whole editor: the pages beside the open one show and change the same profile.
+    val editing = selectedGame?.let { game ->
+        val storedProfile = profiles.firstOrNull { it.gameKey == game.path }
+        val defaultProfile = remember(settingsSnapshot, interfaceDefaults, game, platform) {
+            settingsSnapshot.toPerGameSettings(game).copy(interfaceSettings = interfaceDefaults)
+                .let { if (platform.isModel3) it.copy(renderer = settingsSnapshot.model3Renderer) else it }
+        }
+        val editableProfile = remember(storedProfile, defaultProfile) {
+            (storedProfile ?: defaultProfile).resolveAgainst(defaultProfile)
+        }
+        val edit = remember(game.path, editableProfile) { GameSettingsDraft(editableProfile) }
+        LaunchedEffect(edit) {
+            snapshotFlow { edit.value }.collectLatest { edit.save { persistDraft(it) }?.let { saved -> profiles = saved } }
+        }
+        Triple(game, defaultProfile, edit)
+    }
+    val editorPanel: @Composable (GameSettingsManagerTab) -> Unit = editorPanel@{ tab ->
+        val (game, defaultProfile, edit) = editing ?: return@editorPanel
+        val draft = edit.value
+        val maxUpscaleMultiplier = remember(draft.renderer, platform) {
+            EmulatorBridge.getMaxUpscaleMultiplier(normalizeManagerRenderer(draft.renderer), platform)
+        }
+
+        GameSettingsManagerEditorPanel(
+            game = game,
+            draft = draft,
+            defaultProfile = defaultProfile,
+            selectedTab = tab,
+            maxUpscaleMultiplier = maxUpscaleMultiplier,
+            shaderPresets = shaderPresets,
+            onRemoveShaderPresets = { paths ->
+                var removalCommitted = false
+                val removed = com.sbro.emucoreh.data.RemovedShaderPresetPaths(paths)
+                try {
+                    profileMutationMutex.withLock {
+                        withContext(Dispatchers.IO) {
+                            val _ = shaderRepository.removePresets(paths).getOrThrow()
+                            removalCommitted = true
+                            com.sbro.emucoreh.data.ShaderPresetSelectionCleanup.clearRemovedSelections(
+                                preferences, repository, paths
+                            )
+                        }
+                    }
+                    true
+                } catch (error: kotlinx.coroutines.CancellationException) { throw error }
+                catch (_: Exception) { false }
+                finally {
+                    if (removalCommitted) withContext(kotlinx.coroutines.NonCancellable) {
+                        val current = edit.value
+                        if (removed.contains(current.shaderChainPreset)) edit.change(current.copy(
+                            shaderChainOverrideEnabled = current.shaderChainOverrideEnabled?.let { false },
+                            shaderChainPreset = ""
+                        ))
+                        val runtimePreset = withContext(Dispatchers.IO) {
+                            EmulatorBridge.getSetting("EmuCoreH/Runtime", "ShaderChainPreset", "string")
+                        }
+                        if (removed.contains(runtimePreset)) {
+                            val _ = runCatching {
+                                EmulatorBridge.setSetting("EmuCoreH/Runtime", "ShaderChainEnabled", "bool", "false")
+                                EmulatorBridge.setSetting("EmuCoreH/Runtime", "ShaderChainPreset", "string", "")
+                            }
+                        }
+                        shaderPresets = runCatching {
+                            withContext(Dispatchers.IO) { shaderRepository.listPresets() }
+                        }.getOrElse { shaderPresets.filterNot { removed.contains(it.absolutePath) } }
+                        profiles = runCatching {
+                            profileMutationMutex.withLock { withContext(Dispatchers.IO) { repository.getAll() } }
+                        }.getOrDefault(profiles)
+                    }
+                }
+            },
+            gpuDriverSupported = gpuDriverSupported,
+            onOpenGpuDriverManager = {
+                scope.launch {
+                    val savedProfiles = runCatching { persistDraft(draft) }.getOrNull()
+                    if (savedProfiles != null) { profiles = savedProfiles; onOpenGpuDriverManager(game) }
+                    else toast(controlsLayoutSaveFailure)
+                }
+            },
+            onOpenControlsLayoutEditor = {
+                if (isOpeningControlsEditor) return@GameSettingsManagerEditorPanel
+                isOpeningControlsEditor = true
+                scope.launch {
+                    val savedProfiles = runCatching { persistDraft(draft) }.getOrNull()
+                    if (savedProfiles != null) {
+                        profiles = savedProfiles
+                        onOpenControlsLayoutEditor(game)
+                    } else {
+                        isOpeningControlsEditor = false
+                        toast(controlsLayoutSaveFailure)
+                    }
+                }
+            },
+            onDraftChange = edit::change
+        )
+    }
+    val listModifier = Modifier
+        .fillMaxSize()
+        .background(MaterialTheme.colorScheme.background)
+        .padding(horizontalSystemBarPadding)
+        .padding(top = stickyTabInset)
+
+    if (!television && availableGames.isNotEmpty()) {
+        GameSettingsPages(
+            state = tabbed,
+            modifier = listModifier,
+            bottomInset = bottomInset,
+            header = {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = ScreenHorizontalPadding).padding(bottom = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(22.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    topBar()
+                    if (neonThemeActive) NeonSystemBanner()
+                    gameTitle()
+                    gameSelector()
+                }
+            },
+            editor = { tab -> item(key = "editor") { editorPanel(tab) } }
+        )
+    } else {
+        val selectedTab = tabbed.tabs.current
+        LaunchedEffect(selectedTab) {
+            listState.scrollToItem(0)
+        }
+        FadingLazyColumn(
+            state = listState,
+            modifier = listModifier,
+            contentPadding = PaddingValues(
+                start = ScreenHorizontalPadding,
+                end = ScreenHorizontalPadding,
+                bottom = 24.dp + bottomInset
+            ),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            item { topBar() }
+
+            if (neonThemeActive) {
+                item {
+                    NeonSystemBanner()
+                }
+            }
+
+            item { gameTitle() }
+
+            if (availableGames.isNotEmpty()) {
+                item { gameSelector() }
+
+                stickyHeader(key = "game-settings-tabs") {
+                    StickyTabHeader(
+                        showDivider = tabsPinned,
+                        modifier = Modifier.gameManagerFullBleed()
                     ) {
-                        Text(
-                            text = stringResource(R.string.game_settings_manager_empty_title),
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onSurface,
-                            textAlign = TextAlign.Center
+                        GameSettingsManagerTabRow(
+                            pinned = tabsPinned,
+                            tabs = supportedTabs,
+                            selectedTab = selectedTab,
+                            onSelected = tabbed.tabs::snapTo
                         )
-                        Text(
-                            text = stringResource(R.string.game_settings_manager_empty_desc),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center
+                    }
+                }
+
+                if (selectedGame != null) {
+                    item(key = "editor") { editorPanel(selectedTab) }
+                }
+            } else {
+                item {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = neonShape(20.dp),
+                        tonalElevation = 1.dp,
+                        shadowElevation = 3.dp,
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(
+                            width = 1.dp,
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
                         )
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(22.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.game_settings_manager_empty_title),
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.onSurface,
+                                textAlign = TextAlign.Center
+                            )
+                            Text(
+                                text = stringResource(R.string.game_settings_manager_empty_desc),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center
+                            )
+                        }
                     }
                 }
             }
@@ -789,6 +811,59 @@ private fun GameSettingsManagerTabRow(
             )
         }
     }
+}
+
+/** The editor of one game on a phone or a tablet: the game above, the tabs, a swiped page for each of them. */
+@Composable
+private fun GameSettingsPages(
+    state: TabbedScreenState<GameSettingsManagerTab>,
+    modifier: Modifier,
+    bottomInset: Dp,
+    header: @Composable () -> Unit,
+    editor: LazyListScope.(GameSettingsManagerTab) -> Unit
+) {
+    val scope = rememberCoroutineScope()
+    val selectedFocus = remember { FocusRequester() }
+    LaunchedEffect(state) { snapshotFlow { state.tabs.settled }.collect(state.tabs::rewindOthers) }
+    ProvideGamepadShoulderActions(
+        onPrevious = { state.tabs.turn(-1, scope, selectedFocus) },
+        onNext = { state.tabs.turn(1, scope, selectedFocus) }
+    )
+    CollapsingHeaderLayout(
+        state = state.bar,
+        list = { state.tabs.list(state.tabs.current) },
+        modifier = modifier,
+        bar = header,
+        strip = {
+            StickyTabHeader(showDivider = state.bar.pinned) {
+                PagedTabStrip(
+                    state = state.tabs,
+                    onSelected = { state.tabs.goTo(it, scope) },
+                    label = { it.title() },
+                    icon = null,
+                    selectedTabFocusRequester = selectedFocus,
+                    shape = neonChipShape()
+                )
+            }
+        },
+        pages = {
+            SwipedPages(state.tabs) { tab, pageModifier ->
+                SwipedPageList(
+                    list = state.tabs.list(tab),
+                    modifier = pageModifier,
+                    contentPadding = PaddingValues(
+                        start = ScreenHorizontalPadding,
+                        end = ScreenHorizontalPadding,
+                        top = 16.dp,
+                        bottom = 24.dp + bottomInset
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    editor(tab)
+                }
+            }
+        }
+    )
 }
 
 @Composable
