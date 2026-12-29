@@ -28,8 +28,7 @@ class ContentLibraryRepository(context: Context) {
         val paths = preferences.gamePaths.first()
         if (paths.isEmpty()) return emptyList()
         val preferEnglish = preferences.preferEnglishGameTitles.first()
-        return cache.loadSnapshot(GameLibraryCacheRepository.libraryKey(paths), preferEnglish)
-            .games
+        return cache.loadLibrary(paths, preferEnglish)
             .filterNot(GameItem::usesModel3Core)
             .filter { includeSega || !it.isSegaLibraryEntry() }
             .filter { (includeSega && it.isSegaLibraryEntry()) || !it.serial.isNullOrBlank() || arcadeCatalog.isKnownRomset(it.fileName) }

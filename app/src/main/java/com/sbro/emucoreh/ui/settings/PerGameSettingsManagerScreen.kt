@@ -297,7 +297,7 @@ fun PerGameSettingsManagerScreen(
             readableRoots.takeIf { it.isNotEmpty() }
                 ?.let {
                     flattenLibraryGroups(
-                        libraryCacheRepository.loadSnapshot(GameLibraryCacheRepository.libraryKey(it), preferEnglishTitles).games
+                        libraryCacheRepository.loadLibrary(it, preferEnglishTitles)
                     )
                 }
                 .orEmpty()

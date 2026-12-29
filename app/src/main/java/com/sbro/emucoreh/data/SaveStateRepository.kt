@@ -815,7 +815,7 @@ class SaveStateRepository(private val context: Context) {
         val cachedLibraryGames = when {
             libraryPaths.isEmpty() -> emptyList()
             else -> flattenLibraryGroups(
-                gameLibraryCacheRepository.loadSnapshot(GameLibraryCacheRepository.libraryKey(libraryPaths)).games
+                gameLibraryCacheRepository.loadLibrary(libraryPaths)
             )
         }
         val recentGames = preferences.recentGames.first().map { recent ->

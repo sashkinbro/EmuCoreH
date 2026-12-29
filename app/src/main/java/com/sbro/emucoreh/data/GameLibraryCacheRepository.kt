@@ -3,6 +3,7 @@
 
 package com.sbro.emucoreh.data
 
+import com.sbro.emucoreh.core.SetupValidator
 import com.sbro.emucoreh.core.FormerCoreNames
 import android.content.Context
 import com.sbro.emucoreh.core.BiosValidator
@@ -18,7 +19,10 @@ data class GameLibraryCacheSnapshot(
     val preferEnglishTitles: Boolean = false
 )
 
-class GameLibraryCacheRepository(context: Context) {
+class GameLibraryCacheRepository(
+    context: Context,
+    private val isReachable: (String) -> Boolean = { SetupValidator.isGameFolderAccessible(context.applicationContext, it) }
+) {
 
     companion object {
         // v11: folder-title/platform hints and hidden GDI/CUE tracks; older
@@ -37,6 +41,18 @@ class GameLibraryCacheRepository(context: Context) {
     private val learnedSerials = LearnedSerialRepository.forContext(appContext)
     private val customCovers = CustomGameCoverRepository(appContext)
     private val lock = Any()
+
+    /**
+     * The games of the chosen folders, as the home screen shows them. It keeps the library under the folders
+     * it could reach, so with a folder gone (a card taken out, a folder deleted) the key of all of them finds
+     * nothing, or an old list. Without any of the folders the last list of all of them is better than none.
+     * Asks the storage: not for the main thread.
+     */
+    fun loadLibrary(paths: List<String>, preferEnglishTitles: Boolean? = null): List<GameItem> {
+        if (paths.isEmpty()) return emptyList()
+        return loadSnapshot(libraryKey(paths.filter(isReachable)), preferEnglishTitles).games
+            .ifEmpty { loadSnapshot(libraryKey(paths), preferEnglishTitles).games }
+    }
 
     fun load(rootPath: String): List<GameItem> {
         return loadSnapshot(rootPath).games
