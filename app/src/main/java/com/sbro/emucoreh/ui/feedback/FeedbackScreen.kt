@@ -3,6 +3,7 @@
 
 package com.sbro.emucoreh.ui.feedback
 
+import com.sbro.emucoreh.core.LocalTvUiEnvironment
 import com.sbro.emucoreh.ui.common.safeLaunch
 import com.sbro.emucoreh.ui.common.showNoDocumentPickerMessage
 import android.net.Uri
@@ -278,7 +279,7 @@ fun FeedbackScreen(onBackClick: () -> Unit) {
                 subtitle = stringResource(R.string.feedback_subtitle),
                 onBackClick = requestBack,
                 modifier = Modifier
-                    .widthIn(max = 760.dp)
+                    .tvColumn()
                     .fillMaxWidth()
                     .padding(top = 12.dp, bottom = 2.dp),
                 titleMaxLines = 2,
@@ -286,12 +287,12 @@ fun FeedbackScreen(onBackClick: () -> Unit) {
             )
         }
         if (!FeedbackUploadScheduler.isConfigured) {
-            item { FeedbackConfigurationWarning(Modifier.widthIn(max = 760.dp)) }
+            item { FeedbackConfigurationWarning(Modifier.tvColumn().fillMaxWidth()) }
         }
         item {
             Surface(
                 modifier = Modifier
-                    .widthIn(max = 760.dp)
+                    .tvColumn()
                     .fillMaxWidth(),
                 // The same card as the other content screens.
                 shape = neonShape(20.dp),
@@ -543,7 +544,7 @@ fun FeedbackScreen(onBackClick: () -> Unit) {
         item {
             Surface(
                 modifier = Modifier
-                    .widthIn(max = 760.dp)
+                    .tvColumn()
                     .fillMaxWidth(),
                 // The same card as the other content screens.
                 shape = neonShape(20.dp),
@@ -588,7 +589,7 @@ fun FeedbackScreen(onBackClick: () -> Unit) {
                 onClick = submitFeedback,
                 enabled = !isQueueing && !isInspectingAttachments && FeedbackUploadScheduler.isConfigured,
                 modifier = Modifier
-                    .widthIn(max = 760.dp)
+                    .tvColumn()
                     .fillMaxWidth()
                     .height(50.dp)
             ) {
@@ -733,3 +734,8 @@ private fun formatLibraryGame(game: GameItem): String {
     return game.serial?.takeIf(String::isNotBlank)?.let { serial -> "${game.title} · $serial" }
         ?: game.title
 }
+
+/** A TV keeps the content in a column in the middle; phones and tablets give it the whole width. */
+@Composable
+private fun Modifier.tvColumn(): Modifier =
+    if (LocalTvUiEnvironment.current.enabled) widthIn(max = 760.dp) else this

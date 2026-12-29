@@ -3,6 +3,7 @@
 
 package com.sbro.emucoreh.ui.formats
 
+import com.sbro.emucoreh.core.LocalTvUiEnvironment
 import com.sbro.emucoreh.ui.common.tvReadable
 import com.sbro.emucoreh.ui.common.showNoDocumentPickerMessage
 import com.sbro.emucoreh.ui.common.safeLaunch
@@ -168,10 +169,9 @@ fun SupportedFormatsScreen(
         ) {
             FormatsTopBar(topInset = topInset, onBackClick = onBackClick)
 
-            // Capped like the other content screens, so on a tablet the cards sit in the middle.
             Column(
                 modifier = Modifier
-                    .widthIn(max = 760.dp)
+                    .tvColumn()
                     .fillMaxWidth()
                     .padding(horizontal = ScreenHorizontalPadding),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -255,7 +255,7 @@ private fun FormatsTopBar(
     val handleBackClick = onBackClick?.let { rememberDebouncedClick(onClick = it) }
 
     val modifier = Modifier
-        .widthIn(max = 760.dp)
+        .tvColumn()
         .fillMaxWidth()
         .padding(start = ScreenHorizontalPadding, end = ScreenHorizontalPadding, top = topInset + 12.dp, bottom = 14.dp)
     if (handleBackClick != null) {
@@ -365,3 +365,8 @@ private fun HeroFormatsCard() {
         )
     }
 }
+
+/** A TV keeps the content in a column in the middle; phones and tablets give it the whole width. */
+@Composable
+private fun Modifier.tvColumn(): Modifier =
+    if (LocalTvUiEnvironment.current.enabled) widthIn(max = 760.dp) else this
