@@ -725,6 +725,7 @@ fun SettingsScreen(
             onQueryChange = { search = it },
             hits = remember(searchEntries, query) { if (query.isBlank()) emptyList() else findSettings(searchEntries, query) },
             recent = found.mapNotNull { ref -> searchEntries.find { it.ref == ref } },
+            names = remember(searchEntries) { searchEntries.map { it.title } },
             onForgetRecent = { viewModel.forgetFoundSettings() },
             onOpen = { entry ->
                 tabsState.snapTo(entry.tab)
