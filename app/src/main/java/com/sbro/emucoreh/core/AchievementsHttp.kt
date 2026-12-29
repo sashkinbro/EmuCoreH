@@ -4,6 +4,7 @@
 package com.sbro.emucoreh.core
 
 import java.io.BufferedInputStream
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import androidx.annotation.VisibleForTesting
@@ -22,6 +23,11 @@ class AchievementsHttpResponse(
 object AchievementsHttp {
     private const val CONNECT_TIMEOUT_MS = 15_000
     private const val READ_TIMEOUT_MS = 20_000
+
+    // RC_API_SERVER_RESPONSE_CLIENT_ERROR and RC_API_SERVER_RESPONSE_RETRYABLE_CLIENT_ERROR of rcheevos. Without a
+    // connection an unlock is sent again later, after any other error it is given up.
+    private const val STATUS_ERROR = -1
+    private const val STATUS_TRY_AGAIN = -2
 
     /** Answers instead of the server (URL and posted form), so that tests need no account and no network. */
     @Volatile
@@ -57,8 +63,10 @@ object AchievementsHttp {
                 BufferedInputStream(input).use { it.readBytes() }
             } ?: ByteArray(0)
             AchievementsHttpResponse(status, body)
+        } catch (_: IOException) {
+            AchievementsHttpResponse(STATUS_TRY_AGAIN, ByteArray(0))
         } catch (_: Exception) {
-            AchievementsHttpResponse(-1, ByteArray(0))
+            AchievementsHttpResponse(STATUS_ERROR, ByteArray(0))
         } finally {
             connection?.disconnect()
         }

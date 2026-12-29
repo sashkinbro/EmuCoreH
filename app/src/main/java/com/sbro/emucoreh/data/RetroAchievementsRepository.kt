@@ -16,7 +16,9 @@ import java.net.URL
 import java.net.URLEncoder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -186,6 +188,7 @@ class RetroAchievementsRepository private constructor(context: Context) {
 
     @Volatile
     private var storedToken: String? = null
+    private var gameLoadWatch: Job? = null
 
     private val gameDataCache = java.util.concurrent.ConcurrentHashMap<Int, RetroAchievementsGameData>()
 
@@ -258,7 +261,7 @@ class RetroAchievementsRepository private constructor(context: Context) {
                         pendingGamePath?.let { path ->
                             if (loadedGamePath != path) {
                                 loadedGamePath = path
-                                NativeApp.achievementsLoadGame(path)
+                                loginAndLoadGame(path)
                             }
                         }
                     } else if (!value && loadedGamePath != null) {
@@ -746,7 +749,30 @@ class RetroAchievementsRepository private constructor(context: Context) {
         if (!enabled || loadedGamePath == hashablePath) return
         clearCachedGame()
         loadedGamePath = hashablePath
-        NativeApp.achievementsLoadGame(hashablePath)
+        loginAndLoadGame(hashablePath)
+        gameLoadWatch?.cancel()
+        gameLoadWatch = scope.launch { loadGameWhenConnected(hashablePath) }
+    }
+
+    private fun loginAndLoadGame(path: String) {
+        // Does nothing for somebody who is logged in already.
+        val username = storedUsername
+        val token = storedToken
+        if (!username.isNullOrBlank() && !token.isNullOrBlank()) NativeApp.achievementsLoginWithToken(username, token)
+        NativeApp.achievementsLoadGame(path)
+    }
+
+    /** A game started without a connection gets its achievements later. Not with hardcore, which counts from the start of a game. */
+    private suspend fun loadGameWhenConnected(path: String) {
+        var wait = GAME_LOAD_RETRY_MS
+        while (true) {
+            delay(wait)
+            wait = (wait * 2).coerceAtMost(GAME_LOAD_RETRY_MAX_MS)
+            if (loadedGamePath != path) return
+            val state = runCatching { JSONObject(NativeApp.achievementsStateJson()) }.getOrNull() ?: return
+            if (state.optBoolean("hardcore") || state.optBoolean("gameLoaded")) return
+            if (state.optBoolean("loadCanBeRetried")) loginAndLoadGame(path) else if (state.optInt("loadState") !in 1..4) return
+        }
     }
 
     /** Hash the original game through the same seekable SAF VFS used by the core. */
@@ -800,6 +826,8 @@ class RetroAchievementsRepository private constructor(context: Context) {
     fun setEncore(enabled: Boolean) = scope.launch { preferences.setRetroAchievementsEncore(enabled) }
 
     companion object {
+        private const val GAME_LOAD_RETRY_MS = 30_000L
+        private const val GAME_LOAD_RETRY_MAX_MS = 5L * 60L * 1000L
         private const val ACCOUNT_PROGRESS_TTL_MS = 15L * 60L * 1000L
 
         @Volatile
