@@ -380,6 +380,7 @@
     <string name="onboarding_bios_desc">BIOS फ़ाइलों वाला फ़ोल्डर चुनें। दूसरा जोड़ने के लिए फिर टैप करें; Dreamcast, आर्केड, Saturn, Sega CD और 32X की सही फ़ाइलें एक साथ इंस्टॉल होती हैं।</string>
     <string name="onboarding_bios_desc_tv">BIOS फ़ाइलों वाला फ़ोल्डर चुनें। फ़ोल्डर एक-एक करके जोड़ सकते हैं; Dreamcast, आर्केड, Saturn, Sega CD और 32X की सही फ़ाइलें एक साथ इंस्टॉल होती हैं।</string>
     <string name="onboarding_bios_required">BIOS चाहिए</string>
+    <string name="onboarding_bios_files">ज़रूरी फ़ाइलें</string>
     <string name="bios_supported_files">Dreamcast: dc_boot.bin (2 MiB), dc_flash.bin (128 KiB)
 आर्केड: naomi.zip, naomi2.zip, awbios.zip, segasp.zip
 Sega CD: bios_CD_U.bin, bios_CD_E.bin, bios_CD_J.bin (128 KiB)

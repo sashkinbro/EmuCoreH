@@ -438,6 +438,7 @@
     <string name="onboarding_bios_desc">请选择存放 BIOS 文件的文件夹。再次点按可以添加其他文件夹；适用于 Dreamcast、街机、Saturn、Sega CD 和 32X 的有效文件会一起安装。</string>
     <string name="onboarding_bios_desc_tv">请选择存放 BIOS 文件的文件夹。文件夹可以逐个添加；适用于 Dreamcast、街机、Saturn、Sega CD 和 32X 的有效文件会一起安装。</string>
     <string name="onboarding_bios_required">需要 BIOS</string>
+    <string name="onboarding_bios_files">所需文件</string>
     <string name="bios_supported_files">Dreamcast：dc_boot.bin（2 MiB）、dc_flash.bin（128 KiB） / 街机：naomi.zip、naomi2.zip、awbios.zip、segasp.zip / Sega CD：bios_CD_U.bin、bios_CD_E.bin、bios_CD_J.bin（128 KiB） / Sega 32X：32X_G_BIOS.bin、32X_M_BIOS.bin、32X_S_BIOS.bin / Saturn：sega_101.bin、mpr-17933.bin（512 KiB）</string>
     <string name="bios_import_result">BIOS: Dreamcast %1$d · Arcade %2$d · Sega CD %3$d · Sega 32X %4$d · Saturn %5$d</string>
     <string name="emulation_quick_save_confirm_title">要存档吗？</string>

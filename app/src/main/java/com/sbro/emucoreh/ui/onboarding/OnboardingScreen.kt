@@ -3,6 +3,7 @@
 
 package com.sbro.emucoreh.ui.onboarding
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.sbro.emucoreh.ui.common.safeLaunch
 import com.sbro.emucoreh.ui.common.showNoDocumentPickerMessage
 import android.annotation.SuppressLint
@@ -1666,14 +1667,6 @@ private fun SetupCard(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    if (!details.isNullOrBlank()) {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = details,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
                 }
             }
 
@@ -1701,6 +1694,41 @@ private fun SetupCard(
                     )
                 }
             }
+            if (!details.isNullOrBlank()) {
+                Spacer(modifier = Modifier.height(12.dp))
+                BiosFilesFold(details)
+            }
         }
+    }
+}
+
+/** The files of every console, behind a button: the list is long and wanted once. */
+@Composable
+private fun BiosFilesFold(files: String) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    val turn by animateFloatAsState(if (open) 180f else 0f, label = "files-fold")
+    OutlinedButton(
+        onClick = { open = !open },
+        shape = neonShape(18.dp),
+        colors = ButtonDefaults.outlinedButtonColors(
+            contentColor = MaterialTheme.colorScheme.primary,
+            containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
+        ),
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f))
+    ) {
+        Text(stringResource(R.string.onboarding_bios_files), modifier = Modifier.weight(1f, fill = false))
+        Icon(
+            imageVector = Icons.Rounded.KeyboardArrowDown,
+            contentDescription = null,
+            modifier = Modifier.graphicsLayer { rotationZ = turn }
+        )
+    }
+    AnimatedVisibility(visible = open) {
+        Text(
+            text = files,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 8.dp)
+        )
     }
 }

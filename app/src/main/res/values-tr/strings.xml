@@ -420,6 +420,7 @@
     <string name="onboarding_bios_desc">BIOS dosyalarının bulunduğu klasörü seçin. Başka bir klasör eklemek için yeniden dokunun; Dreamcast, arcade, Saturn, Sega CD ve 32X için uygun dosyalar birlikte yüklenir.</string>
     <string name="onboarding_bios_desc_tv">BIOS dosyalarının bulunduğu klasörü seçin. Klasörler tek tek eklenebilir; Dreamcast, arcade, Saturn, Sega CD ve 32X için uygun dosyalar birlikte yüklenir.</string>
     <string name="onboarding_bios_required">BIOS gerekli</string>
+    <string name="onboarding_bios_files">Gerekli dosyalar</string>
     <string name="bios_supported_files">Dreamcast: dc_boot.bin (2 MiB), dc_flash.bin (128 KiB)
 Arcade: naomi.zip, naomi2.zip, awbios.zip, segasp.zip
 Sega CD: bios_CD_U.bin, bios_CD_E.bin, bios_CD_J.bin (128 KiB)

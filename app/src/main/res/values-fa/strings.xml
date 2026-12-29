@@ -521,6 +521,7 @@
     <string name="onboarding_bios_desc">پوشهٔ فایل‌های BIOS را انتخاب کنید. برای افزودن پوشهٔ دیگر دوباره بزنید؛ فایل‌های درست Dreamcast، آرکید، Saturn، Sega CD و 32X با هم نصب می‌شوند.</string>
     <string name="onboarding_bios_desc_tv">پوشهٔ فایل‌های BIOS را انتخاب کنید. پوشه‌ها را می‌توان یکی‌یکی اضافه کرد؛ فایل‌های درست Dreamcast، آرکید، Saturn، Sega CD و 32X با هم نصب می‌شوند.</string>
     <string name="onboarding_bios_required">BIOS لازم است</string>
+    <string name="onboarding_bios_files">فایل‌های لازم</string>
     <string name="bios_supported_files">Dreamcast: dc_boot.bin (2 MiB)، dc_flash.bin (128 KiB)
 آرکید: naomi.zip، naomi2.zip، awbios.zip, segasp.zip
 Sega CD: bios_CD_U.bin، bios_CD_E.bin، bios_CD_J.bin (128 KiB)

@@ -420,6 +420,7 @@
     <string name="onboarding_bios_desc">اختر المجلد الذي فيه ملفات BIOS. انقر مرة أخرى لإضافة مجلد آخر؛ تُثبَّت معًا الملفات الصالحة لـ Dreamcast والأركيد وSaturn وSega CD و32X.</string>
     <string name="onboarding_bios_desc_tv">اختر المجلد الذي فيه ملفات BIOS. يمكن إضافة المجلدات واحدًا تلو الآخر؛ تُثبَّت معًا الملفات الصالحة لـ Dreamcast والأركيد وSaturn وSega CD و32X.</string>
     <string name="onboarding_bios_required">يلزم BIOS</string>
+    <string name="onboarding_bios_files">الملفات المطلوبة</string>
     <string name="bios_supported_files">Dreamcast: dc_boot.bin (2 MiB)، dc_flash.bin (128 KiB)
 الأركيد: naomi.zip، naomi2.zip، awbios.zip, segasp.zip
 Sega CD: bios_CD_U.bin، bios_CD_E.bin، bios_CD_J.bin (128 KiB)

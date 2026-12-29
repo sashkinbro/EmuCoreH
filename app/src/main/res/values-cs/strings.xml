@@ -543,6 +543,7 @@
     <string name="onboarding_bios_desc">Vyberte složku se soubory BIOS. Dalším klepnutím přidáte další; vhodné soubory pro Dreamcast, arkády, Saturn, Sega CD a 32X se nainstalují společně.</string>
     <string name="onboarding_bios_desc_tv">Vyberte složku se soubory BIOS. Složky lze přidávat postupně; vhodné soubory pro Dreamcast, arkády, Saturn, Sega CD a 32X se nainstalují společně.</string>
     <string name="onboarding_bios_required">Je potřeba BIOS</string>
+    <string name="onboarding_bios_files">Potřebné soubory</string>
     <string name="bios_supported_files">Dreamcast: dc_boot.bin (2 MiB), dc_flash.bin (128 KiB)
 Arkády: naomi.zip, naomi2.zip, awbios.zip, segasp.zip
 Sega CD: bios_CD_U.bin, bios_CD_E.bin, bios_CD_J.bin (128 KiB)

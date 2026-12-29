@@ -380,6 +380,7 @@
     <string name="onboarding_bios_desc">Scegli una cartella con i tuoi file BIOS. Tocca di nuovo per aggiungerne un\'altra; i file validi per Dreamcast, arcade, Saturn, Sega CD e 32X vengono installati insieme.</string>
     <string name="onboarding_bios_desc_tv">Scegli la cartella con i tuoi file BIOS. Le cartelle si possono aggiungere una alla volta; i file validi per Dreamcast, arcade, Saturn, Sega CD e 32X vengono installati insieme.</string>
     <string name="onboarding_bios_required">Serve un BIOS</string>
+    <string name="onboarding_bios_files">File necessari</string>
     <string name="bios_supported_files">Dreamcast: dc_boot.bin (2 MiB), dc_flash.bin (128 KiB)
 Arcade: naomi.zip, naomi2.zip, awbios.zip, segasp.zip
 Sega CD: bios_CD_U.bin, bios_CD_E.bin, bios_CD_J.bin (128 KiB)
