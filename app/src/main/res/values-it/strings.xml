@@ -3195,4 +3195,25 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_animation_decorations">Sfondi e decorazioni</string>
     <string name="settings_animation_decorations_help">Il ritmo degli sfondi animati, degli effetti del tema e delle immagini che si muovono da sole. Con 2x sono due volte più lenti; disattivati restano fermi, compresi gli sfondi in movimento, e si risparmia anche un po\' di batteria.</string>
     <string name="achievements_earned_progress">Progressi</string>
+    <string name="settings_ra_achievement_notifications">Notifiche degli obiettivi</string>
+    <string name="settings_ra_achievement_notifications_desc">Mostra un avviso quando si sblocca un obiettivo, quando si completano tutti e per altri eventi collegati.</string>
+    <string name="settings_ra_leaderboard_notifications">Notifiche delle classifiche</string>
+    <string name="settings_ra_leaderboard_notifications_desc">Mostra un avviso quando un tentativo in classifica inizia, fallisce o viene inviato.</string>
+    <string name="settings_ra_achievement_indicators">Indicatori degli obiettivi</string>
+    <string name="settings_ra_achievement_indicators_desc">Mostra durante il gioco le sfide attive e i progressi degli obiettivi misurabili.</string>
+    <string name="settings_ra_leaderboard_trackers">Monitoraggio delle classifiche</string>
+    <string name="settings_ra_leaderboard_trackers_desc">Mostra il tempo o il punteggio attuale durante un tentativo in classifica.</string>
+    <string name="settings_ra_sound_effects">Effetti sonori</string>
+    <string name="settings_ra_sound_effects_desc">Riproduce suoni per obiettivi e classifiche.</string>
+    <string name="help_app_ra_achievement_notifications">Mostra un popup con il badge e il nome quando sblocchi un obiettivo o completi un gioco al 100%. Disattivalo per giocare senza interruzioni; gli obiettivi vengono comunque conteggiati.</string>
+    <string name="help_app_ra_leaderboard_notifications">Mostra un breve popup quando un tentativo per la classifica inizia, fallisce o viene inviato con il tuo risultato. I tentativi vengono comunque registrati anche se è disattivato.</string>
+    <string name="help_app_ra_indicators">Mostra piccoli badge in un angolo dello schermo per le sfide attive e per gli obiettivi con contatore, ad esempio 7 oggetti raccolti su 10.</string>
+    <string name="help_app_ra_trackers">Mostra in tempo reale il tempo o il punteggio di un tentativo per la classifica mentre è in corso, così vedi come stai andando prima dell\'invio.</string>
+    <string name="help_app_ra_sound_effects">Riproduce un breve suono quando si sblocca un obiettivo o succede qualcosa in classifica.</string>
+    <string name="ra_notif_lb_started">Tentativo per la classifica iniziato</string>
+    <string name="ra_notif_lb_failed">Tentativo per la classifica fallito</string>
+    <string name="ra_notif_lb_submitted">Risultato inviato alla classifica</string>
+    <string name="ra_notif_lb_result">Risultato: %1$s</string>
+    <string name="ra_notif_game_mastered">Gioco completato al 100%</string>
+    <string name="ra_notif_game_completed">Gioco completato</string>
 </resources>

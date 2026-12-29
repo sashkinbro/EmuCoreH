@@ -3197,4 +3197,25 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_animation_decorations">Hintergründe und Dekor</string>
     <string name="settings_animation_decorations_help">Das Tempo von Live-Hintergründen, Design-Effekten und Bildern, die sich von selbst bewegen. Bei 2x sind sie halb so schnell; ausgeschaltet stehen sie still, auch bewegte Hintergrundbilder, was zudem Akku spart.</string>
     <string name="achievements_earned_progress">Fortschritt</string>
+    <string name="settings_ra_achievement_notifications">Erfolgsbenachrichtigungen</string>
+    <string name="settings_ra_achievement_notifications_desc">Zeigt eine Meldung, wenn du einen Erfolg freischaltest, ein Spiel meisterst oder Ähnliches passiert.</string>
+    <string name="settings_ra_leaderboard_notifications">Bestenlisten-Benachrichtigungen</string>
+    <string name="settings_ra_leaderboard_notifications_desc">Zeigt eine Meldung, wenn ein Bestenlistenversuch beginnt, scheitert oder gesendet wird.</string>
+    <string name="settings_ra_achievement_indicators">Erfolgsanzeigen</string>
+    <string name="settings_ra_achievement_indicators_desc">Zeigt beim Spielen Abzeichen aktiver Herausforderungen und den Fortschritt messbarer Erfolge.</string>
+    <string name="settings_ra_leaderboard_trackers">Bestenlisten-Anzeige</string>
+    <string name="settings_ra_leaderboard_trackers_desc">Zeigt die laufende Zeit oder Punktzahl, solange ein Bestenlistenversuch läuft.</string>
+    <string name="settings_ra_sound_effects">Soundeffekte</string>
+    <string name="settings_ra_sound_effects_desc">Spielt Töne bei Erfolgen und Bestenlisten ab.</string>
+    <string name="help_app_ra_achievement_notifications">Zeigt ein kleines Fenster mit Abzeichen und Namen, wenn du einen Erfolg freischaltest oder ein Spiel meisterst. Schalte es aus, um ungestört zu spielen; Erfolge zählen trotzdem.</string>
+    <string name="help_app_ra_leaderboard_notifications">Zeigt ein kurzes Fenster, wenn ein Bestenlisten-Versuch beginnt, scheitert oder mit deinem Ergebnis gesendet wird. Auch ausgeschaltet werden Versuche erfasst.</string>
+    <string name="help_app_ra_indicators">Zeigt in einer Bildschirmecke kleine Abzeichen für laufende Herausforderungen und den Stand zählbarer Erfolge, zum Beispiel 7 von 10 gesammelten Gegenständen.</string>
+    <string name="help_app_ra_trackers">Zeigt während eines Bestenlisten-Versuchs die laufende Zeit oder Punktzahl, damit du dein Ergebnis schon vor dem Senden siehst.</string>
+    <string name="help_app_ra_sound_effects">Spielt einen kurzen Ton, wenn du einen Erfolg freischaltest oder sich in der Bestenliste etwas tut.</string>
+    <string name="ra_notif_lb_started">Bestenlisten-Versuch gestartet</string>
+    <string name="ra_notif_lb_failed">Bestenlisten-Versuch gescheitert</string>
+    <string name="ra_notif_lb_submitted">Ergebnis an die Bestenliste gesendet</string>
+    <string name="ra_notif_lb_result">Ergebnis: %1$s</string>
+    <string name="ra_notif_game_mastered">Spiel gemeistert</string>
+    <string name="ra_notif_game_completed">Spiel durchgespielt</string>
 </resources>

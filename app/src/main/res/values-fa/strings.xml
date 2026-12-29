@@ -3210,4 +3210,25 @@ Saturn: sega_101.bin، mpr-17933.bin (512 KiB)</string>
     <string name="settings_animation_decorations">پس‌زمینه‌ها و تزئینات</string>
     <string name="settings_animation_decorations_help">آهنگ پس‌زمینه‌های زنده، جلوه‌های پوسته و تصویرهایی که خودشان حرکت می‌کنند. با 2x دو برابر آهسته‌تر می‌شوند؛ در حالت خاموش بی‌حرکت می‌مانند، تصویرهای زمینهٔ متحرک هم همین‌طور، و کمی از باتری صرفه‌جویی می‌شود.</string>
     <string name="achievements_earned_progress">پیشرفت</string>
+    <string name="settings_ra_achievement_notifications">اعلان دستاوردها</string>
+    <string name="settings_ra_achievement_notifications_desc">هنگام باز شدن دستاورد، تکمیل کامل بازی و رویدادهای مشابه، پنجرهٔ کوچکی نمایش می‌دهد.</string>
+    <string name="settings_ra_leaderboard_notifications">اعلان جدول رده‌بندی</string>
+    <string name="settings_ra_leaderboard_notifications_desc">هنگام شروع، شکست یا ثبت تلاش در جدول رده‌بندی، پنجرهٔ کوچکی نمایش می‌دهد.</string>
+    <string name="settings_ra_achievement_indicators">نشانگرهای دستاورد</string>
+    <string name="settings_ra_achievement_indicators_desc">هنگام بازی، نشان چالش‌های فعال و میزان پیشرفت دستاوردها را نمایش می‌دهد.</string>
+    <string name="settings_ra_leaderboard_trackers">ردیاب جدول رده‌بندی</string>
+    <string name="settings_ra_leaderboard_trackers_desc">هنگام تلاش برای جدول رده‌بندی، زمان یا امتیاز لحظه‌ای را نمایش می‌دهد.</string>
+    <string name="settings_ra_sound_effects">جلوه‌های صوتی</string>
+    <string name="settings_ra_sound_effects_desc">برای رویدادهای دستاورد و جدول رده‌بندی صدا پخش می‌کند.</string>
+    <string name="help_app_ra_achievement_notifications">وقتی دستاوردی می‌گیرید یا کاملاً بر بازی مسلط می‌شوید، پنجرهٔ کوچکی با نشان و نام نشان می‌دهد. برای بازی بدون مزاحمت خاموشش کنید؛ دستاوردها باز هم حساب می‌شوند.</string>
+    <string name="help_app_ra_leaderboard_notifications">وقتی تلاشی برای جدول رده‌بندی شروع می‌شود، موفق نمی‌شود یا با نتیجهٔ شما فرستاده می‌شود، پنجرهٔ کوچکی نشان می‌دهد. در حالت خاموش هم تلاش‌ها ثبت می‌شوند.</string>
+    <string name="help_app_ra_indicators">در گوشهٔ صفحه نشان‌های کوچکی برای چالش‌های فعال و پیشرفت دستاوردهای شمارشی نشان می‌دهد، مثلاً 7 مورد از 10 مورد جمع شده.</string>
+    <string name="help_app_ra_trackers">تا وقتی تلاش برای جدول رده‌بندی ادامه دارد، زمان یا امتیاز را زنده نشان می‌دهد تا پیش از فرستاده شدن بدانید چطور پیش می‌روید.</string>
+    <string name="help_app_ra_sound_effects">هنگام گرفتن دستاورد یا رویداد جدول رده‌بندی صدای کوتاهی پخش می‌کند.</string>
+    <string name="ra_notif_lb_started">تلاش برای جدول رده‌بندی شروع شد</string>
+    <string name="ra_notif_lb_failed">تلاش برای جدول رده‌بندی موفق نشد</string>
+    <string name="ra_notif_lb_submitted">امتیاز به جدول رده‌بندی فرستاده شد</string>
+    <string name="ra_notif_lb_result">نتیجه: %1$s</string>
+    <string name="ra_notif_game_mastered">تسلط کامل بر بازی</string>
+    <string name="ra_notif_game_completed">بازی به پایان رسید</string>
 </resources>

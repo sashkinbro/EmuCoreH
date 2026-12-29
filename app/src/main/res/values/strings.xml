@@ -3223,4 +3223,25 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_animation_decorations">Backgrounds and decorations</string>
     <string name="settings_animation_decorations_help">The pace of live backgrounds, theme effects and pictures that move by themselves. 2x makes them twice as slow; switched off, they stand still, moving wallpapers too, which also saves some battery.</string>
     <string name="achievements_earned_progress">Progress</string>
+    <string name="settings_ra_achievement_notifications">Achievement Notifications</string>
+    <string name="settings_ra_achievement_notifications_desc">Show popups for achievement unlocks, mastery, and related events.</string>
+    <string name="settings_ra_leaderboard_notifications">Leaderboard Notifications</string>
+    <string name="settings_ra_leaderboard_notifications_desc">Show a popup when a leaderboard attempt starts, fails, or is submitted.</string>
+    <string name="settings_ra_achievement_indicators">Achievement Indicators</string>
+    <string name="settings_ra_achievement_indicators_desc">Show badges for active challenges and measured achievement progress during gameplay.</string>
+    <string name="settings_ra_leaderboard_trackers">Leaderboard Trackers</string>
+    <string name="settings_ra_leaderboard_trackers_desc">Show the live time or score while a leaderboard attempt is active.</string>
+    <string name="settings_ra_sound_effects">Sound Effects</string>
+    <string name="settings_ra_sound_effects_desc">Play sounds for achievement and leaderboard events.</string>
+    <string name="help_app_ra_achievement_notifications">Shows a popup with the badge and name when you unlock an achievement or master a game. Turn it off to play without interruptions; unlocks are still counted.</string>
+    <string name="help_app_ra_leaderboard_notifications">Shows a short popup when a leaderboard attempt starts, fails or is submitted with your result. Attempts are still recorded when it is off.</string>
+    <string name="help_app_ra_indicators">Shows small badges in a corner of the screen for active challenges and for the progress of measured achievements, such as 7 of 10 items collected.</string>
+    <string name="help_app_ra_trackers">Shows the live time or score of a leaderboard attempt while it is running, so you can see how you are doing before it is submitted.</string>
+    <string name="help_app_ra_sound_effects">Plays a short sound when an achievement unlocks or a leaderboard event happens.</string>
+    <string name="ra_notif_lb_started">Leaderboard attempt started</string>
+    <string name="ra_notif_lb_failed">Leaderboard attempt failed</string>
+    <string name="ra_notif_lb_submitted">Leaderboard score submitted</string>
+    <string name="ra_notif_lb_result">Result: %1$s</string>
+    <string name="ra_notif_game_mastered">Game mastered</string>
+    <string name="ra_notif_game_completed">Game completed</string>
 </resources>

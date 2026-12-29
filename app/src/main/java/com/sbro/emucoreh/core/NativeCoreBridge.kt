@@ -185,6 +185,12 @@ class NativeCoreBridge {
     external fun achievementsSetEnabled(enabled: Boolean)
     external fun achievementsSetHardcore(enabled: Boolean)
     external fun achievementsSetUnofficial(enabled: Boolean)
+    external fun achievementsSetOverlayOptions(
+        leaderboardPopups: Boolean,
+        indicators: Boolean,
+        trackers: Boolean,
+        soundEffects: Boolean
+    )
     external fun achievementsSetEncore(enabled: Boolean)
     external fun achievementsLoginWithPassword(user: String, password: String): String?
     external fun achievementsLoginWithToken(user: String, token: String): String?

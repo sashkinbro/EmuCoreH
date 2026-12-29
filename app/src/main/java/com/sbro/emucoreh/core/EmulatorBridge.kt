@@ -104,6 +104,9 @@ object EmulatorBridge {
     private var audioVolumeSetting: Int = AudioDefaults.VOLUME_DEFAULT
     private var audioMutedSetting: Boolean = false
 
+    /** The sound of the game is off, by the switch or by its volume. */
+    fun isGameAudioMuted(): Boolean = audioMutedSetting || audioVolumeSetting <= 0
+
     init {
         isNativeLoaded = NativeApp.hasNativeCore
         if (isNativeLoaded) {

@@ -3195,4 +3195,25 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_animation_decorations">बैकग्राउंड और सजावट</string>
     <string name="settings_animation_decorations_help">लाइव बैकग्राउंड, थीम के प्रभावों और अपने आप हिलने वाली तस्वीरों की रफ़्तार। 2x पर वे दोगुने धीमे चलते हैं; बंद करने पर चलते वॉलपेपर समेत सब रुक जाते हैं, जिससे थोड़ी बैटरी भी बचती है।</string>
     <string name="achievements_earned_progress">प्रगति</string>
+    <string name="settings_ra_achievement_notifications">उपलब्धियों की सूचनाएँ</string>
+    <string name="settings_ra_achievement_notifications_desc">उपलब्धि अनलॉक होने, गेम पूरा जीतने और ऐसी दूसरी घटनाओं पर पॉपअप दिखाता है।</string>
+    <string name="settings_ra_leaderboard_notifications">लीडरबोर्ड की सूचनाएँ</string>
+    <string name="settings_ra_leaderboard_notifications_desc">लीडरबोर्ड की कोशिश शुरू होने, नाकाम होने या भेजे जाने पर पॉपअप दिखाता है।</string>
+    <string name="settings_ra_achievement_indicators">उपलब्धि के संकेत</string>
+    <string name="settings_ra_achievement_indicators_desc">खेलते समय चालू चुनौतियों के बैज और उपलब्धियों की प्रगति दिखाता है।</string>
+    <string name="settings_ra_leaderboard_trackers">लीडरबोर्ड ट्रैकर</string>
+    <string name="settings_ra_leaderboard_trackers_desc">लीडरबोर्ड की कोशिश के दौरान मौजूदा समय या स्कोर दिखाता है।</string>
+    <string name="settings_ra_sound_effects">साउंड इफ़ेक्ट</string>
+    <string name="settings_ra_sound_effects_desc">उपलब्धियों और लीडरबोर्ड की घटनाओं पर आवाज़ बजाता है।</string>
+    <string name="help_app_ra_achievement_notifications">उपलब्धि मिलने या गेम में पूरी महारत होने पर बैज और नाम के साथ छोटी विंडो दिखाता है। बिना रुकावट खेलने के लिए बंद करें; उपलब्धियाँ फिर भी गिनी जाती हैं।</string>
+    <string name="help_app_ra_leaderboard_notifications">लीडरबोर्ड की कोशिश शुरू होने, नाकाम होने या आपके नतीजे के साथ भेजे जाने पर छोटी विंडो दिखाता है। बंद होने पर भी कोशिशें दर्ज होती हैं।</string>
+    <string name="help_app_ra_indicators">स्क्रीन के एक कोने में चल रही चुनौतियों और उपलब्धियों की प्रगति के छोटे बैज दिखाता है, जैसे 10 में से 7 चीज़ें इकट्ठी हुईं।</string>
+    <string name="help_app_ra_trackers">लीडरबोर्ड की कोशिश चलते समय उसका समय या स्कोर दिखाता है, ताकि भेजे जाने से पहले ही पता चले कि आप कैसा खेल रहे हैं।</string>
+    <string name="help_app_ra_sound_effects">उपलब्धि मिलने पर या लीडरबोर्ड में कुछ होने पर छोटी आवाज़ बजाता है।</string>
+    <string name="ra_notif_lb_started">लीडरबोर्ड के लिए कोशिश शुरू हुई</string>
+    <string name="ra_notif_lb_failed">लीडरबोर्ड की कोशिश नाकाम रही</string>
+    <string name="ra_notif_lb_submitted">स्कोर लीडरबोर्ड में भेजा गया</string>
+    <string name="ra_notif_lb_result">नतीजा: %1$s</string>
+    <string name="ra_notif_game_mastered">गेम में महारत हासिल हुई</string>
+    <string name="ra_notif_game_completed">गेम पूरा हुआ</string>
 </resources>

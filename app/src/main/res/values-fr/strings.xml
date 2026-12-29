@@ -3197,4 +3197,25 @@ Saturn : sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_animation_decorations">Arrière-plans et décors</string>
     <string name="settings_animation_decorations_help">Le rythme des arrière-plans animés, des effets du thème et des images qui bougent d’elles-mêmes. Avec 2x, ils sont deux fois plus lents ; désactivés, ils restent immobiles, fonds d’écran animés compris, ce qui économise aussi un peu de batterie.</string>
     <string name="achievements_earned_progress">Progression</string>
+    <string name="settings_ra_achievement_notifications">Notifications de succès</string>
+    <string name="settings_ra_achievement_notifications_desc">Affiche une notification quand un succès est débloqué, quand tous sont obtenus et pour les événements liés.</string>
+    <string name="settings_ra_leaderboard_notifications">Notifications de classements</string>
+    <string name="settings_ra_leaderboard_notifications_desc">Affiche une notification quand une tentative de classement commence, échoue ou est envoyée.</string>
+    <string name="settings_ra_achievement_indicators">Indicateurs de succès</string>
+    <string name="settings_ra_achievement_indicators_desc">Affiche pendant le jeu les défis actifs et la progression des succès mesurables.</string>
+    <string name="settings_ra_leaderboard_trackers">Suivi des classements</string>
+    <string name="settings_ra_leaderboard_trackers_desc">Affiche le temps ou le score en cours pendant une tentative de classement.</string>
+    <string name="settings_ra_sound_effects">Effets sonores</string>
+    <string name="settings_ra_sound_effects_desc">Joue des sons pour les succès et les classements.</string>
+    <string name="help_app_ra_achievement_notifications">Affiche une fenêtre avec le badge et le nom quand vous débloquez un succès ou maîtrisez un jeu. Désactivez-la pour jouer sans interruption ; les succès sont toujours comptés.</string>
+    <string name="help_app_ra_leaderboard_notifications">Affiche une courte fenêtre quand une tentative pour le classement commence, échoue ou est envoyée avec votre résultat. Les tentatives sont toujours enregistrées quand c\'est désactivé.</string>
+    <string name="help_app_ra_indicators">Affiche de petits badges dans un coin de l\'écran pour les défis actifs et pour les succès à compteur, par exemple 7 objets ramassés sur 10.</string>
+    <string name="help_app_ra_trackers">Affiche en direct le temps ou le score d\'une tentative pour le classement en cours, pour voir où vous en êtes avant l\'envoi.</string>
+    <string name="help_app_ra_sound_effects">Joue un court son quand un succès est débloqué ou qu\'il se passe quelque chose dans le classement.</string>
+    <string name="ra_notif_lb_started">Tentative pour le classement commencée</string>
+    <string name="ra_notif_lb_failed">Tentative pour le classement échouée</string>
+    <string name="ra_notif_lb_submitted">Résultat envoyé au classement</string>
+    <string name="ra_notif_lb_result">Résultat : %1$s</string>
+    <string name="ra_notif_game_mastered">Jeu maîtrisé</string>
+    <string name="ra_notif_game_completed">Jeu terminé</string>
 </resources>

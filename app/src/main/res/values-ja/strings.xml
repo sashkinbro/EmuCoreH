@@ -3190,4 +3190,25 @@
     <string name="settings_animation_decorations">背景と装飾</string>
     <string name="settings_animation_decorations_help">ライブ背景、テーマの効果、自動で動く絵の速さです。2xで半分の速さになり、オフにすると動く壁紙も含めて静止し、バッテリーの節約にもなります。</string>
     <string name="achievements_earned_progress">進行状況</string>
+    <string name="settings_ra_achievement_notifications">実績の通知</string>
+    <string name="settings_ra_achievement_notifications_desc">実績の解除、ゲームの完全制覇などのときに通知を表示します。</string>
+    <string name="settings_ra_leaderboard_notifications">ランキングの通知</string>
+    <string name="settings_ra_leaderboard_notifications_desc">ランキングへの挑戦の開始、失敗、記録の送信のときに通知を表示します。</string>
+    <string name="settings_ra_achievement_indicators">実績の表示</string>
+    <string name="settings_ra_achievement_indicators_desc">プレイ中に、挑戦中のチャレンジのバッジと実績の進み具合を表示します。</string>
+    <string name="settings_ra_leaderboard_trackers">ランキングの計測表示</string>
+    <string name="settings_ra_leaderboard_trackers_desc">ランキングに挑戦している間、タイムやスコアをリアルタイムで表示します。</string>
+    <string name="settings_ra_sound_effects">効果音</string>
+    <string name="settings_ra_sound_effects_desc">実績やランキングの通知時に音を鳴らします。</string>
+    <string name="help_app_ra_achievement_notifications">実績を解除したときやゲームをマスターしたときに、バッジと名前を表示します。じゃまされずに遊びたいときはオフにしてください。実績は変わらず記録されます。</string>
+    <string name="help_app_ra_leaderboard_notifications">ランキングへの挑戦が始まったとき、失敗したとき、結果を送信したときに短く知らせます。オフにしても挑戦は記録されます。</string>
+    <string name="help_app_ra_indicators">進行中のチャレンジや、「10個のうち7個を収集」のような数える実績の進み具合を、画面の隅に小さなバッジで表示します。</string>
+    <string name="help_app_ra_trackers">ランキングに挑戦している間、タイムやスコアをリアルタイムで表示します。送信前に調子がわかります。</string>
+    <string name="help_app_ra_sound_effects">実績を解除したときや、ランキングに動きがあったときに短い音を鳴らします。</string>
+    <string name="ra_notif_lb_started">ランキングへの挑戦を開始</string>
+    <string name="ra_notif_lb_failed">ランキングへの挑戦に失敗</string>
+    <string name="ra_notif_lb_submitted">ランキングにスコアを送信しました</string>
+    <string name="ra_notif_lb_result">結果: %1$s</string>
+    <string name="ra_notif_game_mastered">ゲームをマスターしました</string>
+    <string name="ra_notif_game_completed">ゲームをクリアしました</string>
 </resources>

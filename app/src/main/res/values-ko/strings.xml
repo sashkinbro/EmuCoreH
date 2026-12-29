@@ -3194,4 +3194,25 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_animation_decorations">배경과 장식</string>
     <string name="settings_animation_decorations_help">라이브 배경, 테마 효과, 스스로 움직이는 그림의 속도입니다. 2x에서는 두 배 느려지고, 끄면 움직이는 배경화면까지 멈춰 배터리도 조금 절약됩니다.</string>
     <string name="achievements_earned_progress">진행도</string>
+    <string name="settings_ra_achievement_notifications">업적 알림</string>
+    <string name="settings_ra_achievement_notifications_desc">업적 달성, 게임 완전 정복 등이 있을 때 알림을 표시합니다.</string>
+    <string name="settings_ra_leaderboard_notifications">순위표 알림</string>
+    <string name="settings_ra_leaderboard_notifications_desc">순위표 도전을 시작하거나, 실패하거나, 기록을 제출할 때 알림을 표시합니다.</string>
+    <string name="settings_ra_achievement_indicators">업적 표시</string>
+    <string name="settings_ra_achievement_indicators_desc">플레이 중에 진행 중인 도전의 배지와 업적 진행도를 표시합니다.</string>
+    <string name="settings_ra_leaderboard_trackers">순위표 기록 표시</string>
+    <string name="settings_ra_leaderboard_trackers_desc">순위표에 도전하는 동안 시간이나 점수를 실시간으로 표시합니다.</string>
+    <string name="settings_ra_sound_effects">효과음</string>
+    <string name="settings_ra_sound_effects_desc">업적과 순위표 알림 때 소리를 재생합니다.</string>
+    <string name="help_app_ra_achievement_notifications">업적을 달성하거나 게임을 마스터하면 배지와 이름을 표시합니다. 방해받지 않고 플레이하려면 끄세요. 업적은 그대로 기록됩니다.</string>
+    <string name="help_app_ra_leaderboard_notifications">순위표 도전이 시작되거나 실패하거나 결과가 등록될 때 짧게 알려 줍니다. 꺼도 도전은 기록됩니다.</string>
+    <string name="help_app_ra_indicators">진행 중인 도전과, 아이템 10개 중 7개처럼 숫자를 세는 업적의 진행도를 화면 구석에 작은 배지로 표시합니다.</string>
+    <string name="help_app_ra_trackers">순위표에 도전하는 동안 시간이나 점수를 실시간으로 표시해, 등록되기 전에 기록을 볼 수 있습니다.</string>
+    <string name="help_app_ra_sound_effects">업적을 달성하거나 순위표에 변화가 있을 때 짧은 소리를 냅니다.</string>
+    <string name="ra_notif_lb_started">순위표 도전 시작</string>
+    <string name="ra_notif_lb_failed">순위표 도전 실패</string>
+    <string name="ra_notif_lb_submitted">순위표에 점수를 보냈습니다</string>
+    <string name="ra_notif_lb_result">결과: %1$s</string>
+    <string name="ra_notif_game_mastered">게임을 마스터했습니다</string>
+    <string name="ra_notif_game_completed">게임을 완료했습니다</string>
 </resources>

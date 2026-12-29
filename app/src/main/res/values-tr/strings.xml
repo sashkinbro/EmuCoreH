@@ -3195,4 +3195,25 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_animation_decorations">Arka planlar ve süslemeler</string>
     <string name="settings_animation_decorations_help">Canlı arka planların, tema efektlerinin ve kendi kendine hareket eden resimlerin temposu. 2x ile iki kat yavaşlar; kapatıldığında hareketli duvar kağıtları dahil hepsi durur, bu da biraz pil tasarrufu sağlar.</string>
     <string name="achievements_earned_progress">İlerleme</string>
+    <string name="settings_ra_achievement_notifications">Başarım bildirimleri</string>
+    <string name="settings_ra_achievement_notifications_desc">Bir başarım açtığınızda, bir oyunda ustalaştığınızda ve benzeri olaylarda bildirim gösterir.</string>
+    <string name="settings_ra_leaderboard_notifications">Skor tablosu bildirimleri</string>
+    <string name="settings_ra_leaderboard_notifications_desc">Bir skor tablosu denemesi başladığında, başarısız olduğunda veya gönderildiğinde bildirim gösterir.</string>
+    <string name="settings_ra_achievement_indicators">Başarım göstergeleri</string>
+    <string name="settings_ra_achievement_indicators_desc">Oyun sırasında etkin meydan okumaların rozetlerini ve başarımların ilerlemesini gösterir.</string>
+    <string name="settings_ra_leaderboard_trackers">Skor tablosu göstergesi</string>
+    <string name="settings_ra_leaderboard_trackers_desc">Skor tablosu denemesi sürerken anlık süreyi veya puanı gösterir.</string>
+    <string name="settings_ra_sound_effects">Ses efektleri</string>
+    <string name="settings_ra_sound_effects_desc">Başarımlar ve skor tabloları için ses çalar.</string>
+    <string name="help_app_ra_achievement_notifications">Bir başarımı açtığınızda veya bir oyunun ustası olduğunuzda rozeti ve adı gösteren bir açılır pencere çıkar. Bölünmeden oynamak için kapatın; başarımlar yine sayılır.</string>
+    <string name="help_app_ra_leaderboard_notifications">Skor tablosu denemesi başladığında, başarısız olduğunda veya sonucunuzla birlikte gönderildiğinde kısa bir açılır pencere gösterir. Kapalıyken de denemeler kaydedilir.</string>
+    <string name="help_app_ra_indicators">Etkin meydan okumalar ve sayaçlı başarımların ilerlemesi için ekranın köşesinde küçük rozetler gösterir; örneğin toplanan 10 eşyadan 7\'si.</string>
+    <string name="help_app_ra_trackers">Skor tablosu denemesi sürerken anlık süreyi veya puanı gösterir; böylece sonucunuzu gönderilmeden önce görürsünüz.</string>
+    <string name="help_app_ra_sound_effects">Bir başarım açıldığında veya skor tablosunda bir şey olduğunda kısa bir ses çalar.</string>
+    <string name="ra_notif_lb_started">Skor tablosu denemesi başladı</string>
+    <string name="ra_notif_lb_failed">Skor tablosu denemesi başarısız</string>
+    <string name="ra_notif_lb_submitted">Puan skor tablosuna gönderildi</string>
+    <string name="ra_notif_lb_result">Sonuç: %1$s</string>
+    <string name="ra_notif_game_mastered">Oyunun ustası oldunuz</string>
+    <string name="ra_notif_game_completed">Oyun tamamlandı</string>
 </resources>

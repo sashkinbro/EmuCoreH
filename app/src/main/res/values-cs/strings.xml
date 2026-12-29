@@ -3217,4 +3217,25 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_animation_decorations">Pozadí a ozdoby</string>
     <string name="settings_animation_decorations_help">Tempo živých pozadí, efektů motivu a obrázků, které se hýbou samy. S 2x jsou dvakrát pomalejší; vypnuté stojí, i pohyblivé tapety, což také šetří baterii.</string>
     <string name="achievements_earned_progress">Postup</string>
+    <string name="settings_ra_achievement_notifications">Oznámení o úspěších</string>
+    <string name="settings_ra_achievement_notifications_desc">Zobrazí oznámení, když odemknete úspěch, hru zcela zvládnete nebo nastane podobná událost.</string>
+    <string name="settings_ra_leaderboard_notifications">Oznámení o žebříčcích</string>
+    <string name="settings_ra_leaderboard_notifications_desc">Zobrazí oznámení, když pokus do žebříčku začne, nezdaří se nebo je odeslán.</string>
+    <string name="settings_ra_achievement_indicators">Indikátory úspěchů</string>
+    <string name="settings_ra_achievement_indicators_desc">Během hraní zobrazuje odznaky aktivních výzev a postup úspěchů.</string>
+    <string name="settings_ra_leaderboard_trackers">Ukazatel žebříčků</string>
+    <string name="settings_ra_leaderboard_trackers_desc">Zobrazuje průběžný čas nebo skóre, dokud běží pokus do žebříčku.</string>
+    <string name="settings_ra_sound_effects">Zvukové efekty</string>
+    <string name="settings_ra_sound_effects_desc">Přehrává zvuky u úspěchů a žebříčků.</string>
+    <string name="help_app_ra_achievement_notifications">Když odemknete úspěch nebo hru zcela zvládnete, zobrazí okénko s odznakem a názvem. Vypněte, chcete-li hrát bez vyrušení; úspěchy se počítají i tak.</string>
+    <string name="help_app_ra_leaderboard_notifications">Zobrazí krátké okénko, když pokus do žebříčku začne, nezdaří se nebo se odešle s vaším výsledkem. Pokusy se zaznamenávají i po vypnutí.</string>
+    <string name="help_app_ra_indicators">Zobrazuje v rohu obrazovky malé odznaky aktivních výzev a postup u úspěchů s počítadlem, například 7 z 10 sebraných předmětů.</string>
+    <string name="help_app_ra_trackers">Během pokusu do žebříčku zobrazuje aktuální čas nebo skóre, takže svůj výsledek vidíte ještě před odesláním.</string>
+    <string name="help_app_ra_sound_effects">Přehraje krátký zvuk, když odemknete úspěch nebo se něco stane v žebříčku.</string>
+    <string name="ra_notif_lb_started">Pokus do žebříčku začal</string>
+    <string name="ra_notif_lb_failed">Pokus do žebříčku se nezdařil</string>
+    <string name="ra_notif_lb_submitted">Výsledek odeslán do žebříčku</string>
+    <string name="ra_notif_lb_result">Výsledek: %1$s</string>
+    <string name="ra_notif_game_mastered">Hra zcela zvládnuta</string>
+    <string name="ra_notif_game_completed">Hra dokončena</string>
 </resources>

@@ -3203,4 +3203,25 @@ Saturn: sega_101.bin، mpr-17933.bin (512 KiB)</string>
     <string name="settings_animation_decorations">الخلفيات والزينة</string>
     <string name="settings_animation_decorations_help">وتيرة الخلفيات الحية وتأثيرات السمات والصور التي تتحرك من تلقاء نفسها. مع 2x تصبح أبطأ بمرتين، وعند الإيقاف تثبت في مكانها هي والخلفيات المتحركة، وهذا يوفر بعض طاقة البطارية.</string>
     <string name="achievements_earned_progress">التقدم</string>
+    <string name="settings_ra_achievement_notifications">إشعارات الإنجازات</string>
+    <string name="settings_ra_achievement_notifications_desc">يعرض نافذة منبثقة عند فتح إنجاز أو إتقان اللعبة وفي الأحداث المشابهة.</string>
+    <string name="settings_ra_leaderboard_notifications">إشعارات لوحة الصدارة</string>
+    <string name="settings_ra_leaderboard_notifications_desc">يعرض نافذة منبثقة عند بدء محاولة لوحة الصدارة أو فشلها أو إرسالها.</string>
+    <string name="settings_ra_achievement_indicators">مؤشرات الإنجازات</string>
+    <string name="settings_ra_achievement_indicators_desc">يعرض أثناء اللعب شارات التحديات الجارية والتقدم نحو الإنجازات.</string>
+    <string name="settings_ra_leaderboard_trackers">متابعة لوحة الصدارة</string>
+    <string name="settings_ra_leaderboard_trackers_desc">يعرض الوقت أو النتيجة مباشرة أثناء محاولة لوحة الصدارة.</string>
+    <string name="settings_ra_sound_effects">المؤثرات الصوتية</string>
+    <string name="settings_ra_sound_effects_desc">تشغيل أصوات عند أحداث الإنجازات ولوحة الصدارة.</string>
+    <string name="help_app_ra_achievement_notifications">يعرض نافذة صغيرة بالشارة والاسم عند الحصول على إنجاز أو إتقان لعبة. أوقفه لتلعب دون مقاطعة؛ تبقى الإنجازات محتسبة.</string>
+    <string name="help_app_ra_leaderboard_notifications">يعرض نافذة صغيرة عندما تبدأ محاولة للوحة الصدارة أو لا تنجح أو تُرسل بنتيجتك. تبقى المحاولات مسجلة حتى لو أوقفته.</string>
+    <string name="help_app_ra_indicators">يعرض في زاوية الشاشة شارات صغيرة للتحديات الجارية ولتقدم الإنجازات ذات العدّاد، مثل جمع 7 من 10 عناصر.</string>
+    <string name="help_app_ra_trackers">يعرض الوقت أو النتيجة مباشرة أثناء محاولة لوحة الصدارة، لترى أداءك قبل إرسال النتيجة.</string>
+    <string name="help_app_ra_sound_effects">يشغّل صوتًا قصيرًا عند الحصول على إنجاز أو حدوث شيء في لوحة الصدارة.</string>
+    <string name="ra_notif_lb_started">بدأت محاولة للوحة الصدارة</string>
+    <string name="ra_notif_lb_failed">لم تنجح محاولة لوحة الصدارة</string>
+    <string name="ra_notif_lb_submitted">أُرسلت نتيجتك إلى لوحة الصدارة</string>
+    <string name="ra_notif_lb_result">النتيجة: %1$s</string>
+    <string name="ra_notif_game_mastered">تم إتقان اللعبة</string>
+    <string name="ra_notif_game_completed">أنهيت اللعبة</string>
 </resources>

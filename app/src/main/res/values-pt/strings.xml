@@ -3197,4 +3197,25 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_animation_decorations">Fundos e decorações</string>
     <string name="settings_animation_decorations_help">O ritmo dos fundos animados, dos efeitos do tema e das imagens que se movem sozinhas. Com 2x ficam duas vezes mais lentos; desativados, ficam parados, inclusive os papéis de parede em movimento, o que também poupa um pouco de bateria.</string>
     <string name="achievements_earned_progress">Progresso</string>
+    <string name="settings_ra_achievement_notifications">Notificações de conquistas</string>
+    <string name="settings_ra_achievement_notifications_desc">Mostra um aviso quando uma conquista é desbloqueada, quando todas são concluídas e em eventos relacionados.</string>
+    <string name="settings_ra_leaderboard_notifications">Notificações de classificações</string>
+    <string name="settings_ra_leaderboard_notifications_desc">Mostra um aviso quando uma tentativa de classificação começa, falha ou é enviada.</string>
+    <string name="settings_ra_achievement_indicators">Indicadores de conquistas</string>
+    <string name="settings_ra_achievement_indicators_desc">Mostra durante o jogo os desafios ativos e o progresso das conquistas mensuráveis.</string>
+    <string name="settings_ra_leaderboard_trackers">Acompanhamento de classificações</string>
+    <string name="settings_ra_leaderboard_trackers_desc">Mostra o tempo ou a pontuação atual durante uma tentativa de classificação.</string>
+    <string name="settings_ra_sound_effects">Efeitos sonoros</string>
+    <string name="settings_ra_sound_effects_desc">Reproduz sons para conquistas e tabelas de classificação.</string>
+    <string name="help_app_ra_achievement_notifications">Mostra um pop-up com o emblema e o nome quando você desbloqueia uma conquista ou domina um jogo. Desative para jogar sem interrupções; as conquistas continuam sendo contadas.</string>
+    <string name="help_app_ra_leaderboard_notifications">Mostra um pop-up curto quando uma tentativa para o ranking começa, falha ou é enviada com seu resultado. As tentativas continuam registradas mesmo desativado.</string>
+    <string name="help_app_ra_indicators">Mostra pequenas insígnias em um canto da tela para os desafios ativos e para as conquistas com contador, como 7 de 10 itens coletados.</string>
+    <string name="help_app_ra_trackers">Mostra ao vivo o tempo ou a pontuação de uma tentativa para o ranking enquanto ela acontece, para você ver como está indo antes do envio.</string>
+    <string name="help_app_ra_sound_effects">Toca um som curto quando uma conquista é desbloqueada ou acontece algo no ranking.</string>
+    <string name="ra_notif_lb_started">Tentativa para o ranking iniciada</string>
+    <string name="ra_notif_lb_failed">Tentativa para o ranking falhou</string>
+    <string name="ra_notif_lb_submitted">Resultado enviado ao ranking</string>
+    <string name="ra_notif_lb_result">Resultado: %1$s</string>
+    <string name="ra_notif_game_mastered">Jogo dominado</string>
+    <string name="ra_notif_game_completed">Jogo concluído</string>
 </resources>

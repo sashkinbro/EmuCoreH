@@ -3216,4 +3216,25 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_animation_decorations">Tła i ozdoby</string>
     <string name="settings_animation_decorations_help">Tempo żywych teł, efektów motywu i obrazków, które ruszają się same. Przy 2x są dwa razy wolniejsze; wyłączone stoją w miejscu, także ruchome tapety, co oszczędza też trochę baterii.</string>
     <string name="achievements_earned_progress">Postęp</string>
+    <string name="settings_ra_achievement_notifications">Powiadomienia o osiągnięciach</string>
+    <string name="settings_ra_achievement_notifications_desc">Pokazuje powiadomienie, gdy odblokujesz osiągnięcie, opanujesz grę lub zajdzie podobne zdarzenie.</string>
+    <string name="settings_ra_leaderboard_notifications">Powiadomienia o rankingach</string>
+    <string name="settings_ra_leaderboard_notifications_desc">Pokazuje powiadomienie, gdy próba do rankingu się zaczyna, nie udaje się lub zostaje wysłana.</string>
+    <string name="settings_ra_achievement_indicators">Wskaźniki osiągnięć</string>
+    <string name="settings_ra_achievement_indicators_desc">Pokazuje podczas gry odznaki aktywnych wyzwań i postęp osiągnięć.</string>
+    <string name="settings_ra_leaderboard_trackers">Licznik rankingów</string>
+    <string name="settings_ra_leaderboard_trackers_desc">Pokazuje bieżący czas lub wynik, gdy trwa próba do rankingu.</string>
+    <string name="settings_ra_sound_effects">Efekty dźwiękowe</string>
+    <string name="settings_ra_sound_effects_desc">Odtwarza dźwięki przy osiągnięciach i rankingach.</string>
+    <string name="help_app_ra_achievement_notifications">Pokazuje okienko z odznaką i nazwą, gdy odblokujesz osiągnięcie lub w pełni opanujesz grę. Wyłącz, aby nic nie przeszkadzało; osiągnięcia nadal się liczą.</string>
+    <string name="help_app_ra_leaderboard_notifications">Pokazuje krótkie okienko, gdy próba do rankingu się zaczyna, nie udaje się albo zostaje wysłana z Twoim wynikiem. Po wyłączeniu próby nadal są zapisywane.</string>
+    <string name="help_app_ra_indicators">Pokazuje w rogu ekranu małe odznaki aktywnych wyzwań i postęp w osiągnięciach z licznikiem, na przykład 7 z 10 zebranych przedmiotów.</string>
+    <string name="help_app_ra_trackers">Podczas próby do rankingu pokazuje bieżący czas lub wynik, dzięki czemu widzisz swój rezultat jeszcze przed wysłaniem.</string>
+    <string name="help_app_ra_sound_effects">Odtwarza krótki dźwięk, gdy odblokujesz osiągnięcie lub coś wydarzy się w rankingu.</string>
+    <string name="ra_notif_lb_started">Rozpoczęto próbę do rankingu</string>
+    <string name="ra_notif_lb_failed">Próba do rankingu nieudana</string>
+    <string name="ra_notif_lb_submitted">Wysłano wynik do rankingu</string>
+    <string name="ra_notif_lb_result">Wynik: %1$s</string>
+    <string name="ra_notif_game_mastered">Gra opanowana w pełni</string>
+    <string name="ra_notif_game_completed">Ukończono grę</string>
 </resources>

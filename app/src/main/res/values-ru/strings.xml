@@ -3199,4 +3199,25 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_animation_decorations">Фоны и украшения</string>
     <string name="settings_animation_decorations_help">Темп живых фонов, эффектов темы и картинок, которые движутся сами. С 2x они вдвое медленнее; выключенные стоят на месте, подвижные обои тоже, и это немного экономит заряд.</string>
     <string name="achievements_earned_progress">Прогресс</string>
+    <string name="settings_ra_achievement_notifications">Уведомления о достижениях</string>
+    <string name="settings_ra_achievement_notifications_desc">Показывать всплывающие окна при разблокировке достижений, полном освоении игры и связанных событиях.</string>
+    <string name="settings_ra_leaderboard_notifications">Уведомления таблиц лидеров</string>
+    <string name="settings_ra_leaderboard_notifications_desc">Показывать всплывающее окно, когда попытка для таблицы лидеров начинается, провалена или отправлена.</string>
+    <string name="settings_ra_achievement_indicators">Индикаторы достижений</string>
+    <string name="settings_ra_achievement_indicators_desc">Показывать во время игры значки активных испытаний и прогресс достижений.</string>
+    <string name="settings_ra_leaderboard_trackers">Трекеры таблиц лидеров</string>
+    <string name="settings_ra_leaderboard_trackers_desc">Показывать текущее время или счёт, пока идёт попытка для таблицы лидеров.</string>
+    <string name="settings_ra_sound_effects">Звуковые эффекты</string>
+    <string name="settings_ra_sound_effects_desc">Воспроизводить звуки для достижений и таблиц лидеров.</string>
+    <string name="help_app_ra_achievement_notifications">Показывает всплывающее окно со значком и названием, когда вы получаете достижение или полностью осваиваете игру. Отключите, чтобы ничто не отвлекало: достижения всё равно засчитываются.</string>
+    <string name="help_app_ra_leaderboard_notifications">Показывает короткое всплывающее окно, когда попытка для таблицы лидеров начинается, не удаётся или отправляется с вашим результатом. Если отключить, попытки всё равно записываются.</string>
+    <string name="help_app_ra_indicators">Показывает в углу экрана маленькие значки активных испытаний и прогресс в достижениях со счётчиком, например 7 из 10 собранных предметов.</string>
+    <string name="help_app_ra_trackers">Показывает текущее время или счёт попытки для таблицы лидеров, пока она идёт, чтобы вы видели свой результат ещё до отправки.</string>
+    <string name="help_app_ra_sound_effects">Воспроизводит короткий звук, когда вы получаете достижение или что-то происходит в таблице лидеров.</string>
+    <string name="ra_notif_lb_started">Началась попытка для таблицы лидеров</string>
+    <string name="ra_notif_lb_failed">Попытка для таблицы лидеров не удалась</string>
+    <string name="ra_notif_lb_submitted">Результат отправлен в таблицу лидеров</string>
+    <string name="ra_notif_lb_result">Результат: %1$s</string>
+    <string name="ra_notif_game_mastered">Игра полностью освоена</string>
+    <string name="ra_notif_game_completed">Игра пройдена</string>
 </resources>

@@ -5,6 +5,7 @@ package com.sbro.emucoreh.core
 import android.content.Context
 import android.util.Log
 import android.view.Surface
+import com.sbro.emucoreh.data.AchievementOverlaySettings
 import java.io.File
 import java.lang.ref.WeakReference
 import androidx.core.net.toUri
@@ -393,6 +394,13 @@ object NativeApp {
         runCatching { CoreRuntime.bridge.achievementsSetHardcore(enabled) }
     @JvmStatic fun achievementsSetUnofficial(enabled: Boolean) =
         runCatching { CoreRuntime.bridge.achievementsSetUnofficial(enabled) }
+    @JvmStatic fun achievementsSetOverlayOptions(settings: AchievementOverlaySettings) =
+        runCatching {
+            CoreRuntime.bridge.achievementsSetOverlayOptions(
+                settings.leaderboardPopups, settings.indicators, settings.trackers, settings.soundEffects
+            )
+        }
+
     @JvmStatic fun achievementsSetEncore(enabled: Boolean) =
         runCatching { CoreRuntime.bridge.achievementsSetEncore(enabled) }
     @JvmStatic fun achievementsLoginWithPassword(user: String, password: String): String? =

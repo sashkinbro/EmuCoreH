@@ -312,6 +312,7 @@ private fun OptionsSection(state: RetroAchievementsState, viewModel: Achievement
             onCheckedChange = viewModel::setEncore,
             enabled = state.enabled
         )
+        AchievementDisplayOptions(viewModel = viewModel, enabled = state.enabled)
     }
 }
 

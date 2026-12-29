@@ -4,6 +4,7 @@
 package com.sbro.emucoreh.data
 
 import android.content.Context
+import com.sbro.emucoreh.core.AchievementSounds
 import com.sbro.emucoreh.core.DocumentPathResolver
 import com.sbro.emucoreh.core.NativeApp
 import com.sbro.emucoreh.core.SetupValidator
@@ -17,7 +18,12 @@ import java.net.URLEncoder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -90,7 +96,15 @@ data class RetroAchievementsEvent(
     val description: String = "",
     val points: Int = 0,
     val badgeUrl: String = "",
-    val message: String = ""
+    val message: String = "",
+    val id: Int = 0,
+    val indicatorKind: String = "",
+    val active: Boolean = false,
+    val text: String = "",
+    val score: String = "",
+    val rank: Int = 0,
+    val entries: Int = 0,
+    val hardcore: Boolean = false
 ) {
     val isAchievementUnlock: Boolean get() = type == "achievement_triggered"
 }
@@ -193,6 +207,26 @@ class RetroAchievementsRepository private constructor(context: Context) {
     fun hasStoredCredentials(): Boolean =
         !storedUsername.isNullOrBlank() && !storedToken.isNullOrBlank()
 
+    // What is shown and heard during play. Whoever asks for the events, they end up here.
+    @Volatile
+    private var overlaySettings = AchievementOverlaySettings()
+    private val overlayState = MutableStateFlow(AchievementOverlay())
+    val overlay: StateFlow<AchievementOverlay> = overlayState.asStateFlow()
+    val overlayOptions: Flow<AchievementOverlaySettings> = preferences.retroAchievementsOverlay
+    private val sounds = AchievementSounds(appContext)
+    private val eventLock = Any()
+
+    private fun applyOverlaySettings(settings: AchievementOverlaySettings) {
+        overlaySettings = settings
+        NativeApp.achievementsSetOverlayOptions(settings)
+        overlayState.update { it.keeping(settings) }
+    }
+
+    fun setOverlayOption(option: AchievementOverlayOption, enabled: Boolean) =
+        scope.launch { preferences.setRetroAchievementsOverlayOption(option, enabled) }
+
+    fun dismissPopup(serial: Long) = overlayState.update { it.withoutPopup(serial) }
+
     fun ensureInitialized() {
         if (initialized) return
         synchronized(this) {
@@ -202,6 +236,7 @@ class RetroAchievementsRepository private constructor(context: Context) {
 
         scope.launch {
             enabled = preferences.retroAchievementsEnabled.first()
+            applyOverlaySettings(preferences.retroAchievementsOverlay.first())
             NativeApp.achievementsSetEnabled(enabled)
             NativeApp.achievementsSetHardcore(preferences.retroAchievementsHardcore.first())
             NativeApp.achievementsSetUnofficial(preferences.retroAchievementsUnofficial.first())
@@ -233,6 +268,9 @@ class RetroAchievementsRepository private constructor(context: Context) {
                         NativeApp.achievementsUnloadGame()
                     }
                 }
+            }
+            scope.launch {
+                preferences.retroAchievementsOverlay.collect(::applyOverlaySettings)
             }
             scope.launch {
                 preferences.retroAchievementsHardcore.collect { NativeApp.achievementsSetHardcore(it) }
@@ -368,7 +406,15 @@ class RetroAchievementsRepository private constructor(context: Context) {
         val _ = NativeApp.achievementsPump()
     }
 
-    fun pollEvents(): List<RetroAchievementsEvent> {
+    fun pollEvents(): List<RetroAchievementsEvent> = synchronized(eventLock) {
+        val events = takeEvents()
+        val settings = overlaySettings
+        overlayState.update { it.reduce(events, settings) }
+        events.mapNotNull { achievementSoundFor(it, settings) }.distinct().forEach(sounds::play)
+        events
+    }
+
+    private fun takeEvents(): List<RetroAchievementsEvent> {
         ensureInitialized()
         val raw = NativeApp.achievementsPollEventsJson()
         if (raw.isBlank()) return emptyList()
@@ -384,7 +430,15 @@ class RetroAchievementsRepository private constructor(context: Context) {
                             description = item.optString("description"),
                             points = item.optInt("points"),
                             badgeUrl = item.optString("badgeUrl"),
-                            message = item.optString("message")
+                            message = item.optString("message"),
+                            id = item.optInt("id"),
+                            indicatorKind = item.optString("kind"),
+                            active = item.optBoolean("active"),
+                            text = item.optString("text"),
+                            score = item.optString("score"),
+                            rank = item.optInt("rank"),
+                            entries = item.optInt("entries"),
+                            hardcore = item.optBoolean("hardcore")
                         )
                     )
                 }
@@ -687,6 +741,8 @@ class RetroAchievementsRepository private constructor(context: Context) {
 
     fun onGameStarted(path: String) {
         ensureInitialized()
+        overlayState.update { it.cleared() }
+        sounds.load()
         val hashablePath = runCatching { resolveHashablePath(path) }.getOrNull() ?: path
         pendingGamePath = hashablePath
         if (!enabled || loadedGamePath == hashablePath) return
@@ -702,6 +758,8 @@ class RetroAchievementsRepository private constructor(context: Context) {
     }
 
     fun onGameStopped() {
+        overlayState.update { it.cleared() }
+        sounds.release()
         pendingGamePath = null
         if (loadedGamePath == null) return
         loadedGamePath = null
@@ -715,6 +773,7 @@ class RetroAchievementsRepository private constructor(context: Context) {
 
     fun logout() {
         ensureInitialized()
+        overlayState.update { it.cleared() }
         loadedGamePath = null
         pendingGamePath = null
         clearCachedGame()

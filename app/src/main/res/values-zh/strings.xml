@@ -3192,4 +3192,25 @@
     <string name="settings_animation_decorations">背景和装饰</string>
     <string name="settings_animation_decorations_help">动态背景、主题特效和自动播放的图片的节奏。设为 2x 时速度减半；关闭后全部静止，动态壁纸也一样，还能省一点电。</string>
     <string name="achievements_earned_progress">进度</string>
+    <string name="settings_ra_achievement_notifications">成就通知</string>
+    <string name="settings_ra_achievement_notifications_desc">获得成就、完全精通游戏等时刻弹出通知。</string>
+    <string name="settings_ra_leaderboard_notifications">排行榜通知</string>
+    <string name="settings_ra_leaderboard_notifications_desc">排行榜挑战开始、失败或提交成绩时弹出通知。</string>
+    <string name="settings_ra_achievement_indicators">成就提示</string>
+    <string name="settings_ra_achievement_indicators_desc">游戏时显示进行中的挑战图标和成就进度。</string>
+    <string name="settings_ra_leaderboard_trackers">排行榜计时与计分</string>
+    <string name="settings_ra_leaderboard_trackers_desc">挑战排行榜时，实时显示时间或分数。</string>
+    <string name="settings_ra_sound_effects">音效</string>
+    <string name="settings_ra_sound_effects_desc">成就和排行榜有动静时播放音效。</string>
+    <string name="help_app_ra_achievement_notifications">解锁成就或精通游戏时，弹出带有徽章和名称的提示。想不受打扰地玩，可以关闭；成就仍会照常记录。</string>
+    <string name="help_app_ra_leaderboard_notifications">排行榜挑战开始、失败或提交成绩时，显示简短提示。关闭后挑战仍会记录。</string>
+    <string name="help_app_ra_indicators">在屏幕角落显示小徽章：正在进行的挑战，以及带计数的成就进度，例如已收集 7/10 件物品。</string>
+    <string name="help_app_ra_trackers">排行榜挑战进行时，实时显示时间或分数，让你在提交前就知道自己的表现。</string>
+    <string name="help_app_ra_sound_effects">成就解锁或排行榜有动态时，播放一段短音效。</string>
+    <string name="ra_notif_lb_started">排行榜挑战已开始</string>
+    <string name="ra_notif_lb_failed">排行榜挑战失败</string>
+    <string name="ra_notif_lb_submitted">已提交排行榜成绩</string>
+    <string name="ra_notif_lb_result">结果：%1$s</string>
+    <string name="ra_notif_game_mastered">已精通此游戏</string>
+    <string name="ra_notif_game_completed">已通关</string>
 </resources>

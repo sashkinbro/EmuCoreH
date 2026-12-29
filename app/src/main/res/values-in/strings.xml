@@ -3209,4 +3209,25 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_animation_decorations">Latar belakang dan hiasan</string>
     <string name="settings_animation_decorations_help">Laju latar belakang hidup, efek tema, dan gambar yang bergerak sendiri. Dengan 2x menjadi dua kali lebih lambat; jika dimatikan semuanya diam, termasuk wallpaper bergerak, sehingga baterai juga sedikit lebih hemat.</string>
     <string name="achievements_earned_progress">Progres</string>
+    <string name="settings_ra_achievement_notifications">Notifikasi pencapaian</string>
+    <string name="settings_ra_achievement_notifications_desc">Menampilkan pop-up saat pencapaian terbuka, game dikuasai sepenuhnya, dan kejadian serupa.</string>
+    <string name="settings_ra_leaderboard_notifications">Notifikasi papan peringkat</string>
+    <string name="settings_ra_leaderboard_notifications_desc">Menampilkan pop-up saat percobaan papan peringkat dimulai, gagal, atau dikirim.</string>
+    <string name="settings_ra_achievement_indicators">Indikator pencapaian</string>
+    <string name="settings_ra_achievement_indicators_desc">Menampilkan lencana tantangan aktif dan progres pencapaian saat bermain.</string>
+    <string name="settings_ra_leaderboard_trackers">Pelacak papan peringkat</string>
+    <string name="settings_ra_leaderboard_trackers_desc">Menampilkan waktu atau skor langsung selama percobaan papan peringkat berjalan.</string>
+    <string name="settings_ra_sound_effects">Efek suara</string>
+    <string name="settings_ra_sound_effects_desc">Memutar suara untuk pencapaian dan papan peringkat.</string>
+    <string name="help_app_ra_achievement_notifications">Menampilkan popup berisi lencana dan nama saat Anda membuka pencapaian atau menguasai game sepenuhnya. Matikan agar tidak terganggu; pencapaian tetap dihitung.</string>
+    <string name="help_app_ra_leaderboard_notifications">Menampilkan popup singkat saat percobaan papan peringkat dimulai, gagal, atau dikirim beserta hasil Anda. Percobaan tetap dicatat meski ini dimatikan.</string>
+    <string name="help_app_ra_indicators">Menampilkan lencana kecil di sudut layar untuk tantangan yang aktif dan progres pencapaian berpenghitung, misalnya 7 dari 10 item terkumpul.</string>
+    <string name="help_app_ra_trackers">Menampilkan waktu atau skor saat ini selama percobaan papan peringkat berlangsung, sehingga Anda tahu hasilnya sebelum dikirim.</string>
+    <string name="help_app_ra_sound_effects">Memutar bunyi singkat saat Anda membuka pencapaian atau ada kejadian di papan peringkat.</string>
+    <string name="ra_notif_lb_started">Percobaan papan peringkat dimulai</string>
+    <string name="ra_notif_lb_failed">Percobaan papan peringkat gagal</string>
+    <string name="ra_notif_lb_submitted">Skor dikirim ke papan peringkat</string>
+    <string name="ra_notif_lb_result">Hasil: %1$s</string>
+    <string name="ra_notif_game_mastered">Game dikuasai sepenuhnya</string>
+    <string name="ra_notif_game_completed">Game tamat</string>
 </resources>

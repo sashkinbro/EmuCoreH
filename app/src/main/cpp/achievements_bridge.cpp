@@ -29,6 +29,7 @@ extern "C" void* EmuCoreHGetMemoryData(unsigned id);
 extern "C" size_t EmuCoreHGetMemorySize(unsigned id);
 extern "C" void* EmuCoreHEchDcSymbol(const char* name);
 
+#include "achievement_overlay.h"
 #include "rc_api_request.h"
 #include "rc_client.h"
 #include "rc_consoles.h"
@@ -90,6 +91,13 @@ struct AchievementsState
   // and the mutex may be held for long while the definitions are being parsed.
   std::atomic<bool> loading{false};
   uintptr_t load_generation = 0;
+
+  // What is shown during play: the switches and the indicators as they stand.
+  bool leaderboard_popups = true;
+  bool indicators = true;
+  bool trackers = true;
+  bool sound_effects = true;
+  ra_overlay::Table overlay;
 
   // HTTP worker.
   std::thread http_thread;
@@ -353,6 +361,47 @@ bool IsUnsupportedEmulatorWarning(const rc_client_achievement_t* achievement)
          strstr(achievement->description, "Hardcore unlocks cannot be earned") != nullptr;
 }
 
+void ShowAchievementIndicator(int kind, const rc_client_achievement_t* achievement)
+{
+  if (achievement == nullptr || IsUnsupportedEmulatorWarning(achievement))
+    return;
+
+  char badge[256] = "";
+  rc_client_achievement_get_image_url(achievement, RC_CLIENT_ACHIEVEMENT_STATE_UNLOCKED, badge, sizeof(badge));
+  g_state.overlay.Show(kind, achievement->id, achievement->title,
+                       kind == ra_overlay::PROGRESS ? achievement->measured_progress : "", badge);
+}
+
+void PushLeaderboardEvent(const char* type, const rc_client_leaderboard_t* leaderboard, const std::string& more = {})
+{
+  std::string json = "{\"type\":\"";
+  json += type;
+  json += "\",\"id\":" + std::to_string(leaderboard->id);
+  json += ",\"title\":";
+  AppendJsonString(&json, leaderboard->title);
+  json += more;
+  json += "}";
+  PushEvent(json);
+}
+
+std::string IndicatorJson(const ra_overlay::Item& item)
+{
+  static const char* const KINDS[ra_overlay::KIND_COUNT] = {"challenge", "progress", "tracker"};
+  std::string json = "{\"type\":\"indicator\",\"kind\":\"";
+  json += KINDS[item.kind];
+  json += "\",\"id\":" + std::to_string(item.id);
+  json += ",\"active\":";
+  json += item.active ? "true" : "false";
+  json += ",\"title\":";
+  AppendJsonString(&json, item.title.c_str());
+  json += ",\"text\":";
+  AppendJsonString(&json, item.text.c_str());
+  json += ",\"badgeUrl\":";
+  AppendJsonString(&json, item.badge.c_str());
+  json += "}";
+  return json;
+}
+
 void EventHandler(const rc_client_event_t* event, rc_client_t* client)
 {
   if (event == nullptr)
@@ -384,8 +433,16 @@ void EventHandler(const rc_client_event_t* event, rc_client_t* client)
     }
 
     case RC_CLIENT_EVENT_GAME_COMPLETED:
-      PushSimpleEvent("game_completed");
+    {
+      const rc_client_game_t* game = rc_client_get_game_info(client);
+      std::string json = "{\"type\":\"game_completed\",\"title\":";
+      AppendJsonString(&json, game != nullptr ? game->title : "");
+      json += ",\"hardcore\":";
+      json += rc_client_get_hardcore_enabled(client) ? "true" : "false";
+      json += "}";
+      PushEvent(json);
       break;
+    }
 
     case RC_CLIENT_EVENT_SERVER_ERROR:
     {
@@ -410,18 +467,72 @@ void EventHandler(const rc_client_event_t* event, rc_client_t* client)
     case RC_CLIENT_EVENT_RESET:
       // Enabling hardcore mode mid-game invalidates the current session.
       rc_client_reset(client);
+      g_state.overlay.Clear();
       PushSimpleEvent("hardcore_reset");
       break;
 
     case RC_CLIENT_EVENT_ACHIEVEMENT_CHALLENGE_INDICATOR_SHOW:
+      ShowAchievementIndicator(ra_overlay::CHALLENGE, event->achievement);
+      break;
+
+    case RC_CLIENT_EVENT_ACHIEVEMENT_CHALLENGE_INDICATOR_HIDE:
+      if (event->achievement != nullptr)
+        g_state.overlay.Hide(ra_overlay::CHALLENGE, event->achievement->id);
+      break;
+
     case RC_CLIENT_EVENT_ACHIEVEMENT_PROGRESS_INDICATOR_SHOW:
     case RC_CLIENT_EVENT_ACHIEVEMENT_PROGRESS_INDICATOR_UPDATE:
+      ShowAchievementIndicator(ra_overlay::PROGRESS, event->achievement);
+      break;
+
     case RC_CLIENT_EVENT_ACHIEVEMENT_PROGRESS_INDICATOR_HIDE:
-    case RC_CLIENT_EVENT_ACHIEVEMENT_CHALLENGE_INDICATOR_HIDE:
+      g_state.overlay.Hide(ra_overlay::PROGRESS, 0);
+      break;
+
+    // A tracker changes with every frame: only its newest text is kept until it is asked for.
     case RC_CLIENT_EVENT_LEADERBOARD_TRACKER_SHOW:
     case RC_CLIENT_EVENT_LEADERBOARD_TRACKER_UPDATE:
+      if (event->leaderboard_tracker != nullptr)
+      {
+        g_state.overlay.Show(ra_overlay::TRACKER, event->leaderboard_tracker->id, "",
+                             event->leaderboard_tracker->display, "");
+      }
+      break;
+
     case RC_CLIENT_EVENT_LEADERBOARD_TRACKER_HIDE:
-      // The in-game overlay is not rendered by the native core; ignore.
+      if (event->leaderboard_tracker != nullptr)
+        g_state.overlay.Hide(ra_overlay::TRACKER, event->leaderboard_tracker->id);
+      break;
+
+    case RC_CLIENT_EVENT_LEADERBOARD_STARTED:
+      if (g_state.leaderboard_popups && event->leaderboard != nullptr)
+        PushLeaderboardEvent("leaderboard_started", event->leaderboard);
+      break;
+
+    case RC_CLIENT_EVENT_LEADERBOARD_FAILED:
+      if (g_state.leaderboard_popups && event->leaderboard != nullptr)
+        PushLeaderboardEvent("leaderboard_failed", event->leaderboard);
+      break;
+
+    case RC_CLIENT_EVENT_LEADERBOARD_SUBMITTED:
+      // Its sound plays without the popup.
+      if ((g_state.leaderboard_popups || g_state.sound_effects) && event->leaderboard != nullptr)
+      {
+        std::string more = ",\"score\":";
+        AppendJsonString(&more, event->leaderboard->tracker_value);
+        PushLeaderboardEvent("leaderboard_submitted", event->leaderboard, more);
+      }
+      break;
+
+    case RC_CLIENT_EVENT_LEADERBOARD_SCOREBOARD:
+      if (g_state.leaderboard_popups && event->leaderboard != nullptr && event->leaderboard_scoreboard != nullptr)
+      {
+        std::string more = ",\"score\":";
+        AppendJsonString(&more, event->leaderboard_scoreboard->submitted_score);
+        more += ",\"rank\":" + std::to_string(event->leaderboard_scoreboard->new_rank);
+        more += ",\"entries\":" + std::to_string(event->leaderboard_scoreboard->num_entries);
+        PushLeaderboardEvent("leaderboard_scoreboard", event->leaderboard, more);
+      }
       break;
 
     default:
@@ -566,6 +677,7 @@ void ForgetGameLocked()
   g_state.last_error.clear();
   if (g_state.client != nullptr)
     rc_client_unload_game(g_state.client);
+  g_state.overlay.Clear();
   ReleaseMemoryLocked();
 }
 
@@ -643,6 +755,7 @@ extern "C" void EmuCoreHAchievementsShutdown()
     rc_client_destroy(g_state.client);
     g_state.client = nullptr;
   }
+  g_state.overlay.Clear();
   ReleaseMemoryLocked();
   g_state.has_game.store(false, std::memory_order_relaxed);
   g_state.loading.store(false, std::memory_order_relaxed);
@@ -750,6 +863,7 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_achievementsLogout(JNIEnv*, jobject
   std::lock_guard<std::recursive_mutex> lock(g_state.mutex);
   if (g_state.client != nullptr)
     rc_client_logout(g_state.client);
+  g_state.overlay.Clear();
 }
 
 extern "C" JNIEXPORT void JNICALL
@@ -778,6 +892,7 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_achievementsLoadGame(JNIEnv* env, j
   if (rc_libretro_memory_init(&g_state.memory_regions, nullptr, GetCoreMemoryInfo, RC_CONSOLE_DREAMCAST))
     g_state.memory_initialized = true;
   g_state.last_error.clear();
+  g_state.overlay.Clear();
   g_state.unsupported_image = false;
 
   StartHttpWorkerLocked();
@@ -984,23 +1099,41 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_achievementsAchievementsJson(JNIEnv
   return env->NewStringUTF(json.c_str());
 }
 
+extern "C" JNIEXPORT void JNICALL
+Java_com_sbro_emucoreh_core_NativeCoreBridge_achievementsSetOverlayOptions(
+    JNIEnv*, jobject, jboolean leaderboardPopups, jboolean indicators, jboolean trackers, jboolean soundEffects)
+{
+  std::lock_guard<std::recursive_mutex> lock(g_state.mutex);
+  g_state.leaderboard_popups = leaderboardPopups == JNI_TRUE;
+  g_state.sound_effects = soundEffects == JNI_TRUE;
+  if (!g_state.indicators && indicators == JNI_TRUE)
+  {
+    g_state.overlay.Resend(ra_overlay::CHALLENGE);
+    g_state.overlay.Resend(ra_overlay::PROGRESS);
+  }
+  if (!g_state.trackers && trackers == JNI_TRUE)
+    g_state.overlay.Resend(ra_overlay::TRACKER);
+  g_state.indicators = indicators == JNI_TRUE;
+  g_state.trackers = trackers == JNI_TRUE;
+}
+
 extern "C" JNIEXPORT jstring JNICALL
 Java_com_sbro_emucoreh_core_NativeCoreBridge_achievementsPollEventsJson(JNIEnv* env, jobject)
 {
   std::lock_guard<std::recursive_mutex> lock(g_state.mutex);
-  if (g_state.events.empty())
-    return env->NewStringUTF("[]");
-
   std::string json = "[";
-  bool first = true;
-  for (const std::string& event : g_state.events)
-  {
-    if (!first)
+  const auto add = [&json](const std::string& event) {
+    if (json.size() > 1)
       json += ",";
-    first = false;
     json += event;
-  }
-  json += "]";
+  };
+  if (g_state.overlay.TakeCleared())
+    add("{\"type\":\"indicators_clear\"}");
+  for (const std::string& event : g_state.events)
+    add(event);
   g_state.events.clear();
+  const bool wanted[ra_overlay::KIND_COUNT] = {g_state.indicators, g_state.indicators, g_state.trackers};
+  g_state.overlay.Take(wanted, [&add](const ra_overlay::Item& item) { add(IndicatorJson(item)); });
+  json += "]";
   return env->NewStringUTF(json.c_str());
 }
