@@ -1914,6 +1914,9 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="pro_promo_hide">Na razie ukryj</string>
     <string name="pro_purchase_busy">Otwieranie Sklepu Play</string>
     <string name="pro_reminder_title">Odblokuj EmuCoreH Pro</string>
+    <string name="pro_reminder_themes_body">Nadaj aplikacji własny wygląd: wybierz kolory, tło, kontrast i zaokrąglenia i od razu zobacz efekt. Możesz zapisać kilka motywów i zmieniać je, kiedy chcesz.</string>
+    <string name="pro_reminder_controls_body">Dodaj na ekran gry własne przyciski. Dla każdego wybierasz, co robi, jaki ma kształt, miejsce i kolor oraz jak reaguje na dotyk.</string>
+    <string name="pro_reminder_profile_body">Sprawdź, w co i ile grasz: czas w tygodniu i miesiącu, serie dni i miejsce w rankingu. Stwórz też kartę gracza, żeby pokazać ją znajomym.</string>
     <string name="pro_reminder_later">Później</string>
     <string name="pro_status_active">Pro jest aktywne</string>
     <string name="pro_theme_name">Motyw Crimson</string>

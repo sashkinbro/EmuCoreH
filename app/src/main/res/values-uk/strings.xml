@@ -1905,6 +1905,9 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="pro_promo_hide">Поки сховати</string>
     <string name="pro_purchase_busy">Відкриття Play Маркет</string>
     <string name="pro_reminder_title">Відкрийте EmuCoreH Pro</string>
+    <string name="pro_reminder_themes_body">Зробіть застосунок таким, як подобається вам: виберіть кольори, фон, контраст і заокруглення та одразу побачте результат. Можна зберегти кілька тем і перемикати їх під настрій.</string>
+    <string name="pro_reminder_controls_body">Додайте на екран гри власні кнопки. Для кожної ви самі вибираєте дію, форму, місце, колір і те, як вона реагує на дотик.</string>
+    <string name="pro_reminder_profile_body">Дивіться, у що й скільки ви граєте: час за тиждень і місяць, серії днів, місце в рейтингу. А ще створіть картку гравця, щоб показати її друзям.</string>
     <string name="pro_reminder_later">Пізніше</string>
     <string name="pro_status_active">Pro активовано</string>
     <string name="pro_theme_name">Тема Crimson</string>

@@ -1888,6 +1888,9 @@
     <string name="pro_promo_hide">今は表示しない</string>
     <string name="pro_purchase_busy">Play ストアを開いています</string>
     <string name="pro_reminder_title">EmuCoreH Proを解除</string>
+    <string name="pro_reminder_themes_body">色、背景、コントラスト、角の丸みを選んで、アプリを好みの見た目にできます。結果はその場で確認できます。テーマはいくつでも保存でき、いつでも切り替えられます。</string>
+    <string name="pro_reminder_controls_body">ゲーム画面に自分だけのボタンを追加できます。動作、形、位置、色、触れたときの反応をボタンごとに選べます。</string>
+    <string name="pro_reminder_profile_body">何をどれだけ遊んだかがわかります。週と月のプレイ時間、連続日数、ランキングの順位を確認できます。友だちに見せられるプレイヤーカードも作れます。</string>
     <string name="pro_reminder_later">あとで</string>
     <string name="pro_status_active">Proは有効です</string>
     <string name="pro_theme_name">Crimsonテーマ</string>

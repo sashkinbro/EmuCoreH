@@ -1893,6 +1893,9 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="pro_promo_hide">Şimdilik gizle</string>
     <string name="pro_purchase_busy">Play Store açılıyor</string>
     <string name="pro_reminder_title">EmuCoreH Pro\'nun kilidini açın</string>
+    <string name="pro_reminder_themes_body">Uygulamaya kendi görünümünüzü verin: renkleri, arka planı, kontrastı ve köşeleri seçin, sonucu hemen görün. Birden fazla tema kaydedip istediğiniz zaman değiştirebilirsiniz.</string>
+    <string name="pro_reminder_controls_body">Oyun ekranına kendi düğmelerinizi ekleyin. Her birinin ne yapacağını, şeklini, yerini, rengini ve dokununca nasıl tepki vereceğini siz seçersiniz.</string>
+    <string name="pro_reminder_profile_body">Neyi ne kadar oynadığınızı görün: haftalık ve aylık süre, gün serileri ve sıralamadaki yeriniz. Bir de arkadaşlarınıza göstermek için oyuncu kartı oluşturun.</string>
     <string name="pro_reminder_later">Sonra</string>
     <string name="pro_status_active">Pro aktif</string>
     <string name="pro_theme_name">Crimson teması</string>
