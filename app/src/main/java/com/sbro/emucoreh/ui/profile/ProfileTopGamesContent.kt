@@ -130,6 +130,10 @@ internal fun ProfileTopGamesHeader(
 ) {
     var searchVisible by rememberSaveable { mutableStateOf(query.isNotBlank()) }
     val locale = LocalConfiguration.current.locales[0]
+    // Nothing is known yet: a zero or "just now" would be untrue.
+    val unknown = updatedAtMs <= 0L
+    val pending = unknown && isLoading
+    fun total(text: () -> String): String? = if (pending) null else if (unknown) "—" else text()
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = neonShape(24.dp),
@@ -252,17 +256,17 @@ internal fun ProfileTopGamesHeader(
 
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 TopGamesTotal(
-                    value = formatCompactCount(totalGames.toLong(), locale),
+                    value = total { formatCompactCount(totalGames.toLong(), locale) },
                     label = stringResource(R.string.profile_top_games_label_games),
                     modifier = Modifier.weight(1f)
                 )
                 TopGamesTotal(
-                    value = formatCompactCount(totalPlayTimeMs / 3_600_000L, locale),
+                    value = total { formatCompactCount(totalPlayTimeMs / 3_600_000L, locale) },
                     label = stringResource(R.string.profile_top_games_label_hours),
                     modifier = Modifier.weight(1f)
                 )
                 TopGamesTotal(
-                    value = formatCompactCount(totalPlayers.toLong(), locale),
+                    value = total { formatCompactCount(totalPlayers.toLong(), locale) },
                     label = stringResource(R.string.profile_top_games_label_players),
                     modifier = Modifier.weight(1f)
                 )
@@ -546,7 +550,7 @@ private fun SortChip(
 
 @Composable
 private fun TopGamesTotal(
-    value: String,
+    value: String?,
     label: String,
     modifier: Modifier = Modifier
 ) {
@@ -560,13 +564,16 @@ private fun TopGamesTotal(
             modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Text(
-                text = value,
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            Box(contentAlignment = Alignment.CenterStart) {
+                Text(
+                    text = value.orEmpty(),
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (value == null) SkeletonBlock(Modifier.fillMaxWidth(0.6f).height(14.dp).clip(neonShape(6.dp)))
+            }
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,

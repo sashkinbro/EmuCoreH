@@ -3,6 +3,7 @@
 
 package com.sbro.emucoreh.ui.detail
 
+import com.sbro.emucoreh.data.DeviceMarketName
 import android.app.Application
 import android.app.ActivityManager
 import android.content.Context
@@ -218,7 +219,7 @@ class GameDetailViewModel(application: Application) : AndroidViewModel(applicati
             phoneBrand = brand,
             phoneId = Build.DEVICE.orEmpty().ifBlank { Build.ID.orEmpty() },
             phoneModel = model,
-            phoneName = listOf(brand, model).filter { it.isNotBlank() }.joinToString(" "),
+            phoneName = DeviceMarketName.current,
             phoneCpu = MobileSocNameMapper.currentDeviceName(),
             phoneRam = totalRamGb
         )

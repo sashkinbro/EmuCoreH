@@ -3,6 +3,7 @@
 
 package com.sbro.emucoreh.ui.dcshell
 
+import com.sbro.emucoreh.data.DeviceMarketName
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.bluetooth.BluetoothAdapter
@@ -19,7 +20,6 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.opengl.GLSurfaceView
 import android.os.BatteryManager
-import android.os.Build
 import android.os.Environment
 import android.os.StatFs
 import android.view.InputDevice
@@ -470,7 +470,7 @@ private fun readSystemSnapshot(context: Context): DcSystemSnapshot {
         bluetoothConnected = btEnabled && btAudio,
         audioMuted = muted,
         freeStorage = freeText,
-        deviceName = Build.MODEL.orEmpty().trim().ifBlank { "Android" },
+        deviceName = DeviceMarketName.current,
         appVersion = BuildConfig.VERSION_NAME,
         biosSummary = summary,
         biosReadyCount = readyCount,
