@@ -3,6 +3,12 @@
 
 package com.sbro.emucoreh.ui.saves
 
+import com.sbro.emucoreh.core.LocalTvUiEnvironment
+import com.sbro.emucoreh.ui.common.EmptyStateCard
+import com.sbro.emucoreh.ui.common.AppMenuItem
+import com.sbro.emucoreh.ui.common.AppMenu
+import com.sbro.emucoreh.ui.theme.style.IconButton
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.ui.platform.testTag
 import com.sbro.emucoreh.ui.common.GameCoverAspectRatio
 import androidx.compose.material.icons.rounded.SportsEsports
@@ -305,6 +311,14 @@ fun SaveManagerScreen(
         )
     }
 
+    val television = LocalTvUiEnvironment.current.enabled
+    val backUp = {
+        val fileName = if (isFiltered) "${(screenSubtitle ?: "game").replace(' ', '_')}_saves.zip" else "EmuCoreH_saves.zip"
+        backupLauncher.safeLaunch(fileName) { context.showNoDocumentPickerMessage() }
+    }
+    val restore = {
+        restoreLauncher.safeLaunch(arrayOf("application/zip", "application/octet-stream", "*/*")) { context.showNoDocumentPickerMessage() }
+    }
     val neonThemeActive = LocalNeonTheme.current
     Box(
         modifier = Modifier
@@ -338,7 +352,15 @@ fun SaveManagerScreen(
                         topInset = topInset,
                         subtitle = screenSubtitle,
                         isWorking = isWorking,
-                        onBackClick = onBackClick
+                        onBackClick = onBackClick,
+                        menu = {
+                            if (!television) SaveManagerMenu(
+                                canBackUp = entries.isNotEmpty() && !isWorking,
+                                canRestore = !isWorking,
+                                onBackUp = { backUp() },
+                                onRestore = { restore() }
+                            )
+                        }
                     )
                 }
 
@@ -348,20 +370,14 @@ fun SaveManagerScreen(
                     }
                 }
 
-                item {
+                // On a phone both are in the menu of the bar.
+                if (television) item {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         FilledTonalButton(
-                            onClick = {
-                                val fileName = if (isFiltered) {
-                                    "${(screenSubtitle ?: "game").replace(' ', '_')}_saves.zip"
-                                } else {
-                                    "EmuCoreH_saves.zip"
-                                }
-                                backupLauncher.safeLaunch(fileName) { context.showNoDocumentPickerMessage() }
-                            },
+                            onClick = { backUp() },
                             enabled = entries.isNotEmpty() && !isWorking,
                             modifier = Modifier.weight(1.12f),
                             colors = ButtonDefaults.filledTonalButtonColors(
@@ -379,9 +395,7 @@ fun SaveManagerScreen(
                             )
                         }
                         OutlinedButton(
-                            onClick = {
-                                restoreLauncher.safeLaunch(arrayOf("application/zip", "application/octet-stream", "*/*")) { context.showNoDocumentPickerMessage() }
-                            },
+                            onClick = { restore() },
                             enabled = !isWorking,
                             modifier = Modifier.weight(0.88f),
                             colors = ButtonDefaults.outlinedButtonColors(
@@ -402,7 +416,11 @@ fun SaveManagerScreen(
 
                 if (entries.isEmpty()) {
                     item {
-                        EmptyStateCard(isFiltered = isFiltered)
+                        EmptyStateCard(
+                            icon = Icons.Rounded.Save,
+                            title = stringResource(R.string.save_manager_empty_title),
+                            text = stringResource(if (isFiltered) R.string.save_manager_empty_body_game else R.string.save_manager_empty_body_all)
+                        )
                     }
                 } else {
                     items(games, key = { it.key }) { game ->
@@ -523,7 +541,8 @@ private fun SaveManagerHeader(
     topInset: androidx.compose.ui.unit.Dp,
     subtitle: String?,
     isWorking: Boolean,
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    menu: @Composable () -> Unit
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -540,12 +559,9 @@ private fun SaveManagerHeader(
                 subtitle = subtitle,
                 onBackClick = onBackClick,
                 modifier = Modifier.weight(1f)
-            )
-            if (isWorking) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(22.dp),
-                    strokeWidth = 2.dp
-                )
+            ) {
+                if (isWorking) CircularProgressIndicator(Modifier.padding(end = 8.dp).size(20.dp), strokeWidth = 2.dp)
+                menu()
             }
         }
     }
@@ -639,6 +655,30 @@ private fun SaveManagerActionsSkeleton() {
                 .weight(1.14f)
                 .height(52.dp)
         )
+    }
+}
+
+@Composable
+private fun SaveManagerMenu(canBackUp: Boolean, canRestore: Boolean, onBackUp: () -> Unit, onRestore: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }) {
+            Icon(
+                Icons.Rounded.MoreVert,
+                contentDescription = stringResource(R.string.settings_more_options),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        AppMenu(expanded = open, onDismissRequest = { open = false }) {
+            AppMenuItem(
+                text = stringResource(R.string.save_manager_backup_action), icon = Icons.Rounded.Save, enabled = canBackUp,
+                onClick = { open = false; onBackUp() }
+            )
+            AppMenuItem(
+                text = stringResource(R.string.save_manager_restore_action), icon = Icons.Rounded.CloudDownload, enabled = canRestore,
+                onClick = { open = false; onRestore() }
+            )
+        }
     }
 }
 
@@ -903,42 +943,6 @@ private fun SkeletonBlock(modifier: Modifier = Modifier) {
             )
             .shimmer()
     )
-}
-
-@Composable
-private fun EmptyStateCard(isFiltered: Boolean) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = neonShape(20.dp),
-        tonalElevation = 1.dp,
-        shadowElevation = 3.dp,
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(
-            width = 1.dp,
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
-        )
-    ) {
-        Column(
-            modifier = Modifier.padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.save_manager_empty_title),
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
-            )
-            Text(
-                text = stringResource(
-                    if (isFiltered) {
-                        R.string.save_manager_empty_body_game
-                    } else {
-                        R.string.save_manager_empty_body_all
-                    }
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
 }
 
 @SuppressLint("DefaultLocale")

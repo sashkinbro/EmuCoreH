@@ -3,6 +3,7 @@
 
 package com.sbro.emucoreh.ui.settings
 
+import com.sbro.emucoreh.ui.common.EmptyStateCard
 import com.sbro.emucoreh.ui.common.helpAside
 import com.sbro.emucoreh.ui.common.HelpAside
 import com.sbro.emucoreh.ui.common.sliderGroup
@@ -100,7 +101,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -665,38 +665,11 @@ fun PerGameSettingsManagerScreen(
                 }
             } else {
                 item {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = neonShape(20.dp),
-                        tonalElevation = 1.dp,
-                        shadowElevation = 3.dp,
-                        color = MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(
-                            width = 1.dp,
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
-                        )
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(22.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Text(
-                                text = stringResource(R.string.game_settings_manager_empty_title),
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.onSurface,
-                                textAlign = TextAlign.Center
-                            )
-                            Text(
-                                text = stringResource(R.string.game_settings_manager_empty_desc),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = TextAlign.Center
-                            )
-                        }
-                    }
+                    EmptyStateCard(
+                        icon = Icons.Rounded.Tune,
+                        title = stringResource(R.string.game_settings_manager_empty_title),
+                        text = stringResource(R.string.game_settings_manager_empty_desc)
+                    )
                 }
             }
         }

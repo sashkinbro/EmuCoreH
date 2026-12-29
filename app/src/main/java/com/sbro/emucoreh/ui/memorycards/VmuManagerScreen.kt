@@ -3,6 +3,7 @@
 
 package com.sbro.emucoreh.ui.memorycards
 
+import com.sbro.emucoreh.ui.common.EmptyStateCard
 import androidx.compose.foundation.rememberScrollState
 import com.sbro.emucoreh.ui.common.fadingHorizontalScroll
 import com.sbro.emucoreh.ui.common.showNoDocumentPickerMessage
@@ -126,7 +127,7 @@ fun VmuManagerScreen(onBackClick: () -> Unit) {
             }
             if (neonThemeActive) item { NeonSystemBanner() }
             item {
-                Row(modifier = Modifier.fillMaxWidth().fadingHorizontalScroll(rememberScrollState()),
+                Row(modifier = Modifier.fillMaxWidth().fadingHorizontalScroll(rememberScrollState(), inset = ScreenHorizontalPadding),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     FilledTonalButton(shape = neonButtonShape(),
                         onClick = {
@@ -204,19 +205,11 @@ fun VmuManagerScreen(onBackClick: () -> Unit) {
                 }
             }
             if (!isLoading && vmus.isEmpty()) item {
-                Surface(modifier = Modifier.fillMaxWidth(), shape = neonShape(22.dp),
-                    color = MaterialTheme.colorScheme.surface) {
-                    Column(Modifier.padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(stringResource(R.string.psp_memstick_empty_card),
-                            style = MaterialTheme.typography.titleLarge.copy(
-                                fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onSurface)
-                        Text(stringResource(R.string.psp_memstick_create_body),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
+                EmptyStateCard(
+                    icon = VmuIcon,
+                    title = stringResource(R.string.psp_memstick_empty_card),
+                    text = stringResource(R.string.psp_memstick_create_body)
+                )
             }
             if (!isLoading && cards.isNotEmpty()) {
                 item {

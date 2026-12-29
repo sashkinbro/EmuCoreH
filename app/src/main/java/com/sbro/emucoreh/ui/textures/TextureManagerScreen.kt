@@ -3,6 +3,7 @@
 
 package com.sbro.emucoreh.ui.textures
 
+import com.sbro.emucoreh.ui.common.EmptyStateCard
 import com.sbro.emucoreh.ui.common.showNoDocumentPickerMessage
 import com.sbro.emucoreh.ui.common.safeLaunch
 import android.widget.Toast
@@ -647,58 +648,12 @@ private fun TexturePackCard(
 
 @Composable
 private fun EmptyTexturePacksPanel(rootPath: String) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = neonShape(22.dp),
-        tonalElevation = 1.dp,
-        shadowElevation = 3.dp,
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(
-            width = 1.dp,
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
-        )
+    EmptyStateCard(
+        icon = Icons.Rounded.FolderZip,
+        title = stringResource(R.string.texture_manager_empty_title),
+        text = stringResource(R.string.texture_manager_empty_body)
     ) {
-        Column(
-            modifier = Modifier.padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Row(verticalAlignment = Alignment.Top) {
-                Box(
-                    modifier = Modifier
-                        .size(54.dp)
-                        .background(
-                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f),
-                            shape = neonShape(16.dp)
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.FolderZip,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(start = 14.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.texture_manager_empty_title),
-                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = stringResource(R.string.texture_manager_empty_body),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-            StoragePathRow(rootPath = rootPath)
-        }
+        StoragePathRow(rootPath = rootPath)
     }
 }
 
