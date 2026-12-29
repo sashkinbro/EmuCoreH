@@ -3,6 +3,7 @@
 
 package com.sbro.emucoreh.navigation
 
+import com.sbro.emucoreh.ui.memorycards.VmuIcon
 import android.annotation.SuppressLint
 import android.view.KeyEvent as AndroidKeyEvent
 import androidx.activity.compose.BackHandler
@@ -44,7 +45,6 @@ import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.FolderZip
 import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.RateReview
-import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.Newspaper
 import androidx.compose.material.icons.rounded.Person
@@ -250,7 +250,7 @@ fun AdaptiveShell(
                 TvMenuSection(
                     stringResource(R.string.shell_tools_section),
                     listOfNotNull(
-                        item(DrawerItemId.MEMORY_CARDS, Icons.Rounded.Memory, stringResource(R.string.shell_memory_cards), onNavigateMemoryCardManager),
+                        item(DrawerItemId.MEMORY_CARDS, VmuIcon, stringResource(R.string.shell_memory_cards), onNavigateMemoryCardManager),
                         item(DrawerItemId.GAME_SETTINGS, Icons.Rounded.Tune, stringResource(R.string.shell_game_settings_manager), onNavigateGameSettingsManager),
                         item(DrawerItemId.CHEAT_MANAGER, Icons.Rounded.SportsEsports, stringResource(R.string.shell_cheat_manager), onNavigateCheatManager),
                         item(DrawerItemId.TEXTURE_MANAGER, Icons.Rounded.FolderZip, stringResource(R.string.shell_texture_manager), onNavigateTextureManager),
@@ -897,7 +897,7 @@ private fun SideNavigation(
                 DrawerSectionTitle(stringResource(R.string.shell_tools_section))
                 if (navigateMemoryCardManager != null && DrawerItemId.MEMORY_CARDS !in hiddenDrawerItems) {
                     ShellAction(
-                        icon = Icons.Rounded.Memory,
+                        icon = VmuIcon,
                         label = stringResource(R.string.shell_memory_cards),
                         onClick = navigateMemoryCardManager
                     )

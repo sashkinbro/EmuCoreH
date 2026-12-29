@@ -3,6 +3,8 @@
 
 package com.sbro.emucoreh.ui.memorycards
 
+import androidx.compose.foundation.rememberScrollState
+import com.sbro.emucoreh.ui.common.fadingHorizontalScroll
 import com.sbro.emucoreh.ui.common.showNoDocumentPickerMessage
 import com.sbro.emucoreh.ui.common.safeLaunch
 import android.widget.Toast
@@ -15,7 +17,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CloudDownload
-import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material3.*
 import com.sbro.emucoreh.ui.theme.style.FilledTonalButton
@@ -47,7 +48,6 @@ import java.util.Date
 import java.util.Locale
 import com.sbro.emucoreh.ui.common.FadingLazyColumn
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun VmuManagerScreen(onBackClick: () -> Unit) {
     val context = LocalContext.current
@@ -126,9 +126,8 @@ fun VmuManagerScreen(onBackClick: () -> Unit) {
             }
             if (neonThemeActive) item { NeonSystemBanner() }
             item {
-                FlowRow(modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(modifier = Modifier.fillMaxWidth().fadingHorizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     FilledTonalButton(shape = neonButtonShape(),
                         onClick = {
                             scope.launch {
@@ -187,7 +186,7 @@ fun VmuManagerScreen(onBackClick: () -> Unit) {
                             Box(Modifier.size(54.dp).background(
                                 MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f),
                                 neonShape(16.dp)), contentAlignment = Alignment.Center) {
-                                Icon(Icons.Rounded.Memory, contentDescription = null,
+                                Icon(VmuIcon, contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onPrimaryContainer)
                             }
                             Column(Modifier.padding(start = 14.dp),
@@ -283,7 +282,7 @@ private fun VmuRow(vmu: VmuFile, title: String) {
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    Icons.Rounded.Memory,
+                    VmuIcon,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.size(22.dp)

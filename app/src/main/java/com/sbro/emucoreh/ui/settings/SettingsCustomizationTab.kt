@@ -3,6 +3,7 @@
 
 package com.sbro.emucoreh.ui.settings
 
+import com.sbro.emucoreh.ui.memorycards.VmuIcon
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -39,7 +40,6 @@ import androidx.compose.material.icons.rounded.Gamepad
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Newspaper
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -1126,7 +1126,7 @@ private fun drawerItemIcon(item: DrawerItemId): ImageVector = when (item) {
     DrawerItemId.GAME_SETTINGS -> Icons.Rounded.Tune
     DrawerItemId.DATA_TRANSFER -> Icons.Rounded.SwapVert
     DrawerItemId.RESET_SETTINGS -> Icons.Rounded.Restore
-    DrawerItemId.MEMORY_CARDS -> Icons.Rounded.Memory
+    DrawerItemId.MEMORY_CARDS -> VmuIcon
     DrawerItemId.SUPPORTED_FORMATS -> Icons.Rounded.Description
     DrawerItemId.TEXTURE_MANAGER -> Icons.Rounded.FolderZip
     DrawerItemId.CHEAT_MANAGER -> Icons.Rounded.SportsEsports
