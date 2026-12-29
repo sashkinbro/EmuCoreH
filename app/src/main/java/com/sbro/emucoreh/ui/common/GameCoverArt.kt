@@ -25,7 +25,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
@@ -46,7 +45,6 @@ import java.net.URL
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
-import com.sbro.emucoreh.ui.theme.neon.neonShape
 
 /**
  * Square box-art tile, like ECH-DC's box art game list: the artwork keeps its
@@ -188,7 +186,6 @@ fun GameCoverArt(
     } else {
         Box(
             modifier = imageModifier
-                .clip(neonShape(20.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
                 .shimmer(showShimmer = isLoading && shimmerWhileLoading),
             contentAlignment = Alignment.Center
