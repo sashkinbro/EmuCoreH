@@ -63,7 +63,7 @@ class AppFileTransfer(private val resolver: ContentResolver, private val store: 
             output.use { out -> file.inputStream().use { AppFileStore.pump(it, out, file.name, work) } }
         } catch (error: Exception) {
             // Half a file is worse than none.
-            runCatching { DocumentsContract.deleteDocument(resolver, target) }
+            val _ = runCatching { DocumentsContract.deleteDocument(resolver, target) }
             throw error
         }
     }

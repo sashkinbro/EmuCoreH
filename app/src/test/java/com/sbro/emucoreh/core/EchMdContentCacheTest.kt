@@ -62,7 +62,7 @@ class EchMdContentCacheTest {
         val keep = File(outside, "keep").apply { writeText("outside") }
         val link = File(prepared.parentFile, "outside-link").toPath()
         // Windows without symlink privilege still exercises the directory-boundary assertions above.
-        runCatching { Files.createSymbolicLink(link, outside.toPath()) }
+        val _ = runCatching { Files.createSymbolicLink(link, outside.toPath()) }
         fixture.cache.release()
         assertEquals("outside", keep.readText())
     }

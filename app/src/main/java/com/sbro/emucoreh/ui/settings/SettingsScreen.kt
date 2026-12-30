@@ -399,7 +399,9 @@ fun SettingsScreen(
     fun selectRelativeTab(offset: Int) {
         val currentIndex = settingsTabs.indexOf(tabsState.aimedAt).coerceAtLeast(0)
         // From inside a page the focus goes up first, to the tabs.
-        if (!tvUiEnabled && look == SettingsLook.TABS) runCatching { selectedTabFocusRequester.requestFocus() }
+        if (!tvUiEnabled && look == SettingsLook.TABS) {
+            val _ = runCatching { selectedTabFocusRequester.requestFocus() }
+        }
         openTab(settingsTabs[(currentIndex + offset + settingsTabs.size) % settingsTabs.size])
         search = null
     }
@@ -423,7 +425,7 @@ fun SettingsScreen(
         if (!shouldRequestGamepadFocus || tvUiEnabled || look == SettingsLook.SECTIONS && pages.sectionOpen) return@LaunchedEffect
         snapshotFlow { tabsState.current }.collect {
             withFrameNanos { }
-            runCatching { selectedTabFocusRequester.requestFocus() }
+            val _ = runCatching { selectedTabFocusRequester.requestFocus() }
         }
     }
     // A shader pack can be downloaded from the in-game Shaders tab; re-read

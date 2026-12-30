@@ -502,7 +502,9 @@ internal fun Modifier.settingsJumpAnchor(title: String, inset: Dp = 0.dp): Modif
         snapshotFlow { jump.shown }.first { it }
         withFrameNanos { }
         // With touch only a text field could take it, and the keyboard would open.
-        if (inputMode.inputMode != InputMode.Touch) runCatching { focus.requestFocus() }
+        if (inputMode.inputMode != InputMode.Touch) {
+            val _ = runCatching { focus.requestFocus() }
+        }
         // With some room around it, or it would stand right at the edge of the screen.
         launch { place.bringIntoView(Rect(0f, -room, tall.width.toFloat(), tall.height + room)) }
         glow.animateTo(1f, tween(220))

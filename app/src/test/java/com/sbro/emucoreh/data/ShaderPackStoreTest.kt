@@ -175,7 +175,7 @@ class ShaderPackStoreTest {
             "shared.slang" to shader
         )), official = false)
         val base = f.store.listPresets().single { File(it.absolutePath).name == "base.slangp" }
-        f.store.removePresets(setOf(base.absolutePath)).getOrThrow()
+        val _ = f.store.removePresets(setOf(base.absolutePath)).getOrThrow()
         assertEquals(setOf("alias.slangp"), f.names())
         assertTrue(File(base.absolutePath).isFile)
         assertTrue(File(f.root, "shared.slang").isFile)
@@ -184,7 +184,7 @@ class ShaderPackStoreTest {
     @Test fun reinstallingResetsHiddenPresetSelections() = fixture { f ->
         val archive = f.archive()
         f.store.installArchive(archive, official = false)
-        f.store.removePresets(f.store.listPresets().map { it.absolutePath }.toSet()).getOrThrow()
+        val _ = f.store.removePresets(f.store.listPresets().map { it.absolutePath }.toSet()).getOrThrow()
         assertTrue(f.store.listPresets().isEmpty())
         f.store.installArchive(archive, official = false)
         assertEquals(setOf("one.slangp", "two.slangp"), f.names())

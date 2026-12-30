@@ -24,7 +24,7 @@ class StringsLocalizationTest {
         val files = res.listFiles().orEmpty().map { File(it, "strings.xml") }.filter(File::isFile)
         for (file in files) {
             val localized = readStrings(file)
-            for (key in keys) assertTrue("Missing $key in ${file.parentFile.name}", !localized[key].isNullOrBlank())
+            for (key in keys) assertTrue("Missing $key in ${file.parentFile?.name}", !localized[key].isNullOrBlank())
         }
     }
     @Test fun saturnErrorsAreTranslatedInEveryLocale() {
@@ -38,9 +38,9 @@ class StringsLocalizationTest {
             val strings = readStrings(file)
             for (key in keys) {
                 val translated = strings[key]
-                assertTrue("Missing $key in ${file.parentFile.name}", !translated.isNullOrBlank())
-                if (file.parentFile.name != "values") {
-                    assertTrue("English fallback $key in ${file.parentFile.name}", translated != english[key])
+                assertTrue("Missing $key in ${file.parentFile?.name}", !translated.isNullOrBlank())
+                if (file.parentFile?.name != "values") {
+                    assertTrue("English fallback $key in ${file.parentFile?.name}", translated != english[key])
                 }
             }
         }
@@ -202,7 +202,7 @@ class StringsLocalizationTest {
             val strings = readStrings(file)
             pairs.forEach { (label, help) ->
                 val description = strings[help].orEmpty().trim()
-                assertTrue("Missing or short $help in ${file.parentFile.name}", description.length > strings.getValue(label).trim().length + 15)
+                assertTrue("Missing or short $help in ${file.parentFile?.name}", description.length > strings.getValue(label).trim().length + 15)
             }
         }
     }

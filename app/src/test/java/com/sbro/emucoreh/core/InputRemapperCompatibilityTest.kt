@@ -33,7 +33,8 @@ class InputRemapperCompatibilityTest {
         if (trace.size > 24) trace.removeFirst()
     }
 
-    private fun fail(message: String): Nothing = org.junit.Assert.fail(message + "\n  trace:\n    " + trace.joinToString("\n    ")) as Nothing
+    private fun fail(message: String): Nothing =
+        throw AssertionError(message + "\n  trace:\n    " + trace.joinToString("\n    "))
 
     private fun record(pad: Int, key: Int, range: Int, pressed: Boolean, source: Int) = record(pad, key, range, pressed, source, true)
 

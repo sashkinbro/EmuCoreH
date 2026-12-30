@@ -33,7 +33,7 @@ class AchievementsHttpTest {
             val worker = thread {
                 server.accept().use { socket ->
                     val input = socket.getInputStream().bufferedReader()
-                    while (input.readLine().isNotEmpty()) Unit
+                    while (input.readLine().isNotEmpty()) { /* the headers of the request */ }
                     socket.getOutputStream().write("HTTP/1.1 503 Busy\r\nContent-Length: 4\r\nConnection: close\r\n\r\nwait".toByteArray())
                 }
             }

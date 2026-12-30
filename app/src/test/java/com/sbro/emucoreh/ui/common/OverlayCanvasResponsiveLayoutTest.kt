@@ -86,7 +86,7 @@ class OverlayCanvasResponsiveLayoutTest {
         val defaultStick = requireNotNull(defaults.leftStick)
         val hiddenStick = requireNotNull(hidden.leftStick)
 
-        assertTrue(hidden.dpadCluster == null || hidden.dpadCluster?.visible == false)
+        assertTrue(hidden.dpadCluster == null || !hidden.dpadCluster.visible)
         assertEquals(defaultStick.x.value, hiddenStick.x.value, EPSILON)
         assertEquals(defaultStick.y.value, hiddenStick.y.value, EPSILON)
     }

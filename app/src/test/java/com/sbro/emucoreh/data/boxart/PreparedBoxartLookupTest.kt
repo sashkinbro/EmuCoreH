@@ -17,7 +17,7 @@ class PreparedBoxartLookupTest {
         lookup.begin()
         lookup.skipForCatalog("T1401N")
         var requests = 0
-        repeat(2) { runCatching { lookup.find("T1401N", 2_000L) { requests++; null } } }
+        repeat(2) { val _ = runCatching { lookup.find("T1401N", 2_000L) { requests++; null } } }
         assertEquals(1, requests)
     }
 
