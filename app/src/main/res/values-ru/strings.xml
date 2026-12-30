@@ -547,6 +547,9 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="settings_updates_parallel_package">Отдельный пакет приложения</string>
     <string name="settings_updates_parallel_download">Скачать</string>
     <string name="settings_updates_parallel_unavailable">Для этого релиза нет отдельного APK.</string>
+    <string name="settings_updates_regular_title">Обычная версия</string>
+    <string name="settings_updates_regular_package">Основное приложение EmuCoreH</string>
+    <string name="settings_updates_regular_hint">Не знаете, какая нужна? Выбирайте эту.</string>
     <string name="common_close">Закрыть</string>
     <string name="settings_language_arabic">Арабский</string>
     <string name="settings_language_japanese">Японский</string>
