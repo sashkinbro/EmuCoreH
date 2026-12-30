@@ -248,7 +248,7 @@ dependencies {
     }
     testImplementation(libs.junit)
     testImplementation(libs.json)
-    testImplementation("org.robolectric:robolectric:4.17")
+    testImplementation(libs.robolectric)
     @Suppress("AvoidDuplicateDependencies")
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
