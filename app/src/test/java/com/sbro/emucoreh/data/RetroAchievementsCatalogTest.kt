@@ -7,6 +7,13 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class RetroAchievementsCatalogTest {
+    @Test fun signingInTurnsAchievementsOnUnlessTheSwitchSaysNo() {
+        assertFalse(achievementsEnabled(null, null))
+        assertTrue(achievementsEnabled(null, "token"))
+        assertFalse(achievementsEnabled(false, "token"))
+        assertTrue(achievementsEnabled(true, null))
+    }
+
     @Test fun everyConsoleHasItsOwnCatalog() {
         val expected = mapOf(
             LibraryPlatform.GENESIS to 1, LibraryPlatform.SEGA_CD to 9, LibraryPlatform.SEGA_32X to 10,

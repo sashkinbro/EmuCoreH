@@ -3030,7 +3030,7 @@ class AppPreferences(private val context: Context) {
 
     // RetroAchievements account
     val retroAchievementsEnabled: Flow<Boolean> = context.dataStore.data.map { prefs ->
-        prefs[RETRO_ACHIEVEMENTS_ENABLED] ?: false
+        achievementsEnabled(prefs[RETRO_ACHIEVEMENTS_ENABLED], prefs[RETRO_ACHIEVEMENTS_TOKEN])
     }
 
     suspend fun setRetroAchievementsEnabled(enabled: Boolean) {
@@ -3671,7 +3671,8 @@ class AppPreferences(private val context: Context) {
             put("floatingQuickLoadPosition", prefs[FLOATING_QUICK_LOAD_POSITION])
             put("orientationLock", normalizeOrientationLock(prefs[ORIENTATION_LOCK]))
             put("emulationAllowsBothOrientations", prefs[EMULATION_ALLOWS_BOTH_ORIENTATIONS] ?: false)
-            put("retroAchievementsEnabled", prefs[RETRO_ACHIEVEMENTS_ENABLED] ?: false)
+            // Left out when never chosen: restoring it must not count as a "no".
+            put("retroAchievementsEnabled", prefs[RETRO_ACHIEVEMENTS_ENABLED])
             put("retroAchievementsUsername", prefs[RETRO_ACHIEVEMENTS_USERNAME])
             put("retroAchievementsToken", prefs[RETRO_ACHIEVEMENTS_TOKEN])
             put("retroAchievementsHardcore", prefs[RETRO_ACHIEVEMENTS_HARDCORE] ?: false)

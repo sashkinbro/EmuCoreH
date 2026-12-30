@@ -7,6 +7,9 @@ import java.util.Locale
 import org.json.JSONArray
 import org.json.JSONObject
 
+/** Whoever signs in wants the achievements, unless the switch says no. */
+internal fun achievementsEnabled(chosen: Boolean?, token: String?): Boolean = chosen ?: !token.isNullOrBlank()
+
 internal object RetroAchievementsCatalog {
     private val disney = Regex("^(disney[ /-]*pixar|disney(?:’s|'s)?)[ :/-]+", RegexOption.IGNORE_CASE)
     private val extension = Regex("\\.(gdi|cue|chd|cdi|iso|dat|m3u|lst|elf|bin|zip|7z|md|gen|smd|32x|sms|gg|sg)$")

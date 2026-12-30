@@ -429,9 +429,12 @@ class RetroAchievementsRepository private constructor(context: Context) {
         if (user.token.isBlank()) return
         storedUsername = user.username
         storedToken = user.token
+        val signedIn = passwordLogin
+        passwordLogin = false
         scope.launch {
             preferences.setRetroAchievementsUsername(user.username)
             preferences.setRetroAchievementsToken(user.token)
+            if (signedIn) preferences.setRetroAchievementsEnabled(true)
         }
     }
 
@@ -888,8 +891,13 @@ class RetroAchievementsRepository private constructor(context: Context) {
         NativeApp.achievementsUnloadGame()
     }
 
+    /** The player is signing in, which also turns the achievements on. */
+    @Volatile
+    private var passwordLogin = false
+
     fun login(username: String, password: String) {
         ensureInitialized()
+        passwordLogin = true
         NativeApp.achievementsLoginWithPassword(username, password)
     }
 

@@ -1558,7 +1558,7 @@ fun EmulationScreen(
         }
 
         // RetroAchievements: popups, and the trackers and badges during play.
-        if (resolvedPlatform != null && !platform.usesPlatformTouchLayouts) {
+        if (resolvedPlatform?.supportsAchievements == true) {
             AchievementBanner(
                 state = uiState,
                 hidden = uiState.showMenu || showControlsEditor,
