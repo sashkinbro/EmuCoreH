@@ -372,6 +372,9 @@ private data class LiveRuntimeSnapshot(
 class EmulationViewModel(application: Application) : AndroidViewModel(application) {
     private companion object {
         const val TAG = "EmulationViewModel"
+
+        /** The game screen that came to the front last. */
+        @Volatile private var frontScreen: Any? = null
         private const val AUTO_SAVE_SLOT = 0
         private val LOAD_FAILURE_TOASTS = setOf("load_failed", "hardcore_blocked")
         private const val PLAY_TIME_LOCAL_CACHE_INTERVAL_MS = 60_000L
@@ -447,6 +450,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
     }.stateIn(viewModelScope, SharingStarted.Eagerly, EmulationPerformance())
     private val lifecycleMutex = Mutex()
     @Volatile private var hostForeground = true
+    private val screenToken = Any()
     private var pausedForBackground = false
     @Volatile
     private var isShuttingDown = false
@@ -4302,11 +4306,15 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
         hostForeground = false
         // Process death in the background must not lose the minute since the last heartbeat.
         playTimeSessionTracker.flush(_activePlayTimeMs.value)
+        // A game started from outside gets a new screen, and the old one stops only after that. The game is not its own then.
+        if (frontScreen !== screenToken) return
         com.sbro.emucoreh.core.CoreRuntime.setHostForeground(false)
         viewModelScope.launch(Dispatchers.IO) {
             val paused = lifecycleMutex.withLock {
                 val state = _uiState.value
-                if (hostForeground || !state.isRunning || state.isStarting || state.isPaused || state.showMenu || isShuttingDown) {
+                if (hostForeground || frontScreen !== screenToken ||
+                    !state.isRunning || state.isStarting || state.isPaused || state.showMenu || isShuttingDown
+                ) {
                     return@withLock false
                 }
                 try {
@@ -4325,6 +4333,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun onHostForegrounded() {
         hostForeground = true
+        frontScreen = screenToken
         com.sbro.emucoreh.core.CoreRuntime.setHostForeground(true)
         viewModelScope.launch(Dispatchers.IO) {
             lifecycleMutex.withLock {
