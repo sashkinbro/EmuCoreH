@@ -281,6 +281,20 @@ impl Memory {
         self.cartridge.has_battery |= self.cartridge.ram_dirty;
     }
 
+    /// The memory that achievements are written for, by the flat addresses of RetroAchievements.
+    #[must_use]
+    pub fn achievement_byte(&self, address: u32) -> Option<u8> {
+        const RAM_LEN: u32 = SYSTEM_RAM_SIZE as u32;
+        let offset = (address % RAM_LEN) as u16;
+        match (self.hardware, address / RAM_LEN) {
+            (_, 0) => Some(self.ram[(offset & self.hardware.ram_mask()) as usize]),
+            (SmsGgHardware::Sg1000, 1) => Some(self.cartridge.read(0x2000 | offset)),
+            (SmsGgHardware::Sg1000, 2) => Some(self.cartridge.read(0x8000 | offset)),
+            (SmsGgHardware::Sg1000, _) => None,
+            _ => self.cartridge.ram.get((address - RAM_LEN) as usize).copied(),
+        }
+    }
+
     pub fn cartridge_ram(&self) -> &[u8] {
         &self.cartridge.ram
     }

@@ -30,7 +30,8 @@ The project is under active development. Use your own legally obtained games. Dr
 - Shared touch layout editor with platform-specific buttons, independent system layouts, and per-game overrides
 - Save states with core/platform validation, Sega battery saves, Saturn backup RAM, Model 3 NVRAM, and Dreamcast VMU management
 - Local and optional Drive backups, including Sega battery saves, Saturn backup RAM, and Model 3 NVRAM
-- Dreamcast cheats, texture replacements, and RetroAchievements for compatible games
+- Dreamcast cheats and texture replacements for compatible games
+- RetroAchievements for Dreamcast, Saturn, Mega Drive, Sega CD, 32X, Master System, Game Gear, and SG-1000
 - Sega Game Genie / Action Replay cheats with platform- and revision-specific catalog packs
 - Unsupported options are hidden for Sega games; optional Discord integration
 - Localized interface in 18 languages for phones, tablets, and Android TV

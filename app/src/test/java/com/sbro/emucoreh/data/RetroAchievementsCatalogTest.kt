@@ -7,8 +7,27 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class RetroAchievementsCatalogTest {
-    @Test fun requestsDreamcastConsole() {
-        assertEquals(40, RetroAchievementsCatalog.DREAMCAST_CONSOLE_ID)
+    @Test fun everyConsoleHasItsOwnCatalog() {
+        val expected = mapOf(
+            LibraryPlatform.GENESIS to 1, LibraryPlatform.SEGA_CD to 9, LibraryPlatform.SEGA_32X to 10,
+            LibraryPlatform.MASTER_SYSTEM to 11, LibraryPlatform.GAME_GEAR to 15, LibraryPlatform.SG_1000 to 33,
+            LibraryPlatform.SATURN to 39, LibraryPlatform.DREAMCAST to 40
+        )
+        for (platform in LibraryPlatform.entries) assertEquals(platform.name, expected[platform], RetroAchievementsCatalog.consoleId(platform))
+    }
+
+    @Test fun matchesCartridgeFilesTwoNamesAndMovedArticles() {
+        assertEquals(titleKey("Sonic the Hedgehog"), titleKey("Sonic The Hedgehog (USA, Europe).md"))
+        assertEquals(titleKey("Columns"), titleKey("Columns (USA, Europe, Brazil).gg"))
+        val contra = RetroAchievementsCatalog.titleKeys("Contra: Hard Corps | Probotector")
+        assertTrue(titleKey("Probotector (Europe).bin") in contra)
+        assertTrue(titleKey("Contra - Hard Corps (USA).zip") in contra)
+        assertEquals(titleKey("The Lost World: Jurassic Park"), titleKey("Lost World, The - Jurassic Park (USA).md"))
+    }
+
+    @Test fun storedTitlesComeBackTheSame() {
+        val titles = mapOf(1 to ("Sonic \"1\"" to "https://media.retroachievements.org/Images/000001.png"), 2 to ("Ristar" to ""))
+        assertEquals(titles, RetroAchievementsCatalog.readTitles(RetroAchievementsCatalog.writeTitles(titles)))
     }
 
     @Test fun parsesEntireCatalogIncludingUnplayedGames() {

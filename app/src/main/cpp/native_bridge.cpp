@@ -74,6 +74,10 @@ extern "C" void EmuCoreHAchievementsSetJavaVm(JavaVM* vm);
 extern "C" void EmuCoreHAchievementsInitializeJava(JNIEnv* env);
 extern "C" void EmuCoreHAchievementsOnFrame();
 extern "C" void EmuCoreHAchievementsOnSessionEnd();
+extern "C" void EmuCoreHAchievementsOnSessionStart();
+extern "C" bool EmuCoreHAchievementsAllowHelp();
+extern "C" void EmuCoreHAchievementsOnHelp();
+extern "C" void EmuCoreHAchievementsOnStateLoaded();
 extern "C" void EmuCoreHAchievementsShutdown();
 
 #define LOG_TAG "EmuCoreH"
@@ -1755,6 +1759,15 @@ void* EmuCoreHEchDcSymbol(const char* name) {
     return handle != nullptr ? dlsym(handle, name) : nullptr;
 }
 
+void* EmuCoreHRunningCoreSymbol(const char* name) {
+    void* handle = RetainCoreLibrary(g_core_id.load());
+    return handle != nullptr ? dlsym(handle, name) : nullptr;
+}
+
+int EmuCoreHRunningCoreId() {
+    return g_core_id.load();
+}
+
 void* EmuCoreHGetMemoryData(unsigned id) {
     return g_core.get_memory_data != nullptr ? g_core.get_memory_data(id) : nullptr;
 }
@@ -1983,7 +1996,7 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_runFrame(JNIEnv* env, jobject, jlon
                           detail && *detail ? detail : "ECH-DC requested shutdown");
             return;
         }
-        if (g_core_id.load() == 0) EmuCoreHAchievementsOnFrame();
+        EmuCoreHAchievementsOnFrame();
     }, [&](const char* message) {
         // Stop further frames after a native renderer failure; the Kotlin
         // run loop handles the pending Java exception and reports the error.
@@ -2206,6 +2219,7 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_loadDisc(JNIEnv* env, jobject, jlon
     g_frontend.game_loaded.store(true);
     g_frontend.shutdown_requested.store(false);
     g_frontend.av_info_refresh_pending.store(true);
+    EmuCoreHAchievementsOnSessionStart();
     LOGI("Loaded content: %s", path_string.c_str());
     return 0;
 }
@@ -2359,7 +2373,10 @@ static int WriteStateFile(const CapturedState& state, const uint8_t* header, siz
 
 static jint RestoreState(const uint8_t* data, size_t size) {
     emucoreh::CoreThreadNameScope core_threads;
-    return g_core.unserialize(data, size) ? 0 : -3;
+    if (!EmuCoreHAchievementsAllowHelp()) return -6;
+    if (!g_core.unserialize(data, size)) return -3;
+    EmuCoreHAchievementsOnStateLoaded();
+    return 0;
 }
 
 JNIEXPORT jint JNICALL
@@ -2493,6 +2510,12 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_loadCheats(JNIEnv* env, jobject, js
     std::string codes;
     unsigned index = 0;
     std::string line;
+    const auto set_cheat = [&] {
+        if (!EmuCoreHAchievementsAllowHelp()) return false;
+        g_core.cheat_set(index++, true, codes.c_str());
+        EmuCoreHAchievementsOnHelp();
+        return true;
+    };
     while (std::getline(input, line)) {
         if (!line.empty() && line.back() == '\r') line.pop_back();
         const size_t start = line.find_first_not_of(" \t");
@@ -2500,7 +2523,7 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_loadCheats(JNIEnv* env, jobject, js
         const std::string trimmed = line.substr(start);
         if (trimmed.rfind("//", 0) == 0 || trimmed.rfind("#", 0) == 0) {
             if (!codes.empty()) {
-                g_core.cheat_set(index++, true, codes.c_str());
+                if (!set_cheat()) return;
                 codes.clear();
             }
             continue;
@@ -2514,9 +2537,7 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_loadCheats(JNIEnv* env, jobject, js
         if (!codes.empty()) codes += g_core_id.load() == 1 ? '+' : ' ';
         codes += normalized;
     }
-    if (!codes.empty()) {
-        g_core.cheat_set(index, true, codes.c_str());
-    }
+    if (!codes.empty()) set_cheat();
 }
 
 JNIEXPORT void JNICALL

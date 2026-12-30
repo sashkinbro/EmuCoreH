@@ -1349,6 +1349,8 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="achievements_enable_desc">Segui e sblocca gli obiettivi mentre giochi.</string>
     <string name="achievements_hardcore">Modalità Hardcore</string>
     <string name="achievements_hardcore_desc">Gli obiettivi si sbloccano solo giocando pulito: niente salvataggi rapidi, trucchi o riavvolgimento.</string>
+    <string name="achievements_hardcore_blocked">La modalità Hardcore è attiva: salvataggi rapidi, trucchi e velocità ridotta non sono disponibili in questo gioco.</string>
+    <string name="achievements_hardcore_ended">Questa volta la modalità Hardcore non conta: sono in uso un salvataggio rapido o dei trucchi.</string>
     <string name="achievements_unofficial">Mostra gli obiettivi non ufficiali</string>
     <string name="achievements_unofficial_desc">Mostra anche gli obiettivi che non danno punti ufficiali.</string>
     <string name="achievements_encore">Modalità Encore</string>

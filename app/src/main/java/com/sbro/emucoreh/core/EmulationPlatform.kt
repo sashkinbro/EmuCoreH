@@ -19,6 +19,8 @@ enum class EmulationPlatform(val coreId: Int, val supportsDisc: Boolean = false)
 
     val isSega: Boolean get() = coreId == 1
     val isModel3: Boolean get() = this == MODEL_3
+    /** RetroAchievements has no Model 3. */
+    val supportsAchievements: Boolean get() = !isModel3
     val isSaturn: Boolean get() = this == SATURN
     fun supportsCustomGpuDrivers(): Boolean = coreId == 0 || isModel3
     val usesPlatformTouchLayouts: Boolean get() = isSega || isModel3 || isSaturn

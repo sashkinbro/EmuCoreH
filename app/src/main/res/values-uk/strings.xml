@@ -1361,6 +1361,8 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="achievements_enable_desc">Відстежуйте та відкривайте досягнення під час гри.</string>
     <string name="achievements_hardcore">Режим Hardcore</string>
     <string name="achievements_hardcore_desc">Досягнення відкриваються лише в чесній грі: без швидких збережень, читів і перемотування назад.</string>
+    <string name="achievements_hardcore_blocked">Увімкнено режим Hardcore: швидкі збереження, чити та сповільнення в цій грі недоступні.</string>
+    <string name="achievements_hardcore_ended">Цього разу Hardcore не зараховується: використано швидке збереження або чити.</string>
     <string name="achievements_unofficial">Показувати неофіційні досягнення</string>
     <string name="achievements_unofficial_desc">Показувати й досягнення, за які не дають офіційних очок.</string>
     <string name="achievements_encore">Режим Encore</string>

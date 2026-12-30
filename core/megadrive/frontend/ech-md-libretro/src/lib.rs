@@ -3,6 +3,7 @@
 #[cfg(all(feature = "jit-runtime", not(debug_assertions)))]
 compile_error!("ECH-MD QA CPU backends/profiling require debug assertions; release must use default features");
 
+mod achievements;
 mod cheats;
 mod content;
 mod diagnostics;
@@ -172,6 +173,8 @@ struct Core {
     cheats: std::collections::BTreeMap<u32, String>,
     /// Region of the only BIOS found for a multi-region Sega CD disc. Reloading the options must keep it.
     bios_region: Option<GenesisRegion>,
+    /// Header of the disc the game was started from, see [`achievements`].
+    disc_identity: Vec<u8>,
 }
 
 impl Core {
@@ -294,6 +297,7 @@ impl Core {
             disc_index: 0,
             cheats: Default::default(),
             bios_region: None,
+            disc_identity: Vec::new(),
         }
     }
 
@@ -709,6 +713,7 @@ fn load_sega_cd(
     let mut disc = CdRom::open(path, format)
         .map_err(|error| format!("Unable to open Sega CD image {}: {error}", path.display()))?;
 
+    let disc_identity = achievements::disc_identity(&mut disc);
     let mut config = options::genesis();
     let mut bios_region = None;
     let primary_region = config.forced_region.unwrap_or_else(|| {
@@ -780,6 +785,7 @@ fn load_sega_cd(
 
     let mut core = Core::new(Emulator::Genesis(emulator), save_writer, console, path.to_path_buf());
     core.bios_region = bios_region;
+    core.disc_identity = disc_identity;
     Ok(core)
 }
 

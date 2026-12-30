@@ -4,26 +4,50 @@
 package com.sbro.emucoreh.data
 
 import java.util.Locale
+import org.json.JSONArray
 import org.json.JSONObject
 
 internal object RetroAchievementsCatalog {
-    /** RetroAchievements console id for the Dreamcast. */
-    const val DREAMCAST_CONSOLE_ID = 40
+    private val disney = Regex("^(disney[ /-]*pixar|disney(?:’s|'s)?)[ :/-]+", RegexOption.IGNORE_CASE)
+    private val extension = Regex("\\.(gdi|cue|chd|cdi|iso|dat|m3u|lst|elf|bin|zip|7z|md|gen|smd|32x|sms|gg|sg)$")
+    private val tags = Regex("(\\s*\\([^)]*\\)|\\s*\\[[^]]*\\])+$")
+    private val movedArticle = Regex(", (the|a|an)(?=$| -|:)")
+    private val article = Regex("^(the|a|an) ")
+    private val notLetters = Regex("[^a-z0-9]+")
 
-    fun titleKeys(value: String): Set<String> {
-        val name = value.replace(Regex("^(disney[ /-]*pixar|disney(?:’s|'s)?)[ :/-]+", RegexOption.IGNORE_CASE), "")
+    /** The console on RetroAchievements, or null for the arcade boards, which it does not have. */
+    fun consoleId(platform: LibraryPlatform): Int? = when (platform) {
+        LibraryPlatform.GENESIS -> 1
+        LibraryPlatform.SEGA_CD -> 9
+        LibraryPlatform.SEGA_32X -> 10
+        LibraryPlatform.MASTER_SYSTEM -> 11
+        LibraryPlatform.GAME_GEAR -> 15
+        LibraryPlatform.SG_1000 -> 33
+        LibraryPlatform.SATURN -> 39
+        LibraryPlatform.DREAMCAST -> 40
+        LibraryPlatform.NAOMI, LibraryPlatform.NAOMI_2, LibraryPlatform.ATOMISWAVE,
+        LibraryPlatform.SYSTEM_SP, LibraryPlatform.MODEL_3, LibraryPlatform.ARCADE -> null
+    }
+
+    /** A set may name a game twice, for two regions: "Contra: Hard Corps | Probotector". */
+    fun titleKeys(value: String): Set<String> =
+        value.split('|').filter(String::isNotBlank).flatMapTo(linkedSetOf(), ::singleTitleKeys)
+
+    private fun singleTitleKeys(value: String): Set<String> {
+        val name = value.replace(disney, "")
         if (name.contains("[Subset", ignoreCase = true)) return setOf(titleKey(name))
         return setOf(titleKey(name), titleKey(name.substringBefore(":")))
     }
 
     fun titleKey(value: String): String {
         var name = value.trim().lowercase(Locale.ROOT)
-        val extension = Regex("\\.(gdi|cue|chd|cdi|iso|dat|m3u|lst|elf|bin|zip|7z)$")
         if (extension.containsMatchIn(name)) {
             name = name.replace(extension, "")
-                .replace(Regex("(\\s*\\([^)]*\\)|\\s*\\[[^]]*\\])+$"), "")
+                .replace(tags, "")
         }
-        return name.replace(Regex("[^a-z0-9]+"), "")
+        // "Lost World, The" is "The Lost World".
+        name = name.replace(movedArticle, "").replace(article, "")
+        return name.replace(notLetters, "")
     }
 
     fun String.parseAccountProgress(): Map<Int, AccountProgressEntry> {
@@ -66,6 +90,20 @@ internal object RetroAchievementsCatalog {
                     val item = response.optJSONObject(key) ?: return@forEach
                     putRemoteGameTitle(key.toIntOrNull() ?: item.optInt("ID"), item)
                 }
+            }
+        }
+    }
+
+    fun writeTitles(titles: Map<Int, Pair<String, String>>): String = JSONObject().apply {
+        titles.forEach { (id, info) -> put(id.toString(), JSONArray(listOf(info.first, info.second))) }
+    }.toString()
+
+    fun readTitles(json: String): Map<Int, Pair<String, String>> {
+        val root = JSONObject(json)
+        return buildMap {
+            root.keys().forEach { key ->
+                val item = root.getJSONArray(key)
+                put(key.toInt(), item.getString(0) to item.getString(1))
             }
         }
     }

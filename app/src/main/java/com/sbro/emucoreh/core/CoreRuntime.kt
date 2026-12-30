@@ -96,7 +96,11 @@ internal object CoreRuntime {
     @Volatile private var detailedPerformanceMetrics = false
     @Volatile private var performanceMetricsSnapshot: String? = null
     @Volatile private var activeFrameRate = 59.94
+    @Volatile private var consoleFrameRate = 59.94
     @Volatile private var manualTargetFps = 0
+    /** How many times a game was started again for another renderer. The new session has no cheats or achievements yet. */
+    @Volatile var rendererRestarts = 0
+        private set
 
     private val desiredPadButtons = AtomicIntegerArray(IntArray(2) { 0xFFFF })
     private val pendingPadPressEdges = AtomicIntegerArray(2)
@@ -269,22 +273,24 @@ internal object CoreRuntime {
             "restart requested renderer=${RendererDefaults.androidRendererName(normalized)}($normalized) " +
                 "running=${RendererDefaults.androidRendererName(runningRenderer)}($runningRenderer)"
         )
-        shutdownSession()
-        requestedRenderer = normalized
-        var started = startSession(gamePath, biosOnly)
-        if (!started && runningRenderer != normalized) {
-            // Never leave a rejected switch as a dead session: reboot on the
-            // backend the player was already running and keep the option store
-            // in sync with it.
-            CrashLogger.logStep(
-                "Renderer",
-                "restart on ${RendererDefaults.androidRendererName(normalized)} failed; " +
-                    "reverting to ${RendererDefaults.androidRendererName(runningRenderer)}"
-            )
-            requestedRenderer = runningRenderer
-            started = startSession(gamePath, biosOnly)
-        }
+        bridge.achievementsSetSessionRestarts(true)
+        var started = false
         try {
+            shutdownSession()
+            requestedRenderer = normalized
+            started = startSession(gamePath, biosOnly)
+            if (!started && runningRenderer != normalized) {
+                // Never leave a rejected switch as a dead session: reboot on the
+                // backend the player was already running and keep the option store
+                // in sync with it.
+                CrashLogger.logStep(
+                    "Renderer",
+                    "restart on ${RendererDefaults.androidRendererName(normalized)} failed; " +
+                        "reverting to ${RendererDefaults.androidRendererName(runningRenderer)}"
+                )
+                requestedRenderer = runningRenderer
+                started = startSession(gamePath, biosOnly)
+            }
             if (statePath != null && started && stateSaved) {
                 val restored = runOnFrameThread {
                     sessionLock.withLock {
@@ -296,6 +302,8 @@ internal object CoreRuntime {
                 }
             }
         } finally {
+            rendererRestarts++
+            bridge.achievementsSetSessionRestarts(false)
             stateFile?.delete()
         }
         if (started && wasPaused) pause()
@@ -867,6 +875,8 @@ internal object CoreRuntime {
         return saved
     }
 
+    fun slowerThanGame(targetFps: Int): Boolean = EmulationTiming.isSlower(targetFps, consoleFrameRate)
+
     fun loadCheats(path: String) {
         if (platform.isModel3 || platform.isSaturn) return
         sessionLock.withLock { runCatching { bridge.loadCheats(path) } }
@@ -1229,7 +1239,10 @@ internal object CoreRuntime {
                     val timeMode = timeControlMode
                     val coreFrameRate = bridge.getFrameRate(session).takeIf { it > 1.0 } ?: 59.94
                     // A manual target rate overrides the console's reported one.
-                    val manualTargetFps = this.manualTargetFps
+                    consoleFrameRate = coreFrameRate
+                    val manualTargetFps = EmulationTiming.allowedTarget(this.manualTargetFps, coreFrameRate) {
+                        bridge.achievementsHardcoreGame()
+                    }
                     val frameRate = if (manualTargetFps in 20..120) {
                         manualTargetFps.toDouble()
                     } else {

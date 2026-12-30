@@ -69,6 +69,7 @@ import com.sbro.emucoreh.R
 import com.sbro.emucoreh.data.AchievementItem
 import com.sbro.emucoreh.data.RetroAchievementsGameData
 import com.sbro.emucoreh.data.RetroAchievementsLibraryGame
+import com.sbro.emucoreh.ui.dcshell.platformLabelRes
 import com.sbro.emucoreh.data.RetroAchievementsState
 import com.sbro.emucoreh.ui.common.GameCoverArt
 import com.sbro.emucoreh.ui.common.gameCoverContentScale
@@ -661,9 +662,10 @@ private fun LibraryGameCard(game: RetroAchievementsLibraryGame, onClick: () -> U
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                game.serial?.takeIf { it.isNotBlank() }?.let { serial ->
+                val platform = game.platform?.let { stringResource(platformLabelRes(it)) }
+                listOfNotNull(platform, game.serial?.takeIf { it.isNotBlank() }).joinToString(" · ").takeIf { it.isNotEmpty() }?.let { origin ->
                     Text(
-                        text = serial,
+                        text = origin,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,

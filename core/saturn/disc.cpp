@@ -620,9 +620,35 @@ void disc_select( unsigned disc_num )
 	}
 }
 
+// Volume header and ROM header of the disc the game is started from: their MD5 identifies the game for
+// RetroAchievements. Read before the emulation runs, because an image is not for two threads.
+static uint8 g_achievements_identity[ 512 ];
+static bool g_has_achievements_identity = false;
+
+static void read_achievements_identity()
+{
+	uint8 sector[ 2048 ];
+
+	g_has_achievements_identity = g_current_disc < CDInterfaces.size() &&
+		CDInterfaces[ g_current_disc ]->ReadSector( sector, 0, 1, true ) != 0 &&
+		memcmp( sector, "SEGA SEGASATURN ", 16 ) == 0;
+	if ( g_has_achievements_identity )
+		memcpy( g_achievements_identity, sector, sizeof( g_achievements_identity ) );
+}
+
+extern "C" RETRO_API bool emucoreh_achievements_identity(
+	void (*receiver)( const uint8_t* bytes, size_t size, void* context ), void* context )
+{
+	if ( !g_has_achievements_identity )
+		return false;
+	receiver( g_achievements_identity, sizeof( g_achievements_identity ), context );
+	return true;
+}
+
 bool disc_load_content( ECHGI* game_interface, const char* content_name, uint8* fd_id, char* sgid, bool image_memcache )
 {
 	disc_cleanup();
+	g_has_achievements_identity = false;
 
 	if ( !content_name ) {
 		return false;
@@ -685,6 +711,7 @@ bool disc_load_content( ECHGI* game_interface, const char* content_name, uint8* 
 							g_initial_disc_path.c_str()))
 						g_current_disc = (int)g_initial_disc;
 		}
+		read_achievements_identity();
 	}
 	catch( ... ) // ECH_Error is not a std::exception
 	{

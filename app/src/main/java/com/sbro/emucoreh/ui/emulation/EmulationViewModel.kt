@@ -373,6 +373,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
     private companion object {
         const val TAG = "EmulationViewModel"
         private const val AUTO_SAVE_SLOT = 0
+        private val LOAD_FAILURE_TOASTS = setOf("load_failed", "hardcore_blocked")
         private const val PLAY_TIME_LOCAL_CACHE_INTERVAL_MS = 60_000L
         private const val PLAY_TIME_CLOUD_SYNC_INTERVAL_MS = 10L * 60_000L
         private val SAVE_STATE_FILE_REGEX = Regex("""^(.+?)\.(\d{2})\.rstate$""")
@@ -1107,6 +1108,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
         showActionProgress: Boolean
     ): Boolean {
         val path = currentGamePath ?: return false
+        if (path == keptAutoSavePath) return false
         val previousModified = saveStateLastModified(path, AUTO_SAVE_SLOT)
         val before = _uiState.value
         _uiState.value = before.copy(
@@ -1141,6 +1143,10 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
         AppAnalytics.logSaveStateAction(action = "save", automatic = true, success = success)
         return success
     }
+
+    /** The auto-save of this game was not loaded because of hardcore. The new play must not replace it. */
+    @Volatile
+    private var keptAutoSavePath: String? = null
 
     private var companionPerformanceRequested = false
 
@@ -1569,16 +1575,16 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
                     _uiState.update { it.copy(
                         isRunning = true,
                         statusMessage = if (loaded) "status_running" else null,
-                        toastMessage = if (loaded) null else "load_failed"
+                        toastMessage = if (loaded) null else loadFailureToast()
                     ) }
                     refreshSaveStateMetadata()
                     delay(2000.milliseconds)
                     if (_uiState.value.statusMessage == "status_running") {
                         _uiState.update { it.copy(statusMessage = null) }
                     }
-                    if (_uiState.value.toastMessage == "load_failed") {
+                    if (_uiState.value.toastMessage in LOAD_FAILURE_TOASTS) {
                         delay(500.milliseconds)
-                        if (_uiState.value.toastMessage == "load_failed") {
+                        if (_uiState.value.toastMessage in LOAD_FAILURE_TOASTS) {
                             _uiState.update { it.copy(toastMessage = null) }
                         }
                     }
@@ -1599,6 +1605,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
                 return@launch
             }
 
+            keptAutoSavePath = null
             if (!hasPendingStateLoad) {
                 viewModelScope.launch(Dispatchers.IO) {
                     var waitFrames = 0
@@ -1694,7 +1701,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
                 _uiState.update { it.copy(
                     performanceOverlayHeader = buildPerformanceOverlayHeader(getApplication())
                 ) }
-                if (com.sbro.emucoreh.core.CoreRuntime.platform.coreId == 0) {
+                if (com.sbro.emucoreh.core.CoreRuntime.platform.supportsAchievements) {
                     RetroAchievementsRepository.get(getApplication()).onGameStarted(pathToLaunch)
                 }
                 syncCheatsForCurrentGame()
@@ -2472,10 +2479,19 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
     fun setRenderer(renderer: Int) {
         if (currentTouchPlatform.isModel3) return
         viewModelScope.launch {
-            if (!EmulatorBridge.setRenderer(renderer)) return@launch
+            val restarts = com.sbro.emucoreh.core.CoreRuntime.rendererRestarts
+            val switched = EmulatorBridge.setRenderer(renderer)
             // A renderer switch recreates the core session, which drops the
-            // per-game core-option overrides applied after the last launch.
-            pendingPerGameCoreOptions.forEach { (key, value) -> NativeApp.applyCoreOption(key, value) }
+            // per-game core-option overrides applied after the last launch,
+            // the achievements and the cheats. So does one that went back.
+            if (com.sbro.emucoreh.core.CoreRuntime.rendererRestarts != restarts && NativeApp.hasOwnedVm()) {
+                pendingPerGameCoreOptions.forEach { (key, value) -> NativeApp.applyCoreOption(key, value) }
+                withContext(Dispatchers.IO) {
+                    RetroAchievementsRepository.get(getApplication()).onSessionRestarted()
+                    syncCheatsForCurrentGame()
+                }
+            }
+            if (!switched) return@launch
             persistRuntimeState(_uiState.value.copy(renderer = renderer)) {
                 if (currentTouchPlatform.isModel3) preferences.setModel3Renderer(renderer) else preferences.setRenderer(renderer)
             }
@@ -2548,8 +2564,22 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    /** Says so and returns true when hardcore achievements forbid the cheat. */
+    private suspend fun cheatRefused(enabled: Boolean): Boolean {
+        if (!enabled || !NativeApp.achievementsHardcoreGame()) return false
+        showHardcoreBlocked()
+        return true
+    }
+
+    private suspend fun showHardcoreBlocked() {
+        _uiState.update { it.copy(toastMessage = "hardcore_blocked") }
+        delay(2500.milliseconds)
+        _uiState.update { if (it.toastMessage == "hardcore_blocked") it.copy(toastMessage = null) else it }
+    }
+
     fun setCheatEnabled(blockId: String, enabled: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
+            if (cheatRefused(enabled)) return@launch
             val gameKey = _uiState.value.cheatsGameKey ?: return@launch
             // Only this ID is written, so toggles made in the cheat manager
             // (which share the same state file) are preserved.
@@ -2568,6 +2598,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
     fun setCheatGroupEnabled(blockIds: Collection<String>, enabled: Boolean) {
         if (blockIds.isEmpty()) return
         viewModelScope.launch(Dispatchers.IO) {
+            if (cheatRefused(enabled)) return@launch
             val gameKey = _uiState.value.cheatsGameKey ?: return@launch
             val idSet = blockIds.toSet()
             cheatRepository.setBlocksEnabled(gameKey, idSet, enabled)
@@ -3053,6 +3084,10 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
     fun setTargetFps(value: Int) {
         viewModelScope.launch {
             val clamped = if (value <= 0) 0 else value.coerceIn(20, 120)
+            if (com.sbro.emucoreh.core.CoreRuntime.slowerThanGame(clamped) && NativeApp.achievementsHardcoreGame()) {
+                showHardcoreBlocked()
+                return@launch
+            }
             persistRuntimeState(_uiState.value.copy(targetFps = clamped)) {
                 preferences.setTargetFps(clamped)
             }
@@ -4138,8 +4173,12 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
 
     /** The game runs as soon as a state is loaded, so the menu must not stay open over it. */
     private suspend fun showLoadedGame() = withContext(Dispatchers.Main.immediate) {
+        keptAutoSavePath = null
         if (_uiState.value.showMenu) closeMenu()
     }
+
+    private fun loadFailureToast(): String =
+        if (NativeApp.achievementsHardcoreGame()) "hardcore_blocked" else "load_failed"
 
     fun quickLoad() {
         val slot = _uiState.value.currentSlot
@@ -4159,7 +4198,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
             _uiState.update { it.copy(
                 isActionInProgress = false,
                 actionLabel = null,
-                toastMessage = if (success) "loaded" else "load_failed"
+                toastMessage = if (success) "loaded" else loadFailureToast()
             ) }
             delay(2000.milliseconds)
             _uiState.update { it.copy(toastMessage = null) }
@@ -4183,7 +4222,7 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
             _uiState.update { it.copy(
                 isActionInProgress = false,
                 actionLabel = null,
-                toastMessage = if (success) "loaded" else "load_failed"
+                toastMessage = if (success) "loaded" else loadFailureToast()
             ) }
             delay(2000.milliseconds)
             _uiState.update { it.copy(toastMessage = null) }
@@ -4193,6 +4232,14 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
     private suspend fun tryAutoLoadOnStart(): Boolean {
         val path = currentGamePath ?: return false
         if (!_uiState.value.autoLoadOnStart || saveStateLastModified(path, AUTO_SAVE_SLOT) <= 0L) {
+            return false
+        }
+        // It would end the hardcore session before the game has begun.
+        if (com.sbro.emucoreh.core.CoreRuntime.platform.supportsAchievements &&
+            RetroAchievementsRepository.get(getApplication()).startsHardcoreGame()
+        ) {
+            keptAutoSavePath = path
+            showHardcoreBlocked()
             return false
         }
         _uiState.update { it.copy(
@@ -4216,14 +4263,14 @@ class EmulationViewModel(application: Application) : AndroidViewModel(applicatio
             isActionInProgress = false,
             actionLabel = null,
             statusMessage = if (success) "status_running" else null,
-            toastMessage = if (success) "loaded" else "load_failed"
+            toastMessage = if (success) "loaded" else loadFailureToast()
         ) }
         refreshSaveStateMetadata()
         delay(2000.milliseconds)
         if (_uiState.value.statusMessage == "status_running") {
             _uiState.update { it.copy(statusMessage = null) }
         }
-        if (_uiState.value.toastMessage == "loaded" || _uiState.value.toastMessage == "load_failed") {
+        if (_uiState.value.toastMessage == "loaded" || _uiState.value.toastMessage in LOAD_FAILURE_TOASTS) {
             _uiState.update { it.copy(toastMessage = null) }
         }
         return success

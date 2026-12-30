@@ -72,6 +72,16 @@ class EmulationTimingTest {
         assertEquals(1.2, EmulationTiming.speedMultiplier(50.0, 60), 0.001)
     }
 
+    @Test fun hardcoreIsNotSlowedDown() {
+        assertEquals(0, EmulationTiming.allowedTarget(30, 59.94) { true })
+        assertEquals(0, EmulationTiming.allowedTarget(50, 59.94) { true })
+        assertEquals(30, EmulationTiming.allowedTarget(30, 59.94) { false })
+        // The console's own rate and a faster one stay, and nobody is asked.
+        assertEquals(60, EmulationTiming.allowedTarget(60, 60.0) { error("not slower") })
+        assertEquals(50, EmulationTiming.allowedTarget(50, 50.0) { error("not slower") })
+        assertEquals(0, EmulationTiming.allowedTarget(0, 59.94) { error("not slower") })
+    }
+
     @Test fun silentRunsReuseTheLastMeasuredGuestRate() {
         // A run that presents before the AICA pushed any sample must not fall
         // back to the reported console refresh (wrong on some arcade systems).

@@ -11,13 +11,19 @@ import com.sbro.emucoreh.data.RetroAchievementsCatalog.parseAccountProgress
 import com.sbro.emucoreh.data.RetroAchievementsCatalog.parseGameTitles
 import com.sbro.emucoreh.data.RetroAchievementsCatalog.titleKey
 import com.sbro.emucoreh.data.RetroAchievementsCatalog.titleKeys
+import com.sbro.emucoreh.data.catalog.ArcadeCatalogRepository
+import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,6 +33,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -42,7 +49,8 @@ data class RetroAchievementsUser(
 data class RetroAchievementsGame(
     val id: Int,
     val title: String,
-    val badgeUrl: String
+    val badgeUrl: String,
+    val consoleId: Int = 0
 )
 
 data class RetroAchievementsSummary(
@@ -105,7 +113,9 @@ data class RetroAchievementsEvent(
     val score: String = "",
     val rank: Int = 0,
     val entries: Int = 0,
-    val hardcore: Boolean = false
+    val hardcore: Boolean = false,
+    /** The game was loaded without hardcore, though it is chosen: a state or a cheat is in use. */
+    val hardcoreEnded: Boolean = false
 ) {
     val isAchievementUnlock: Boolean get() = type == "achievement_triggered"
 }
@@ -129,6 +139,7 @@ data class RetroAchievementsLibraryGame(
     val path: String,
     val coverArtPath: String?,
     val serial: String?,
+    val platform: LibraryPlatform?,
     val gameId: Int,
     val raTitle: String,
     val imageUrl: String,
@@ -189,6 +200,9 @@ class RetroAchievementsRepository private constructor(context: Context) {
     @Volatile
     private var storedToken: String? = null
     private var gameLoadWatch: Job? = null
+    /** The core was told to look for the achievements of this game. */
+    @Volatile
+    private var requestedGamePath: String? = null
 
     private val gameDataCache = java.util.concurrent.ConcurrentHashMap<Int, RetroAchievementsGameData>()
 
@@ -197,11 +211,12 @@ class RetroAchievementsRepository private constructor(context: Context) {
     @Volatile
     private var cachedActiveGameData: RetroAchievementsGameData? = null
 
-    @Volatile
-    private var cachedAccountProgress: Map<Int, AccountProgressEntry> = emptyMap()
+    private class AccountProgress(val games: Map<Int, AccountProgressEntry>, val loadedAt: Long)
 
-    @Volatile
-    private var cachedAccountProgressAt = 0L
+    /** By the console. */
+    private val accountProgressCache = java.util.concurrent.ConcurrentHashMap<Int, AccountProgress>()
+
+    private val arcadeCatalog by lazy { ArcadeCatalogRepository(appContext) }
 
     @Volatile
     private var cachedLibraryGames: List<RetroAchievementsLibraryGame> = emptyList()
@@ -237,9 +252,9 @@ class RetroAchievementsRepository private constructor(context: Context) {
         }
 
         scope.launch {
-            enabled = preferences.retroAchievementsEnabled.first()
+            val enabledNow = preferences.retroAchievementsEnabled.first()
             applyOverlaySettings(preferences.retroAchievementsOverlay.first())
-            NativeApp.achievementsSetEnabled(enabled)
+            NativeApp.achievementsSetEnabled(enabledNow)
             NativeApp.achievementsSetHardcore(preferences.retroAchievementsHardcore.first())
             NativeApp.achievementsSetUnofficial(preferences.retroAchievementsUnofficial.first())
             NativeApp.achievementsSetEncore(preferences.retroAchievementsEncore.first())
@@ -251,6 +266,9 @@ class RetroAchievementsRepository private constructor(context: Context) {
             if (!username.isNullOrBlank() && !token.isNullOrBlank()) {
                 NativeApp.achievementsLoginWithToken(username, token)
             }
+            // A game may have been started before the settings were known.
+            enabled = enabledNow
+            loadPendingGame()
 
             scope.launch {
                 preferences.retroAchievementsEnabled.collect { value ->
@@ -258,12 +276,7 @@ class RetroAchievementsRepository private constructor(context: Context) {
                     enabled = value
                     NativeApp.achievementsSetEnabled(value)
                     if (value && !wasEnabled) {
-                        pendingGamePath?.let { path ->
-                            if (loadedGamePath != path) {
-                                loadedGamePath = path
-                                loginAndLoadGame(path)
-                            }
-                        }
+                        loadPendingGame()
                     } else if (!value && loadedGamePath != null) {
                         loadedGamePath = null
                         clearCachedGame()
@@ -306,7 +319,8 @@ class RetroAchievementsRepository private constructor(context: Context) {
                 RetroAchievementsGame(
                     id = it.optInt("id"),
                     title = it.optString("title"),
-                    badgeUrl = it.optString("badgeUrl")
+                    badgeUrl = it.optString("badgeUrl"),
+                    consoleId = it.optInt("consoleId")
                 )
             }
             val summaryJson = json.optJSONObject("summary") ?: JSONObject()
@@ -453,7 +467,8 @@ class RetroAchievementsRepository private constructor(context: Context) {
                             score = item.optString("score"),
                             rank = item.optInt("rank"),
                             entries = item.optInt("entries"),
-                            hardcore = item.optBoolean("hardcore")
+                            hardcore = item.optBoolean("hardcore"),
+                            hardcoreEnded = item.optBoolean("hardcoreEnded")
                         )
                     )
                 }
@@ -477,18 +492,43 @@ class RetroAchievementsRepository private constructor(context: Context) {
             if (!enabled || !hasStoredCredentials()) return@withContext emptyList()
 
             val libraryGames = scanLibraryGames()
-            val progress = loadAccountProgress(force)
+            val platforms = libraryGames.associateWith { LibraryPlatformResolver.resolve(it, arcadeCatalog::find) }
+            val gamesByConsole = libraryGames.groupBy { RetroAchievementsCatalog.consoleId(platforms.getValue(it)) }
             val result = LinkedHashMap<String, RetroAchievementsLibraryGame>()
+            // A console that did not answer must not hide the games of the others.
+            var failure: Exception? = null
+            val progressByConsole = coroutineScope {
+                gamesByConsole.keys.filterNotNull().map { id ->
+                    async {
+                        try {
+                            id to loadAccountProgress(id, force)
+                        } catch (error: Exception) {
+                            if (error is CancellationException) throw error
+                            failure = error
+                            null
+                        }
+                    }
+                }.awaitAll().filterNotNull()
+            }
+            var consolesLoaded = 0
 
-            if (progress.isNotEmpty()) {
-                val titleMap = loadGameTitles(progress.keys)
+            for ((console, progress) in progressByConsole) {
+                val titleMap = try {
+                    loadGameTitles(progress.keys)
+                } catch (error: Exception) {
+                    if (error is CancellationException) throw error
+                    failure = error
+                    continue
+                }
+                consolesLoaded++
+                val byFullTitle = titleMap.entries.groupBy { titleKey(it.value.first) }
                 val remoteByTitle = titleMap.entries.flatMap { entry ->
                     titleKeys(entry.value.first).map { it to entry }
                 }.groupBy({ it.first }, { it.second })
-                libraryGames.forEach { match ->
+                gamesByConsole.getValue(console).forEach { match ->
                     // Names only select a set to browse. Runtime support is always determined by hash.
                     val keys = titleKeys(match.title) + titleKeys(match.fileName)
-                    val exact = titleMap.entries.filter { titleKey(it.value.first) in keys }
+                    val exact = keys.flatMap { byFullTitle[it].orEmpty() }.distinctBy { it.key }
                     val candidates = exact.ifEmpty { keys.flatMap { remoteByTitle[it].orEmpty() }.distinctBy { it.key } }
                     val info = candidates.singleOrNull() ?: return@forEach
                     val entry = progress[info.key] ?: return@forEach
@@ -497,6 +537,7 @@ class RetroAchievementsRepository private constructor(context: Context) {
                         path = match.path,
                         coverArtPath = match.coverArtPath,
                         serial = match.serial,
+                        platform = platforms[match],
                         gameId = entry.gameId,
                         raTitle = info.value.first,
                         imageUrl = info.value.second,
@@ -505,6 +546,8 @@ class RetroAchievementsRepository private constructor(context: Context) {
                     )
                 }
             }
+
+            failure?.takeIf { consolesLoaded == 0 }?.let { throw it }
 
             val activeState = state()
             val activeGame = activeState.game
@@ -524,15 +567,19 @@ class RetroAchievementsRepository private constructor(context: Context) {
                     cachedActiveGameData = activeData
                     gameDataCache[activeGame.id] = activeData
                 }
-                val match = libraryGames.firstOrNull {
-                    titleKey(it.title) == titleKey(activeGame.title)
-                }
+                val match = result.values.firstOrNull { it.gameId == activeGame.id }
+                    ?.let { known -> libraryGames.firstOrNull { it.path == known.path } }
+                    ?: libraryGames.firstOrNull {
+                        titleKey(it.title) == titleKey(activeGame.title) &&
+                            RetroAchievementsCatalog.consoleId(platforms.getValue(it)) == activeGame.consoleId
+                    }
                 val key = match?.path?.takeIf { it.isNotBlank() } ?: "id:${activeGame.id}"
                 result[key] = RetroAchievementsLibraryGame(
                     title = match?.title ?: activeGame.title,
                     path = match?.path.orEmpty(),
                     coverArtPath = match?.coverArtPath,
                     serial = match?.serial,
+                    platform = match?.let(platforms::get),
                     gameId = activeGame.id,
                     raTitle = activeGame.title,
                     imageUrl = activeGame.badgeUrl,
@@ -605,37 +652,47 @@ class RetroAchievementsRepository private constructor(context: Context) {
             .sortedBy { it.title.lowercase() }
     }
 
-    private fun loadAccountProgress(force: Boolean = false): Map<Int, AccountProgressEntry> {
+    private fun loadAccountProgress(consoleId: Int, force: Boolean): Map<Int, AccountProgressEntry> {
         val now = System.currentTimeMillis()
-        if (!force && cachedAccountProgress.isNotEmpty() &&
-            now - cachedAccountProgressAt < ACCOUNT_PROGRESS_TTL_MS
-        ) {
-            return cachedAccountProgress
-        }
+        accountProgressCache[consoleId]
+            ?.takeIf { !force && it.games.isNotEmpty() && now - it.loadedAt < ACCOUNT_PROGRESS_TTL_MS }
+            ?.let { return it.games }
         val json = postRequest(
             "r" to "allprogress",
             "u" to storedUsername.orEmpty(),
             "t" to storedToken.orEmpty(),
-            "c" to RetroAchievementsCatalog.DREAMCAST_CONSOLE_ID.toString()
-        ) ?: error("Could not load Dreamcast achievement catalog")
+            "c" to consoleId.toString()
+        ) ?: error("Could not load the achievement catalog of console $consoleId")
         val parsed = json.parseAccountProgress()
-        cachedAccountProgress = parsed
-        cachedAccountProgressAt = now
+        accountProgressCache[consoleId] = AccountProgress(parsed, now)
         return parsed
     }
 
-    private fun loadGameTitles(ids: Set<Int>): Map<Int, Pair<String, String>> {
-        val missing = ids.filterNot { gameTitleCache.containsKey(it) }
-        missing.chunked(100).forEach { chunk ->
-            val json = postRequest(
-                "r" to "gameinfolist",
-                "u" to storedUsername.orEmpty(),
-                "t" to storedToken.orEmpty(),
-                "g" to chunk.joinToString(",")
-            ) ?: error("Could not load achievement game titles")
-            json.parseGameTitles().forEach { (id, info) -> gameTitleCache[id] = info }
+    /** There are more than a thousand names for some consoles, so they are kept on the device. */
+    private suspend fun loadGameTitles(ids: Set<Int>): Map<Int, Pair<String, String>> {
+        val stored = File(appContext.cacheDir, "retroachievements-titles.json")
+        if (gameTitleCache.isEmpty() && System.currentTimeMillis() - stored.lastModified() < STORED_TITLES_TTL_MS) {
+            val _ = runCatching { gameTitleCache.putAll(RetroAchievementsCatalog.readTitles(stored.readText())) }
         }
-        check(ids.all { gameTitleCache.containsKey(it) }) { "Incomplete achievement game titles" }
+        val missing = ids.filterNot { gameTitleCache.containsKey(it) }
+        missing.chunked(100).chunked(TITLE_REQUESTS_AT_ONCE).forEach { requests ->
+            coroutineScope {
+                requests.map { chunk ->
+                    async {
+                        val json = postRequest(
+                            "r" to "gameinfolist",
+                            "u" to storedUsername.orEmpty(),
+                            "t" to storedToken.orEmpty(),
+                            "g" to chunk.joinToString(",")
+                        ) ?: error("Could not load achievement game titles")
+                        gameTitleCache.putAll(json.parseGameTitles())
+                    }
+                }.awaitAll()
+            }
+        }
+        if (missing.isNotEmpty()) {
+            val _ = runCatching { stored.writeText(RetroAchievementsCatalog.writeTitles(gameTitleCache)) }
+        }
         return ids.mapNotNull { id -> gameTitleCache[id]?.let { id to it } }.toMap()
     }
 
@@ -751,12 +808,46 @@ class RetroAchievementsRepository private constructor(context: Context) {
         sounds.load()
         val hashablePath = runCatching { resolveHashablePath(path) }.getOrNull() ?: path
         pendingGamePath = hashablePath
-        if (!enabled || loadedGamePath == hashablePath) return
+        loadPendingGame()
+    }
+
+    /** The same game runs in a new session, which knows nothing about the achievements yet. */
+    @Synchronized
+    fun onSessionRestarted() {
+        if (pendingGamePath == null) return
+        requestedGamePath = null
+        loadedGamePath = null
+        loadPendingGame()
+    }
+
+    @Synchronized
+    private fun loadPendingGame() {
+        val path = pendingGamePath ?: return
+        if (!enabled || loadedGamePath == path) return
         clearCachedGame()
-        loadedGamePath = hashablePath
-        loginAndLoadGame(hashablePath)
+        loadedGamePath = path
+        loginAndLoadGame(path)
         gameLoadWatch?.cancel()
-        gameLoadWatch = scope.launch { loadGameWhenConnected(hashablePath) }
+        gameLoadWatch = scope.launch { loadGameWhenConnected(path) }
+    }
+
+    /** The player has chosen hardcore, whatever the game is. */
+    private suspend fun playsHardcore(): Boolean = preferences.retroAchievementsEnabled.first() &&
+        preferences.retroAchievementsHardcore.first() && !preferences.retroAchievementsToken.first().isNullOrBlank()
+
+    /** Waits until it is known whether the game that starts now is played in hardcore, but not for long. */
+    suspend fun startsHardcoreGame(): Boolean {
+        if (!playsHardcore()) return false
+        return withTimeoutOrNull(HARDCORE_ANSWER_MS) {
+            while (!NativeApp.achievementsHardcoreGame()) {
+                if (requestedGamePath != null) {
+                    val state = runCatching { JSONObject(NativeApp.achievementsStateJson()) }.getOrNull()
+                    if (state?.optBoolean("loading") != true) return@withTimeoutOrNull NativeApp.achievementsHardcoreGame()
+                }
+                delay(100)
+            }
+            true
+        } ?: false
     }
 
     private fun loginAndLoadGame(path: String) {
@@ -765,6 +856,7 @@ class RetroAchievementsRepository private constructor(context: Context) {
         val token = storedToken
         if (!username.isNullOrBlank() && !token.isNullOrBlank()) NativeApp.achievementsLoginWithToken(username, token)
         NativeApp.achievementsLoadGame(path)
+        requestedGamePath = path
     }
 
     /** A game started without a connection gets its achievements later. Not with hardcore, which counts from the start of a game. */
@@ -775,7 +867,7 @@ class RetroAchievementsRepository private constructor(context: Context) {
             wait = (wait * 2).coerceAtMost(GAME_LOAD_RETRY_MAX_MS)
             if (loadedGamePath != path) return
             val state = runCatching { JSONObject(NativeApp.achievementsStateJson()) }.getOrNull() ?: return
-            if (state.optBoolean("hardcore") || state.optBoolean("gameLoaded")) return
+            if (state.optBoolean("hardcoreActive") || state.optBoolean("gameLoaded")) return
             if (state.optBoolean("loadCanBeRetried")) loginAndLoadGame(path) else if (state.optInt("loadState") !in 1..4) return
         }
     }
@@ -790,6 +882,7 @@ class RetroAchievementsRepository private constructor(context: Context) {
         overlayState.update { it.cleared() }
         sounds.release()
         pendingGamePath = null
+        requestedGamePath = null
         if (loadedGamePath == null) return
         loadedGamePath = null
         NativeApp.achievementsUnloadGame()
@@ -811,8 +904,7 @@ class RetroAchievementsRepository private constructor(context: Context) {
             storedUsername = null
             storedToken = null
         }
-        cachedAccountProgress = emptyMap()
-        cachedAccountProgressAt = 0L
+        accountProgressCache.clear()
         cachedLibraryGames = emptyList()
         gameDataCache.clear()
         gameTitleCache.clear()
@@ -833,6 +925,9 @@ class RetroAchievementsRepository private constructor(context: Context) {
     fun setEncore(enabled: Boolean) = scope.launch { preferences.setRetroAchievementsEncore(enabled) }
 
     companion object {
+        private const val TITLE_REQUESTS_AT_ONCE = 4
+        private const val HARDCORE_ANSWER_MS = 10_000L
+        private const val STORED_TITLES_TTL_MS = 30L * 24L * 60L * 60L * 1000L
         private const val GAME_LOAD_RETRY_MS = 30_000L
         private const val GAME_LOAD_RETRY_MAX_MS = 5L * 60L * 1000L
         private const val ACCOUNT_PROGRESS_TTL_MS = 15L * 60L * 1000L

@@ -1363,6 +1363,8 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="achievements_enable_desc">Lacak dan buka pencapaian saat bermain.</string>
     <string name="achievements_hardcore">Mode Hardcore</string>
     <string name="achievements_hardcore_desc">Pencapaian hanya terbuka jika bermain jujur: simpanan cepat, cheat, dan putar mundur tidak diizinkan.</string>
+    <string name="achievements_hardcore_blocked">Mode Hardcore aktif: simpanan cepat, cheat, dan kecepatan lambat tidak tersedia di game ini.</string>
+    <string name="achievements_hardcore_ended">Kali ini Hardcore tidak dihitung: simpanan cepat atau cheat sedang dipakai.</string>
     <string name="achievements_unofficial">Tampilkan pencapaian tidak resmi</string>
     <string name="achievements_unofficial_desc">Sertakan juga pencapaian tanpa poin resmi.</string>
     <string name="achievements_encore">Mode Encore</string>

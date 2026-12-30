@@ -1357,6 +1357,8 @@ Saturn: sega_101.bin، mpr-17933.bin (512 KiB)</string>
     <string name="achievements_enable_desc">احصل على الإنجازات وتابع تقدمك أثناء اللعب.</string>
     <string name="achievements_hardcore">وضع Hardcore</string>
     <string name="achievements_hardcore_desc">لا تُمنح الإنجازات إلا باللعب النزيه: دون حفظ سريع ولا رموز غش ولا ترجيع.</string>
+    <string name="achievements_hardcore_blocked">وضع Hardcore مفعّل: لا يتوفر الحفظ السريع ولا رموز الغش ولا السرعة البطيئة في هذه اللعبة.</string>
+    <string name="achievements_hardcore_ended">لن يُحتسب وضع Hardcore هذه المرة: يُستخدم حفظ سريع أو رموز غش.</string>
     <string name="achievements_unofficial">إظهار الإنجازات غير الرسمية</string>
     <string name="achievements_unofficial_desc">إظهار الإنجازات التي لا تمنح نقاطًا رسمية أيضًا.</string>
     <string name="achievements_encore">وضع Encore</string>

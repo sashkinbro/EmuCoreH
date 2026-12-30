@@ -191,6 +191,11 @@ impl SmsGgEmulator {
     }
 
     #[must_use]
+    pub fn achievement_byte(&self, address: u32) -> Option<u8> {
+        self.memory.achievement_byte(address)
+    }
+
+    #[must_use]
     pub fn hardware(&self) -> SmsGgHardware {
         self.vdp_version.hardware()
     }

@@ -331,7 +331,7 @@ private val DC_STRING_BINDINGS: List<Pair<String, Int>> = listOf(
     "dcui_got_it" to R.string.dcui_got_it,
 )
 
-private fun platformLabelRes(platform: LibraryPlatform): Int = when (platform) {
+internal fun platformLabelRes(platform: LibraryPlatform): Int = when (platform) {
     LibraryPlatform.DREAMCAST -> R.string.home_platform_dreamcast
     LibraryPlatform.NAOMI -> R.string.home_platform_naomi
     LibraryPlatform.NAOMI_2 -> R.string.home_platform_naomi_2

@@ -800,6 +800,11 @@ impl Cartridge {
         self.external.get_memory()
     }
 
+    #[must_use]
+    pub fn achievement_byte(&self, offset: u32) -> Option<u8> {
+        self.external.achievement_byte(offset)
+    }
+
     #[inline]
     #[must_use]
     pub fn is_ram_persistent(&self) -> bool {

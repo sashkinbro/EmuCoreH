@@ -20,6 +20,9 @@ import org.junit.Test
  * no network. Arguments: `raGame` (a disc on the device) and optionally `raBios` (dc_boot.bin).
  */
 class AchievementsLoadInstrumentedTest {
+    /** Devices whose GLES window configuration has no alpha channel need `raSurface` = rgbx. */
+    private val surfaceFormat get() =
+        if (InstrumentationRegistry.getArguments().getString("raSurface") == "rgbx") PixelFormat.RGBX_8888 else PixelFormat.RGBA_8888
     private val achievements = 1000
 
     private fun definitions(): String {

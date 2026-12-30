@@ -64,6 +64,20 @@ pub struct SegaCd {
 }
 
 impl SegaCd {
+    /// Memory for achievements: 512 KB of program RAM, then the first 128 KB of word RAM. The bytes are in
+    /// the order of little-endian words.
+    #[must_use]
+    pub fn achievement_byte(&self, offset: u32) -> Option<u8> {
+        const PRG_RAM_LEN: u32 = 512 * 1024;
+        const WORD_RAM_LEN: u32 = 128 * 1024;
+        if offset < PRG_RAM_LEN {
+            let word = self.bus.prg_ram[offset as usize >> 1];
+            return Some(word.to_le_bytes()[(offset & 1) as usize]);
+        }
+        let offset = offset - PRG_RAM_LEN;
+        if offset < WORD_RAM_LEN { self.bus.word_ram.achievement_byte(offset) } else { None }
+    }
+
     /// # Errors
     ///
     /// Returns an error if the BIOS ROM is not the correct size or if there is an error reading

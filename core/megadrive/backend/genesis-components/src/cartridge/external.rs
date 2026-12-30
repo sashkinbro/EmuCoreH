@@ -367,6 +367,18 @@ impl ExternalMemory {
         }
     }
 
+    /// Save memory for achievements: 64 KB by the lower half of the 68000 address. `None` without such memory.
+    #[must_use]
+    pub fn achievement_byte(&self, offset: u32) -> Option<u8> {
+        match self {
+            Self::None => None,
+            Self::Ram(ram) => {
+                Some(ram.read_byte((ram.start_address & !0xFFFF) | (offset & 0xFFFF)).unwrap_or(0xFF))
+            }
+            Self::Eeprom { chip, .. } => Some(chip.get_memory().get(offset as usize).copied().unwrap_or(0xFF)),
+        }
+    }
+
     #[must_use]
     pub fn is_persistent(&self) -> bool {
         match self {

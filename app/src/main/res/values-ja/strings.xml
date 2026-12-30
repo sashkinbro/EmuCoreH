@@ -1344,6 +1344,8 @@
     <string name="achievements_enable_desc">遊びながら実績を記録し、解除します。</string>
     <string name="achievements_hardcore">Hardcoreモード</string>
     <string name="achievements_hardcore_desc">クイックセーブ、チート、巻き戻しを使わずに遊んだときだけ、実績を解除できます。</string>
+    <string name="achievements_hardcore_blocked">ハードコアモードがオンです。このゲームではクイックセーブ、チート、低速は使えません。</string>
+    <string name="achievements_hardcore_ended">クイックセーブまたはチートを使用中のため、今回はハードコアとして記録されません。</string>
     <string name="achievements_unofficial">非公式の実績を表示</string>
     <string name="achievements_unofficial_desc">公式のポイントがない実績も表示します。</string>
     <string name="achievements_encore">Encoreモード</string>

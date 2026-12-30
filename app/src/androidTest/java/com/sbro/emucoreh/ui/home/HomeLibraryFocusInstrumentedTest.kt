@@ -41,7 +41,7 @@ class HomeLibraryFocusInstrumentedTest {
             val gridState = rememberLazyGridState()
             val focusManager = LocalFocusManager.current
             clearFocus = { focusManager.clearFocus(force = true) }
-            HomeLibraryFocusOnEntryAndResume(registry, gridState, true, Unit)
+            HomeLibraryFocusOnEntryAndResume(registry, gridState, enabled = true, loading = false, entryKey = Unit)
             resumeFocus = {
                 registry.visibleRequester(gridState.layoutInfo.visibleItemsInfo.map { it.key })?.requestFocus()
             }
@@ -80,7 +80,7 @@ class HomeLibraryFocusInstrumentedTest {
             val gridState = rememberLazyGridState()
             val focusManager = LocalFocusManager.current
             clearFocus = { focusManager.clearFocus(force = true) }
-            HomeLibraryFocusOnEntryAndResume(registry, gridState, true, Unit)
+            HomeLibraryFocusOnEntryAndResume(registry, gridState, enabled = true, loading = false, entryKey = Unit)
             resumeFocus = {
                 val keys = gridState.layoutInfo.visibleItemsInfo.sortedBy { it.offset.y }.map { it.key }
                 targetKey = keys.first { it.toString().startsWith("row_") }.toString()

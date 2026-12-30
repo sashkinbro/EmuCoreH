@@ -62,6 +62,15 @@ pub struct Sega32X {
 }
 
 impl Sega32X {
+    /// SDRAM for achievements. The bytes are in the order of little-endian words.
+    #[must_use]
+    pub fn achievement_byte(&self, offset: u32) -> Option<u8> {
+        self.bus
+            .sdram
+            .get(offset as usize >> 1)
+            .map(|word| word.to_le_bytes()[(offset & 1) as usize])
+    }
+
     #[must_use]
     pub fn new(
         timing_mode: TimingMode,

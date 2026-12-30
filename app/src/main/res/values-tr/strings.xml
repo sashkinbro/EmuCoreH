@@ -1349,6 +1349,8 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="achievements_enable_desc">Oynarken başarımları takip edin ve kazanın.</string>
     <string name="achievements_hardcore">Hardcore modu</string>
     <string name="achievements_hardcore_desc">Başarımlar yalnızca hilesiz oyunda açılır: hızlı kayıt, hile ve geri sarma kullanılamaz.</string>
+    <string name="achievements_hardcore_blocked">Hardcore modu açık: bu oyunda hızlı kayıtlar, hileler ve yavaş hız kullanılamaz.</string>
+    <string name="achievements_hardcore_ended">Bu kez Hardcore sayılmaz: hızlı kayıt veya hile kullanılıyor.</string>
     <string name="achievements_unofficial">Resmî olmayan başarımları göster</string>
     <string name="achievements_unofficial_desc">Resmî puanı olmayan başarımlar da gösterilir.</string>
     <string name="achievements_encore">Encore modu</string>

@@ -1370,6 +1370,8 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="achievements_enable_desc">Śledź i odblokowuj osiągnięcia podczas gry.</string>
     <string name="achievements_hardcore">Tryb Hardcore</string>
     <string name="achievements_hardcore_desc">Osiągnięcia odblokujesz tylko w uczciwej grze: szybkie zapisy, kody i przewijanie do tyłu są niedozwolone.</string>
+    <string name="achievements_hardcore_blocked">Tryb Hardcore jest włączony: szybkie zapisy, kody i spowolnienie są niedostępne w tej grze.</string>
+    <string name="achievements_hardcore_ended">Tym razem Hardcore się nie liczy: używany jest szybki zapis lub kody.</string>
     <string name="achievements_unofficial">Pokazuj nieoficjalne osiągnięcia</string>
     <string name="achievements_unofficial_desc">Pokazuj też osiągnięcia bez oficjalnych punktów.</string>
     <string name="achievements_encore">Tryb Encore</string>

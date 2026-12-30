@@ -413,6 +413,9 @@ object NativeApp {
         runCatching { CoreRuntime.bridge.achievementsLoadGame(path) }
     @JvmStatic fun achievementsUnloadGame() =
         runCatching { CoreRuntime.bridge.achievementsUnloadGame() }
+    /** The running game earns hardcore achievements, so states and cheats are refused. */
+    @JvmStatic fun achievementsHardcoreGame(): Boolean =
+        runCatching { CoreRuntime.bridge.achievementsHardcoreGame() }.getOrDefault(false)
     @JvmStatic fun achievementsPump() =
         runCatching { CoreRuntime.bridge.achievementsPump() }
     @JvmStatic fun achievementsStateJson(): String =

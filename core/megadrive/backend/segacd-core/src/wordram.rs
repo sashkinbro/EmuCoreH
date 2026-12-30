@@ -426,6 +426,11 @@ impl WordRam {
     }
 
     #[must_use]
+    pub fn achievement_byte(&self, offset: u32) -> Option<u8> {
+        self.ram.get((offset ^ 1) as usize).copied()
+    }
+
+    #[must_use]
     pub fn debug_view(&mut self) -> impl DebugMemoryView {
         DebugBytesView(self.ram.as_mut_slice())
     }
@@ -459,6 +464,17 @@ fn map_cell_image_address(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn achievements_see_swapped_bytes() {
+        let mut word_ram = WordRam::new();
+        word_ram.mode = WordRamMode::TwoM;
+        word_ram.owner_2m = ScdCpu::Main;
+        word_ram.main_cpu_write_ram(0x200000, 0x12);
+        word_ram.main_cpu_write_ram(0x200001, 0x34);
+        assert_eq!(word_ram.achievement_byte(0), Some(0x34));
+        assert_eq!(word_ram.achievement_byte(1), Some(0x12));
+    }
 
     #[test]
     fn word_ram_main_cpu_2m_mapping() {

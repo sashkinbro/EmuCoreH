@@ -1346,6 +1346,8 @@
     <string name="achievements_enable_desc">游玩时记录并解锁成就。</string>
     <string name="achievements_hardcore">Hardcore 模式</string>
     <string name="achievements_hardcore_desc">只有不借助快速存档、金手指和倒带，才能解锁成就。</string>
+    <string name="achievements_hardcore_blocked">硬核模式已开启：此游戏中无法使用快速存档、金手指和慢速。</string>
+    <string name="achievements_hardcore_ended">本次不计入硬核模式：正在使用快速存档或金手指。</string>
     <string name="achievements_unofficial">显示非官方成就</string>
     <string name="achievements_unofficial_desc">也显示没有官方分数的成就。</string>
     <string name="achievements_encore">Encore 模式</string>

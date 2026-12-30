@@ -116,6 +116,7 @@ internal fun BoxScope.AchievementBanner(
         }
         val detail = when {
             banner.type == "game_completed" -> banner.title
+            banner.hardcoreEnded -> stringResource(R.string.achievements_hardcore_ended)
             !leaderboard -> banner.description
             banner.score.isBlank() -> banner.title
             else -> {

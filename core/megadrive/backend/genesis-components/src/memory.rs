@@ -91,6 +91,12 @@ impl Memory {
         self.ram_cheat_overrides.update_cheat_codes(&config.cheat_codes);
     }
 
+    /// 68000 RAM as the bytes lie in little-endian words, the order that achievements are written for.
+    #[must_use]
+    pub fn achievement_byte(&self, offset: u32) -> Option<u8> {
+        self.main_ram.get(offset as usize >> 1).map(|word| word.to_le_bytes()[(offset & 1) as usize])
+    }
+
     #[must_use]
     pub fn debug_ram_view(&mut self) -> (&mut [u16], &mut [u8]) {
         (self.main_ram.as_mut_slice(), self.audio_ram.as_mut_slice())

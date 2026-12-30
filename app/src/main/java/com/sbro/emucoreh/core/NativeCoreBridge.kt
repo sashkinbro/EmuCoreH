@@ -197,6 +197,8 @@ class NativeCoreBridge {
     external fun achievementsLogout()
     external fun achievementsLoadGame(path: String)
     external fun achievementsUnloadGame()
+    external fun achievementsHardcoreGame(): Boolean
+    external fun achievementsSetSessionRestarts(restarts: Boolean)
     external fun achievementsPump()
     external fun achievementsStateJson(): String
     external fun achievementsAchievementsJson(): String

@@ -41,8 +41,8 @@ pub struct SegaCdBus {
     bios: Bios,
     #[partial_clone(partial)]
     disc_drive: CdController,
-    prg_ram: BoxedWordArray<PRG_RAM_LEN_WORDS>,
-    word_ram: WordRam,
+    pub(crate) prg_ram: BoxedWordArray<PRG_RAM_LEN_WORDS>,
+    pub(crate) word_ram: WordRam,
     backup_ram: BoxedByteArray<BACKUP_RAM_LEN>,
     enable_ram_cartridge: bool,
     ram_cartridge: BoxedByteArray<RAM_CARTRIDGE_LEN>,

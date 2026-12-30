@@ -1351,6 +1351,8 @@ Saturn : sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="achievements_enable_desc">Suivez et débloquez des succès pendant vos parties.</string>
     <string name="achievements_hardcore">Mode Hardcore</string>
     <string name="achievements_hardcore_desc">Les succès ne se débloquent qu\'en jouant sans aide : ni sauvegardes rapides, ni codes de triche, ni rembobinage.</string>
+    <string name="achievements_hardcore_blocked">Le mode Hardcore est activé : les sauvegardes rapides, les codes de triche et le ralenti ne sont pas disponibles dans ce jeu.</string>
+    <string name="achievements_hardcore_ended">Le Hardcore ne compte pas cette fois : une sauvegarde rapide ou des codes de triche sont utilisés.</string>
     <string name="achievements_unofficial">Afficher les succès non officiels</string>
     <string name="achievements_unofficial_desc">Afficher aussi les succès qui ne donnent pas de points officiels.</string>
     <string name="achievements_encore">Mode Encore</string>

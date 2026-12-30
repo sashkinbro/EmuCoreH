@@ -31,11 +31,11 @@ class SegaSettingsPolicyTest {
             assertFalse(platform.supportsCustomGpuDrivers())
         }
     }
-    @Test fun customizationOffersSupportedCheatsWithoutEnablingAchievements() {
+    @Test fun customizationOffersWhatTheConsoleSupports() {
         for (platform in EmulationPlatform.entries) {
             assertEquals("Cheats availability for $platform", !platform.isModel3 && !platform.isSaturn,
                 gameMenuCustomizationTabAvailable(platform, GameMenuTabId.CHEATS))
-            assertEquals("Achievements availability for $platform", platform.coreId == 0,
+            assertEquals("Achievements availability for $platform", !platform.isModel3,
                 gameMenuCustomizationTabAvailable(platform, GameMenuTabId.ACHIEVEMENTS))
             for (tab in GameMenuTabId.entries.filter { it != GameMenuTabId.CHEATS && it != GameMenuTabId.ACHIEVEMENTS }) {
                 assertTrue("Shared $tab tab must remain available for $platform",

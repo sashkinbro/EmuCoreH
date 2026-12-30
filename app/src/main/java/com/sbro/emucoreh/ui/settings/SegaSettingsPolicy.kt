@@ -19,7 +19,7 @@ internal fun settingsCoreOptionSectionVisible(platform: EmulationPlatform, categ
 internal fun gameMenuCustomizationTabAvailable(platform: EmulationPlatform, tab: GameMenuTabId): Boolean =
     when (tab) {
         GameMenuTabId.CHEATS -> platform.coreId == 0 || platform.isSega
-        GameMenuTabId.ACHIEVEMENTS -> platform.coreId == 0
+        GameMenuTabId.ACHIEVEMENTS -> platform.supportsAchievements
         else -> true
     }
 

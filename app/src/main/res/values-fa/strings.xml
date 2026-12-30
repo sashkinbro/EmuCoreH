@@ -1364,6 +1364,8 @@ Saturn: sega_101.bin، mpr-17933.bin (512 KiB)</string>
     <string name="achievements_enable_desc">هنگام بازی دستاورد بگیرید و پیشرفتتان را دنبال کنید.</string>
     <string name="achievements_hardcore">حالت Hardcore</string>
     <string name="achievements_hardcore_desc">دستاوردها فقط با بازی پاک به دست می‌آید: بدون ذخیرهٔ سریع، تقلب و عقب بردن.</string>
+    <string name="achievements_hardcore_blocked">حالت Hardcore روشن است: ذخیرهٔ سریع، تقلب و سرعت کند در این بازی در دسترس نیستند.</string>
+    <string name="achievements_hardcore_ended">این بار Hardcore حساب نمی‌شود: ذخیرهٔ سریع یا تقلب در حال استفاده است.</string>
     <string name="achievements_unofficial">نمایش دستاوردهای غیررسمی</string>
     <string name="achievements_unofficial_desc">دستاوردهای بدون امتیاز رسمی هم نشان داده شود.</string>
     <string name="achievements_encore">حالت Encore</string>

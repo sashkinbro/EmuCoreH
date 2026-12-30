@@ -212,6 +212,32 @@ impl GenesisEmulator {
         Ok(emulator)
     }
 
+    /// The memory that achievements are written for, by the flat addresses of RetroAchievements: 68000 RAM,
+    /// then program and word RAM (Sega CD), or SDRAM (32X) and the save memory of the cartridge.
+    #[must_use]
+    pub fn achievement_byte(&self, address: u32) -> Option<u8> {
+        const MAIN_RAM_LEN: u32 = 64 * 1024;
+        const SDRAM_LEN: u32 = 256 * 1024;
+        const SAVE_RAM_LEN: u32 = 64 * 1024;
+        if address < MAIN_RAM_LEN {
+            return self.bus.memory.achievement_byte(address);
+        }
+        let mut offset = address - MAIN_RAM_LEN;
+        if let Some(sega_cd) = &self.bus.sega_cd {
+            return sega_cd.achievement_byte(offset);
+        }
+        if let Some(sega_32x) = &self.bus.sega_32x {
+            if offset < SDRAM_LEN {
+                return sega_32x.achievement_byte(offset);
+            }
+            offset -= SDRAM_LEN;
+        }
+        if offset >= SAVE_RAM_LEN {
+            return None;
+        }
+        self.bus.cartridge()?.achievement_byte(offset)
+    }
+
     #[must_use]
     pub fn game_title(&mut self) -> Option<String> {
         self.bus.game_title()

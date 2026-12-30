@@ -1348,6 +1348,8 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="achievements_enable_desc">플레이하는 동안 업적을 기록하고 달성합니다.</string>
     <string name="achievements_hardcore">Hardcore 모드</string>
     <string name="achievements_hardcore_desc">빠른 저장, 치트, 되감기를 쓰지 않아야 업적을 달성할 수 있습니다.</string>
+    <string name="achievements_hardcore_blocked">하드코어 모드가 켜져 있습니다. 이 게임에서는 빠른 저장, 치트, 느린 속도를 사용할 수 없습니다.</string>
+    <string name="achievements_hardcore_ended">빠른 저장이나 치트를 사용 중이므로 이번에는 하드코어로 인정되지 않습니다.</string>
     <string name="achievements_unofficial">비공식 업적 표시</string>
     <string name="achievements_unofficial_desc">공식 점수가 없는 업적도 표시합니다.</string>
     <string name="achievements_encore">Encore 모드</string>

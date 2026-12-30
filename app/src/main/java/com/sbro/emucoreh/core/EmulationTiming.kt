@@ -47,6 +47,12 @@ internal class EmulationTiming {
             else if (fallbackRate > 0.0) fallbackRate
             else refreshRate
 
+        /** The chosen rate, or 0 for the console's own. A game in hardcore is not slowed down. */
+        fun allowedTarget(targetFps: Int, refreshRate: Double, hardcore: () -> Boolean): Int =
+            if (isSlower(targetFps, refreshRate) && hardcore()) 0 else targetFps
+
+        fun isSlower(targetFps: Int, refreshRate: Double): Boolean = targetFps in 20..120 && targetFps < refreshRate - 1.0
+
         fun speedMultiplier(refreshRate: Double, targetFps: Int): Double =
             if (targetFps in 20..120) targetFps / refreshRate else 1.0
     }

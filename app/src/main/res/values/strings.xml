@@ -1391,6 +1391,8 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="achievements_enable_desc">Track and unlock achievements while you play.</string>
     <string name="achievements_hardcore">Hardcore mode</string>
     <string name="achievements_hardcore_desc">Only clean play unlocks achievements: savestates, cheats and rewind are not allowed.</string>
+    <string name="achievements_hardcore_blocked">Hardcore mode is on: save states, cheats and slow speed are not available in this game.</string>
+    <string name="achievements_hardcore_ended">Hardcore does not count this time: a save state or cheats are in use.</string>
     <string name="achievements_unofficial">Show unofficial achievements</string>
     <string name="achievements_unofficial_desc">Include achievements without official points.</string>
     <string name="achievements_encore">Encore mode</string>

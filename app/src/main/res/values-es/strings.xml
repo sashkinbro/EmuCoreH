@@ -1351,6 +1351,8 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="achievements_enable_desc">Sigue y desbloquea logros mientras juegas.</string>
     <string name="achievements_hardcore">Modo Hardcore</string>
     <string name="achievements_hardcore_desc">Los logros solo se desbloquean jugando limpio: sin guardados rápidos, trucos ni rebobinado.</string>
+    <string name="achievements_hardcore_blocked">El modo Hardcore está activado: los estados guardados, los trucos y la velocidad lenta no están disponibles en este juego.</string>
+    <string name="achievements_hardcore_ended">Esta vez no cuenta como Hardcore: se usa un estado guardado o trucos.</string>
     <string name="achievements_unofficial">Mostrar logros no oficiales</string>
     <string name="achievements_unofficial_desc">Mostrar también los logros que no dan puntos oficiales.</string>
     <string name="achievements_encore">Modo Encore</string>

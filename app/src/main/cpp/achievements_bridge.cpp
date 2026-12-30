@@ -29,6 +29,8 @@
 extern "C" void* EmuCoreHGetMemoryData(unsigned id);
 extern "C" size_t EmuCoreHGetMemorySize(unsigned id);
 extern "C" void* EmuCoreHEchDcSymbol(const char* name);
+extern "C" void* EmuCoreHRunningCoreSymbol(const char* name);
+extern "C" int EmuCoreHRunningCoreId();
 
 #include "achievement_overlay.h"
 #include "rc_api_request.h"
@@ -80,8 +82,16 @@ struct AchievementsState
   rc_client_t* client = nullptr;
   rc_libretro_memory_regions_t memory_regions{};
   bool memory_initialized = false;
+  // A core whose memory is not one plain block reads it itself.
+  uint32_t (*read_core_memory)(uint32_t address, uint8_t* buffer, uint32_t size) = nullptr;
   bool enabled = false;
   bool hardcore = false;
+  // A state or a cheat was used since the start of the game: this session is not hardcore any more.
+  bool session_helped = false;
+  // The session is started again at the same moment of the game, for another renderer.
+  bool session_restarts = false;
+  // A game runs in the core. Without one its memory must not be touched.
+  bool session_running = false;
   bool unofficial = false;
   bool encore = false;
   std::string last_error;
@@ -184,6 +194,8 @@ void GetCoreMemoryInfo(uint32_t id, rc_libretro_core_memory_info_t* info)
 uint32_t ReadMemory(uint32_t address, uint8_t* buffer, uint32_t num_bytes, rc_client_t*)
 {
   // Every call into rc_client is made with g_state.mutex held.
+  if (g_state.read_core_memory != nullptr)
+    return g_state.read_core_memory(address, buffer, num_bytes);
   if (!g_state.memory_initialized)
     return 0;
 
@@ -620,6 +632,8 @@ void LoadGameCallback(int result, const char* error_message, rc_client_t* client
     AppendJsonString(&json, game != nullptr ? game->title : "");
     json += ",\"badgeUrl\":";
     AppendJsonString(&json, badge);
+    json += ",\"hardcoreEnded\":";
+    json += g_state.hardcore && g_state.session_helped && rc_client_has_achievements(client) ? "true" : "false";
     json += "}";
     PushEvent(json);
   }
@@ -678,6 +692,12 @@ void EnsureHashSupportLocked()
     rc_hash_init_default_cdreader();
 }
 
+void ApplyHardcoreLocked()
+{
+  if (g_state.client != nullptr)
+    rc_client_set_hardcore_enabled(g_state.client, g_state.hardcore && !g_state.session_helped ? 1 : 0);
+}
+
 void EnsureClientLocked()
 {
   if (g_state.client != nullptr)
@@ -692,7 +712,7 @@ void EnsureClientLocked()
   }
 
   rc_client_set_event_handler(g_state.client, EventHandler);
-  rc_client_set_hardcore_enabled(g_state.client, g_state.hardcore ? 1 : 0);
+  ApplyHardcoreLocked();
   rc_client_set_unofficial_enabled(g_state.client, g_state.unofficial ? 1 : 0);
   rc_client_set_encore_mode_enabled(g_state.client, g_state.encore ? 1 : 0);
 }
@@ -704,7 +724,52 @@ void ReleaseMemoryLocked()
     rc_libretro_memory_destroy(&g_state.memory_regions);
     g_state.memory_initialized = false;
   }
+  g_state.read_core_memory = nullptr;
   std::memset(&g_state.memory_regions, 0, sizeof(g_state.memory_regions));
+}
+
+bool HardcoreGameLocked()
+{
+  if (g_state.client == nullptr || !g_state.enabled || !g_state.has_game.load(std::memory_order_relaxed) ||
+      g_state.loading.load(std::memory_order_relaxed) || !rc_client_get_hardcore_enabled(g_state.client))
+    return false;
+  const rc_client_game_t* game = rc_client_get_game_info(g_state.client);
+  return game != nullptr && game->id != 0 && rc_client_has_achievements(g_state.client);
+}
+
+uint32_t RunningConsoleLocked()
+{
+  switch (EmuCoreHRunningCoreId())
+  {
+    case 0:
+      return RC_CONSOLE_DREAMCAST;
+    case 1:
+    {
+      const auto console = reinterpret_cast<uint32_t (*)()>(EmuCoreHRunningCoreSymbol("emucoreh_achievements_console"));
+      return console != nullptr ? console() : RC_CONSOLE_UNKNOWN;
+    }
+    case 3:
+      return RC_CONSOLE_SATURN;
+    default:
+      return RC_CONSOLE_UNKNOWN; // Model 3 is not on RetroAchievements
+  }
+}
+
+// The core tells which bytes identify the game it runs: it has already found the ROM in its archive and
+// opened the disc, in every format it plays.
+bool RunningGameHashLocked(char hash[33])
+{
+  using Receiver = void (*)(const uint8_t*, size_t, void*);
+  const auto identity = reinterpret_cast<bool (*)(Receiver, void*)>(
+    EmuCoreHRunningCoreSymbol("emucoreh_achievements_identity"));
+  hash[0] = '\0';
+  if (identity == nullptr)
+    return false;
+  return identity([](const uint8_t* bytes, size_t size, void* context) {
+    // For the Mega Drive this is the plain MD5 of the bytes, and so it is for the other consoles of these cores.
+    if (!rc_hash_generate_from_buffer(static_cast<char*>(context), RC_CONSOLE_MEGA_DRIVE, bytes, size))
+      static_cast<char*>(context)[0] = '\0';
+  }, hash) && hash[0] != '\0';
 }
 
 void ForgetGameLocked()
@@ -780,10 +845,50 @@ extern "C" void EmuCoreHAchievementsOnFrame()
   rc_client_do_frame(g_state.client);
 }
 
+extern "C" void EmuCoreHAchievementsOnSessionStart()
+{
+  std::lock_guard<std::recursive_mutex> lock(g_state.mutex);
+  g_state.session_running = true;
+}
+
 extern "C" void EmuCoreHAchievementsOnSessionEnd()
 {
   std::lock_guard<std::recursive_mutex> lock(g_state.mutex);
+  g_state.session_running = false;
   ForgetGameLocked();
+  if (!g_state.session_restarts)
+    g_state.session_helped = false;
+  ApplyHardcoreLocked();
+}
+
+// Hardcore play forbids states and cheats. Before the game is known they are allowed, and then the
+// session goes on without hardcore.
+extern "C" bool EmuCoreHAchievementsAllowHelp()
+{
+  std::lock_guard<std::recursive_mutex> lock(g_state.mutex);
+  return g_state.session_restarts || !HardcoreGameLocked();
+}
+
+extern "C" void EmuCoreHAchievementsOnHelp()
+{
+  std::lock_guard<std::recursive_mutex> lock(g_state.mutex);
+  if (g_state.session_restarts)
+    return;
+  g_state.session_helped = true;
+  ApplyHardcoreLocked();
+}
+
+extern "C" void EmuCoreHAchievementsOnStateLoaded()
+{
+  std::lock_guard<std::recursive_mutex> lock(g_state.mutex);
+  EmuCoreHAchievementsOnHelp();
+  // The counters belong to the play before the state: going on with them could unlock what was not done.
+  if (g_state.client != nullptr && g_state.has_game.load(std::memory_order_relaxed) &&
+      !g_state.loading.load(std::memory_order_relaxed))
+  {
+    rc_client_deserialize_progress(g_state.client, nullptr);
+    g_state.overlay.Clear();
+  }
 }
 
 extern "C" void EmuCoreHAchievementsShutdown()
@@ -820,8 +925,28 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_achievementsSetHardcore(JNIEnv*, jo
 {
   std::lock_guard<std::recursive_mutex> lock(g_state.mutex);
   g_state.hardcore = enabled == JNI_TRUE;
-  if (g_state.client != nullptr)
-    rc_client_set_hardcore_enabled(g_state.client, g_state.hardcore ? 1 : 0);
+  // Hardcore counts from the start of a game. Turned on in the middle of one, it begins with the next.
+  if (!g_state.hardcore || !g_state.has_game.load(std::memory_order_relaxed))
+    ApplyHardcoreLocked();
+  else if (g_state.client != nullptr && !rc_client_get_hardcore_enabled(g_state.client))
+    g_state.session_helped = true;
+}
+
+extern "C" JNIEXPORT jboolean JNICALL
+Java_com_sbro_emucoreh_core_NativeCoreBridge_achievementsHardcoreGame(JNIEnv*, jobject)
+{
+  std::lock_guard<std::recursive_mutex> lock(g_state.mutex);
+  return HardcoreGameLocked() ? JNI_TRUE : JNI_FALSE;
+}
+
+// Between the two calls the state of the game is only carried over, which is no help to the player.
+extern "C" JNIEXPORT void JNICALL
+Java_com_sbro_emucoreh_core_NativeCoreBridge_achievementsSetSessionRestarts(JNIEnv*, jobject, jboolean restarts)
+{
+  std::lock_guard<std::recursive_mutex> lock(g_state.mutex);
+  g_state.session_restarts = restarts == JNI_TRUE;
+  if (!g_state.session_restarts && !g_state.session_running)
+    g_state.session_helped = false;
 }
 
 extern "C" JNIEXPORT void JNICALL
@@ -929,14 +1054,19 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_achievementsLoadGame(JNIEnv* env, j
 
   std::lock_guard<std::recursive_mutex> lock(g_state.mutex);
   EnsureClientLocked();
-  if (g_state.client == nullptr)
+  const uint32_t console = RunningConsoleLocked();
+  if (g_state.client == nullptr || !g_state.session_running || console == RC_CONSOLE_UNKNOWN)
     return;
+  ApplyHardcoreLocked();
   g_state.loading.store(true, std::memory_order_relaxed);
   ++g_state.load_generation;
 
   // The core has to be running for SYSTEM_RAM to be readable.
   ReleaseMemoryLocked();
-  if (rc_libretro_memory_init(&g_state.memory_regions, nullptr, GetCoreMemoryInfo, RC_CONSOLE_DREAMCAST))
+  g_state.read_core_memory = reinterpret_cast<uint32_t (*)(uint32_t, uint8_t*, uint32_t)>(
+    EmuCoreHRunningCoreSymbol("emucoreh_achievements_read"));
+  if (g_state.read_core_memory == nullptr &&
+      rc_libretro_memory_init(&g_state.memory_regions, nullptr, GetCoreMemoryInfo, console))
     g_state.memory_initialized = true;
   g_state.last_error.clear();
   g_state.overlay.Clear();
@@ -946,8 +1076,15 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_achievementsLoadGame(JNIEnv* env, j
   StartHttpWorkerLocked();
   // The disc is read by the core and playlists by the filereader installed above;
   // both resolve SAF paths and their sibling files via the frontend VFS.
-  rc_client_begin_identify_and_load_game(g_state.client, RC_CONSOLE_DREAMCAST, game_path.c_str(), nullptr, 0,
-                                       LoadGameCallback, reinterpret_cast<void*>(g_state.load_generation));
+  void* const generation = reinterpret_cast<void*>(g_state.load_generation);
+  char hash[33];
+  if (RunningGameHashLocked(hash))
+    rc_client_begin_load_game(g_state.client, hash, LoadGameCallback, generation);
+  else if (console == RC_CONSOLE_DREAMCAST)
+    rc_client_begin_identify_and_load_game(g_state.client, console, game_path.c_str(), nullptr, 0,
+                                         LoadGameCallback, generation);
+  else
+    LoadGameCallback(RC_NO_GAME_LOADED, "The game could not be identified", g_state.client, generation);
   g_state.has_game.store(true, std::memory_order_relaxed);
 }
 
@@ -1022,6 +1159,10 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_achievementsStateJson(JNIEnv* env, 
   json += g_state.enabled ? "true" : "false";
   json += ",\"hardcore\":";
   json += g_state.hardcore ? "true" : "false";
+  json += ",\"hardcoreActive\":";
+  json += client != nullptr && rc_client_get_hardcore_enabled(client) ? "true" : "false";
+  json += ",\"loading\":";
+  json += g_state.loading.load(std::memory_order_relaxed) ? "true" : "false";
   json += ",\"unofficial\":";
   json += g_state.unofficial ? "true" : "false";
   json += ",\"encore\":";
@@ -1068,6 +1209,7 @@ Java_com_sbro_emucoreh_core_NativeCoreBridge_achievementsStateJson(JNIEnv* env, 
     char badge[512] = "";
     rc_client_game_get_image_url(game, badge, sizeof(badge));
     json += "{\"id\":" + std::to_string(game->id);
+    json += ",\"consoleId\":" + std::to_string(game->console_id);
     json += ",\"title\":";
     AppendJsonString(&json, game->title);
     json += ",\"badgeUrl\":";

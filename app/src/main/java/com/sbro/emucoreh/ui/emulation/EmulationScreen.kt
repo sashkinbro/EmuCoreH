@@ -1514,6 +1514,7 @@ fun EmulationScreen(
                 "save_failed" -> stringResource(R.string.emulation_save_failed)
                 "loaded" -> stringResource(R.string.emulation_loaded)
                 "load_failed" -> stringResource(R.string.emulation_load_failed)
+                "hardcore_blocked" -> stringResource(R.string.achievements_hardcore_blocked)
                 "sega_ds_collection_unsupported" -> stringResource(R.string.sega_ds_collection_unsupported)
                 "sega_aleste_collection_unsupported" -> stringResource(R.string.sega_aleste_collection_unsupported)
                 "saturn_bios_missing" -> stringResource(R.string.saturn_bios_missing)
@@ -3671,7 +3672,7 @@ private fun EmulationSidebarMenu(
         uiState.gameMenuTabOrder
             .filterNot(uiState.hiddenGameMenuTabs::contains)
             .map(GameMenuTabId::toEmulationMenuTab)
-            .filter { platform.coreId == 0 || it != EmulationMenuTab.Achievements }
+            .filter { platform.supportsAchievements || it != EmulationMenuTab.Achievements }
             .filter { (platform.coreId == 0 || platform.isSega) || it != EmulationMenuTab.Cheats }
             .ifEmpty { listOf(EmulationMenuTab.Session) }
     }

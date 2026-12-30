@@ -1349,6 +1349,8 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="achievements_enable_desc">खेलते हुए उपलब्धियाँ पाएँ और उनकी प्रगति देखें।</string>
     <string name="achievements_hardcore">Hardcore मोड</string>
     <string name="achievements_hardcore_desc">उपलब्धियाँ सिर्फ़ ईमानदार खेल से मिलती हैं: क्विक सेव, चीट और रिवाइंड के बिना।</string>
+    <string name="achievements_hardcore_blocked">Hardcore मोड चालू है: इस गेम में क्विक सेव, चीट और धीमी गति उपलब्ध नहीं हैं।</string>
+    <string name="achievements_hardcore_ended">इस बार Hardcore नहीं गिना जाएगा: क्विक सेव या चीट इस्तेमाल हो रहे हैं।</string>
     <string name="achievements_unofficial">अनौपचारिक उपलब्धियाँ दिखाएँ</string>
     <string name="achievements_unofficial_desc">वे उपलब्धियाँ भी दिखाएँ जिनके आधिकारिक अंक नहीं मिलते।</string>
     <string name="achievements_encore">Encore मोड</string>

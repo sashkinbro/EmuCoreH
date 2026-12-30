@@ -1351,6 +1351,8 @@ Saturn: sega_101.bin, mpr-17933.bin (512 KiB)</string>
     <string name="achievements_enable_desc">Verfolge deine Erfolge und schalte sie beim Spielen frei.</string>
     <string name="achievements_hardcore">Hardcore-Modus</string>
     <string name="achievements_hardcore_desc">Erfolge gibt es nur bei ehrlichem Spiel: Schnellladen, Cheats und Zurückspulen sind nicht erlaubt.</string>
+    <string name="achievements_hardcore_blocked">Der Hardcore-Modus ist an: Schnellladen, Cheats und Zeitlupe sind in diesem Spiel nicht verfügbar.</string>
+    <string name="achievements_hardcore_ended">Hardcore zählt diesmal nicht: Ein Schnellspeicherstand oder Cheats sind in Benutzung.</string>
     <string name="achievements_unofficial">Inoffizielle Erfolge anzeigen</string>
     <string name="achievements_unofficial_desc">Auch Erfolge ohne offizielle Punkte zeigen.</string>
     <string name="achievements_encore">Encore-Modus</string>
