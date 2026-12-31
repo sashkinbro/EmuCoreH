@@ -194,6 +194,11 @@ android {
     lint {
         lintConfig = file("lint.xml")
     }
+
+    testOptions {
+        // The tests of windows read the app's own strings.
+        unitTests.isIncludeAndroidResources = true
+    }
 }
 
 dependencies {
