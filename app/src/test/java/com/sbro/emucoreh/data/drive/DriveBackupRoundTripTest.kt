@@ -4,6 +4,8 @@
 package com.sbro.emucoreh.data.drive
 
 import android.app.Application
+import com.sbro.emucoreh.data.TouchLayoutDocument
+import com.sbro.emucoreh.data.TouchLayoutPresetRepository
 import java.io.File
 import java.util.zip.ZipFile
 import kotlinx.coroutines.runBlocking
@@ -44,6 +46,18 @@ class DriveBackupRoundTripTest {
             val text = zip.getInputStream(entry).bufferedReader().use { it.readText() }
             entry.name to if (entry.name.endsWith(".json")) JSONObject(text).run { keys().asSequence().sorted().joinToString("\n") { "$it=${get(it)}" } } else text
         }
+    }
+
+    @Test fun savedTouchLayoutsArePutBack() = runBlocking {
+        val presets = TouchLayoutPresetRepository(context)
+        suspend fun save(name: String) = presets.add(TouchLayoutDocument.decodeOrNull(
+            """{"name":"$name","layout":{"overlay":{"cross":{"x":10,"y":20,"scale":100}}}}""")!!)
+        save("saved")
+        val manifest = archive.extract(archive.create().file)
+        presets.remove(presets.list().single().id)
+        save("made later")
+        archive.restore(manifest, setOf("settings"))
+        assertEquals(listOf("saved", "made later"), presets.list().map { it.document.name })
     }
 
     @Test fun aDamagedCopyIsRefused() = runBlocking {
