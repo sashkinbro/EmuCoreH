@@ -3,6 +3,7 @@
 
 package com.sbro.emucoreh.ui.home
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -17,6 +18,7 @@ internal fun homeLibraryRowKey(game: GameItem): String = "row_${game.path}"
 internal val homeLibraryCacheWindow = LazyLayoutCacheWindow(aheadFraction = 1f, behindFraction = 0.5f)
 
 internal fun LazyGridScope.homeLibraryItems(
+    clear: RecentGamesClear<*>,
     sections: List<HomeLibrarySection>,
     columns: Int,
     listView: Boolean,
@@ -28,7 +30,7 @@ internal fun LazyGridScope.homeLibraryItems(
     sections.forEach { section ->
         if (section.platform != null) {
             item(key = "platform_${section.platform}", contentType = "platform",
-                span = { GridItemSpan(maxLineSpan) }) { header(section) }
+                span = { GridItemSpan(maxLineSpan) }) { Box(glidesUp(clear)) { header(section) } }
         }
         val count = if (listView) 1 else
             (columns / libraryCoverAspectRatio(section.games.firstOrNull()?.platform, 1f)).toInt().coerceAtLeast(1)
@@ -37,7 +39,7 @@ internal fun LazyGridScope.homeLibraryItems(
             contentType = { if (listView) "list" else "covers_$count" },
             span = { GridItemSpan(maxLineSpan) }) { index ->
                 val start = index * count
-                row(section.games.subList(start, minOf(start + count, section.games.size)), count)
+                Box(glidesUp(clear)) { row(section.games.subList(start, minOf(start + count, section.games.size)), count) }
             }
     }
 }
